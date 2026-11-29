@@ -35,6 +35,25 @@ export function computeCurrent(world, depth) {
   return { base, rapid, ring };
 }
 
+// VISTA DA CHEIA: o mesmo mundo, mas com a margem alagada (ring) já como ÁGUA, para o chão e a água animada tratarem a cheia como parte do rio.
+//   terrain / waterKind / flow / depth são cópias (o mundo gerado não muda). Cada tile alagado vira terrain=ÁGUA, waterKind=FLOOD e herda o
+//   sentido do fluxo do rio vizinho de correnteza mais forte (a cheia anda para o mesmo lado do rio). baseTerrain guarda o terreno de verdade
+//   (a faixa de areia seca continua a mesma; a cheia não ganha praia própria). depth: tile alagado = 1 (água na perna).
+export function floodView(world, ring, base, depth) {
+  const { W, H } = world, N = W * H, terrain = world.terrain.slice(), waterKind = (world.waterKind || new Uint8Array(N)).slice(), flow = (world.flow || new Uint8Array(N)).slice();
+  const dep = depth ? depth.slice() : new Uint8Array(N);
+  for (const i of ring) {
+    const x = i % W, y = (i / W) | 0; let best = -1, bs = -1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const j = ny * W + nx, k = world.waterKind ? world.waterKind[j] : 0; if ((k !== WK.RIVER && k !== WK.FORD) || !world.flow || !world.flow[j]) continue;
+      const s = base ? base[j] : 1; if (s > bs) { bs = s; best = j; }   // vizinho de rio com mais força; empate: o primeiro (ordem fixa)
+    }
+    terrain[i] = TR.WATER; waterKind[i] = WK.FLOOD; flow[i] = best >= 0 ? world.flow[best] : 0; dep[i] = 1;
+  }
+  return { W, H, T: world.T, terrain, waterKind, flow, depth: dep, baseTerrain: world.terrain, zone: world.zone };
+}
+
 // nível do rio agora. season: 0 Chuvas, 1 Estiagem, 2 Seca, 3 Trovoadas; wet: umidade do chão 0..1 (já atrasada); state: clima
 export function riverLevel(season, wet, state) {
   const s = [1, 0.8, 0.6, 1][season] ?? 1, w = Math.max(0, Math.min(1, wet || 0));

@@ -8,6 +8,7 @@
 import { ITEMS, STAGE_BY_TYPE, CHEST } from '../data/items.js';
 import { FINISHED, STYLES, STYLE_OF_TYPE, PREFIX, houseLevel } from './houseIn.js';
 import { OBJECT_DEFS } from '../data/objects.js';
+import { VITALS } from '../systems/vitals.js';
 
 export const HOME = { BENCH_R: 72, ABRIGO_RX: 40, ABRIGO_RY: 44, HOUSE_RX: 86, HOUSE_UP: 70, HOUSE_DOWN: 40, SLEEP_FADE: 1.2 };
 const LABEL = { abrigo: 'abrigo', cama: 'cama', bau: 'baú', bancada: 'bancada', casa_1: 'base da casa' };
@@ -77,7 +78,7 @@ export class HomeMixin {
     if (a.op === 'bench') { this.inventory.open = true; this.inventory.chest = null; this.inventory.tab = 'craft'; this.inventory.sel = 0; this.inventory.msg = null; return; }
     if (a.op === 'enter') { this.enterHouse(h); return; }
     if (a.op === 'houseMenu') { this.openHouseMenu(h); return; }
-    if (a.op === 'drink') { const v = this.vitals; v.energy = Math.min(100, v.energy + 5); this.toast('Água fresca da talha. +5 energia.', 1.8); return; }
+    if (a.op === 'drink') { const v = this.vitals; if (v.water >= VITALS.DRINK_FULL) { this.toast('Você não está com sede.', 1.8); return; } const d = v.drink('fresh', 40); v.energy = Math.min(100, v.energy + 5); this.toast(`Água fresca da talha. +${Math.round(d)} hidratação, +5 energia.`, 2); return; }
     if (a.op === 'build') {
       const st = a.stage, miss = Object.entries(st.needs).filter(([k, q]) => (this.items[k] || 0) < q);
       if (miss.length) { this.toast(`${st.label}: falta ${miss.map(([k, q]) => `${q - (this.items[k] || 0)} ${ITEMS[k].label.toLowerCase()}`).join(', ')}.`, 3.5); return; }
@@ -126,7 +127,7 @@ export class HomeMixin {
       if (s.night) this.clock.toHour(6); else this.clock.setMinutes(m0 + 240);
       const mins = this.clock.minutes - m0; this.applyCalendar && this.applyCalendar();
       this.fires.update(mins, this.weather.now); this.furnaces.update(mins); if (this.torch) this.torch.left = Math.max(0, this.torch.left - mins);
-      const v = this.vitals; v.energy = 100; v.tired = false; v.res = s.home ? 100 : Math.min(100, v.res + 40); v.hunger = Math.max(0, v.hunger - 15);
+      const v = this.vitals; v.rest(mins, s.home); v.energy = 100; v.tired = false; v.res = s.home ? 100 : Math.min(100, v.res + 40); v.hunger = Math.max(0, v.hunger - 15);
       if (s.home && this.skills) for (const q of Object.keys(this.skills.pending)) this.skills.pending[q] *= 1.5;   // em casa: descanso melhor, fixa +50% da XP
       if (this.onSlept) this.onSlept(mins);
       s.text = (s.night ? 'Bom dia! Você dormiu até as 6h.' : 'Você cochilou umas 4 horas.') + (this._sleptMsg ? ' ' + this._sleptMsg : ''); this._sleptMsg = null;

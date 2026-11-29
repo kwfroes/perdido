@@ -49,6 +49,9 @@ import { RiverMixin } from './river.js';
 import { computeDepth } from '../world/depth.js';
 import { ProgressMixin } from './progress.js';
 import { LegendsMixin } from './legendsGame.js';
+import { HydrationMixin } from './hydration.js';
+import { CaatingaMixin } from './caatinga.js';
+import { GearMixin } from './gear.js';
 import { LEGENDS } from '../systems/legends.js';
 import { FISH } from '../data/items.js';
 import { SKILL_ORDER } from '../systems/skills.js';
@@ -90,14 +93,14 @@ export class Session {
     this.boat.paddleGet = () => (this.items.remo || 0) > 0;
     this.boat.paddleSet = (v) => { if (v && !this.items.remo) this.give('remo', 1); else if (!v) delete this.items.remo; };
     this.fauna = new Fauna(world, this.collision);
-    this.fauna.props = this.fauna.props.filter(p => !(p.kind === 'owl_pellet' && this.delta.removed.has(`pellet:${Math.round(p.x)}:${Math.round(p.y)}`)) && !(p.kind === 'owl_egg' && this.delta.removed.has(`ovo:${Math.round(p.x)}:${Math.round(p.y)}`)));
+    this.fauna.props = this.fauna.props.filter(p => !(p.kind === 'owl_pellet' && this.delta.removed.has(`pellet:${Math.round(p.x)}:${Math.round(p.y)}`)));
     this.caught = new Set(save && Array.isArray(save.caught) ? save.caught : []); this.fauna.animals = this.fauna.animals.filter(a => !this.caught.has(a.id));   // L1: animais pegos não voltam
     // ---- Fase 3: relógio e estações ----
     this.clock = new GameClock(save ? save.clock.minutes : undefined);
     this.seasons = new Seasons(this.objects, assets, this.delta);
     this.weather = new Weather(world);
     this.applyCalendar();
-    this.clock.onDay = (i) => { this.seasons.apply(i); this.toast(`Dia ${i.day} · ${i.seasonLabel}`, 2.5); };
+    this.clock.onDay = (i) => { this.seasons.apply(i); this.applyBiomeSeason(i); this.toast(`Dia ${i.day} · ${i.seasonLabel}`, 2.5); };
     this.clock.onSeason = (i) => this.toast(SEASONS[i.season].start, 3.5);              // animais: nascem por semente (fluxo próprio), andam perto da câmera
     this._fvis = [];
     const startChar = character && CHARACTERS[character] && assets.characters[character] ? character : CONFIG.PLAYER.DEFAULT;
@@ -112,6 +115,8 @@ export class Session {
     // S1/P1: qualidades vêm do save; saves antigos (sem traits) usam o perfil do personagem. Status: do save ou cheios.
     const cdef = CHARACTERS[this.player.characterId] || {};
     this.vitals = new Vitals(save && save.traits || cdef.traits, save && save.vitals);
+    this.equip = { head: null, body: null, ...((save && save.equip) || {}) };           // 0.2.1: equipamento vestido (nome do item)
+    this.gearSync = this.gearSync.bind(this);
     this.bundles = (save && Array.isArray(save.bundles) ? save.bundles : []).filter(b => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.items);
     for (const b of this.bundles) if (b.cave === undefined) b.obj = this.addObject({ type: 'trouxa', x: b.x, y: b.y }, `trouxa:${b.id}`);   // as da caverna entram com ela
     // 4d.1: fogueiras (dados no save como `fires`; o objeto do mundo só desenha e colide)
@@ -131,6 +136,7 @@ export class Session {
     this.initGps(save);                                                        // Interface 2: destino e GPS
     this.initNpcs();                                                           // 6B: moradores (posição calculada pela agenda)                                                   // 6A: vilas nas ilhas novas (antes da roça e das ruínas)
     this.initFarm(save);                                                       // 5C.2: roça                                       // 5A: entradas das cavernas (só 400x400)
+    this.lanternOff = !!(save && save.lanternOff);
     this.torch = save && save.torch && save.torch.left > 0 ? { left: save.torch.left } : null; this.stub = save && save.torchStub && save.torchStub.left > 0 ? { left: save.torchStub.left } : null;
     this.camera = new Camera(WORLD_W, WORLD_H);
     this.interaction = new Interaction();
@@ -181,7 +187,7 @@ export class Session {
         wear: { dur: Math.round(this.canoe.dur), built: this.canoe.built, repairs: this.canoe.repairs, broken: this.canoe.broken } },
       items: { ...this.items }, durability: { ...this.dur }, delta: (this._over ? this._over.delta : this.delta).toJSON(),
       scene: this.cave ? (this.cave.isHouse ? { house: this.cave.home.id, upper: !!this.cave.upper } : { cave: this.cave.id }) : null, caves: this.cavesToJSON(), torch: this.torch && this.torch.left > 0 ? { left: Math.round(this.torch.left) } : null, torchStub: this.stub && this.stub.left > 0 ? { left: Math.round(this.stub.left) } : null,
-      vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
+      lanternOff: !!this.lanternOff, equip: { ...this.equip }, vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
       bundles: this.bundles.map(b => ({ id: b.id, x: b.x, y: b.y, items: { ...b.items }, durability: { ...b.durability }, xp: { ...(b.xp || {}) }, ...(b.cave !== undefined ? { cave: b.cave } : {}) })),
     };
   }
@@ -207,7 +213,6 @@ export class Session {
     }
   }
   footFreeOnLand(x, y) { const m = this.area; return x > 0 && y > 0 && x < m.W * TS && y < m.H * TS && m.at(Math.floor(x / TS), Math.floor((y - 1) / TS)) !== 3 && this.footFree(x, y); }
-
   // true se os pés do jogador estão dentro da água de um vau (só existe no gerador v2). Perto de uma margem de terra o desenho do tile
   // ainda mostra a faixa de areia/espuma (WATER_INSET px): enquanto os pés estão nessa faixa, o personagem ainda não está "na água".
   inFord() {
@@ -223,7 +228,11 @@ export class Session {
   }
   zoom(dir) { return this.renderer.zoom(dir); }
   setWater(on) { this.water.setEnabled(on); saveWaterPref(on); }
-  applyCalendar() { const i = this.clock.info; this.seasons.apply(i); this.fauna.night = this.clock.isNight; this.fauna.season = i.season; }
+  applyCalendar() { const i = this.clock.info; this.seasons.apply(i); this.applyBiomeSeason(i); this.applyNests(i); this.fauna.night = this.clock.isNight; this.fauna.season = i.season; }
+  // Caatinga: chuva (Chuvas, Trovoadas) = brotos no chão; seca (Estiagem, Seca) = terra batida e rachada
+  applyBiomeSeason(i) { const wet = i.season === 0 || i.season === 3; this.caatWet = wet; if (this.ground) this.ground.setWet(wet); if (this.floodGround) this.floodGround.setWet(wet); }
+  // o jogador está numa zona de Caatinga? (gerador v3)
+  inCaatinga() { const w = this.world, z = w.zone; if (!z || this.cave) return false; const tx = Math.floor(this.player.x / TS), ty = Math.floor((this.player.y - 1) / TS); return tx >= 0 && ty >= 0 && tx < w.W && ty < w.H && z[ty * w.W + tx] === 1; }
   camTarget() { return this.boat.sailing ? [this.boat.x, this.boat.y] : [this.player.x, this.player.y - 28]; }
   // pés livres para o jogador em (x, y)?
   footFree(x, y) { const fw = CONFIG.PLAYER.FOOT_W, fh = CONFIG.PLAYER.FOOT_H;
@@ -233,7 +242,6 @@ export class Session {
     try { await this.onCopy(this.world.code); this.toast('Código copiado: ' + this.world.code); }
     catch (e) { this.toast('Não consegui copiar. Código: ' + this.world.code, 6); }
   }
-
   // modo toque: as janelas desenhadas no canvas mostram textos e botões de toque
   get touchMode() { return this._touch || false; }
   set touchMode(v) { this._touch = !!v; this.inventory.touch = this._touch; this.dialog.touch = this._touch; this.overview.touch = this._touch; }
@@ -267,12 +275,11 @@ export class Session {
   }
   update(dt) {
     const { input, state, player, dialog, overview, renderer } = this;
-    this.time += dt; this.playTime += dt;
+    this.time += dt; this.playTime += dt; this.floodFade(dt);
     state.frames++; state.fpsTimer += dt;
     if (state.fpsTimer >= 0.5) { state.fps = Math.round(state.frames / state.fpsTimer); state.frames = 0; state.fpsTimer = 0; }
     if (state.hintTime > 0) state.hintTime -= dt;
     if (state.toast) { state.toast.t -= dt; if (state.toast.t <= 0) state.toast = null; }
-
     // terminal (tecla ' / Backquote; pede o código na 1a vez): enquanto aberto, o jogo não recebe teclas e o tempo para
     if (this.cmd.open) { if (input.wasPressed('Escape')) this.cmd.close(); input.pressed.clear(); }
     else if (this.terminal.open) input.pressed.clear();
@@ -282,11 +289,10 @@ export class Session {
     if (input.wasPressed('F4')) { if (this.cave) this.toast(this.cave.isHouse ? 'Você está em casa. A porta fica embaixo.' : 'Sem mapa aqui dentro. A saída fica na parede de cima.', 2); else overview.toggle(); }
     if (input.wasPressed('KeyG') && !overview.open && !this.terminal.open && !this.inventory.open && !dialog.isOpen) this.toggleGps();   // G: liga/desliga o GPS
     if (input.wasPressed('KeyK')) this.copyCode();
-    if (input.wasPressed('KeyT') && !this.terminal.open && !this.inventory.open && !this.dialog.isOpen) { if (this.torch && this.torch.left > 0) this.snuffTorch(); else if (this.stub && this.stub.left > 0) this.lightTorch(); }   // T: apaga / reacende a tocha
+    if (input.wasPressed('KeyT') && !this.terminal.open && !this.inventory.open && !this.dialog.isOpen) this.toggleLight();   // T: apaga / acende a luz que você leva (tocha e lanterna)
     if (input.wasPressed('Minus') || input.wasPressed('NumpadSubtract')) this.zoom(+1);      // afasta: vê mais mundo
     if (input.wasPressed('Equal') || input.wasPressed('NumpadAdd')) this.zoom(-1);          // aproxima
     const act = input.wasPressed('KeyE') || input.wasPressed('Space') || input.wasPressed('Enter');
-
     if (this.placing && (input.wasPressed('Escape') || input.wasPressed('KeyI'))) { this.placing = null; this.toast('Cancelado.', 1.2); input.pressed.delete('KeyI'); input.pressed.delete('Escape'); }
     if (input.wasPressed('KeyI') && !overview.open && !dialog.isOpen) this.inventory.toggle();
     if (this.inventory.open) {
@@ -325,7 +331,6 @@ export class Session {
     } else if (act && (this.boat.sailing || this.interaction.target)) {
       if (!this.boatAction() && !this.fieldAction() && this.interaction.target) dialog.show(this.interaction.target.label, this.interaction.target.text);
     }
-
     { // segurar E (ou espaço) num alvo de golpe repete o golpe no ritmo da ferramenta
       const held = !dialog.isOpen && !overview.open && !this.inventory.open && !this.cmd.open && !this.boat.sailing && !this.placing && !this.menu.open && !this.task && !this.wreck && !this.sleeping && !this.fishing && (input.isDown('KeyE') || input.isDown('Space'));
       const tg = this.interaction.target; if (tg && this.delta.hits.get(tg.id)) this._chopIntent = true;   // árvore já começada: segurar E continua cortando
@@ -363,19 +368,20 @@ export class Session {
     }
     { // S1: status (pausa junto com o relógio)
       const rdt = locked ? 0 : dt, v = this.vitals, sail = this.boat.sailing;
-      v.update(gameMin, rdt, { running: !sail && player.moving && player.running, rowing: (sail && this.boat.moving) || !!this.wreck, wading: !sail && player.moving && player.wading && !player.inWater, swimming: !sail && !this.wreck && !!player.swimming, swimLoad: this._swimLoad || 1, deep: !sail && !!player.swimming && player.depth >= 6, moving: sail ? this.boat.moving : player.moving }, this.envFor ? this.envFor() : null);
+      this.gearSync(); v.update(gameMin, rdt, { running: !sail && player.moving && player.running, rowing: (sail && this.boat.moving) || !!this.wreck, wading: !sail && player.moving && player.wading && !player.inWater, swimming: !sail && !this.wreck && !!player.swimming, swimLoad: this._swimLoad || 1, deep: !sail && !!player.swimming && player.depth >= 6, moving: sail ? this.boat.moving : player.moving }, this.envFor ? this.envFor() : null);
       player.tired = v.tired;
-      if (v.dead) this.die();
+      if (v.dead) { const ct = this.deathCause(); v.cause = null; this.die(ct ? { text: ct } : {}); }
       else { const lowH = v.hunger < 15, lowHp = v.hp < v.maxHp * 0.25;
         if (lowH && !this._warnH) this.toast('Você está com muita fome. Coma alguma coisa (I).', 3.5); this._warnH = lowH;
         if (v.tired && !this._warnE) this.toast('Sem fôlego para correr. Descanse um pouco.', 2.5); this._warnE = v.tired;
         if (lowHp && !this._warnHp) this.toast('Sua vida está baixa!', 3); this._warnHp = lowHp;
+        this.hydrationWarn();
         const cold = v.res <= 0; if (cold && !this._warnC) this.toast('Você está com frio: cansa mais e não se recupera. Procure uma fogueira.', 4); this._warnC = cold; }
     }
     this.overview.bundles = this.bundles.filter(b => b.cave === undefined); this.overview.caves = this.caveList.map(c => ({ x: c.x, y: c.y, seen: this.caveSaved.visited.has(c.id) })); this.overview.villages = this.villages.map(v => ({ x: v.x, y: v.y, seen: this.villageSaved.seen.has(v.isle) }));
     this.overview.wp = this.gps.wp; this.overview.gpsOn = this.gps.on;
     this.overview.canoePos = this.boat.state === 'beached' || this.boat.state === 'none' ? null : { x: this.boat.x, y: this.boat.y };
-    if (!this.cave) this.fauna.update(dt, player, Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height);
+    if (!this.cave) { this.fauna.rain = !!this.weather.raining; this.fauna.update(dt, player, Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); if (!locked) this.faunaEvents(); }
     if (this.wreck) this.interaction.target = null;
     else if (this.boat.sailing) {                                                   // remando: desembarcar (perto da terra) ou consertar (canoa gasta)
       this.interaction.target = this.boat.landingPoint((x, y) => this.footFreeOnLand(x, y)) ? { label: 'Desembarcar', text: '', isBoat: true }
@@ -393,40 +399,38 @@ export class Session {
       { const nn = this.npcNear(player.x, player.y - 10, 34); if (nn) this.interaction.target = { npc: nn.target, label: this.npcLabel(nn.target), text: '', x: nn.target.x, y: nn.target.y }; }   // 6B: morador perto
       // 5C.1: minhoca e sombra de peixe (perto); bicho no alcance do arco; água à frente (vara) — só se não houver alvo melhor
       const ps = this.pseudoTarget(); if (ps) this.interaction.target = ps;
-      else if (!this.interaction.target) { const b = this.bowTarget(); if (b) this.interaction.target = b; else { const ft = this.fillTarget() || this.fishTarget() || this.farmTarget(); if (ft) this.interaction.target = ft; } } }
+      else if (!this.interaction.target) { const b = this.bowTarget(); if (b) this.interaction.target = b; else { const ft = this.waterTarget() || this.fillTarget() || this.fishTarget() || this.farmTarget(); if (ft) this.interaction.target = ft; } } }
     if (player.swimming && !this.boat.sailing) { const t = this.interaction.target; if (!(t && t.isBoat)) this.interaction.target = null; }   // S4: nadando só sobe na canoa
     { // rótulo da ação no balão (colher, pegar, bater); some quando o alvo muda
       const t = this.interaction.target; if (this._labeled && this._labeled !== t) { this._labeled.actionLabel = null; this._labeled = null; }
       if (t && t.type) { const a = this.actionFor(t); t.actionLabel = a && a.label || null; this._labeled = t; }
-      else if (t && (t.kind === 'owl_pellet' || t.kind === 'owl_egg')) t.label = this.actionFor(t).label;
+      else if (t && (t.kind === 'owl_pellet' || t.kind === 'owl_egg' || t.kind === 'calango_ninho')) t.label = this.actionFor(t).label;
       else if (t && t.species) { const a = this.actionFor(t); t.actionLabel = a && a.kind !== 'catchInfo' ? a.label : null; this._labeled = t; } }
     if (this.hitFx) { this.hitFx.t -= dt; if (this.hitFx.t <= 0) this.hitFx = null; }
     for (const o of this._vis || []) if (o.shake > 0) o.shake = Math.max(0, o.shake - dt);
     if (player.swing) { player.swing.t += dt; if (player.swing.t > 0.32) player.swing = null; }
     this.camera.follow(...this.camTarget(), renderer.width, renderer.height, dt, CONFIG.CAMERA_SMOOTH);
-    if (!this.cave) this.ground.prefetch(Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height);
+    if (!this.cave) { this.ground.prefetch(Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); this.floodPrefetch(Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); }
     input.endFrame();
   }
-
   render() {
     const { ctx, width: vw, height: vh } = this.renderer, { player, assets, state } = this;
     this.renderer.clear('#0e1410');
     const camX = Math.round(this.camera.x), camY = Math.round(this.camera.y);
     ctx.save(); ctx.translate(-camX, -camY);
-
     if (this.cave && this.cave.isHouse) this.drawHouseInside(ctx, camX, camY, vw, vh);   // casa por dentro
     else if (this.cave) this.drawCaveGround(ctx, camX, camY, vw, vh);              // 5A: chão e paredes da caverna
     else {
       this.ground.draw(ctx, camX, camY, vw, vh);
+      const fa = this._fa || 0; if (fa > 0 && this.floodGround) this.drawFloodGround(ctx, camX, camY, vw, vh, fa);   // cheia: o chão refeito com a margem alagada como água do rio (sobe e baixa em fusão)
       this.drawWaterDepth(ctx, camX, camY, vw, vh);
       this.drawRiver(ctx, camX, camY, vw, vh);                                 // barrento na cheia, margem alagada, espuma da corredeira                            // S4: água escurece com a profundidade
-      this.water.draw(ctx, camX, camY, vw, vh, this.time);                     // correnteza e ondas por cima do chão, por baixo dos objetos
+      this.drawWaters(ctx, camX, camY, vw, vh, fa);                            // correnteza e ondas por cima do chão, por baixo dos objetos (na cheia, a água da vista da cheia)
       this.weather.drawGround(ctx, camX, camY, vw, vh);                        // poças e ondinhas dos passos
       this.drawFarmGround(ctx, camX, camY, vw, vh);                           // 5C.2: terra capinada e covas
       this.drawGroundLife(ctx);                                                // 5C.1: minhocas e sombras de peixe
       this.drawDebris(ctx);                                                    // C1: pedaços da canoa boiando
     }
-
     // objetos visíveis já vêm ordenados por y; o jogador entra na posição certa (Y-sort sem reordenar)
     const vis = this.index.visible(camX - 8, camY - 8, camX + vw + 8, camY + vh + 8, this._vis);
     const fv0 = this.cave ? [] : this.fauna.visible(camX - 8, camY - 8, camX + vw + 8, camY + vh + 8, this._fvis), air = [];
@@ -451,17 +455,15 @@ export class Session {
     this.drawBees(ctx, camX, camY, vw, vh); this.drawShots(ctx); this.drawFishing(ctx);
     this.drawNight(ctx, camX, camY, vw, vh);                                     // luz do dia (com a luz das fogueiras)
     this.drawPlacing(ctx);
-
     if (state.debugLevel >= 2) this.drawDebug(ctx, camX, camY, vw, vh);
     if (!this.dialog.isOpen && !this.overview.open && !this.menu.open && !this.task && !this.fishing) drawPrompt(ctx, this.boat.sailing ? { x: this.boat.x, y: this.boat.y + 30 } : player, this.interaction.target, this.touchMode);
     if (this.hitFx) { const k = this.hitFx.t / 0.25; ctx.fillStyle = `rgba(255,240,200,${k.toFixed(2)})`;
       for (let j = 0; j < 6; j++) { const a = j * 1.047 + 0.4, r = 4 + (1 - k) * 10; ctx.fillRect(Math.round(this.hitFx.x + Math.cos(a) * r), Math.round(this.hitFx.y + Math.sin(a) * r * 0.7), 2, 2); } }
     ctx.restore();
     if (!this.cave) this.weather.drawSky(ctx, vw, vh, this.weatherDt || 0);                     // nuvens, chuva, respingos e relâmpago (na tela)
-
     this.dialog.draw(ctx, vw, vh);
-    this.inventory.vitals = this.vitals; this.inventory.skills = this.skills; this.inventory.game = this; this.inventory.bundles = this.bundles; this.inventory.draw(ctx, vw, vh, this.items, this.assets.itemIcons, this.dur);
-    drawHud(ctx, { quiet: this.inventory.open || this.cmd.open, ...state, hintTime: this.inventory.open ? 0 : state.hintTime, touch: this.touchMode, hudHits: this.hudHits, vitals: this.vitals, legends: this.legends.hud(this.clock.minutes), legendIcons: this.assets.legendIcons, light: this.items.lanterna ? 'lanterna' : this.torch && this.torch.left > 0 ? `tocha ~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h` : null, invBox: this.inventory.open && this.inventory.hits ? this.inventory.hits.box : null, canoe: this.boat.sailing || (this.task && this.task.kind === 'repair') ? { frac: this.canoeFrac, built: this.canoe.built } : null, time: this.time, clock: this.clock.info, weather: this.weather.now, items: this.items, vw, vh, scale: this.renderer.scale, px: player.x, py: player.y, code: this.world.code, chunks: this.cave ? `caverna ${this.cave.id}` : `${this.ground.cache.size}/${this.ground.max}` });
+    this.inventory.vitals = this.vitals; this.inventory.equip = this.equip; this.inventory.skills = this.skills; this.inventory.game = this; this.inventory.bundles = this.bundles; this.inventory.draw(ctx, vw, vh, this.items, this.assets.itemIcons, this.dur);
+    drawHud(ctx, { quiet: this.inventory.open || this.cmd.open, ...state, hintTime: this.inventory.open ? 0 : state.hintTime, touch: this.touchMode, hudHits: this.hudHits, vitals: this.vitals, legends: this.legends.hud(this.clock.minutes), legendIcons: this.assets.legendIcons, light: this.lanternOn() ? 'lanterna' : this.torch && this.torch.left > 0 ? `tocha ~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h` : null, invBox: this.inventory.open && this.inventory.hits ? this.inventory.hits.box : null, canoe: this.boat.sailing || (this.task && this.task.kind === 'repair') ? { frac: this.canoeFrac, built: this.canoe.built } : null, time: this.time, clock: this.clock.info, weather: this.weather.now, items: this.items, vw, vh, scale: this.renderer.scale, px: player.x, py: player.y, code: this.world.code, chunks: this.cave ? `caverna ${this.cave.id}` : `${this.ground.cache.size}/${this.ground.max}` });
     this.drawGps(ctx, vw, vh, Math.round(this.camera.x), Math.round(this.camera.y));   // Interface 2: minimapa, bússola e seta
     this.drawPlaceButtons(ctx, vw, vh); this.drawTask(ctx, vw, vh); this.drawSleep(ctx, vw, vh);
     this.menu.draw(ctx, vw, vh, this.touchMode);
@@ -469,7 +471,6 @@ export class Session {
     this.cmd.draw(ctx, vw, vh);
     if (this.overview.open) this.overview.draw(ctx, vw, vh, player, this.camera);   // por cima de tudo
   }
-
   drawDebug(ctx, camX, camY, vw, vh) {
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,60,60,0.9)';
     for (const r of this.collision.query(camX, camY, camX + vw, camY + vh))
@@ -485,7 +486,6 @@ export class Session {
     for (let y = Math.floor(camY / cs) * cs; y < camY + vh; y += cs) { ctx.beginPath(); ctx.moveTo(camX, y + 0.5); ctx.lineTo(camX + vw, y + 0.5); ctx.stroke(); }
   }
 }
-
 // R1: instala os métodos dos módulos (inclui getters/setters) no protótipo da Session
 function installMixins(target, ...mixins) {
   for (const M of mixins) for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(M.prototype))) if (k !== 'constructor') {
@@ -493,4 +493,4 @@ function installMixins(target, ...mixins) {
     Object.defineProperty(target.prototype, k, d);
   }
 }
-installMixins(Session, GatheringMixin, StationsMixin, PlacementMixin, LightingMixin, CanoeMixin, CavesMixin, HomeMixin, ProgressMixin, LegendsMixin, HouseInMixin, HuntMixin, FarmMixin, SwimMixin, VillagesMixin, NpcMixin, GpsMixin, DevMixin, RiverMixin);
+installMixins(Session, HydrationMixin, CaatingaMixin, GearMixin, GatheringMixin, StationsMixin, PlacementMixin, LightingMixin, CanoeMixin, CavesMixin, HomeMixin, ProgressMixin, LegendsMixin, HouseInMixin, HuntMixin, FarmMixin, SwimMixin, VillagesMixin, NpcMixin, GpsMixin, DevMixin, RiverMixin);

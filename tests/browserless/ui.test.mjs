@@ -43,7 +43,7 @@ inv.setCat(0);
   const cat = inv.hits.cats[2]; G.tapAt(cat.x + 3, cat.y + 3); step(1); ok('tocar numa categoria a seleciona', inv.cat === 2);
   G.touchMode = false; }
 // ---- lendas e habilidades no mesmo molde ----
-{ inv.tab = 'legends'; inv.setCat(0); redraw(); ok('Lendas: lista no meio e card à direita (5 lendas)', inv.hits.cells.length === 5 && inv.hits.ltiers.length === 3);
+{ inv.tab = 'legends'; inv.setCat(0); redraw(); ok('Lendas: lista no meio e card à direita (6 lendas)', inv.hits.cells.length === 6 && inv.hits.ltiers.length === 3);
   inv.setCat(1); redraw(); ok('Lendas/Ativas: sem lenda ativa a lista fica vazia', inv.hits.cells.length === 0);
   inv.tab = 'skills'; redraw(); ok('Habilidades: 9 linhas', inv.hits.cells.length === 9); inv.setCat(1); redraw(); ok('Diário: marcos com ✓', inv.hits.cells.length >= 10); }
 // ---- baú: categorias também ----

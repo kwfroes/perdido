@@ -25,7 +25,7 @@ export class LightingMixin {
       else if (o.isExit) { const day = 1 - lightAt(this.clock.hour)[3]; out.push({ x: o.x, y: o.y - 10, s: 0.45 + 0.45 * day, tint: day > 0.5 ? DAY : null, flicker: 0 }); }
     }
     // a luz que você carrega: centrada no corpo, com um miolo limpo que cobre o personagem inteiro (A2: as bordas das faixas cruzavam o corpo e tremiam)
-    const r = this.lightRadius(); if (r) out.push({ x: Math.round(p.x), y: Math.round(p.y) - 14, s: r, tint: this.items.lanterna ? CYAN : WARM, flicker: this.items.lanterna ? 0.15 : 0.5, core: true });
+    const r = this.lightRadius(); if (r) out.push({ x: Math.round(p.x), y: Math.round(p.y) - 14, s: r, tint: this.lanternOn() ? CYAN : WARM, flicker: this.lanternOn() ? 0.15 : 0.5, core: true });
     return out.filter(f => f.x > camX - RX * f.s && f.x < camX + vw + RX * f.s && f.y > camY - RY * f.s && f.y < camY + vh + RY * f.s + 12);
   }
   // noite no mundo (cor da hora) ou escuridão da caverna, com as fontes de luz

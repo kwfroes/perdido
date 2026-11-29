@@ -6,7 +6,7 @@ import { streamSeed } from './seed.js';
 import { OBJECT_DEFS } from '../data/objects.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
 
-const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING };
+const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING, CAATINGA: BI.CAATINGA };
 // poleiros: altura (fração da altura do sprite) e deslocamento horizontal (fração da largura) onde a ave pousa / o morcego se pendura
 export const PERCH_POINTS = {
   tree_stump: [[0, 0.92]], rock_l: [[0, 0.86]], hive_quiet: [[0, 0.98]],
@@ -66,7 +66,9 @@ export function placeFauna(world) {
   for (const [name, def] of Object.entries(ANIMALS)) {
     const hb = def.habitat;
     if ((hb.on === 'water' || hb.on === 'shore' || (hb.near && hb.near.water === 'fresh')) && !world.waterKind) continue;    // mundo v1: sem tipos de água
-    const want = Math.max((def.min && def.min[W]) || 0, Math.round(def.density * land / 10000));
+    const only = hb.biomes && hb.biomes.length && hb.biomes.every(b => b === 'CAATINGA');                  // bichos da Caatinga: densidade pela área de Caatinga
+    let area = land; if (only) { area = 0; for (let i = 0; i < W * H; i++) if (world.biome[i] === BI.CAATINGA) area++; }
+    const want = Math.max((def.min && def.min[W]) || 0, Math.round(def.density * area / 10000));
     const centers = [];
     if (hb.on === 'perch') {                                                  // poleiros: objetos do mundo
       const cands = [];
@@ -81,9 +83,22 @@ export function placeFauna(world) {
         for (let m = 0; m < n; m++) animals.push({ id: id++, species: name, x: o.x + (o.flip ? -fx : fx) * w0 + (m ? (m % 2 ? 6 : -6) : 0), y: o.y + 1, lift: Math.round(fy * h0) + (m ? 3 * m : 0), perch: o.type, hang: !!hb.hang });
         centers.push({ x: o.x, y: o.y });
         if (def.extras && def.extras.pellet && rng() < def.extras.pellet) props.push({ kind: 'owl_pellet', x: o.x + 10, y: o.y + 8 });
-        if (name === 'coruja' && rng() < 0.7) props.push({ kind: 'owl_egg', x: o.x - 12, y: o.y + 6 });   // L1: ovo de coruja no pé do poleiro
+        if (name === 'coruja' && rng() < 0.7) props.push({ kind: 'owl_egg', x: o.x - 12, y: o.y + 6, n: 1 + ((Math.imul(Math.round(o.x), 73856093) ^ Math.imul(Math.round(o.y), 19349663)) >>> 0) % 3 });   // L1: ovo de coruja no pé do poleiro
       }
       continue;
+    }
+    if (hb.under) {                                                           // sob pedras e troncos (escorpião): um por objeto, rente à base
+      const cands = []; for (const t of hb.under) for (const o of byType[t] || []) cands.push(o);
+      for (let k = cands.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); const tmp = cands[k]; cands[k] = cands[j]; cands[j] = tmp; }
+      const limit = hb.underShare ? Math.round(want * hb.underShare) : want;     // cascavel: parte na boca da toca, o resto no chão
+      for (const o of cands) {
+        if (centers.length >= limit) break;
+        const den = OBJECT_DEFS[o.type] && OBJECT_DEFS[o.type].den;                // boca da toca (lajedo_toca, pedra_fresta)
+        const x = Math.round(o.x + (den ? den.dx * (o.flip ? -1 : 1) : 0) + (rng() - 0.5) * 18), y = Math.round(o.y + (den ? den.dy : 6)), tx = Math.floor(x / T), ty = Math.floor((y - 1) / T);
+        if (Math.hypot(x - sx, y - sy) < 200 || !habitatOk(world, F, def, tx, ty) || centers.some(c => Math.hypot(c.x - x, c.y - y) < 150) || !free(x, y, def.foot[0], def.foot[1])) continue;
+        animals.push({ id: id++, species: name, x, y }); centers.push({ x, y });
+      }
+      if (!hb.underShare) continue;
     }
     for (let tries = 0; tries < want * 400 && centers.length < want; tries++) {
       const tx = 1 + Math.floor(rng() * (W - 2)), ty = 1 + Math.floor(rng() * (H - 2));
@@ -104,6 +119,9 @@ export function placeFauna(world) {
       }
       if (!placed) continue;
       centers.push({ x, y });
+      // Caatinga (0.2.1): ninho de calango (ovos enterrados; só aparece na chuva) e tocas
+      if (name === 'calango' && rng() < 0.5) { const px = x + 30 + Math.round(rng() * 30), py = y + 12; if (habitatOk(world, F, def, Math.floor(px / T), Math.floor((py - 1) / T)) && free(px, py, 16, 6)) props.push({ kind: 'calango_ninho', x: px, y: py, n: nestEggs(rng()), v: Math.floor(rng() * 3) }); }
+      if ((name === 'calango' || name === 'tatu_bola') && rng() < 0.4) { const px = x - 34, py = y + 10; if (habitatOk(world, F, def, Math.floor(px / T), Math.floor((py - 1) / T)) && free(px, py, 14, 5)) props.push({ kind: 'toca_chao', x: px, y: py, v: Math.floor(rng() * 3) }); }
       // sinais do ciclo: ninho de jabuti, ovos de sapo
       if (name === 'jabuti' && rng() < 0.3) { const px = x + 26, py = y + 10; if (habitatOk(world, F, def, Math.floor(px / T), Math.floor((py - 1) / T)) && free(px, py, 12, 4)) props.push({ kind: 'jabuti_nest', x: px, y: py }); }
       if (name === 'cururu' && rng() < 0.45) {                                // cordão de ovos na água rasa mais próxima
@@ -116,4 +134,7 @@ export function placeFauna(world) {
   return { animals, props, fields: F };
 }
 
+// 0.2.2: ovos por ninho de calango (2 a 8, pela semente): comum 2 a 4; 8 é raro (a lenda pede 8 ovos, então vale 2 a 3 ninhos)
+const NEST_EGGS = [[2, 0.28], [3, 0.24], [4, 0.18], [5, 0.13], [6, 0.09], [7, 0.05], [8, 0.03]];
+export function nestEggs(r) { let a = r; for (const [n, p] of NEST_EGGS) { if (a < p) return n; a -= p; } return 8; }
 export { FAUNA_PROPS };

@@ -49,8 +49,9 @@ def apply(v, msg):
     sw = read(P('sw.js')); write(P('sw.js'), SW.sub(lambda m: f'const VERSION = {m.group(1)}perdido-{v}{m.group(1)};', sw, count=1))
     rm = read(P('docs', 'ROADMAP.md')); write(P('docs', 'ROADMAP.md'), re.sub(r"\*\*Versão atual:\*\*[^\n]*", f"**Versão atual:** `{v}` ({today}).", rm, count=1))
     cl = P('docs', 'CHANGELOG.md'); head = '# Histórico de versões — PERDIDO\n\nFormato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).\n\n'
-    body = read(cl).split('\n\n', 2)[2] if os.path.exists(cl) and read(cl).startswith('# Histórico') else ''
-    write(cl, head + f'## {v} ({today})\n- {msg or "(sem descrição)"}\n\n' + body.lstrip('\n'))
+    raw = read(cl) if os.path.exists(cl) else ''; nl = '\r\n' if '\r\n' in raw else '\n'; txt = raw.replace('\r\n', '\n')   # arquivo com quebras do Windows (CRLF): o corte por linha em branco falhava (IndexError)
+    parts = txt.split('\n\n', 2); body = parts[2] if txt.startswith('# Histórico') and len(parts) > 2 else txt[len(head):] if txt.startswith(head) else ''
+    write(cl, (head + f'## {v} ({today})\n- {msg or "(sem descrição)"}\n\n' + body.lstrip('\n')).replace('\n', nl))
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['show', 'bump', 'set']); ap.add_argument('arg', nargs='?'); ap.add_argument('-m', '--msg', default='')

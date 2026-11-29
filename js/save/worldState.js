@@ -26,9 +26,9 @@ export class WorldDelta {
   // descarta o que não existe mais no mundo (gerador mudou): devolve quantas mudanças caíram
   sanitize(ids) {
     let dropped = 0;
-    for (const id of [...this.removed]) if (!ids.has(id) && !id.startsWith('pellet:')) { this.removed.delete(id); dropped++; }
+    for (const id of [...this.removed]) if (!ids.has(id) && !/^(pellet|ovo):/.test(id)) { this.removed.delete(id); dropped++; }
     for (const id of [...this.changed.keys()]) if (!ids.has(id)) { this.changed.delete(id); dropped++; }
-    for (const id of [...this.harvest.keys()]) if (!ids.has(id)) { this.harvest.delete(id); dropped++; }
+    for (const id of [...this.harvest.keys()]) if (!ids.has(id) && !/^(ninho|ovos):/.test(id)) { this.harvest.delete(id); dropped++; }   // ninhos (calango, coruja) são sinais da fauna, não objetos do mundo
     for (const id of [...this.hits.keys()]) if (!ids.has(id)) { this.hits.delete(id); dropped++; }
     return dropped;
   }

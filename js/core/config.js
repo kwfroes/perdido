@@ -23,6 +23,7 @@ export const CONFIG = {
   },
   INTERACT_RANGE: 22,   // distância máxima (px) dos pés até o objeto
   WATER_ANIM: true,     // água animada ligada (tecla O liga/desliga; a escolha fica guardada)
+  FLOOD_AS_RIVER: true, // cheia como parte do rio: a margem alagada vira água do próprio rio (chão refeito, correnteza e barro). false = as peças antigas, paradas
   WATER_RIVER_SPEED: 20,  // px/s da correnteza dos rios (camada principal; a fina anda a 55%; o vau a 60%)
   WATER_WAVE_SPEED: 5,    // px/s da deriva das cristas de onda do mar (lago: metade)
   WATER_SPARKLE_FPS: 3,   // quadros por segundo dos brilhos da água

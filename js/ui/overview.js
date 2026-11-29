@@ -7,7 +7,7 @@ const ICON_COL = { o: '#1a0f08', w: '#8a5228', l: '#c48a52' };
 
 // Mapa-múndi (tecla F4): visão geral do mundo gerado, com 1 pixel por tile, para avaliar a semente.
 const COL = { [TR.GRASS]: [78, 138, 66], [TR.DIRT]: [196, 128, 62], [TR.SAND]: [232, 205, 148], [TR.WATER]: [44, 170, 190] };
-const BCOL = { [BI.FOREST]: [44, 110, 52], [BI.ROCKY]: [120, 120, 112] };
+const BCOL = { [BI.FOREST]: [44, 110, 52], [BI.ROCKY]: [120, 120, 112], [BI.CAATINGA]: [196, 150, 84] };
 const WCOL = { 1: [44, 170, 190], 2: [38, 120, 215], 3: [28, 92, 225], 4: [150, 225, 235] };   // mar, lago, rio, vau (só no gerador v2)
 
 export class Overview {
@@ -30,9 +30,10 @@ export class Overview {
   tileAt(x, y) { const L = this.layout; if (!L || x < L.x0 || y < L.y0 || x >= L.x0 + L.w || y >= L.y0 + L.h) return null;
     return { tx: Math.max(0, Math.min(this.world.W - 1, Math.floor((x - L.x0) / L.s))), ty: Math.max(0, Math.min(this.world.H - 1, Math.floor((y - L.y0) / L.s))) }; }
   draw(ctx, vw, vh, player, camera) {
-    const { W, H } = this.world, fit = (vh - 40) / H;
+    // 0.2.1: faixa de cima (título) e de baixo (botões + 2 linhas de legenda) reservadas: nada sai da tela e o aviso do navegador em tela cheia não cobre o título
+    const { W, H } = this.world, TOP = 24, BOT = 58, fit = (vh - TOP - BOT) / H;
     const s = fit >= 1 ? Math.floor(fit * 2) / 2 : fit;                  // mundos grandes encolhem para caber na tela
-    const w = Math.round(W * s), h = Math.round(H * s), x0 = Math.round((vw - w) / 2), y0 = Math.round((vh - h) / 2) + 6;
+    const w = Math.round(W * s), h = Math.round(H * s), x0 = Math.round((vw - w) / 2), y0 = TOP + Math.max(0, Math.round((vh - TOP - BOT - h) / 2));
     this.layout = { x0, y0, w, h, s };
     ctx.fillStyle = 'rgba(8,12,10,0.88)'; ctx.fillRect(0, 0, vw, vh);
     ctx.imageSmoothingEnabled = s < 1; ctx.drawImage(this.canvas, x0, y0, w, h); ctx.imageSmoothingEnabled = false;
@@ -70,6 +71,8 @@ export class Overview {
     this.hits = { gps: g1, clear: g2, close: g3 };
     ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#ffd9a0';
     ctx.fillText(`${this.world.code}  (${W}x${H} tiles)`, x0, y0 - 6);
-    ctx.fillStyle = '#c8bfae'; ctx.fillText((this.touch ? 'Toque no mapa para marcar o destino' : 'Clique, ou setas + E: marcar o destino   F4 / Esc: fechar   K: copiar código') + '   ponto vermelho: lugar | azul-claro: vau | barquinho: canoa' + (this.bundles && this.bundles.length ? ' | amarelo: trouxa' : ''), x0, y0 + h + 32);
+    ctx.fillStyle = '#c8bfae'; ctx.font = '9px monospace';
+    ctx.fillText(this.touch ? 'Toque no mapa para marcar o destino' : 'Clique, ou setas + E: marcar o destino   F4 / Esc: fechar   K: copiar código', x0, y0 + h + 28);
+    ctx.fillText('ponto vermelho: lugar | azul-claro: vau | ocre: Caatinga | barquinho: canoa' + (this.bundles && this.bundles.length ? ' | amarelo: trouxa' : ''), x0, y0 + h + 39);
   }
 }

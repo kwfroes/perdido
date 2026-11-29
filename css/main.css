@@ -176,3 +176,12 @@ html.touch #charsel, html.touch #charsel * { touch-action: pan-y; }
 
 .app-version { position: fixed; left: 8px; bottom: 6px; margin: 0; z-index: 3; font: 11px monospace; color: rgba(243,233,216,.55); pointer-events: none; }
 html.playing .app-version { display: none; }
+
+/* 0.2.2: importar e exportar save */
+#menu .slot-tools { margin: 6px 0 4px; }
+#menu .slot-tools button { width: 100%; margin: 0; padding: 7px 10px; font-size: 12px; }
+#menu #import-msg { margin: 4px 0; padding: 6px 8px; border: 1px solid #5a4632; border-radius: 6px; line-height: 1.4; }
+#menu #import-msg.ok { border-color: #6fae5a; color: #cdeabf; }
+#menu #import-msg.err { border-color: #c4574a; color: #ffb4a8; }
+#menu #import-msg button { width: auto; margin: 4px 6px 0 0; padding: 4px 10px; font-size: 12px; }
+#menu .slot button[data-action=export] { padding: 3px 7px; font-size: 13px; }

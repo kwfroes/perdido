@@ -29,7 +29,7 @@ export class LegendsMixin {
   // aplica os efeitos ativos nos status (vida máxima, gasto de energia, fome, resistência)
   applyLegends() {
     const v = this.vitals; if (!v || !this.legends) return; const e = this.legends.effects(this.clock.minutes);
-    v.legend = e; const old = v.maxHp; v.retrait(); if (v.maxHp < old) v.hp = Math.min(v.hp, v.maxHp);
+    v.legend = e; if (this.player) this.player.runBoost = e.speed || 1; const old = v.maxHp; v.retrait(); if (v.maxHp < old) v.hp = Math.min(v.hp, v.maxHp);
   }
   legendStep() {   // a cada minuto de jogo: lendas que acabam
     const now = this.clock.minutes, before = Object.keys(this.legends.active).length; this.legends.prune(now);

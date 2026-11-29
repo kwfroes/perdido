@@ -26,12 +26,14 @@ export const COMMANDS = [
   withParam('clima', 'tempo', 'Clima', 'Força o tempo (ou volta ao automático).', { key: 'c', label: 'Tempo', opts: o(['Aberto', 'aberto'], ['Nublado', 'nublado'], ['Chuva', 'chuva'], ['Trovoada', 'trovoada'], ['Auto', 'auto']) }, (v) => `clima ${v.c}`),
   withParam('relampago', 'tempo', 'Relâmpagos', 'Liga ou desliga os clarões da trovoada.', { key: 'r', label: 'Clarões', opts: o(['Ligar', 'on'], ['Desligar', 'off']) }, (v) => `relampago ${v.r}`),
   // ---- Personagem ----
-  simple('curar', 'pessoa', 'Curar tudo', 'Enche vida, fome, energia e resistência.', 'curar'),
+  simple('curar', 'pessoa', 'Curar tudo', 'Enche vida, fome, energia, resistência e água; tira o veneno.', 'curar'),
   simple('status', 'pessoa', 'Ver status', 'Mostra vida, fome, energia, resistência e as qualidades.', 'status'),
   withParam('vida', 'pessoa', 'Vida', 'Define a vida (0 a 100).', { key: 'n', label: 'Vida', opts: VIDA }, (v) => `vida ${v.n}`),
   withParam('fome', 'pessoa', 'Fome', 'Define a fome (100 = saciado).', { key: 'n', label: 'Fome', opts: VIDA }, (v) => `fome ${v.n}`),
   withParam('energia', 'pessoa', 'Energia', 'Define a energia.', { key: 'n', label: 'Energia', opts: VIDA }, (v) => `energia ${v.n}`),
   withParam('resistencia', 'pessoa', 'Resistência', 'Define a resistência ao tempo (frio, chuva).', { key: 'n', label: 'Resistência', opts: VIDA }, (v) => `resistencia ${v.n}`),
+  withParam('hidratacao', 'pessoa', 'Hidratação', 'Define a hidratação (100 = hidratado; 0 = desidratado).', { key: 'n', label: 'Água', opts: VIDA }, (v) => `hidratacao ${v.n}`),
+  withParam('veneno', 'pessoa', 'Veneno', 'Define o veneno (0 = limpo; 60 = picada de cobra; acima de 100 = grave).', { key: 'n', label: 'Veneno', opts: o('0', '25', '60', '100', '140') }, (v) => `veneno ${v.n}`),
   withParam('personagem', 'pessoa', 'Trocar personagem', 'Troca só o visual (as qualidades continuam).', { key: 'p', label: 'Quem', opts: o(['Nawa', 'nawa'], ['Cauã', 'caua'], ['Helena', 'helena'], ['Mateus', 'mateus']) }, (v) => `personagem ${v.p}`),
   // ---- Itens ----
   { id: 'dar', cat: 'itens', label: 'Dar item', desc: 'Põe a quantidade escolhida do item na mochila.', params: [{ key: 'i', label: 'Item', opts: ITEM_LIST }, { key: 'n', label: 'Quantos', opts: o('1', '10', '50') }], make: (v) => `dar ${v.i} ${v.n}` },

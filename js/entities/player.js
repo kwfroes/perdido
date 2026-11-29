@@ -47,7 +47,7 @@ export class Player {
     const { SPEED, FOOT_W, FOOT_H, RUN_MULT, RUN_STEP_MULT, WADE_MULT } = CONFIG.PLAYER;
     // Shift corre; dentro de um vau (água na cintura) anda devagar e não corre
     this.running = !this.wading && !this.swimming && !this.inWater && !this.tired && (input.isDown('ShiftLeft') || input.isDown('ShiftRight'));   // cansado (S1): não corre
-    const P = CONFIG.PLAYER, speed = SPEED * (this.swimming ? P.SWIM_MULT : this.inWater ? P.SHALLOW_MULT : this.wading ? WADE_MULT : this.running ? RUN_MULT : 1);
+    const P = CONFIG.PLAYER, speed = SPEED * (this.swimming ? P.SWIM_MULT : this.inWater ? P.SHALLOW_MULT : this.wading ? WADE_MULT : this.running ? RUN_MULT * (this.runBoost || 1) : 1);
     const p = collision.moveFoot(this.x, this.y, FOOT_W, FOOT_H, dx * speed * dt, dy * speed * dt);
     const moved = Math.hypot(p.x - this.x, p.y - this.y);
     this.x = p.x; this.y = p.y;

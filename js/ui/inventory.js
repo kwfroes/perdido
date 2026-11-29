@@ -18,7 +18,7 @@ const HUNT = new Set(['lanca_pedra', 'lanca_ferro', 'arco', 'flecha_osso', 'flec
 const FARM = new Set(['enxada_pedra', 'enxada_ferro', 'pa_madeira', 'pa_ferro', 'cabaca']);
 export function itemCat(k) {
   const it = ITEMS[k]; if (it.place) return 'Montar'; if (DURABILITY[k] || EQUIP.has(k)) return 'Ferramentas';
-  if (it.food || it.use === 'heal') return 'Comida'; return 'Materiais';
+  if (it.use === 'wear') return 'Ferramentas'; if (it.food || it.use === 'heal' || it.use === 'drink' || it.use === 'cure') return 'Comida'; return 'Materiais';
 }
 export function recipeCat(item) {
   if (ITEMS[item].place) return 'Montar'; if (HUNT.has(item)) return 'Caça e pesca'; if (FARM.has(item)) return 'Roça';
@@ -37,12 +37,13 @@ export function wrapText(ctx, text, maxW) {
 }
 
 // etiqueta do tipo do item (dica rápida, colorida): o que é e o que faz
-export function itemTag(k, dur = {}) {
+export function itemTag(k, dur = {}, equip = null) {
   const it = ITEMS[k];
+  if (it.use === 'wear') return equip && equip[it.slot] === k ? { text: `VESTIDO (${it.slot === 'head' ? 'cabeça' : 'corpo'})  E: tirar`, color: '#a8e08a' } : { text: `EQUIPAMENTO  (vestir: ${it.slot === 'head' ? 'cabeça' : 'corpo'})`, color: '#8fc3ea' };
   if (DURABILITY[k]) { const d = Math.max(0, dur[k] ?? DURABILITY[k]); return { text: `FERRAMENTA  ${d}/${DURABILITY[k]}`, color: '#8fc3ea' }; }
-  if (it.food) return it.food.hp < 0 ? { text: `CRU  faz mal (${it.food.hp} vida); asse na fogueira`, color: '#e08a7a' } : { text: `COMIDA  +${it.food.hunger} fome${it.food.energy ? ` +${it.food.energy} energia` : ''}${it.food.hp ? ` +${it.food.hp} vida` : ''}`, color: '#a8e08a' };
+  if (it.food) return it.food.hp < 0 ? { text: `CRU  faz mal (${it.food.hp} vida); asse na fogueira`, color: '#e08a7a' } : { text: `COMIDA  +${it.food.hunger} fome${it.food.water ? ` +${it.food.water} água` : ''}${it.food.energy ? ` +${it.food.energy} energia` : ''}${it.food.hp ? ` +${it.food.hp} vida` : ''}`, color: '#a8e08a' };
   if (it.place) return { text: 'COLOCÁVEL  (monta no mundo)', color: '#e8c84a' };
-  if (it.use) return { text: it.use === 'light' ? 'USÁVEL  (acender: ~3 h de luz)' : it.use === 'heal' ? `REMÉDIO  +${it.heal} vida` : 'USÁVEL  (amolar a ferramenta mais gasta)', color: it.use === 'heal' ? '#a8e08a' : '#f2c46a' };
+  if (it.use) return { text: it.use === 'light' ? 'USÁVEL  (acender: ~3 h de luz)' : it.use === 'heal' ? `REMÉDIO  +${it.heal} vida` : it.use === 'drink' ? `BEBER  +${it.drink} hidratação` : it.use === 'cure' ? 'REMÉDIO  (veneno sai 2x mais rápido)' : 'USÁVEL  (amolar a ferramenta mais gasta)', color: it.use === 'heal' || it.use === 'cure' ? '#a8e08a' : it.use === 'drink' ? '#7fd4e8' : '#f2c46a' };
   if (k === 'lanterna') return { text: 'EQUIPAMENTO  (luz sempre, na mochila)', color: '#8fc3ea' };
   if (k === 'remo') return { text: 'EQUIPAMENTO  (para remar)', color: '#8fc3ea' };
   if (k === 'adaga') return { text: 'EQUIPAMENTO  (abater e lendas; não gasta)', color: '#c9a0e8' };
@@ -156,7 +157,7 @@ export class Inventory {
   }
   // com a mochila aberta o HUD some; os 4 indicadores continuam à vista, pequenos, na faixa das abas (para ver a fome subir ao comer)
   drawMiniBars(ctx, x, y, bw) {
-    const v = this.vitals; if (!v) return; const rows = [[v.hp / v.maxHp, '#e05a4a'], [v.hunger / 100, '#e8913a'], [v.energy / 100, '#f2d24a']]; if (Number.isFinite(v.res)) rows.push([v.res / 100, '#7fb7e0']);
+    const v = this.vitals; if (!v) return; const rows = [[v.hp / v.maxHp, '#e05a4a'], [v.hunger / 100, '#e8913a'], [v.energy / 100, '#f2d24a']]; if (Number.isFinite(v.res)) rows.push([v.res / 100, '#7fb7e0']); if (Number.isFinite(v.water)) rows.push([v.water / 100, '#22d6d0']); if (v.poison > 0) rows.push([Math.min(1, v.poison / 100), '#8fd34a']);
     const bwid = 22, gap = 5, total = rows.length * (bwid + gap) - gap, right = x + bw - (this.touch ? 30 : 8), sx = right - total; if (sx < x + bw * 0.5) return;
     rows.forEach(([f, col], k) => { const bx = sx + k * (bwid + gap); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx, y + 9, bwid, 5); ctx.fillStyle = col; ctx.fillRect(bx, y + 9, Math.round(bwid * Math.max(0, Math.min(1, f))), 5); ctx.strokeStyle = 'rgba(217,160,102,0.35)'; ctx.strokeRect(bx + 0.5, y + 9.5, bwid - 1, 4); });
   }
@@ -266,12 +267,12 @@ export class Inventory {
     if (this.grid) {
       const list = this.listFor(items), cur = list[this.sel];
       if (!cur) { y += 4; lines(this.chest && this.tab === 'chest' ? 'O baú está vazio. Na aba Mochila, E guarda o item selecionado.' : 'Nada por aqui. Colha frutas, pegue pedras e madeira, bata em rochas e minérios.', '9px monospace', '#8d8272'); return; }
-      const k = cur[0], it = ITEMS[k], tag = itemTag(k, this.dur); const fd = it.food;
-      btn = this.chest ? { label: this.tab === 'chest' ? 'Pegar' : 'Guardar', can: true, key: 'eat' } : it.place ? { label: 'Colocar', can: true, key: 'eat' } : it.use ? { label: 'Usar', can: true, key: 'eat' } : fd ? { label: 'Comer', can: !(this.vitals && this.vitals.hunger >= 98), key: 'eat' } : null;
+      const k = cur[0], it = ITEMS[k], tag = itemTag(k, this.dur, this.equip); const fd = it.food;
+      btn = this.chest ? { label: this.tab === 'chest' ? 'Pegar' : 'Guardar', can: true, key: 'eat' } : it.place ? { label: 'Colocar', can: true, key: 'eat' } : it.use ? { label: it.use === 'wear' ? (this.equip && this.equip[it.slot] === k ? 'Tirar' : 'Vestir') : 'Usar', can: true, key: 'eat' } : fd ? { label: 'Comer', can: !(this.vitals && this.vitals.hunger >= 98), key: 'eat' } : null;
       head(k, it.label + (cur[1] > 1 ? `  x${cur[1]}` : ''), tag.text, tag.color); lines(it.text, '8px monospace', '#c8bfae');
       if (DURABILITY[k]) { y += 2; const d = Math.max(0, (this.dur || {})[k] ?? DURABILITY[k]), f = d / DURABILITY[k]; ctx.font = '8px monospace'; ctx.fillStyle = '#8fc3ea'; ctx.fillText(`Durabilidade ${d}/${DURABILITY[k]}`, ix, y); y += 4;
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(ix, y, iw, 4); ctx.fillStyle = f > 0.5 ? '#7fd36a' : f > 0.2 ? '#e8c84a' : '#e05a4a'; ctx.fillRect(ix, y, Math.max(1, Math.round(iw * f)), 4); y += 10; }
-      if (fd) { y += 2; lines(`Alimenta: ${fd.hunger ? `+${fd.hunger} fome` : ''}${fd.energy ? ` +${fd.energy} energia` : ''}${fd.hp ? ` ${fd.hp > 0 ? '+' : ''}${fd.hp} vida` : ''}`.replace(/  +/g, ' '), '8px monospace', fd.hp < 0 ? '#e08a7a' : '#a8e08a'); }
+      if (fd) { y += 2; lines(`Alimenta: ${fd.hunger ? `+${fd.hunger} fome` : ''}${fd.water ? ` +${fd.water} água` : ''}${fd.energy ? ` +${fd.energy} energia` : ''}${fd.hp ? ` ${fd.hp > 0 ? '+' : ''}${fd.hp} vida` : ''}`.replace(/  +/g, ' '), '8px monospace', fd.hp < 0 ? '#e08a7a' : '#a8e08a'); }
       if (!this.touch && btn) { y += 2; lines(`E: ${btn.label.toLowerCase()}`, 'bold 8px monospace', '#d9a066'); }
     } else if (this.tab === 'craft') {
       const ids = this.recipeIdx(), r = RECIPES[ids[this.sel]]; if (!r) { lines('Nenhuma receita nesta categoria.', '9px monospace', '#8d8272'); return; }

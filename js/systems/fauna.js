@@ -2,6 +2,7 @@ import { CONFIG } from '../core/config.js';
 import { TERRAIN as TR, WATER_KIND as WK, TILE as T } from '../world/constants.js';
 import { mulberry32 } from '../world/noise.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
+import { OBJECT_DEFS } from '../data/objects.js';
 import { ANIMAL_SPRITES } from '../data/animalSprites.js';
 import { placeFauna, habitatOk } from '../world/fauna.js';
 import { TADPOLE_SEASONS, FROG_CALL_SEASONS } from '../data/calendar.js';
@@ -54,6 +55,7 @@ export class Fauna {
     this.animals = placed.animals.map((s) => new Animal(s, world, placed.fields, (s.id * 2654435761 + 12345) >>> 0));
     this.props = placed.props.map((p, i) => ({ ...p, id: i, def: FAUNA_PROPS[p.kind], label: FAUNA_PROPS[p.kind].label, text: FAUNA_PROPS[p.kind].text,
       get sortY() { return this.y; }, get collider() { return { x: this.x - 8, y: this.y - 8, w: 16, h: 10 }; } }));
+    this.events = [];                                  // 0.2.0: avisos e picadas dos animais perigosos (a partida lê e esvazia a cada quadro)
     this.night = false; this.season = 0;               // controlados pelo relógio (Fase 3)
     this.active = 0;
     this.radius = opts.radius || 520;                 // atualiza animais a até ~1 tela da câmera
@@ -96,6 +98,8 @@ export class Fauna {
   updateAnimal(a, dt, px, py) {
     const def = a.def, beh = def.behavior, active = this.isActive(def), pd = dist(a.x, a.y, px, py);
     a.animT += dt; a.resting = false;
+    if (beh === 'ambush') { this.updateAmbush(a, dt, px, py); return; }
+    if (def.shelter && this.updateShelter(a, dt, px, py, active)) return;     // 0.2.2: abrigo (toca de lajedo, fresta de pedra)
     // ---- em voo ----
     if (a.state === 'fly') {
       const f = a.flight; f.t += dt; const u = Math.min(1, f.t / f.T);
@@ -178,6 +182,53 @@ export class Fauna {
       }
     }
   }
+  // ---- 0.2.2: abrigos. calango (noite e chuva), saruê (dia e chuva) e tatu-bola (chuva) vão até a boca da toca mais próxima (def.shelter.range px) e somem lá dentro;
+  //   saem quando o tempo e a hora voltam. Longe de toca, ou com o jogador perto (def.fear), o bicho faz o de sempre. Devolve true se tratou o quadro.
+  denList() { return this._dens ||= this.world.objects.filter(o => OBJECT_DEFS[o.type] && OBJECT_DEFS[o.type].den).map(o => { const d = OBJECT_DEFS[o.type].den; return { x: o.x + d.dx * (o.flip ? -1 : 1), y: o.y + d.dy }; }); }
+  nearestDen(a, range) { let best = null, bd = range; for (const d of this.denList()) { const e = dist(a.x, a.y, d.x, d.y); if (e < bd) { bd = e; best = d; } } return best; }
+  updateShelter(a, dt, px, py, active) {
+    if (a.emerging) { a.alpha = Math.min(1, a.alpha + dt * 1.5); if (a.alpha >= 1) a.emerging = false; }               // saiu da toca: aparece em ~0,7 s, andando
+    const def = a.def, S = def.shelter, wants = (S.rain && this.rain) || (S.when === 'night' ? this.night : S.when === 'day' ? !this.night : false) || !active && S.inactive;
+    if (a.state === 'den') {
+      if (wants) { a.alpha = 0; a.sheltered = true; a.resting = true; return true; }
+      a.sheltered = false; a.den = null; a.alpha = 0.02; a.emerging = true; this.startIdle(a, 0.5, 2); return false;               // saiu: aparece aos poucos (o `alpha` sobe sozinho)
+    }
+    if (!wants || dist(a.x, a.y, px, py) < def.fear) { if (a.state === 'toden') { a.den = null; this.startIdle(a, 0.5, 1.5); } return false; }
+    if (!a.den || a.den.t < this._t - 8) { const d = this.nearestDen(a, S.range); a.den = d ? { ...d, t: this._t } : false; }
+    if (!a.den) return false;                                                                                               // sem toca por perto: fica onde está
+    if (dist(a.x, a.y, a.den.x, a.den.y) <= 8) { a.state = 'den'; a.anim = 'rest'; a.sheltered = true; a.alpha = 0; a.resting = true; return true; }
+    a.state = 'toden'; a.anim = def.anims.run ? 'run' : 'walk'; const moved = this.step(a, a.den.x, a.den.y, (def.runSpeed || def.speed * 2) * 0.7 * a.speedMul, dt);
+    if (moved < 0.02) { a.stuck += dt; if (a.stuck > 1.2) { a.stuck = 0; a.den = false; a.state = 'idle'; return false; } } else a.stuck = 0;
+    return true;
+  }
+  // Emboscada (cascavel, escorpião): não andam. Repouso -> alerta (você chegou perto) -> chocalho/pinças (último aviso, `windup` segundos)
+  // -> bote (pica se você ainda estiver ao alcance) -> recuo -> repouso. Se você se afasta, ele volta ao repouso. Escorpião fica escondido (alpha 0) até chegar perto.
+  updateAmbush(a, dt, px, py) {
+    const A = a.def.ambush, pd = dist(a.x, a.y, px, py); a.cd = Math.max(0, (a.cd || 0) - dt); a.timer = (a.timer || 0) - dt;
+    const face = () => { if (Math.abs(px - a.x) > 1) a.facing = px > a.x ? 1 : -1; };
+    const toRest = () => { a.state = 'rest'; a.anim = 'rest'; a.animT = 0; a.resting = true; a.alpha = A.hidden ? 0 : 1; };
+    switch (a.state) {
+      case 'strike':
+        if (!a.struck && a.timer <= A.strikeT * 0.5) { a.struck = true; if (pd <= A.strike + 8) this.events.push({ kind: 'bite', a }); }
+        if (a.timer <= 0) { a.state = 'recoil'; a.anim = 'recoil'; a.animT = 0; a.timer = A.recoilT; }
+        return;
+      case 'recoil': if (a.timer <= 0) { toRest(); a.cd = A.cooldown; } return;
+      case 'rattle': {
+        face(); a.rattleT += dt;
+        if (pd > A.warn + 18) { toRest(); return; }
+        if (pd <= A.strike && a.rattleT >= A.windup && a.cd <= 0) { a.state = 'strike'; a.anim = 'strike'; a.animT = 0; a.timer = A.strikeT; a.struck = false; }
+        return; }
+      case 'alert':
+        face(); if (pd > A.warn + 18) { toRest(); return; }
+        if (pd <= A.rattle) { a.state = 'rattle'; a.anim = 'rattle'; a.animT = 0; a.rattleT = 0; }
+        return;
+      default:
+        if (a.state !== 'rest') toRest();
+        a.resting = true; a.alpha = A.hidden ? 0 : 1;
+        if (pd <= (A.hidden ? A.reveal : A.warn) && a.cd <= 0) { a.state = 'alert'; a.anim = 'alert'; a.animT = 0; a.alpha = 1; a.resting = false; face(); this.events.push({ kind: 'warn', a }); }
+    }
+  }
+  drainEvents() { const e = this.events; this.events = []; return e; }
   pickPerch(a) {
     this.perches ||= {};                                      // poleiros por espécie (coruja e morcego usam tipos diferentes)
     const cand = this.perches[a.species] || (this.perches[a.species] = this.world.objects.filter(o => (a.def.habitat.perch || []).includes(o.type)));
@@ -190,6 +241,7 @@ export class Fauna {
   }
 
   update(dt, player, camX, camY, vw, vh) {
+    this._t = (this._t || 0) + dt;
     const R = this.radius, x0 = camX - R, y0 = camY - R, x1 = camX + vw + R, y1 = camY + vh + R; let n = 0;
     for (const a of this.animals) {
       if (a.homeX < x0 || a.homeX > x1 || a.homeY < y0 || a.homeY > y1) continue;
@@ -202,9 +254,9 @@ export class Fauna {
   // animais e sinais cuja figura aparece na janela, em ordem de y
   visible(x0, y0, x1, y1, out = this._vis) {
     out.length = 0;
-    for (const a of this.animals) { if (!this.present(a)) continue; const [cw, ch] = a.cell, top = a.y - a.lift - a.alt - ch;
+    for (const a of this.animals) { if (!this.present(a) || a.sheltered) continue; const [cw, ch] = a.cell, top = a.y - a.lift - a.alt - ch;
       if (a.x + cw / 2 >= x0 && a.x - cw / 2 <= x1 && top <= y1 && a.y + 4 >= y0) out.push(a); }
-    for (const p of this.props) if (p.x + 20 >= x0 && p.x - 20 <= x1 && p.y - 20 <= y1 && p.y + 4 >= y0) out.push(p);
+    for (const p of this.props) if (!p.hidden && p.x + 24 >= x0 && p.x - 24 <= x1 && p.y - 20 <= y1 && p.y + 4 >= y0) out.push(p);
     out.sort((a, b) => a.sortY - b.sortY || a.id - b.id);
     return out;
   }
@@ -212,15 +264,22 @@ export class Fauna {
   // alvo de interação: animal ou sinal mais perto dos pés (até range px)
   nearest(px, py, range) {
     let best = null, bd = range;
-    for (const a of this.animals) { if (a.alt > 4 || a.lift > 12 || !this.present(a)) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
-    for (const p of this.props) { const d = dist(p.x, p.y, px, py); if (d < bd) { bd = d; best = p; } }
+    for (const a of this.animals) { if (a.sheltered || a.alt > 4 || a.lift > 12 || !this.present(a) || (a.def.ambush && a.def.ambush.hidden && a.state === 'rest')) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
+    for (const p of this.props) { if (p.hidden || p.sheltered) continue; const d = dist(p.x, p.y, px, py); if (d < bd) { bd = d; best = p; } }
     return best ? { target: best, dist: bd } : null;
   }
 
   // ---------------- desenho ----------------
   drawEntity(ctx, e, assets) {
+    if (e.kind && (e.imgKey || e.def.img)) {                         // 0.2.1: sinal com imagem própria (ninho de calango, toca)
+      const im = assets[e.imgKey || e.def.img]; if (im) ctx.drawImage(im, Math.round(e.x - im.width / 2), Math.round(e.y - im.height)); return;
+    }
     if (e.kind) {                                                   // sinal estático (ninho, ovos, egagrópilo)
-      const d = e.def, img = assets.animals[d.sheet], [cw, ch] = ANIMAL_SPRITES[d.sheet].cell, fi = FRAME[d.sheet][d.frame];
+      const d = e.def;
+      if (d.nest && assets[d.nest]) { const left = (e.n || 1) - (e.taken || 0), nm = assets[left > 0 ? d.nest : d.nest.replace(/_a$/, '_b')] || assets[d.nest], ex = Math.round(e.x - nm.width / 2), ey = Math.round(e.y - nm.height + 4); ctx.drawImage(nm, ex, ey);   // ovo(s) de coruja dentro do ninho (toco), de 1 a 3
+        const im0 = assets.animals[d.sheet], [cw0, ch0] = ANIMAL_SPRITES[d.sheet].cell, fi0 = FRAME[d.sheet][d.frame];
+        for (let k = 0; k < left; k++) ctx.drawImage(im0, fi0 * cw0, 0, cw0, ch0, Math.round(e.x - cw0 / 2) + (left === 1 ? 0 : [[-4, 3], [4, 3], [0, -1]][k][0]), Math.round(e.y - ch0 - 20) + (left === 1 ? 0 : [[-4, 3], [4, 3], [0, -1]][k][1]), cw0, ch0); return; }
+      const img = assets.animals[d.sheet], [cw, ch] = ANIMAL_SPRITES[d.sheet].cell, fi = FRAME[d.sheet][d.frame];
       if (e.water) ctx.globalAlpha = 0.85;
       ctx.drawImage(img, fi * cw, 0, cw, ch, Math.round(e.x - cw / 2), Math.round(e.y - ch), cw, ch); ctx.globalAlpha = 1; return;
     }

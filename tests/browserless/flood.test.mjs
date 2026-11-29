@@ -2,6 +2,7 @@
 //   node tests/browserless/flood.test.mjs
 process.env.CODE = process.env.CODE || 'V2-E-K7QM-3XZP';
 const { step, G } = await import('./harness.mjs');
+const { CONFIG } = await import('../../js/core/config.js');
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
 const ctx = G.renderer.canvas.getContext('2d'), vw = G.renderer.width, vh = G.renderer.height, W = G.world;
 step(3);
@@ -12,11 +13,13 @@ ok('os 4 cantos internos estão carregados (32x32)', ['NW', 'NE', 'SE', 'SW'].ev
 { const j = [...G.ringSet].find(i => W.terrain[i] !== 3 && W.terrain[i - 1] === 3), x = j % W.W, y = (j / W.W) | 0; ok('margem com o rio à esquerda: a água continua para W', G.floodSides(x, y).includes('W')); }
 { let corner = 0, full = 0; for (const j of G.ringSet) { if (W.terrain[j] === 3) continue; const x = j % W.W, y = (j / W.W) | 0; if (G.floodSides(x, y) !== 'NESW') continue; if (G.floodCorner(x, y)) corner++; else full++; }
   ok(`tiles com 4 lados de água e UMA diagonal de chão usam o canto interno (${corner} cantos, ${full} cheios)`, corner > 20); }
+CONFIG.FLOOD_AS_RIVER = false;   // este bloco testa as PEÇAS antigas (o caminho de reserva); a cheia como parte do rio tem o teste proprio floodriver.test.mjs
 { G.river.flooded = true; const calls = [], o = ctx.drawImage.bind(ctx); ctx.drawImage = (im, ...a) => { calls.push(im); return o(im, ...a); };
   let spot = null; for (const j of G.ringSet) { const x = j % W.W, y = (j / W.W) | 0; if (W.terrain[j] !== 3 && G.floodSides(x, y) === 'NESW' && G.floodCorner(x, y)) { spot = [x, y]; break; } }
   G.player.x = spot[0] * 32 + 16; G.player.y = spot[1] * 32 + 30; G.camera.snapTo(G.player.x, G.player.y, vw, vh); G.drawRiver(ctx, G.camera.x, G.camera.y, vw, vh); ctx.drawImage = o;
   const set = new Set(NAMES.map(n => G.assets[`flood_${n}`])), cs = new Set(['NW', 'NE', 'SE', 'SW'].map(n => G.assets[`floodc_${n}`])), a = calls.filter(im => set.has(im)).length, b = calls.filter(im => cs.has(im)).length;
   ok(`a cheia desenha PEÇAS (${a}) e CANTOS internos (${b}), não blocos de cor`, a > 5 && b >= 1); G.river.flooded = false; }
+CONFIG.FLOOD_AS_RIVER = true;
 { const { MILESTONES } = await import('../../js/systems/skills.js'), ms = Object.keys(MILESTONES);
   ok(`medalha para cada um dos ${ms.length} marcos do Diário`, ms.length === 13 && ms.every(k => G.assets.itemIcons.diary[k]), ms.filter(k => !G.assets.itemIcons.diary[k]).join());
   const inv = G.inventory; G.skills.journal.push('fogueira'); inv.open = true; inv.tab = 'skills'; inv.cat = 1; inv.sel = 0; let imgs = 0, grey = 0; const o = ctx.drawImage.bind(ctx), all = Object.values(G.assets.itemIcons.diary);

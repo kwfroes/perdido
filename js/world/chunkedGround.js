@@ -10,18 +10,34 @@ export class ChunkedGround {
     this.world = world; this.assets = assets;
     this.ct = chunkTiles; this.cs = chunkTiles * T; this.max = maxChunks;
     this.cols = Math.ceil(world.W / chunkTiles); this.rows = Math.ceil(world.H / chunkTiles);
-    this.cache = new Map(); this.built = 0;
+    this.cache = new Map(); this.built = 0; this.wet = false;     // wet: a Caatinga está na chuva (brotos); troca por estação
   }
+  // chuva na Caatinga: refaz os pedaços (só quando a estação muda de seca para chuva ou o contrário)
+  setWet(v) { v = !!v; if (v !== this.wet) { this.wet = v; this.cache.clear(); } }
   // Desenha os tiles [tx0,tx1) x [ty0,ty1) com o canto (tx0,ty0) em (ox,oy) do ctx.
   drawTiles(ctx, tx0, ty0, tx1, ty1, ox, oy) {
     const { world, assets } = this, { W, H } = world, terrain = world.terrain;
     const get = (x, y) => terrain[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)];
-    const isDirt = (x, y) => get(x, y) === TR.DIRT;
-    const isSand = (x, y) => get(x, y) === TR.SAND || get(x, y) === TR.WATER;
+    // vista da cheia (floodView): a água é a da vista, mas a terra (areia, trilha) de baixo continua a de verdade: só a camada de água muda
+    const bt = world.baseTerrain || terrain, getB = (x, y) => bt[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)];
+    const zn = world.zone, isZn = (x, y) => !!zn && zn[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)] === 1;
+    const isDirt = (x, y) => getB(x, y) === TR.DIRT && !isZn(x, y);          // 0.2.1: trilha dentro da Caatinga não tem contorno de grama (vira terra rachada)
+    const isSand = (x, y) => getB(x, y) === TR.SAND || getB(x, y) === TR.WATER;
     const isWater = (x, y) => get(x, y) === TR.WATER;
     const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
     for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++)
       ctx.drawImage(assets.ground, (hash(x, y) % 3) * T, 0, T, T, ox + (x - tx0) * T, oy + (y - ty0) * T, T, T);
+    // Caatinga (zonas do gerador v3): terra seca por cima da grama, antes da trilha, da areia e da água
+    const zone = world.zone, ca = assets.grass_caat, cg = assets.caat_ground;
+    if (zone && ca && cg) {
+      const isZ = (x, y) => zone[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)] === 1, wet = this.wet;
+      for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++) {
+        if (!isZ(x, y)) continue; const dx = ox + (x - tx0) * T, dy = oy + (y - ty0) * T, bi = blobIndex(isZ, x, y), h = hash(x, y);
+        if (bi === 46) { const r = wet ? (h % 10 < 7 ? 2 : 0) : (h % 100 < 7 ? 1 : 0); ctx.drawImage(cg, ((h >>> 4) % 3) * T, r * T, T, T, dx, dy, T, T); }   // miolo: variações (seca: algumas rachadas; chuva: brotos)
+        else drawBlob(ctx, wet ? ca.wet : ca.dry, bi, dx, dy, T);
+        if (getB(x, y) === TR.DIRT) ctx.drawImage(cg, ((h >>> 6) % 3) * T, T, T, T, dx, dy, T, T);       // trilha na Caatinga: terra rachada (distingue do chão em volta)
+      }
+    }
     const wk = world.waterKind;
     const layers = [[assets.grass_dirt, isDirt], [assets.grass_sand, isSand], [assets.sand_water, isWater]];
     for (const [sheet, isB] of layers)

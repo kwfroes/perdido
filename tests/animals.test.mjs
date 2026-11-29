@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readPng } from './lib/png.mjs';
 import { ANIMALS, FAUNA_PROPS } from '../js/data/animals.js';
+const MATA = Object.keys(ANIMALS).filter(k => !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA')));   // os bichos da Caatinga só nascem em mundo V3 com zona (tests/generator3.test.mjs)
 import { ANIMAL_SPRITES, PROP_SPRITES } from '../js/data/animalSprites.js';
 import { OBJECT_DEFS } from '../js/data/objects.js';
 import { generateWorld } from '../js/world/index.js';
@@ -31,7 +32,7 @@ for (const [name, m] of Object.entries(ANIMAL_SPRITES)) {
   let empty = [], noBase = [], halo = 0;
   for (let i = 0; i < n; i++) {
     let px = 0, bottom = false;
-    for (let y = 0; y < ch; y++) for (let x = i * cw; x < (i + 1) * cw; x++) { const a = p.at(x, y); if (a[3]) { px++; if (y === ch - 1) bottom = true; if (a[0] > 215 && a[1] > 215 && a[2] > 215 && !/garca|coruja|girino|jabuti_f/.test(name)) halo++; } }
+    for (let y = 0; y < ch; y++) for (let x = i * cw; x < (i + 1) * cw; x++) { const a = p.at(x, y); if (a[3]) { px++; if (y === ch - 1) bottom = true; if (a[0] > 215 && a[1] > 215 && a[2] > 215 && !/garca|coruja|girino|jabuti_f|sarue/.test(name)) halo++; } }
     if (!px) empty.push(m.frames[i]); if (!bottom) noBase.push(m.frames[i]);
   }
   check(`${name}: nenhum quadro vazio`, empty.length === 0, empty.join(','));
@@ -47,7 +48,7 @@ for (const [name, def] of Object.entries(ANIMALS)) {
   }
   check(`${name}: tem animação de descanso (rest) e as poses de parado existem`, !!def.anims.rest && def.idles.every(k => def.anims[k]));
 }
-for (const [k, p] of Object.entries(FAUNA_PROPS)) check(`sinal ${k}: quadro ${p.frame} existe na folha ${p.sheet}`, ANIMAL_SPRITES[p.sheet].frames.includes(p.frame));
+for (const [k, p] of Object.entries(FAUNA_PROPS)) { if (p.img) { check(`sinal ${k}: imagem própria (${p.img}) em assets/caatinga/`, fs.existsSync(new URL(`../assets/caatinga/${p.img.replace('prop_', '')}.png`, import.meta.url))); continue; } check(`sinal ${k}: quadro ${p.frame} existe na folha ${p.sheet}`, ANIMAL_SPRITES[p.sheet].frames.includes(p.frame)); }
 for (const [k, [w, h]] of Object.entries(PROP_SPRITES)) {
   const f = k.startsWith('item_') ? `assets/items/${k}.png` : `assets/environment/${k}.png`, p = readPng(path.join(ROOT, f));
   check(`objeto ${k}: arquivo ${p.width}x${p.height} = dados ${w}x${h}${OBJECT_DEFS[k] ? ' = OBJECT_DEFS' : ''}`, p.width === w && p.height === h && (!OBJECT_DEFS[k] || (OBJECT_DEFS[k].sprite[0] === w && OBJECT_DEFS[k].sprite[1] === h)));
@@ -85,7 +86,7 @@ for (const w of worlds) {
   }
   for (const p of f.props) { const t = w.at(Math.floor(p.x / T), Math.floor((p.y - 1) / T)); if (p.water ? t !== TR.WATER : t === TR.WATER) { bad++; if (!why) why = `sinal ${p.kind} no lugar errado`; } }
   check(`${w.code}: ${f.animals.length} animais e ${f.props.length} sinais, cada um no seu habitat, fora de colisores e longe do início`, bad === 0, `${bad}; ${why}`);
-  check(`${w.code}: todas as 9 espécies aparecem (${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(', ')})`, Object.keys(ANIMALS).every(k => cnt[k] > 0), Object.keys(ANIMALS).filter(k => !cnt[k]).join(','));
+  check(`${w.code}: todas as 9 espécies da mata aparecem (${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(', ')})`, MATA.every(k => cnt[k] > 0), MATA.filter(k => !cnt[k]).join(','));
   check(`${w.code}: gato-do-mato é raro (${cnt.gato} no mapa; mínimo ${ANIMALS.gato.min[w.W]})`, cnt.gato >= ANIMALS.gato.min[w.W] && cnt.gato <= (w.W >= 400 ? 8 : 4));
 }
 check(`ninhos de jabuti, ovos de sapo e bolotas de coruja aparecem nos mundos testados`, worlds.some(w => placeFauna(w).props.some(p => p.kind === 'jabuti_nest')) && worlds.some(w => placeFauna(w).props.some(p => p.kind === 'cururu_eggs')) && worlds.some(w => placeFauna(w).props.some(p => p.kind === 'owl_pellet')));

@@ -184,6 +184,7 @@ export class HuntMixin {
       else { this.gain('pesca', 2); this.toast('Errou: o peixe sumiu na água.', 2); }
       return true; }
     if (t.pseudo === 'fish') return this.startFishing(t);
+    if (t.pseudo === 'water') return this.waterAct(t);
     if (t.pseudo === 'fill') { this.items.cabaca--; if (!this.items.cabaca) delete this.items.cabaca; this.give('cabaca_cheia', 1); this.toast('Encheu a cabaça.', 1.5); return true; }
     if (t.pseudo === 'farm') return this.farmAct(t);
     if (t.pseudo === 'bow') return this.shoot(t.ref);

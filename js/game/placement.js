@@ -17,6 +17,9 @@ export class PlacementMixin {
     if (ITEMS[cur[0]].use === 'sharpen') return this.sharpen();
     if (ITEMS[cur[0]].use === 'heal') { const v = this.vitals; if (v.hp >= v.maxHp) { this.toast('Sua vida já está cheia.', 1.8); return false; }
       v.hp = Math.min(v.maxHp, v.hp + ITEMS[cur[0]].heal); this.items[cur[0]]--; if (!this.items[cur[0]]) delete this.items[cur[0]]; this.toast(`Você passou o unguento: +${ITEMS[cur[0]].heal} vida.`, 2.2); return true; }
+    if (ITEMS[cur[0]].use === 'wear') return this.useWearItem(cur[0]);
+    if (ITEMS[cur[0]].use === 'drink') return this.useDrinkItem(cur[0]);
+    if (ITEMS[cur[0]].use === 'cure') return this.useCureItem(cur[0]);
     return this.eatSelected();
   }
   startPlacing(k) {
