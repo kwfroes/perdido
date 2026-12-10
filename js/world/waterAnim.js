@@ -14,6 +14,8 @@ import { mulberry32 } from './noise.js';
 //               O vau é mais claro e mais calmo.
 //   MAR       : cristas de onda que derivam devagar + brilhos que acendem e apagam; nas bordas, a faixa rasa pulsa (a "marola" na areia).
 //   LAGO      : o mesmo do mar, mais suave e mais lento.
+//   CHEIA     : a margem alagada (vista da cheia, js/world/current.js) anda no sentido do rio vizinho, mais devagar e mais fraca que o rio.
+//   BARRO     : na cheia o rio e a cheia ganham uma camada de barro, recortada pela máscara de água (não passa para a areia nem para a espuma).
 const PW = 128;                                         // período das texturas (px)
 const FRAMES_SPARKLE = 4;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -66,6 +68,7 @@ function streakLayer(seed, key, fine) {
   }
   return toCanvas(buf);
 }
+function mudLayer() { const c = mk(PW, PW), g = c.getContext('2d'); g.fillStyle = 'rgb(122,92,52)'; g.fillRect(0, 0, PW, PW); return c; }   // cor lisa: só serve de "tinta" para fill()
 function crestLayer(seed) {                              // cristas horizontais de onda, com sombra por baixo
   const buf = newBuf(), rng = mulberry32(seed);
   for (const s of sites(rng, 16, 15)) {
@@ -107,12 +110,13 @@ export class WaterAnimator {
     this.tex = {
       river: { E: streakLayer(11, 'E', false), W: streakLayer(12, 'W', false), S: streakLayer(13, 'S', false), N: streakLayer(14, 'N', false) },
       fine:  { E: streakLayer(21, 'E', true),  W: streakLayer(22, 'W', true),  S: streakLayer(23, 'S', true),  N: streakLayer(24, 'N', true) },
-      crest: crestLayer(31), sparkle: sparkleFrames(41),
+      crest: crestLayer(31), sparkle: sparkleFrames(41), mud: mudLayer(),
     };
-    this.layers = { main: true, fine: true, crest: true, sparkle: true, swash: true };   // interruptores por efeito (usados pelos testes para isolar cada um)
+    this.layers = { main: true, fine: true, crest: true, sparkle: true, swash: true, mud: true };   // interruptores por efeito (usados pelos testes para isolar cada um)
     this.pats = new WeakMap();                              // padrões (CanvasPattern) por contexto
     this.tmp = mk(T, T); this.tmpCtx = this.tmp.getContext('2d');   // só o caminho de REFERÊNCIA (testes) usa um canvas temporário
     this.lc = null; this.mc = null;                          // camadas da vista: LC recebe as texturas, MC recebe a máscara de água
+    this.mud = 0;                                            // 0..0.32: barro da cheia (a sessão acerta a cada quadro)
     this.stats = { runs: 0, edges: 0, tiles: 0 };
     this._buildMasks(assets.sand_water);
   }
@@ -157,6 +161,7 @@ export class WaterAnimator {
   // estilo de um tile de água: { kind: 'S'|'L'|'R'|'F', dir: 0..8 } (rio/vau sem direção de fluxo viram "lago")
   styleOf(i) {
     const wk = this.world.waterKind, kind = wk ? wk[i] : WK.SEA;
+    if (kind === WK.FLOOD) { const d = this.world.flow ? this.world.flow[i] : 0; return d ? 'D' + d : 'L'; }   // cheia: anda com o rio vizinho
     if (kind === WK.RIVER || kind === WK.FORD) { const d = this.world.flow ? this.world.flow[i] : 0; if (d) return (kind === WK.FORD ? 'F' : 'R') + d; return 'L'; }
     return kind === WK.LAKE ? 'L' : 'S';
   }
@@ -164,10 +169,11 @@ export class WaterAnimator {
   // Pinta as camadas de um estilo no retângulo mundo (x,y,w,h) do contexto ctx (mapeamento mundo -> tela = translação (ox,oy)).
   paintStyle(ctx, style, x, y, w, h, t, ox = 0, oy = 0) {
     const c = style[0];
-    if (c === 'R' || c === 'F') {
+    if (c === 'R' || c === 'F' || c === 'D') {
       const [dx, dy] = FLOW_DIRS[+style.slice(1) - 1], diag = dx !== 0 && dy !== 0, key = dx === 0 ? (dy > 0 ? 'S' : 'N') : (dx > 0 ? 'E' : 'W');   // diagonal: risco horizontal carregado na diagonal
-      const k = diag ? 0.7071 : 1, calm = c === 'F' ? 0.6 : 1, a = c === 'F' ? 0.72 : 1;
+      const k = diag ? 0.7071 : 1, calm = c === 'F' ? 0.6 : c === 'D' ? 0.6 : 1, a = c === 'F' ? 0.72 : c === 'D' ? 0.8 : 1;
       const s1 = Math.floor(t * CONFIG.WATER_RIVER_SPEED * calm * k), s2 = Math.floor(t * CONFIG.WATER_RIVER_SPEED * 0.55 * calm * k);
+      if (this.mud > 0.02 && this.layers.mud) this.fill(ctx, this.tex.mud, 0, 0, x, y, w, h, Math.min(0.5, this.mud), ox, oy);   // barro por baixo das listras
       if (this.layers.fine) this.fill(ctx, this.tex.fine[key], dx * s2, dy * s2, x, y, w, h, a * 0.8, ox, oy);
       if (this.layers.main) this.fill(ctx, this.tex.river[key], dx * s1, dy * s1, x, y, w, h, a, ox, oy);
       return;
@@ -200,9 +206,11 @@ export class WaterAnimator {
   // ctx já está transladado por (-camX, -camY).
   //   opts.reference = true: caminho de REFERÊNCIA (um canvas temporário por tile de borda; só os testes)
   //   opts.perTile   = true: força TODOS os tiles pelo caminho de borda do caminho de referência (só os testes)
+  //   opts.alpha     = 0..1: opacidade do conjunto (a cheia sobe e baixa em fusão; só o caminho rápido, o do navegador)
   // Sem a máscara de borda (leitura de pixels bloqueada), só o miolo da água anima.
   draw(ctx, camX, camY, vw, vh, t, opts = {}) {
     if (!this.enabled) return;
+    const A = opts.alpha === undefined ? 1 : opts.alpha; if (A <= 0) return;
     const { W, H } = this, terrain = this.world.terrain, tx0 = Math.max(0, Math.floor(camX / T)), ty0 = Math.max(0, Math.floor(camY / T));
     const tx1 = Math.min(W - 1, Math.floor((camX + vw - 1) / T)), ty1 = Math.min(H - 1, Math.floor((camY + vh - 1) / T));
     this.stats.runs = 0; this.stats.edges = 0; this.stats.tiles = 0;
@@ -234,14 +242,14 @@ export class WaterAnimator {
     }
     if (fast && any) {
       const g = this.lcx; g.globalCompositeOperation = 'destination-in'; g.drawImage(this.mc, 0, 0, lw, lh, 0, 0, lw, lh); g.globalCompositeOperation = 'source-over';
-      ctx.drawImage(this.lc, 0, 0, lw, lh, ox, oy, lw, lh);
+      if (A < 1) { ctx.save(); ctx.globalAlpha = A; ctx.drawImage(this.lc, 0, 0, lw, lh, ox, oy, lw, lh); ctx.restore(); } else ctx.drawImage(this.lc, 0, 0, lw, lh, ox, oy, lw, lh);
     }
-    for (let k = 0; k < swash.length; k += 4) this._swash(ctx, swash[k], swash[k + 1], swash[k + 2], swash[k + 3], t);
+    for (let k = 0; k < swash.length; k += 4) this._swash(ctx, swash[k], swash[k + 1], swash[k + 2], swash[k + 3], t, A);
   }
 
   // marola: a faixa rasa junto da costa pulsa (mar e lago); a fase anda pelo mundo, então a pulsação "viaja" ao longo da costa
-  _swash(ctx, tx, ty, idx, style, t) {
-    const ph = t * CONFIG.WATER_SWASH_SPEED + (tx + ty) * 0.35, lv = Math.round((0.5 + 0.5 * Math.sin(ph)) * 5) / 5, a = (style[0] === 'S' ? 0.5 : 0.3) * lv;
+  _swash(ctx, tx, ty, idx, style, t, A = 1) {
+    const ph = t * CONFIG.WATER_SWASH_SPEED + (tx + ty) * 0.35, lv = Math.round((0.5 + 0.5 * Math.sin(ph)) * 5) / 5, a = (style[0] === 'S' ? 0.5 : 0.3) * lv * A;
     if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(this.band, (idx % 8) * T, Math.floor(idx / 8) * T, T, T, tx * T, ty * T, T, T); ctx.restore(); }
   }
 }

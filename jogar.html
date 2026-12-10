@@ -33,7 +33,10 @@
 
       <div id="mismatch" class="mismatch" hidden></div>
       <div class="cols">
-      <div class="col-saves"><div id="slots" class="slots"></div></div>
+      <div class="col-saves"><div id="slots" class="slots"></div>
+        <div class="slot-tools"><button id="btn-import" type="button" title="Trazer um save salvo em arquivo (.json) para um espaço">⭱ Importar save…</button><input id="file-import" type="file" accept=".json,.perdido,application/json" hidden></div>
+        <div id="import-msg" class="hint small" aria-live="polite" hidden></div>
+        <p class="hint small">⭳ no espaço salva aquele jogo num arquivo (cópia de segurança, ou para levar ao celular). Importar traz o arquivo de volta.</p></div>
 
       <div class="col-new">
       <label class="newgame">Novo jogo</label>

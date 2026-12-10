@@ -64,8 +64,9 @@ export class GatheringMixin {
     this.toast(`+${n} folha${n > 1 ? 's' : ''} larga${n > 1 ? 's' : ''}  (total ${this.items.folha_larga})`, 2.2); return true;
   }
   actionFor(t) {
+    if (t && t.kind === 'calango_ninho') return this.nestAction(t);
     if (t && t.kind === 'owl_pellet') return { kind: 'pellet', label: 'Desmanchar a bolota (osso)' };
-    if (t && t.kind === 'owl_egg') return { kind: 'catch', item: 'ovo_coruja', label: 'Pegar o ovo' };                                  // L1
+    if (t && t.kind === 'owl_egg') return t.empty ? { kind: 'leafInfo', label: 'Ninho vazio', why: 'O ninho já está vazio.' } : { kind: 'owlEgg', label: t.n > 1 ? `Pegar um ovo (${t.n - (t.taken || 0)} no ninho)` : 'Pegar o ovo' };                                  // L1
     // AD: abater pede a adaga (a carne serve de comida e de lenda); o ovo se pega com a mão
     const noBlade = 'Sem uma lâmina de ritual não dá para aproveitar o animal. Faça uma adaga na bancada.';
     if (t && t.species === 'cururu' && !t.young) return this.items.adaga ? { kind: 'catch', item: 'carne_sapo', label: 'Abater o sapo' } : { kind: 'catchInfo', label: 'Sapo-cururu', why: noBlade };
@@ -81,6 +82,8 @@ export class GatheringMixin {
     if (t.caveId !== undefined) return { kind: 'cave', label: 'Entrar na caverna' };
     if (this.cave && !this.cave.isHouse && !t.isExit && t.type !== 'trouxa' && !this.litAt(t.x, t.y - 6)) return { kind: 'dark', label: 'Escuro demais' };   // 5A: no escuro não se vê o que é
     if (t.type === 'plant_herb') return { kind: 'pick', item: 'erva', n: 1, label: 'Colher erva' };                                // L1
+    if (t.type === 'caveira_boi') return { kind: 'pick', item: 'caveira_boi', n: 1, label: 'Pegar a caveira de boi' };         // 0.2.1: vira capacete
+    { const ca = this.caatAction(t); if (ca) return ca; }                                                                     // Caatinga: umbu, figo-da-índia, mandacaru, raquete
     if (t.type === 'hive_busy') { const r = this.leafOk(t); return r && !r.ok ? { kind: 'leafInfo', why: 'Já tirei o mel. As abelhas precisam de uns dias.', label: 'Colmeia de uruçu' } : { kind: 'honey', label: 'Tirar mel' }; }
     if (t.type === 'tree_sapling') return { kind: 'pick', item: 'broto', n: 1, label: 'Tirar o broto' };   // A1: ingrediente do unguento
     if (t.type === 'mushrooms') return { kind: 'pick', item: 'cogumelo', n: 2, label: 'Colher cogumelos' };
@@ -118,6 +121,9 @@ export class GatheringMixin {
   }
   fieldActionWith(t, a) {
     if (!a) return false;
+    if (a.kind === 'caat') return this.caatAct(t, a);
+    if (a.kind === 'nest') return this.digNest(t);
+    if (a.kind === 'owlEgg') return this.takeOwlEgg(t);
     if (a.kind === 'harvest') {
       const h = HARVEST[t.species], n = t.fruitN * h.per + this.extra('coleta'), info = this.clock.info; this.gain('coleta', 4);
       this.delta.markHarvest(t.id, fruitWindow(t.species, info.day, t.hash)); this.give(h.item, n); this.seasons.apply(info);
@@ -238,6 +244,7 @@ export class GatheringMixin {
   strike(t, a) {
     const { best, target } = a, n = (this.delta.hits.get(t.id) || 0) + 1, wf = wearFor(best.tool, target, t.type);
     this.hitFx = { x: t.x, y: t.y - (target === 'tree' ? 20 : 8), t: 0.25 }; t.shake = 0.25;
+    if(!this.cave)this.sounds?.emit(this.player,'tool',t.x,t.y);
     this.player.swing = { t: 0, tool: best.tool }; this.vitals.strike();
     const sk = /^(tree|tree_giant|bush|bigleaf)$/.test(target) ? 'corte' : 'mineracao'; this.gain(sk, 2);   // S3
     this.wearTool(best.tool, wf.wear);                                           // o golpe conta mesmo se a ferramenta quebrar nele

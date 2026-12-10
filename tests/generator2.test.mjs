@@ -40,7 +40,7 @@ check('mesma semente => mundo idêntico (terreno, água, fluxo, vaus, objetos)',
 const c = await generateWorld(mk('DETERMINISMO'), { yieldFn: () => new Promise(r => setTimeout(r, 0)), onProgress: () => {} });
 check('ceder tempo entre etapas (tela de carregamento) não muda o mundo', digest(a) === digest(c));
 check('semente diferente => mundo diferente', digest(a) !== digest(await generateWorld(mk('DETERMINISMO2'))));
-check('maiúsculas/minúsculas/espaços extras dão o mesmo mundo', digest(await generateWorld(parseCode('  determinismo ', 'G').code)) === digest(a));
+check('maiúsculas/minúsculas/espaços extras dão o mesmo mundo', digest(await generateWorld({ ...parseCode('  determinismo ', 'G').code, version: 2 })) === digest(a));
 const e1 = await generateWorld(mk('TAMANHO', 'E'));
 check('tamanho E gera 400x400', e1.W === 400 && e1.H === 400 && e1.terrain.length === 160000 && e1.elev.length === 160000 && e1.flow.length === 160000);
 check('tamanho E difere do G com a mesma semente', digest(e1) !== digest(await generateWorld(mk('TAMANHO', 'G'))));
@@ -305,8 +305,8 @@ check(`vegetação variável: CV mediano ${median(stats.cv).toFixed(2)} >= 0,45 
 check(`densidade média de sólidos continua na faixa 0,05 a 0,11 por tile (média ${avg(stats.mean).toFixed(3)})`, avg(stats.mean) >= 0.05 && avg(stats.mean) <= 0.11);
 
 const present = new Set(); for (const w of worlds) for (const o of w.objects) present.add(o.type);
-const missing = Object.keys(OBJECT_DEFS).filter(k => !present.has(k) && OBJECT_DEFS[k].dir !== 'resources' && !OBJECT_DEFS[k].runtime && !/^log_/.test(k));   // runtime: só nasce em jogo (trouxa, fogueira)   // estados depois da interação e toras caídas não são gerados   // estados depois da interação (minério rachado...) não são gerados
-check(`todos os ${Object.keys(OBJECT_DEFS).length} tipos de objeto aparecem nos mundos testados`, missing.length === 0, `ausentes: ${missing.join(', ')}`);
+const missing = Object.keys(OBJECT_DEFS).filter(k => !present.has(k) && OBJECT_DEFS[k].dir !== 'resources' && !OBJECT_DEFS[k].runtime && !/^log_/.test(k) && OBJECT_DEFS[k].dir !== 'caatinga');   // a Caatinga só nasce no gerador v3 (tests/generator3.test.mjs)   // runtime: só nasce em jogo (trouxa, fogueira)   // estados depois da interação e toras caídas não são gerados   // estados depois da interação (minério rachado...) não são gerados
+check(`todos os tipos de objeto do v2 aparecem nos mundos testados`, missing.length === 0, `ausentes: ${missing.join(', ')}`);
 {
   const adult = Object.values(SPECIES).map(s => s.fruiting), cnt = {}, withFruit = {};
   for (const w of worlds) for (const o of w.objects) { cnt[o.type] = (cnt[o.type] || 0) + 1; if (o.fruit) withFruit[o.type] = (withFruit[o.type] || 0) + 1; }

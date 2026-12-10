@@ -27,9 +27,11 @@ export class HuntMixin {
     if (this.items.arco && this.arrowKind()) return { kind: 'shoot', label: 'Atirar (arco)' };
     return { kind: 'catchInfo', label: 'Teiú', why: w ? 'Chegue mais perto para golpear.' : 'Rápido demais para pegar com a mão. Faça uma lança ou um arco.' };
   }
-  hurtAnimal(a, dmg) {
+  hurtAnimal(a, dmg, origin=null) {
     if (a.hp == null) a.hp = HUNT.HP[a.species] || 1;
     a.hp -= dmg; a.fleeT = 4; a.hitT = 0.3;
+    if(!this.cave)this.sounds?.emit(this.player,'impact',a.x,a.y);
+    a.lastThreat=origin||{x:this.player.x,y:this.player.y};
     if (a.hp > 0) { this.toast(`Acertou! O ${a.def.label.toLowerCase()} fugiu ferido.`, 2); return false; }
     this.fauna.animals = this.fauna.animals.filter(x => x !== a); (this.caught ||= new Set()).add(a.id);
     if (this.interaction.target === a) this.interaction.target = null;
@@ -45,6 +47,7 @@ export class HuntMixin {
     const k = this.arrowKind(); if (!k || !this.items.arco) return false;
     this.items[k]--; if (!this.items[k]) delete this.items[k]; this.wearTool('bow', 1);
     const p = this.player, sx = p.x, sy = p.y - 22, tx = t.x, ty = t.y - 6, L = Math.hypot(tx - sx, ty - sy) || 1, v = HUNT.ARROW_SPEED;
+    if(!this.cave)this.sounds?.emit(p,'bow',p.x,p.y);
     this.shots.push({ x: sx, y: sy, vx: (tx - sx) / L * v, vy: (ty - sy) / L * v, run: 0, kind: k });
     p.facing = Math.abs(tx - sx) > Math.abs(ty - sy) ? (tx > sx ? 'right' : 'left') : (ty > sy ? 'down' : 'up');
     return true;
@@ -54,7 +57,7 @@ export class HuntMixin {
       s.x += s.vx * dt; s.y += s.vy * dt; s.run += Math.hypot(s.vx, s.vy) * dt;
       const hit = this.fauna.animals.find(a => HUNTABLE.has(a.species) && this.fauna.present(a) && dist(a.x, a.y - 6, s.x, s.y) < 12);
       const wall = [...this.collision.query(s.x - 1, s.y - 1, s.x + 1, s.y + 1)].some(r => r.owner === 'wall' && s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h);   // a flecha passa por cima de pés de árvore e pedras; para nas paredes (caverna, casa)
-      if (hit) { s.done = true; this.gain('caca', 4); this.hurtAnimal(hit, HUNT.ARROW[s.kind]); }
+      if (hit) { s.done = true; this.gain('caca', 4); this.hurtAnimal(hit, HUNT.ARROW[s.kind],{x:s.x-s.vx/Math.hypot(s.vx,s.vy)*40,y:s.y-s.vy/Math.hypot(s.vx,s.vy)*40}); }
       else if (wall || s.run > HUNT.BOW_RANGE * 1.3) s.done = true;
       if (s.done && this.rand() < HUNT.RECOVER + this.sb('caca')) this.give(s.kind, 1);
     }
@@ -184,6 +187,7 @@ export class HuntMixin {
       else { this.gain('pesca', 2); this.toast('Errou: o peixe sumiu na água.', 2); }
       return true; }
     if (t.pseudo === 'fish') return this.startFishing(t);
+    if (t.pseudo === 'water') return this.waterAct(t);
     if (t.pseudo === 'fill') { this.items.cabaca--; if (!this.items.cabaca) delete this.items.cabaca; this.give('cabaca_cheia', 1); this.toast('Encheu a cabaça.', 1.5); return true; }
     if (t.pseudo === 'farm') return this.farmAct(t);
     if (t.pseudo === 'bow') return this.shoot(t.ref);

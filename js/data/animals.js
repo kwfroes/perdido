@@ -101,12 +101,69 @@ export const ANIMALS = {
     text: 'Um gato-do-mato, pequeno e pintado. Olha você por um instante e some entre as árvores.',
     restText: 'Um gato-do-mato enrolado, dormindo. Melhor deixar quieto.',
   },
+  // ---- Caatinga (0.2.0; zonas do gerador v3). Só nascem em BIOME.CAATINGA; a densidade é por 10.000 tiles de Caatinga ----
+  sarue: {
+    label: 'Saruê', sheet: 'sarue', behavior: 'walker', activity: 'night', flee: 'run',
+    habitat: { biomes: ['CAATINGA'], on: 'land' }, density: 7, group: [1, 1],
+    shelter: { range: 420, when: 'day', rain: true },                      // 0.2.2: dorme de dia na toca
+    speed: 14, runSpeed: 62, fear: 64, home: 260, foot: [14, 4],
+    anims: { walk: { frames: ['walk0', 'walk1', 'walk2', 'walk3'], fps: 7 }, idle: { frames: ['idle'], fps: 1 }, sniff: { frames: ['sniff', 'idle'], fps: 2 }, eat: { frames: ['eat', 'idle'], fps: 2 },
+             look: { frames: ['look'], fps: 1 }, hiss: { frames: ['hiss'], fps: 1 }, run: { frames: ['walk0', 'walk2'], fps: 10 }, rest: { frames: ['sleep'], fps: 1 } },
+    idles: ['idle', 'sniff', 'eat', 'look'],
+    text: 'Um saruê de pelo cinza e focinho comprido. Fuça o chão atrás de frutos, insetos e ovos, sempre de noite.',
+    restText: 'Um saruê dormindo, enrodilhado à sombra. Só acorda à noite.',
+  },
+  tatu_bola: {
+    label: 'Tatu-bola', sheet: 'tatu_bola', behavior: 'walker', activity: 'twilight', flee: 'hide',
+    habitat: { biomes: ['CAATINGA'], on: 'land' }, density: 7, group: [1, 1],
+    shelter: { range: 320, rain: true },                                   // 0.2.2: só na chuva
+    speed: 9, fear: 52, home: 200, foot: [12, 4],
+    anims: { walk: { frames: ['walk0', 'walk1', 'walk2', 'walk3'], fps: 5 }, idle: { frames: ['idle'], fps: 1 }, sniff: { frames: ['sniff', 'idle'], fps: 2 }, alert: { frames: ['alert'], fps: 1 },
+             hide: { frames: ['ball'], fps: 1 }, rest: { frames: ['ball'], fps: 1 } },
+    idles: ['idle', 'sniff', 'alert'],
+    text: 'Um tatu-bola, o bicho que se enrola numa bolinha de couraça quando se assusta. Cava o chão seco atrás de formigas.',
+    restText: 'O tatu-bola está enrolado numa bola. Espere um pouco: ele desenrola.',
+  },
+  calango: {
+    label: 'Calango', sheet: 'calango', behavior: 'walker', activity: 'day', flee: 'run',
+    habitat: { biomes: ['CAATINGA'], on: 'land' }, density: 14, group: [1, 2],
+    shelter: { range: 360, when: 'night', rain: true },                    // 0.2.2: à noite e na chuva
+    speed: 20, runSpeed: 115, fear: 46, home: 150, foot: [10, 3],
+    anims: { walk: { frames: ['walk0', 'walk1', 'walk2', 'walk3'], fps: 12 }, idle: { frames: ['idle'], fps: 1 }, display: { frames: ['display', 'display_low'], fps: 2.5 }, alert: { frames: ['alert'], fps: 1 },
+             run: { frames: ['sprint', 'walk1'], fps: 10 }, rest: { frames: ['idle'], fps: 1 } },
+    idles: ['idle', 'display', 'alert'],
+    text: 'Um calango vigiando o chão quente. Balança o corpo como quem faz flexão e sai correndo num instante.',
+    restText: 'Um calango parado, esperando o sol voltar.',
+  },
+  // Perigosos (behavior 'ambush'): não andam; avisam antes de atacar. ambush = distâncias (px), tempos (s) e dose de veneno. Ver js/systems/fauna.js (updateAmbush).
+  cascavel: {
+    label: 'Cascavel', sheet: 'cascavel', behavior: 'ambush', activity: 'any', flee: 'none',
+    habitat: { biomes: ['CAATINGA'], on: 'land', under: ['lajedo_toca', 'lajedo_toca_b', 'pedra_fresta', 'pedra_fresta_b'], underShare: 0.6 }, density: 5, group: [1, 1],
+    speed: 0, fear: 0, home: 40, foot: [24, 5],
+    ambush: { warn: 92, rattle: 66, strike: 36, windup: 1.4, strikeT: 0.35, recoilT: 0.7, cooldown: 5, dose: 55, warnText: 'Um chocalho! Uma cascavel avisa: afaste-se devagar.', biteText: 'A cascavel picou você! Está envenenado: descanse, coma e não se esforce (andar pode).' },
+    anims: { idle: { frames: ['coil'], fps: 1 }, rest: { frames: ['coil'], fps: 1 }, alert: { frames: ['alert'], fps: 1 }, rattle: { frames: ['rattle', 'alert'], fps: 9 }, strike: { frames: ['strike'], fps: 1 }, recoil: { frames: ['recoil'], fps: 1 } },
+    idles: ['idle'],
+    text: 'Uma cascavel enrodilhada. Se o chocalho soar, é o último aviso: dê a volta. A picada envenena.',
+    restText: 'Uma cascavel enrodilhada à sombra. Melhor dar a volta.',
+  },
+  escorpiao: {
+    label: 'Escorpião', sheet: 'escorpiao', behavior: 'ambush', activity: 'any', flee: 'none',
+    habitat: { biomes: ['CAATINGA'], on: 'land', under: ['rock_s', 'rock_m', 'rock_l', 'lajedo', 'lajedo_toca', 'lajedo_toca_b', 'pedra_fresta', 'pedra_fresta_b', 'tronco_seco', 'cacto_morto'] }, density: 8, group: [1, 1],
+    speed: 0, fear: 0, home: 30, foot: [14, 4],
+    ambush: { hidden: true, reveal: 46, warn: 46, rattle: 46, strike: 22, windup: 0.9, strikeT: 0.25, recoilT: 0.6, cooldown: 4, dose: 25, warnText: 'Um escorpião saiu de baixo da pedra! Afaste-se.', biteText: 'O escorpião ferroou você. Está envenenado: descanse, coma e não se esforce (andar pode).' },
+    anims: { idle: { frames: ['rest'], fps: 1 }, rest: { frames: ['rest'], fps: 1 }, alert: { frames: ['alert'], fps: 1 }, rattle: { frames: ['alert', 'idle'], fps: 4 }, strike: { frames: ['sting'], fps: 1 }, recoil: { frames: ['idle'], fps: 1 } },
+    idles: ['idle'],
+    text: 'Um escorpião amarelo, de pinças erguidas. A ferroada envenena.',
+    restText: 'Um escorpião quieto sob a pedra.',
+  },
 };
 
 // objetos estáticos que acompanham animais (decorativos, sem colisão): ninho de jabuti, ovos, egagrópilo de coruja, cordão de ovos de sapo
 export const FAUNA_PROPS = {
   jabuti_nest: { sheet: 'jabuti_f', frame: 'nest', label: 'Ninho de jabuti', text: 'Ovos brancos e redondos enterrados pela metade na terra revirada. Um jabuti fez o ninho aqui.' },
   cururu_eggs: { sheet: 'girino', frame: 'eggs', label: 'Ovos de sapo', text: 'Um cordão gelatinoso cheio de pontinhos pretos: ovos de sapo-cururu.' },
-  owl_egg: { sheet: 'coruja', frame: 'egg', label: 'Ovo de coruja', text: 'Um ovo branco e redondo caído no pé do poleiro.' },
+  owl_egg: { sheet: 'coruja', frame: 'egg', nest: 'prop_ninho_coruja_a', label: 'Ovo de coruja', text: 'Um ovo branco e redondo, no ninho que a coruja fez no toco, ao pé do poleiro.' },
+  calango_ninho: { img: 'prop_calango_ninho_a', label: 'Ninho de calango', text: 'Terra mexida num cantinho: um calango enterrou os ovos aqui, na estação das chuvas. Dá para cavar com uma pá.' },
+  toca_chao: { img: 'prop_toca_chao_a', label: 'Toca', text: 'Uma toca cavada no chão seco. Algum bicho mora aqui, ou morava.' },
   owl_pellet: { sheet: 'coruja', frame: 'pellet', label: 'Bolota de pelos', text: 'Uma bolota de pelos com ossinhos dentro. Uma coruja mora por perto.' },
 };

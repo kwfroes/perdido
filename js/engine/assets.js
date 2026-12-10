@@ -1,3 +1,4 @@
+import { STEALTH_FILES, validStealthSheet } from '../data/stealthSprites.js';
 import { NPC_SPRITES } from '../data/npcSprites.js';
 import { HUNT_SPRITES } from '../data/huntSprites.js';
 import { CAVE_SPRITES } from '../data/caveSprites.js';
@@ -17,6 +18,7 @@ const FILES = {
   grass_dirt: 'assets/tilesets/transitions/grass_dirt_overlay.png',
   grass_sand: 'assets/tilesets/transitions/grass_sand_overlay.png',
   sand_water: 'assets/tilesets/transitions/sand_water_overlay.png',
+  caat_ground: 'assets/tilesets/caatinga_ground_32.png',        // 0.2.0: chão da Caatinga (linha 1 terra, 2 rachada, 3 brotos)
 };
 // imagens dos objetos: uma por definição em js/data/objects.js (chave = nome do tipo = nome do arquivo)
 for (const [key, d] of Object.entries(OBJECT_DEFS)) FILES[key] = `assets/${d.dir || "environment"}/${d.img}.png`;
@@ -24,6 +26,7 @@ for (const [key, d] of Object.entries(OBJECT_DEFS)) FILES[key] = `assets/${d.dir
 for (const [sp, states] of Object.entries(FRUIT_TREE_SPRITES)) for (const st of Object.keys(states)) FILES[`fruit_${sp}_${st}`] = `assets/fruits/tree/${sp}_${st}.png`;
 for (const k of FLOWER_SPRITES) FILES[k] = `assets/environment/${k}.png`;
 for (const [k, it] of Object.entries(ITEMS)) FILES[`icon_${k}`] = it.icon;
+for (const k of ['calango_ninho_a', 'calango_ninho_b', 'calango_ninho_c', 'calango_cova_a', 'calango_cova_b', 'toca_chao_a', 'toca_chao_b', 'toca_chao_c', 'ninho_coruja_a', 'ninho_coruja_b']) FILES[`prop_${k}`] = `assets/caatinga/${k}.png`;   // 0.2.1: ninhos e tocas (sinais da fauna)
 FILES.trouxa_glow = 'assets/environment/trouxa_glow.png';
 for (const k of HUNT_SPRITES) FILES[k] = `assets/fish/${k}.png`;   // 5C.1
 FILES.farm_terra = 'assets/farm/terra.png';   // 5C.2
@@ -33,7 +36,8 @@ for (const k of ['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cr
 for (const k of Object.keys(NPC_SPRITES.sheets)) FILES[`npc_${k}`] = `assets/npcs/${k}.png`;   // 6B
 for (const st of ['indigena', 'quilombola', 'ribeirinho']) for (const k of ['piso0', 'piso1', 'piso2', 'piso3', 'guarda']) FILES[`up_${st}_${k}`] = `assets/home/up_${st}_${k}.png`;   // andar de cima
 for (const k of ['in_indigena', 'in_ribeirinho', 'in_quilombola', 'luz_janela', 'luz_porta', 'fogao_0', 'fogao_1', 'fogao_2', 'fogao_3', 'rede_ocupada']) FILES[k] = `assets/home/${k}.png`;   // casa por dentro
-for (const k of ['res', 'hp', 'energy', 'hunger', 'lung']) FILES[`lenda_${k}`] = `assets/icons/lenda_${k}.png`;   // L1
+for (const st of ['indigena', 'quilombola', 'ribeirinho']) for (const k of ['piso', 'lat', 'rodape']) FILES[`${k}_${st}`] = `assets/home/${k}_${st}.png`;   // 0.2.1: interior (piso sem contorno, lateral, rodapé)
+for (const k of ['res', 'hp', 'energy', 'hunger', 'lung', 'speed']) FILES[`lenda_${k}`] = `assets/icons/lenda_${k}.png`;   // L1
 // 5A: cavernas (chão, paredes, morcegos, tochas)
 FILES.cave_floor = 'assets/cave/floor.png'; FILES.cave_wall = 'assets/cave/wall.png'; FILES.bat_fly = 'assets/cave/bat_fly.png';
 for (const k of ['bat_hang_0', 'bat_hang_1', 'torch_hand_0', 'torch_hand_1', 'torch_hand_2', 'torch_hand_3', 'torch_wall_0', 'torch_wall_1', 'torch_wall_2', 'torch_wall_3']) FILES[k] = `assets/cave/${k}.png`;
@@ -69,6 +73,12 @@ export async function loadAssets() {
     const g = c.getContext('2d'); g.translate(img.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0);
     assets.flipped[OBJECT_DEFS[k].img] = c;
   }
+  // Caatinga: bordas da mancha seca sobre a grama = a MESMA forma do overlay terra/grama (47 peças), preenchida com a terra da Caatinga.
+  // `dry` (terra batida) e `wet` (terra com brotos). Os tiles de dentro da mancha são desenhados direto (variações), sem passar por aqui.
+  { const ov = assets.grass_dirt, g0 = assets.caat_ground, mk = (row) => { const c = document.createElement('canvas'); c.width = ov.width; c.height = ov.height; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      for (let ty = 0; ty < c.height / 32; ty++) for (let tx = 0; tx < c.width / 32; tx++) x.drawImage(g0, 0, row * 32, 32, 32, tx * 32, ty * 32, 32, 32);
+      x.globalCompositeOperation = 'destination-in'; x.drawImage(ov, 0, 0); return c; };
+    assets.grass_caat = { dry: mk(0), wet: mk(2) }; }
   // água rasa (vau): a mesma folha de transição da água, mais clara. 'source-atop' tinge só os pixels de água/espuma da folha
   { const src = assets.sand_water, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
     const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop';
@@ -102,7 +112,7 @@ export async function loadAssets() {
     const src = assets.bat_fly, [cw, ch, n] = CAVE_SPRITES.bat_fly, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d');
     for (let i = 0; i < n; i++) { g.save(); g.translate((n - i) * cw, 0); g.scale(-1, 1); g.drawImage(src, i * cw, 0, cw, ch, 0, 0, cw, ch); g.restore(); }
     assets.bat_fly_flip = c; }
-  assets.legendIcons = Object.fromEntries(['res', 'hp', 'energy', 'hunger', 'lung'].map(k => [k, assets[`lenda_${k}`]]));
+  assets.legendIcons = Object.fromEntries(['res', 'hp', 'energy', 'hunger', 'lung', 'speed'].map(k => [k, assets[`lenda_${k}`]]));
   assets.itemIcons = Object.fromEntries(Object.keys(ITEMS).map(k => [k, assets[`icon_${k}`]]));
   assets.itemIcons.diary = Object.fromEntries(['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe'].map(k => [k, assets[`diary_${k}`]]));
   assets.characters = {};
@@ -111,6 +121,15 @@ export async function loadAssets() {
     const def = CHARACTERS[ids[i]];
     try { assets.characters[ids[i]] = await loadImage(def.file); if (def.diagFile) assets.characters[ids[i]].diag = await loadImage(def.diagFile).catch(() => null); }
     catch (e) { if (i === 0) throw e; }
+  }
+  for(const [id,files] of Object.entries(STEALTH_FILES)){
+    const base=assets.characters[id];if(!base)continue;
+    base.stealth={};
+    for(const pose of ['crouch','crawl']){
+      if(!files[pose])continue;
+      const im=await loadImage(files[pose]).catch(()=>null);
+      if(validStealthSheet(im))base.stealth[pose]=im;
+    }
   }
   return assets;
 }

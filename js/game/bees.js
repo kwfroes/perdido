@@ -1,13 +1,14 @@
 // Abelhas de uruçu em volta das colmeias ocupadas (hive_busy). Só visual: não entra no save e não altera o jogo.
+//   O sprite da colmeia NÃO traz abelhas (as 5 que vinham pintadas nele, paradas, foram retiradas): todas as abelhas são estas.
 //   10 abelhas por colmeia:
 //     4 "de casa": ficam voando em voltas curtas e irregulares na frente da colmeia;
-//     6 "campeiras": saem, procuram flores num raio de ~6 tiles (flower_* e árvores em flor), pousam um pouco, e voltam.
+//     6 "campeiras": saem, procuram flores num raio de ~6 tiles, pairam/pousam um pouco, e voltam.
 //   Cada campeira repete um ciclo (casa → vai → paira na flor → volta). A flor de cada ciclo é sorteada pela semente da colmeia, da abelha e do
 //   ciclo; sem flores no raio, ela "procura": faz voltas largas pelo ar. A posição é FUNÇÃO DO TEMPO (sem estado): dá para testar sem navegador.
 //   Só de dia. Chuva fraca: só as de casa. Chuva forte, trovoada ou noite: nenhuma (estão dentro da colmeia).
 import { mulberry32 } from '../world/noise.js';
 
-export const BEES = { COUNT: 10, HOME: 4, RADIUS: 192, CYCLE: 17, SPEED_MIN: 26, CAP_FLOWERS: 28, RESCAN: 4 };
+export const BEES = { COUNT: 10, HOME: 4, RADIUS: 192, CYCLE: 17, CAP_FLOWERS: 28, RESCAN: 4 };
 const hash = (...a) => { let h = 2166136261 >>> 0; for (const v of a) { h ^= v | 0; h = Math.imul(h, 16777619) >>> 0; h ^= h >>> 13; } return h >>> 0; };
 const FLOWER = /^flower_/, PLANT = /^plant_(herb|bigleaf)$/;       // flores primeiro; ervas e folhagens como segunda opção (mata fechada quase não tem flor)
 
@@ -30,8 +31,7 @@ export function beesAt(hive, flowers, t, mode = 'full') {
   if (mode === 'none') return [];
   const out = [], hx = hive.x, hy = hive.y, seed = hash(Math.round(hx), Math.round(hy));
   for (let i = 0; i < BEES.COUNT; i++) {
-    if (i < BEES.HOME) { out.push({ ...homePoint(hx, hy, i, t), kind: 'home', i }); continue; }
-    if (mode === 'light') { out.push({ ...homePoint(hx, hy, i, t), kind: 'home', i }); continue; }
+    if (i < BEES.HOME || mode === 'light') { out.push({ ...homePoint(hx, hy, i, t), kind: 'home', state: 'home', i }); continue; }
     const L = BEES.CYCLE + (i % 3) * 2.5, off = (i * 3.7 + (seed % 11)) % L, n = Math.floor((t + off) / L), u = ((t + off) - n * L) / L;     // n = nº do ciclo; u = 0..1 dentro dele
     const rng = mulberry32(hash(seed, i, n)); let target;
     if (flowers.length) { const f = flowers[Math.floor(rng() * flowers.length)]; target = { x: f.x, y: f.y - 1, flower: true }; }
@@ -54,7 +54,7 @@ export function beeMode(game) {
   if (game.cave || game.clock.isNight) return 'none'; const w = game.weather.now; if (game.fires.heavyRain(w)) return 'none';
   return game.weather.raining ? 'light' : 'full';
 }
-// desenho: corpo 3x2 amarelo com listra escura, asas que piscam, e uma sombra suave no chão
+// desenho: corpo 4x2 amarelo com listras, cabeça escura, asas que piscam, contorno escuro e uma sombra suave no chão
 export function drawBeeSwarm(game, ctx, camX, camY, vw, vh) {
   const mode = beeMode(game); if (mode === 'none') return; const t = game.time, R = BEES.RADIUS + 20, cache = game._bees || (game._bees = new Map());
   for (const o of game.objects) {
@@ -62,9 +62,10 @@ export function drawBeeSwarm(game, ctx, camX, camY, vw, vh) {
     let c = cache.get(o.id); if (!c || t - c.t > BEES.RESCAN) { c = { t, flowers: findFlowers(game.index, o.x, o.y) }; cache.set(o.id, c); }
     for (const b of beesAt({ x: o.x, y: o.y }, c.flowers, t, mode)) {
       const x = Math.round(b.x), y = Math.round(b.y), gy = Math.round(b.state === 'flower' ? b.y + 5 : o.y + 4);
-      ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, gy, 3, 1);                                                                        // sombra no chão
-      ctx.fillStyle = '#f2c230'; ctx.fillRect(x, y, 3, 2); ctx.fillStyle = '#2a2018'; ctx.fillRect(x + 1, y, 1, 2); ctx.fillRect(x + 2, y + 1, 1, 1);   // corpo: listra e ferrão
-      ctx.fillStyle = 'rgba(240,248,255,0.85)'; if (Math.floor(t * 28 + b.i) % 2) { ctx.fillRect(x, y - 2, 2, 1); } else { ctx.fillRect(x + 1, y - 1, 2, 1); }   // asas piscando
+      ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(x, gy, 4, 1);                                                                           // sombra no chão
+      ctx.fillStyle = 'rgba(26,18,8,0.85)'; ctx.fillRect(x - 1, y - 1, 6, 4);                                                                  // contorno escuro (as abelhas aparecem sobre o verde)
+      ctx.fillStyle = '#f2c230'; ctx.fillRect(x, y, 4, 2); ctx.fillStyle = '#2a2018'; ctx.fillRect(x + 1, y, 1, 2); ctx.fillRect(x + 3, y, 1, 2);   // corpo: listra e cabeça
+      ctx.fillStyle = 'rgba(245,250,255,0.95)'; if (Math.floor(t * 28 + b.i) % 2) ctx.fillRect(x, y - 2, 3, 1); else ctx.fillRect(x + 1, y - 3, 2, 2);   // asas piscando
     }
   }
 }

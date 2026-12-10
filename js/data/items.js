@@ -1,9 +1,9 @@
 // Itens do inventário (Fase 4). Cada item: nome, ícone (arquivo já existente) e texto curto.
 // O inventário guarda só { chave: quantidade } (vai no save como `items`).
 export const ITEMS = {
-  pitanga:        { label: 'Pitanga',          icon: 'assets/fruits/items/pitanga_single_ripe.png', text: 'Pequena, vermelha e azedinha.', food: { hunger: 8, energy: 3 } },
-  siriguela:      { label: 'Siriguela',        icon: 'assets/fruits/items/siri_single_ripe.png',    text: 'Fruto alaranjado de casca fina e caroço grande.', food: { hunger: 12, energy: 5 } },
-  banana:         { label: 'Cacho de banana',  icon: 'assets/fruits/items/banana_cacho_ripe.png',   text: 'Um cacho inteiro, pesado e maduro.', food: { hunger: 22, energy: 10, hp: 3 } },
+  pitanga:        { label: 'Pitanga',          icon: 'assets/fruits/items/pitanga_single_ripe.png', text: 'Pequena, vermelha e azedinha.', food: { hunger: 8, energy: 3, water: 5 } },
+  siriguela:      { label: 'Siriguela',        icon: 'assets/fruits/items/siri_single_ripe.png',    text: 'Fruto alaranjado de casca fina e caroço grande.', food: { hunger: 12, energy: 5, water: 6 } },
+  banana:         { label: 'Cacho de banana',  icon: 'assets/fruits/items/banana_cacho_ripe.png',   text: 'Um cacho inteiro, pesado e maduro.', food: { hunger: 22, energy: 10, hp: 3, water: 8 } },
   pitanga_assada: { label: 'Pitanga assada',   icon: 'assets/items/item_pitanga_assada.png',        text: 'Tostada no fogo: mais doce e sustenta mais.', food: { hunger: 12, energy: 4 } },
   siriguela_assada: { label: 'Siriguela assada', icon: 'assets/items/item_siriguela_assada.png',  text: 'Assada na brasa, com a casca tostada.', food: { hunger: 18, energy: 7 } },
   banana_assada:  { label: 'Banana assada',    icon: 'assets/items/item_banana_assada.png',         text: 'Assada na casca. Quente, doce e farta.', food: { hunger: 32, energy: 14, hp: 6 } },
@@ -83,7 +83,17 @@ export const ITEMS = {
   pa_madeira:     { label: 'Pá de madeira',    icon: 'assets/items/item_pa_madeira.png',            text: 'Arranca tocos, cava mais argila e tira a mandioca da terra.' },
   pa_ferro:       { label: 'Pá de ferro',      icon: 'assets/items/item_pa_ferro.png',              text: 'Pá firme: arranca tocos com menos golpes.' },
   cabaca:         { label: 'Cabaça',           icon: 'assets/items/item_cabaca.png',                text: 'Encha na beira de rio ou lago para regar a roça na Seca.' },
-  cabaca_cheia:   { label: 'Cabaça com água',  icon: 'assets/items/item_cabaca_cheia.png',          text: 'Rega uma planta (vale por um dia).' },
+  cabaca_cheia:   { label: 'Cabaça com água',  icon: 'assets/items/item_cabaca_cheia.png',          text: 'Água doce para levar. Beba (+40 de hidratação) ou rega uma planta (vale por um dia).', use: 'drink', drink: 40 },
+  umbu:           { label: 'Umbu',             icon: 'assets/items/item_umbu.png',                  text: 'Fruto amarelo do umbuzeiro: azedinho e cheio de suco. Mata a sede.', food: { hunger: 8, energy: 3, water: 14 } },
+  figo_india:     { label: 'Figo-da-índia',    icon: 'assets/items/item_figo_india.png',            text: 'O fruto vermelho da palmatória, doce e suculento.', food: { hunger: 10, energy: 4, water: 12 } },
+  fruto_mandacaru: { label: 'Fruto de mandacaru', icon: 'assets/items/item_fruto_mandacaru.png',   text: 'O fruto do mandacaru: polpa clara e refrescante.', food: { hunger: 8, energy: 3, water: 10 } },
+  raquete:        { label: 'Raquete de palmatória', icon: 'assets/items/item_raquete.png',          text: 'Raquete cortada, sem os espinhos. Verde e cheia de água: boa para matar a sede em apuros.', food: { hunger: 4, water: 24 } },
+  caveira_boi:    { label: 'Caveira de boi',   icon: 'assets/items/item_caveira_boi.png',           text: 'A caveira de um boi, branqueada pelo sol. Com corda e folhas dá um capacete.' },
+  capacete_caveira: { label: 'Capacete de caveira', icon: 'assets/items/item_capacete_caveira.png', text: 'Caveira de boi forrada de folhas e presa com corda. Na Caatinga a sede cresce só 15% (em vez de 30%) e a chuva tira 15% menos de resistência.', use: 'wear', slot: 'head' },
+  capa_folhas:    { label: 'Capa de folhas',   icon: 'assets/items/item_capa_folhas.png',           text: 'Folhas largas sobrepostas e amarradas. Na chuva a resistência cai 40% mais devagar (na trovoada, 25%).', use: 'wear', slot: 'body' },
+  ovo_calango:    { label: 'Ovo de calango',   icon: 'assets/items/item_ovo_calango.png',           text: 'Ovo mole e esbranquiçado, tirado de uma cova na terra. Cru, faz mal: asse na fogueira. Ingrediente da lenda Calango ligeiro (precisa de 8: são pequenos).', food: { hunger: 4, hp: -3, water: 1 } },
+  ovo_calango_assado: { label: 'Ovo de calango assado', icon: 'assets/items/item_ovo_calango_assado.png', text: 'Ovo bem cozido: proteína e gordura para quem está em apuros.', food: { hunger: 10, energy: 5, hp: 1, water: 1 } },
+  cataplasma:     { label: 'Cataplasma',       icon: 'assets/items/item_cataplasma.png',            text: 'Erva macerada com argila. Passada na picada, dobra a velocidade com que o veneno sai (~4 h). Não substitui descanso e comida.', use: 'cure' },
   maniva:         { label: 'Maniva',           icon: 'assets/items/item_maniva.png',                text: 'Rama de mandioca para plantar numa cova.' },
   mandioca:       { label: 'Mandioca',         icon: 'assets/items/item_mandioca.png',              text: 'Crua faz mal. Assada, sustenta muito.', food: { hunger: 8, hp: -5 } },
   mandioca_assada:{ label: 'Mandioca assada',  icon: 'assets/items/item_mandioca_assada.png',       text: 'Macia por dentro, casca tostada.', food: { hunger: 28, energy: 10, hp: 4 } },
@@ -194,6 +204,9 @@ export const RECIPES = [
   { item: 'anzol_ferro',    needs: { barra_ferro: 1 },                           out: 6, bench: true },
   { item: 'arpao',          needs: { madeira: 1, barra_ferro: 1, corda: 1 },     out: 1, max: 1, bench: true },
   { item: 'pote_agua',      needs: { argila: 3 },                                out: 1, sea: true },
+  { item: 'cataplasma',     needs: { erva: 2, argila: 1 },                       out: 1 },
+  { item: 'capacete_caveira', needs: { caveira_boi: 1, corda: 1, folha_larga: 2 },  out: 1, max: 1 },
+  { item: 'capa_folhas',    needs: { folha_larga: 8, corda: 2 },                  out: 1, max: 1 },
   { item: 'adaga',          needs: { barra_ferro: 1, osso: 1, corda: 1 },        out: 1, max: 1, bench: true },
   { item: 'pocao_ritual',   needs: { ametista: 1, unguento: 1 }, tool: 'adaga', out: 1 },
   { item: 'tocha',          needs: { madeira: 1, fibra: 1, resina: 1 },          out: 2 },
@@ -248,7 +261,7 @@ export const oreInfo = (type) => {
 // 4d.1: o que assa na fogueira (crua -> assada), na ordem de preferência
 export const ROAST = { pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
   mandioca: 'mandioca_assada', milho: 'milho_assado',
-  carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
+  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
 
 // 5A: o que cada veio/cristal rende (com picareta de platina)
 export const GEM_YIELD = { vein_s: ['quartzo', 1], vein_m: ['quartzo', 2], vein_l: ['quartzo', 3], crystal_quartzo: ['quartzo', 3],

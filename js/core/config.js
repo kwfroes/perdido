@@ -9,6 +9,11 @@ export const CONFIG = {
   PLAYER: {
     SPEED: 75,          // px de mundo por segundo (passada desenhada é curta; 75 foi aprovado no teste)
     RUN_MULT: 1.6,      // Shift = correr: 120 px/s
+    POSTURES: { // multiplicadores de caminhada; alcance sonoro em px, visibilidade relativa
+      stand: { speed: 1, height: 1, visibility: 1, noise: 65, label: "Em pé" },
+      crouch: { speed: 0.56, height: 0.73, visibility: 0.53, noise: 28, label: "Agachado" },
+      crawl: { speed: 0.29, height: 0.43, visibility: 0.23, noise: 9, label: "Rastejando" },
+    },
     RUN_STEP_MULT: 1.25, // na corrida a passada da animação é 25% mais longa (os pés não ficam frenéticos)
     WADE_MULT: 0.55,    // dentro de um vau (água na cintura): mais lento e sem correr
     FOOT_W: 16,         // área de colisão nos pés
@@ -23,6 +28,7 @@ export const CONFIG = {
   },
   INTERACT_RANGE: 22,   // distância máxima (px) dos pés até o objeto
   WATER_ANIM: true,     // água animada ligada (tecla O liga/desliga; a escolha fica guardada)
+  FLOOD_AS_RIVER: true, // cheia como parte do rio: a margem alagada vira água do próprio rio (chão refeito, correnteza e barro). false = as peças antigas, paradas
   WATER_RIVER_SPEED: 20,  // px/s da correnteza dos rios (camada principal; a fina anda a 55%; o vau a 60%)
   WATER_WAVE_SPEED: 5,    // px/s da deriva das cristas de onda do mar (lago: metade)
   WATER_SPARKLE_FPS: 3,   // quadros por segundo dos brilhos da água

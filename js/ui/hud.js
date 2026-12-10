@@ -6,7 +6,7 @@ export function drawPrompt(ctx, player, target, touch = false) {
   const label = touch ? target.label : `E  ${target.label}`;   // no toque, a tecla não existe: a ação aparece no botão AGIR
   ctx.font = 'bold 10px monospace';
   const w = Math.ceil(ctx.measureText(label).width) + 10, h = 15;
-  const x = Math.round(player.x - w / 2), y = Math.round(player.y - CONFIG.PLAYER.ANCHOR_Y - h - 4);
+  const x = Math.round(player.x - w / 2), y = Math.round(player.y - CONFIG.PLAYER.ANCHOR_Y*(player.postureProfile?.height||1) - h - 4);
   ctx.fillStyle = 'rgba(24,18,12,0.92)'; ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   ctx.fillStyle = '#f3e9d8'; ctx.fillText(label, x + 5, y + 11);
@@ -43,11 +43,15 @@ const ICONS = {
   hunger: ['..g..', '.ooo.', 'ooooo', 'ooooo', '.ooo.'],
   energy: ['..yy.', '.yy..', 'yyyy.', '..yy.', '.yy..'],
   res: ['.bbb.', 'bbbbb', 'bbbbb', '.bbb.', '..b..'],
+  water: ['..c..', '.ccc.', 'ccwcc', 'cwccc', '.ccc.'],
+  poison: ['.sss.', 's.s.s', 'sssss', '.sss.', '.s.s.'],
 };
-const ICOL = { r: '#e05a4a', o: '#e8913a', g: '#5fae4a', y: '#f2d24a', b: '#7fb7e0' };
+const ICOL = { r: '#e05a4a', o: '#e8913a', g: '#5fae4a', y: '#f2d24a', b: '#7fb7e0', c: '#22d6d0', w: '#c8f2fb', s: '#a6dc4c' };
 export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null) {
   const rows = [['hp', v.hp / v.maxHp, '#e05a4a', 0.25], ['hunger', v.hunger / 100, '#e8913a', 0.2], ['energy', v.energy / 100, '#f2d24a', 0.15]];
   if (Number.isFinite(v.res)) rows.push(['res', v.res / 100, '#7fb7e0', 0.2]);
+  if (Number.isFinite(v.water)) rows.push(['water', v.water / 100, '#22d6d0', 0.2]);             // 0.1.6: hidratação
+  if (v.poison > 0) rows.push(['poison', Math.min(1, v.poison / 100), '#8fd34a', 0]);          // 0.1.6: só aparece envenenado (barra cheia = veneno alto)
   const W = 54, H = rows.length * 9 + 5;
   ctx.fillStyle = 'rgba(24,18,12,0.8)'; ctx.fillRect(x, y, W + 16, H); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W + 15, H - 1);
   rows.forEach(([k, f, col, low], i) => {
@@ -60,9 +64,14 @@ export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null) {
       if (lg.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, im.width + 2, im.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, im.width, im.height); }
       ctx.drawImage(im, ix, iy); }
   });
-  const tags = []; if (v.tired) tags.push('cansado'); if (v.warm) tags.push('aquecido'); else if (v.sheltered) tags.push('abrigado da chuva'); else if (Number.isFinite(v.res) && v.res <= 0) tags.push('com frio');
+  { const sp = legends && legends.speed, si = sp && icons && icons.speed;                            // 0.2.1: lenda de velocidade (ícone ao lado do da energia)
+    if (si && !(sp.frac < 0.1 && Math.sin(t * 6) > 0)) { const ei = rows.findIndex(r => r[0] === 'energy'), eg = legends.energy && icons.energy, ix = x + W + 18 + (eg ? icons.energy.width + 3 : 0), iy = y + 3 + ei * 9 - 3;
+      if (sp.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, si.width + 2, si.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, si.width, si.height); }
+      ctx.drawImage(si, ix, iy); } }
+  const tags = []; if (v.poison > 0) tags.push(v.poultice > 0 ? 'envenenado · cataplasma' : 'envenenado'); if (Number.isFinite(v.water) && v.water < 20) tags.push(v.water <= 0 ? 'desidratado' : 'com sede'); if (v.tired) tags.push('cansado'); if (v.gearTag) tags.push(v.gearTag); if (v.warm) tags.push('aquecido'); else if (v.sheltered) tags.push('abrigado da chuva'); else if (Number.isFinite(v.res) && v.res <= 0) tags.push('com frio');
   if (tags.length) { ctx.font = '8px monospace'; ctx.fillStyle = '#f2d24a'; ctx.fillText(tags.join(' · '), x + 3, y + H + 8); }
-  return rows.map(r => r[0]);
+  const keys = rows.map(r => r[0]); keys.tagLine = tags.length > 0;     // 0.2.1: a linha de estado (abrigado, envenenado...) ocupa 12 px; o resto do HUD desce
+  return keys;
 }
 
 // C1: barra da canoa (só remando ou consertando)
@@ -97,14 +106,19 @@ export function drawHud(ctx, info) {
   if (hits) for (const key of Object.keys(hits)) delete hits[key];
   if (info.clock) { ctx.save(); ctx.translate(info.vw, 0); ctx.scale(k, k); const r = drawClock(ctx, info.clock, 0, info.weather); ctx.restore();
     if (hits) for (const n of ['clock', 'weather']) { const q = r[n]; hits[n] = { x: info.vw + q.x * k - PADH, y: q.y * k - PADH, w: q.w * k + 2 * PADH, h: q.h * k + 2 * PADH }; hits.clockBottom = (r.clock.y + r.clock.h) * k; } }
-  if (info.vitals) { ctx.save(); ctx.translate(4, vy0); ctx.scale(k, k); const keys = drawVitals(ctx, info.vitals, 0, 0, info.time || 0, info.legends, info.legendIcons); ctx.restore();
+  let vitH = 41;
+  if (info.vitals) { ctx.save(); ctx.translate(4, vy0); ctx.scale(k, k); const keys = drawVitals(ctx, info.vitals, 0, 0, info.time || 0, info.legends, info.legendIcons); ctx.restore(); vitH = keys.length * 9 + 5 + (keys.tagLine ? 12 : 0);
     if (hits) keys.forEach((n, i) => { hits[n] = { x: 0, y: vy0 + (2 + i * 9) * k, w: 4 + 78 * k, h: 9 * k }; }); }
-  if (info.light) { const y = vy0 + 41 * k + gap + (info.canoe ? 24 : 12) - (k > 1 ? 0 : 0); ctx.font = '8px monospace'; ctx.fillStyle = 'rgba(24,18,12,0.75)'; const t = '✦ ' + info.light, w = ctx.measureText(t).width + 6; ctx.fillRect(4, y - 8, w, 11); ctx.fillStyle = '#f2c46a'; ctx.fillText(t, 7, y); }
-  if (info.canoe) drawCanoeBar(ctx, info.canoe, 4, vy0 + 41 * k + gap + 12, info.time || 0);
+  if (info.light) { const y = vy0 + vitH * k + gap + (info.canoe ? 24 : 12) - (k > 1 ? 0 : 0); ctx.font = '8px monospace'; ctx.fillStyle = 'rgba(24,18,12,0.75)'; const t = '✦ ' + info.light, w = ctx.measureText(t).width + 6; ctx.fillRect(4, y - 8, w, 11); ctx.fillStyle = '#f2c46a'; ctx.fillText(t, 7, y); }
+  if(!info.touch&&info.posture&&info.posture!=='stand'&&!info.canoe){
+    const y=vy0+vitH*k+gap+(info.light?26:12);
+    ctx.font='8px monospace';box(ctx,info.postureLabel+' · C',4,y-8,'#b2e5bd');
+  }
+  if (info.canoe) drawCanoeBar(ctx, info.canoe, 4, vy0 + vitH * k + gap + 12, info.time || 0);
   ctx.font = '10px monospace';
   if (info.hintTime > 0 && !info.touch) {
     ctx.globalAlpha = Math.min(1, info.hintTime);
-    box(ctx, 'WASD mover | Shift correr | E agir (segure p/ golpear) | I mochila | T apagar tocha | +/- zoom | F4 mapa | G GPS | K código | F2 menu | F1 esta ajuda', 6, info.vh - 20);
+    box(ctx, 'WASD mover | Shift correr | C furtivo | E agir (segure p/ golpear) | I mochila | T apagar/acender a luz | +/- zoom | F4 mapa | G GPS | K código | F2 menu | F1 esta ajuda', 6, info.vh - 20);
     ctx.globalAlpha = 1;
   }
   if (info.debugLevel > 0) {

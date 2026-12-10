@@ -1,4 +1,6 @@
 # Perdido (título provisório)
+
+**Mundo Vivo (0.3.3b — experimental):** agentes com física compartilhada, navegação, percepção, memória, prioridades e planos de abastecimento; reservas exclusivas da despensa, memória de alvos e furtividade com atlas próprios para Nawa. Veja [docs/MUNDO_VIVO.md](docs/MUNDO_VIVO.md). F3 duas vezes exibe colisores e rotas; testes: `npm run test:agents`.
 Jogo top-down pixel art (tile 32 px) em HTML/CSS/JS + Canvas 2D. O mundo é uma ilha **gerada por semente**, com relevo,
 rios que realmente descem até o mar, lagos, trilhas e vegetação por bioma.
 
@@ -31,7 +33,7 @@ Ao abrir, o menu pede uma semente (texto livre ou o botão Aleatória) e o taman
   Quando houver outros jogadores, congele a v2 e faça as próximas mudanças numa v3.
 
 ## Controles
-- WASD / setas: mover (8 direções: na diagonal o personagem vira o corpo para onde anda) | **Shift: correr** (120 px/s; não corre dentro de vau)
+- WASD / setas: mover (8 direções: na diagonal o personagem vira o corpo para onde anda) | **Shift: correr** (120 px/s; só em pé e fora da água) | **C: alternar postura** (em pé → agachado → rastejando → em pé; no celular, botão FURTIVO). A postura furtiva reduz velocidade, ruído e alcance visual de detecção; ainda pode ser percebido de perto.
 - **- e + (ou roda do mouse): zoom** afasta/aproxima em passos inteiros (a pixel art continua nítida). Vai até 2 níveis mais longe que o automático e nunca abaixo de 2x; em telas pequenas (escala automática 2x) não há zoom afastado. A escolha fica guardada.
 - **I: inventário** (setas escolhem o item; I ou Esc fecha; o tempo para)
 - E, Espaço ou Enter: interagir / colher / pegar / bater / avançar diálogo; Esc fecha
@@ -57,7 +59,8 @@ Se a semente gerar um mundo ruim (pouca terra, rios que dividem a ilha...), o ge
 - **Como é desenhado:** as texturas são ancoradas no mundo (tiles vizinhos com o mesmo fluxo ficam contínuos) e rolam em passos de 1 px, então a pixel art continua nítida. Tiles cheios viram faixas; as bordas são recortadas pela máscara de ÁGUA lida dos pixels da folha de transição.
 - **Desempenho:** em torno de 1 a 2 ms por quadro no pior caso medido (Node, sem GPU), em qualquer zoom.
 - **Ajustes** em `js/core/config.js`: `WATER_ANIM`, `WATER_RIVER_SPEED` (20 px/s), `WATER_WAVE_SPEED` (5 px/s), `WATER_SPARKLE_FPS`, `WATER_SWASH_SPEED`.
-- Mundos v1 (sem tipo de água nem fluxo) animam como mar.
+- Cheia (nível do rio >= 1,25): a margem alagada é água do rio. O chão é refeito com ela (vista da cheia, `floodView` em `js/world/current.js`), anda no sentido do rio vizinho (60% da velocidade) e leva o mesmo barro do rio, recortado pela água (não pinta a areia). Sobe em 3 s e recua em 5 s. `CONFIG.FLOOD_AS_RIVER = false` volta às peças paradas antigas.
+Mundos v1 (sem tipo de água nem fluxo) animam como mar.
 
 ## Terminal de desenvolvimento
 Tecla **'** (ao lado do 1): na primeira vez pede o **código** (`CONFIG.DEV_CODE`, hoje `perdido`); com o código certo fica liberado neste navegador

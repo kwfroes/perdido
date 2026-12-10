@@ -8,7 +8,7 @@ const P = G.player, inv = G.inventory, V = G.vitals;
 const fresh = (o = {}) => new Session({ world: G.world, assets: G.assets, renderer: G.renderer, input: G.input, onCopy: async () => {}, ...o });
 const clear = () => { for (const k of Object.keys(G.items)) delete G.items[k]; G.ensureDur(); };
 step(3); G.terminal.run('clima aberto'); G.terminal.run('manha');
-ok('5 lendas, uma por status', Object.keys(LEGENDS).length === 5 && new Set(Object.values(LEGENDS).map(l => l.status)).size === 5);
+ok('6 lendas, uma por status (vida, fome, energia, resistência, fôlego e velocidade)', Object.keys(LEGENDS).length === 6 && new Set(Object.values(LEGENDS).map(l => l.status)).size === 6);
 // ---- pegar animais ----
 G.terminal.run('noite'); step(3);
 const sapo = G.fauna.animals.find(a => a.species === 'cururu' && !a.young), jab = G.fauna.animals.find(a => a.species === 'jabuti' && !a.young), egg = G.fauna.props.find(p => p.kind === 'owl_egg');

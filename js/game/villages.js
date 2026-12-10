@@ -56,7 +56,7 @@ export class VillagesMixin {
     placed.forEach((p, k) => { const o = this.addObject({ type: p.type, x: p.x, y: p.y }, `vila:${v.id}:${k}`); o.village = vil;
       o.textOverride = k === 0 ? `${p.type.endsWith('n4') ? 'A casa do líder' : 'A casa maior'} da ${name}. A porta está fechada.` : `Uma casa da ${name}. A porta está fechada.`;
       vil.houses.push({ type: p.type, x: p.x, y: p.y, leader: k === 0 }); });
-    this.villages.push(vil); return vil;
+    this.villages.push(vil); if(this.npcs)this.populateVillage(vil); return vil;
   }
   foundVillage(id) { const v = (this.world.vilaIsles || []).find(q => q.id === id); if (!v) return null; this.villageSaved.founded.add(id); return this.buildVillage(v); }
   villageStep() {

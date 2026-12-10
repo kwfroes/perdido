@@ -82,6 +82,11 @@ html.touch #menu, html.touch #menu * { touch-action: pan-y; }
 .tc-act b { font-size: 14px; letter-spacing: 1px; color: #d9a066; }
 .tc-act span { font-size: 10px; max-width: 70px; line-height: 1.1; text-align: center; }
 .tc-act.on b { color: #1a1410; }
+.tc-stance { position:absolute; right:calc(120px + env(safe-area-inset-right)); bottom:calc(31px + env(safe-area-inset-bottom)); width:80px; min-height:50px; border-radius:11px; flex-direction:column; pointer-events:auto; gap:3px; }
+.tc-stance b { font-size:10px; letter-spacing:.6px; color:#d9a066; }
+.tc-stance span { font-size:11px; white-space:nowrap; }
+.tc-stance.active { border-color:#8bcf9c; background:rgba(26,55,37,.8); }
+.tc-stance.active b { color:#b2e5bd; }
 .tc-bar { position: absolute; top: 48px; right: calc(8px + env(safe-area-inset-right)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .tc-bar .tc-btn { width: 40px; height: 40px; border-radius: 9px; pointer-events: auto; }
 
@@ -176,3 +181,12 @@ html.touch #charsel, html.touch #charsel * { touch-action: pan-y; }
 
 .app-version { position: fixed; left: 8px; bottom: 6px; margin: 0; z-index: 3; font: 11px monospace; color: rgba(243,233,216,.55); pointer-events: none; }
 html.playing .app-version { display: none; }
+
+/* 0.2.2: importar e exportar save */
+#menu .slot-tools { margin: 6px 0 4px; }
+#menu .slot-tools button { width: 100%; margin: 0; padding: 7px 10px; font-size: 12px; }
+#menu #import-msg { margin: 4px 0; padding: 6px 8px; border: 1px solid #5a4632; border-radius: 6px; line-height: 1.4; }
+#menu #import-msg.ok { border-color: #6fae5a; color: #cdeabf; }
+#menu #import-msg.err { border-color: #c4574a; color: #ffb4a8; }
+#menu #import-msg button { width: auto; margin: 4px 6px 0 0; padding: 4px 10px; font-size: 12px; }
+#menu .slot button[data-action=export] { padding: 3px 7px; font-size: 13px; }

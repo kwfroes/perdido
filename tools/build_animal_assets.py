@@ -166,7 +166,10 @@ def main():
     js = ('// GERADO por tools/build_animal_assets.py: não edite à mão.\n'
           '// cell = [largura, altura] de cada quadro na tira assets/animals/<animal>.png; frames = nome de cada quadro, na ordem.\n'
           f'export const ANIMAL_SPRITES = {json.dumps(meta, ensure_ascii=False, indent=1)};\n'
-          f'export const PROP_SPRITES = {json.dumps({k: list(v) for k, v in sizes.items()}, ensure_ascii=False)};\n')
+          f'export const PROP_SPRITES = {json.dumps({k: list(v) for k, v in sizes.items()}, ensure_ascii=False)};\n'
+          '// Caatinga (js/data/caatingaSprites.js, gerado por tools/build_caatinga_assets.py): os animais dela entram no mesmo mapa.\n'
+          "import { CAATINGA_ANIMALS } from './caatingaSprites.js';\n"
+          'Object.assign(ANIMAL_SPRITES, CAATINGA_ANIMALS);\n')
     open(os.path.join(ROOT, 'js', 'data', 'animalSprites.js'), 'w').write(js)
     print('OK: assets/animals, assets/environment, assets/items e js/data/animalSprites.js')
 

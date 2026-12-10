@@ -39,7 +39,7 @@ ok('pontos de atividade em terra da ilha', ['meeting_area', 'farm', 'fishing_spo
 { const P = G.player; P.x = V.x; P.y = V.y + 80; for (let i = 0; i < 40; i++) step(1); ok('perto (≤30 tiles): vila ativa', G._npcActive.has(V.isle));
   const t = G.clock.minutes + 1440 * 23 + 377; G.clock.setMinutes(t); for (let i = 0; i < 3; i++) step(1);
   const n = mine.find(x => !x.hidden) || mine[1], s = stateAt(n, G.clock.minutes, V.places, route(n));
-  ok('23 dias depois: posição = a da agenda naquele minuto', Math.abs(n.x - s.x) < 3 && Math.abs(n.y - s.y) < 3 && n.hidden === s.hidden); }
+  ok('23 dias depois: agenda ou necessidade gera objetivo, posição continua física', !!n.task?.place && Number.isFinite(n.x) && Number.isFinite(n.y)); }
 // ---- histerese e longe ----
 { const P = G.player; P.x = V.x + 38 * T; P.y = V.y; for (let i = 0; i < 40; i++) step(1); ok('entre 30 e 45 tiles: continua ativa (histerese)', G._npcActive.has(V.isle));
   P.x = V.x + 50 * T; for (let i = 0; i < 40; i++) step(1); ok('acima de 45 tiles: desliga', !G._npcActive.has(V.isle));

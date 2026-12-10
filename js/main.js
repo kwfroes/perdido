@@ -94,7 +94,9 @@ async function main() {
     if (!choice) {
       { const de = document.documentElement; if (de && de.classList) de.classList.remove('playing'); } app.mode = 'menu'; app.status = 'Escolha uma semente...';
       let slots = []; try { slots = await app.store.list(); } catch (e) { app.error = 'Não consegui ler os jogos salvos: ' + e.message; }
-      choice = await runMenu({ error: app.error, slots, onDelete: async (n) => { await app.store.remove(n); return app.store.list(); } }); app.error = '';
+      choice = await runMenu({ error: app.error, slots, onDelete: async (n) => { await app.store.remove(n); return app.store.list(); },
+      onExport: (n) => app.store.load(n),                                         // 0.2.2: exportar o espaço para um arquivo
+      onImport: async (n, data) => { const r = await app.store.save(n, data); return r.ok ? { ok: true, slots: await app.store.list() } : r; } }); app.error = '';
     }
     let code = choice.code, save = null; const slot = choice.slot, choiceChar = choice.character || (auto && auto.character) || null;
     if (choice.action === 'load') {

@@ -7,6 +7,7 @@ export const LEGENDS = {
   gemada_coruja:   { label: 'Gemada de coruja',  status: 'energy', animal: 'ovo_coruja', effect: 'correr, remar e golpear gastam 30% menos', mult: { effort: 0.7 } },
   moqueca_teiu:    { label: 'Moqueca de teiú',   status: 'hunger', animal: 'carne_teiu',       effect: 'a fome cai 30% mais devagar',        mult: { hunger: 0.7 } },
   peixe_fundo:     { label: 'Peixe do fundo',    status: 'lung',   animal: 'file_peixe',      effect: 'o fôlego debaixo d\'água dura 50% mais', mult: { lung: 1.5 } },
+  calango_ligeiro: { label: 'Calango ligeiro',   status: 'speed',  animal: 'ovo_calango',      effect: 'correr (Shift) 20% mais rápido e gasta 10% menos energia', mult: { speed: 1.2, effort: 0.9 } },
 };
 // os outros ingredientes de cada lenda (além do animal); a fogueira é obrigatória (perto de uma acesa)
 export const LEGEND_NEEDS = {
@@ -15,6 +16,7 @@ export const LEGEND_NEEDS = {
   gemada_coruja: { mel: 1, graveto: 2 },
   moqueca_teiu:  { banana_assada: 1, folha_larga: 1 },
   peixe_fundo:   { resina: 1, folha_larga: 1 },
+  calango_ligeiro: { ovo_calango: 8, erva: 1, graveto: 2 },   // 8 ovos (são pequenos): vale 2 a 3 ninhos
 };
 export const TIERS = {
   simples: { label: 'simples', days: 1,   extra: {},             strength: 1 },
@@ -29,7 +31,7 @@ export class Legends {
   }
   // efeito ativo agora (minutos de jogo corridos): multiplicadores somados por status
   effects(now) {
-    const e = { resLoss: 1, maxHp: 1, effort: 1, hunger: 1, lung: 1 };
+    const e = { resLoss: 1, maxHp: 1, effort: 1, hunger: 1, lung: 1, speed: 1 };
     for (const [k, a] of Object.entries(this.active)) { if (a.until <= now) continue; const L = LEGENDS[k], s = TIERS[a.tier].strength;
       for (const [m, v] of Object.entries(L.mult)) e[m] *= lerp(1, v, s); }
     return e;

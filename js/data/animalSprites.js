@@ -164,3 +164,6 @@ export const ANIMAL_SPRITES = {
  }
 };
 export const PROP_SPRITES = {"hive_quiet": [20, 30], "hive_busy": [28, 30], "item_honey": [16, 13], "siri_flower_a": [16, 12], "siri_flower_b": [14, 14], "siri_flower_c": [24, 11], "siri_branch": [44, 16], "siri_branch_root": [34, 18], "banana_sucker_s": [26, 19], "banana_sucker_m": [32, 30], "siri_dry": [86, 104], "cat_track_0": [8, 6], "cat_track_1": [8, 6], "cat_track_2": [8, 6]};
+// Caatinga (js/data/caatingaSprites.js, gerado por tools/build_caatinga_assets.py): os animais dela entram no mesmo mapa.
+import { CAATINGA_ANIMALS } from './caatingaSprites.js';
+Object.assign(ANIMAL_SPRITES, CAATINGA_ANIMALS);

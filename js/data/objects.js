@@ -1,3 +1,4 @@
+import { CAATINGA_DEFS } from './caatingaObjects.js';
 // Definições dos objetos do mundo (dados, não lógica).
 // collider: retângulo sólido na BASE do sprite (copa/folhas são só visuais).
 // collider = null  =>  objeto decorativo: sem colisão e sem interação (flores, capim, mudas).
@@ -245,3 +246,5 @@ export const OBJECT_DEFS = {
 
 // Decorativo = sem colisor e sem caixa de interação.
 export const isDecor = (type) => !OBJECT_DEFS[type].collider && !OBJECT_DEFS[type].hit;
+// Caatinga (0.2.0): definições em js/data/caatingaObjects.js
+Object.assign(OBJECT_DEFS, CAATINGA_DEFS);

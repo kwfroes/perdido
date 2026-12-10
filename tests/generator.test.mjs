@@ -22,7 +22,7 @@ const mk = (seed, size = 'G') => ({ version: 1, size, seed });
 console.log('A. semente e código');
 let r = parseCode('k7qm-3xzp'); check('texto livre vira semente maiúscula', r.ok && r.code.seed === 'K7QM-3XZP' && r.code.size === 'G');
 r = parseCode('v1-m-ilha perdida'); check('código completo com tamanho e espaços', r.ok && r.code.size === 'M' && r.code.seed === 'ILHA PERDIDA');
-r = parseCode('Ilha', 'E'); check('texto livre usa o tamanho do menu (versão atual: v2)', r.ok && r.code.size === 'E' && r.code.version === 2);
+r = parseCode('Ilha', 'E'); check('texto livre usa o tamanho do menu (versão atual: v3)', r.ok && r.code.size === 'E' && r.code.version === 3);
 r = parseCode('Ilha', 'P'); check('tamanho do v1 inexistente no v2: cai no padrão', r.ok && r.code.size === 'G');
 check('versão desconhecida é recusada com mensagem', !parseCode('V9-G-AAAA').ok && /v9/.test(parseCode('V9-G-AAAA').error));
 check('v1 e v2 são aceitos, cada um com seus tamanhos', parseCode('V1-P-A').ok && parseCode('V2-E-A').ok && !parseCode('V2-P-A').ok && !parseCode('V1-E-A').ok);

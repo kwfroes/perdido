@@ -29,9 +29,10 @@ export class SwimMixin {
   updateWaterState() {
     const p = this.player, d = this.waterDepthAt(p.x, p.y);
     p.depth = d; p.inWater = d === DEPTH.LEGS; p.wading = d === DEPTH.LEGS || d === DEPTH.WAIST; p.swimming = d >= DEPTH.SWIM;
+    if(d>0)p.setPosture('stand');
     p.waterLine = d === DEPTH.LEGS ? CONFIG.PLAYER.LEGS_H : CONFIG.PLAYER.WAIST_H;
     if (p.swimming) {
-      if (!this._wasSwimming) { this.placing = null; this.fishing = null; if (this.torch && this.torch.left > 0 && !this.items.lanterna) { this.torch.left = 0; this.toast('A água apagou a tocha.', 2); } else this.toast('Nadando. Fique de olho na energia.', 2); }
+      if (!this._wasSwimming) { this.placing = null; this.fishing = null; if (this.torch && this.torch.left > 0 && !this.lanternOn()) { this.torch.left = 0; this.toast('A água apagou a tocha.', 2); } else this.toast('Nadando. Fique de olho na energia.', 2); }
     }
     this._wasSwimming = p.swimming;
   }
@@ -57,11 +58,14 @@ export class SwimMixin {
   // para ficar com cara de pixel art). Negativo = clareia (rasa); positivo = escurece (funda).
   drawWaterDepth(ctx, camX, camY, vw, vh) {
     if (this.cave || !this.depth) return; const w = this.world, T = TS, S = 8, N = T / S;
+    const fv = this._fa > 0.5 && this._fv ? this._fv : null, terr = fv ? fv.terrain : w.terrain, dep = fv ? fv.depth : this.depth, wkd = fv ? fv.waterKind : w.waterKind;   // cheia: a margem alagada também é água rasa
     const x0 = Math.max(0, Math.floor(camX / T)), y0 = Math.max(0, Math.floor(camY / T)), x1 = Math.min(w.W - 1, Math.floor((camX + vw) / T)), y1 = Math.min(w.H - 1, Math.floor((camY + vh) / T));
-    const val = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return TONE[7]; const i = ty * w.W + tx; return w.terrain[i] !== TR.WATER ? TONE[0] : TONE[Math.min(7, this.depth[i])]; };
+    const val = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return TONE[7]; const i = ty * w.W + tx; return terr[i] !== TR.WATER ? TONE[0] : TONE[Math.min(7, dep[i])]; };
+    const edgeFree = (tx, ty) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= w.W || ny >= w.H || terr[ny * w.W + nx] !== TR.WATER) return false; } return true; };
     const corner = (cx, cy) => (val(cx - 1, cy - 1) + val(cx, cy - 1) + val(cx - 1, cy) + val(cx, cy)) / 4;
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      const i = ty * w.W + tx; if (w.terrain[i] !== TR.WATER || (w.waterKind && w.waterKind[i] === WK.FORD)) continue;
+      const i = ty * w.W + tx; if (terr[i] !== TR.WATER || (wkd && wkd[i] === WK.FORD)) continue;
+      if (fv && wkd[i] === WK.FLOOD && !edgeFree(tx, ty)) continue;   // cheia: o tile de borda tem grama e areia dentro; a cor de profundidade (tile inteiro) clarearia a terra. Só o miolo da cheia recebe
       const a = corner(tx, ty), b = corner(tx + 1, ty), c = corner(tx, ty + 1), d = corner(tx + 1, ty + 1);
       for (let sy = 0; sy < N; sy++) for (let sx = 0; sx < N; sx++) {
         const u = (sx + 0.5) / N, v = (sy + 0.5) / N, t = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;

@@ -43,7 +43,7 @@ export class CavesMixin {
     const st = w.start, cands = [];
     for (let ty = 6; ty < H - 6; ty += 3) for (let tx = 6; tx < W - 6; tx += 3) {
       if (Math.hypot(tx - st.tx, ty - st.ty) < CAVES.MIN_START) continue;
-      const b = bio ? bio[ty * W + tx] : BIOME.ROCKY; if (b !== BIOME.ROCKY && b !== BIOME.FOREST && b !== BIOME.MEADOW) continue;
+      const b = bio ? bio[ty * W + tx] : BIOME.ROCKY; if (b !== BIOME.ROCKY && b !== BIOME.FOREST && b !== BIOME.MEADOW && b !== BIOME.CAATINGA) continue;
       let ok = true; for (let dy = -3; dy <= 2 && ok; dy++) for (let dx = -2; dx <= 2; dx++) if (!land(tx + dx, ty + dy)) { ok = false; break; }
       if (ok) cands.push({ tx, ty, r: rng() + (b === BIOME.ROCKY ? 0 : 1) });    // rochoso primeiro
     }
@@ -140,16 +140,29 @@ export class CavesMixin {
     }
   }
   // ---- luz que você carrega: lanterna (sempre) ou tocha acesa (gasta) ----
-  lightRadius() { return this.items.lanterna ? 1.25 : this.torch && this.torch.left > 0 ? 1 : 0; }
+  // 0.2.2: a lanterna também liga e desliga (T). Antes ela ficava sempre acesa: com ela, o T "não fazia nada" e a luz continuava.
+  lanternOn() { return !!this.items.lanterna && !this.lanternOff; }
+  lightRadius() { return this.lanternOn() ? 1.25 : this.torch && this.torch.left > 0 ? 1 : 0; }
+  // T: se há luz na mão (tocha e/ou lanterna), apaga TODA ela; se não há, acende (a lanterna, se você a tem; senão a tocha que estava apagada)
+  toggleLight() {
+    const torch = !!(this.torch && this.torch.left > 0), lamp = this.lanternOn();
+    if (torch || lamp) {
+      if (torch) this.snuffTorch(); if (lamp) this.lanternOff = true;
+      this.toast(torch && lamp ? 'Você apagou a tocha e a lanterna. T acende de novo.' : lamp ? 'Você apagou a lanterna. T acende de novo.' : 'Você apagou a tocha. T acende de novo.', 2.5); return true;
+    }
+    if (this.items.lanterna) { this.lanternOff = false; this.toast('Você acendeu a lanterna.', 2); return true; }
+    if (this.stub && this.stub.left > 0) return this.lightTorch();
+    this.toast('Sem luz para acender. Faça uma tocha (I) ou uma lanterna.', 2.5); return false;
+  }
   // apagar a tocha (tecla T): guarda os minutos que sobraram; ao acender de novo, continua dali
   snuffTorch() {
     if (!this.torch || this.torch.left <= 0) { this.toast('Você não está com uma tocha acesa.', 2); return false; }
-    this.stub = { left: this.torch.left }; this.torch = null; this.toast('Você apagou a tocha. Ela fica na mão para acender de novo.', 2.5); return true;
+    this.stub = { left: this.torch.left }; this.torch = null; if (!this._quietSnuff) this.toast('Você apagou a tocha. Ela fica na mão para acender de novo.', 2.5); return true;
   }
   lightTorch() {
     if (this.stub && this.stub.left > 0 && !(this.torch && this.torch.left > 0)) { if (this.wreck || this.player.swimming) { this.toast('Molhada demais para acender.', 2); return false; }
       this.torch = { left: this.stub.left }; this.stub = null; this.toast(`Você acendeu a tocha de novo (~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h).`, 2.5); return true; }
-    if (this.items.lanterna) { this.toast('A lanterna já ilumina sem gastar nada.', 2); return false; }
+    if (this.lanternOn()) { this.toast('A lanterna já ilumina sem gastar nada. T apaga a lanterna para usar a tocha.', 2.5); return false; }
     if (this.torch && this.torch.left > 0) { this.toast(`A tocha ainda está acesa (~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h).`, 2); return false; }
     if (!this.items.tocha) return false; if (this.wreck || this.player.swimming) { this.toast('Molhada demais para acender.', 2); return false; }
     this.items.tocha--; if (!this.items.tocha) delete this.items.tocha; this.torch = { left: CAVES.TORCH_MIN }; this.inventory.open = false;
@@ -157,6 +170,7 @@ export class CavesMixin {
   }
   torchStep(gameMin) {
     const t = this.torch; if (!t || t.left <= 0) return;
+    if (this.lanternOn()) return;                                           // 0.2.2: com a lanterna acesa a tocha não queima
     if (this.wreck) { t.left = 0; this.toast('A água apagou a tocha.', 2.5); return; }
     t.left -= gameMin;
     if (t.left <= 0) { t.left = 0; if (this.items.tocha) { this.items.tocha--; if (!this.items.tocha) delete this.items.tocha; t.left = CAVES.TORCH_MIN; this.toast('A tocha acabou. Você acendeu outra.', 2.5); }
@@ -172,14 +186,14 @@ export class CavesMixin {
   // tocha na mão: presa no ponto da mão DO QUADRO que acabou de ser desenhado (js/data/handPoints.js, tirado da silhueta);
   // sobe e desce com os passos e balança com o braço. De costas fica atrás do corpo. (A2: antes era um ponto fixo + um balanço próprio)
   drawHandTorch(ctx, front) {
-    if (this.items.lanterna || !this.torch || this.torch.left <= 0 || this.boat.sailing || this.wreck || this.player.swing) return;
+    if (this.lanternOn() || !this.torch || this.torch.left <= 0 || this.boat.sailing || this.wreck || this.player.swing) return;
     const p = this.player, back = /^up/.test(p.facing); if (back === front) return;
-    const lf = p.lastFrame, hp = HAND_POINTS[p.characterId]; if (!lf || !hp) return;
+    const lf = p.lastFrame, hp = HAND_POINTS[p.characterId]; if (!lf || lf.stealth || !hp) return;
     const im = this.assets[`torch_hand_${Math.floor(this.time * 8) % 4}`]; if (!im) return;
     // quadro espelhado (passo de frente/costas): pega a mão do OUTRO lado da folha e espelha -> a tocha fica sempre na mesma mão
     const pt = (lf.diag ? hp.diag : lf.flip ? hp.other : hp.main)[lf.row]; if (!pt || !pt[lf.col]) return;
     let [hx, hy] = pt[lf.col]; const cw = p.def.cell[0]; if (lf.flip) hx = cw - 1 - hx;
-    const left = hx < cw / 2, ax = lf.px + hx, ay = lf.py + hy;
+    const left = hx < cw / 2, ax = lf.px + hx, ay = p.y + (lf.py + hy - p.y)*p.postureProfile.height;
     ctx.save(); ctx.translate(ax, ay); if (left) ctx.scale(-1, 1); ctx.rotate(-0.2); ctx.drawImage(im, -2, -(im.height - 3)); ctx.restore();
   }
   // ametista: pedra de amolar

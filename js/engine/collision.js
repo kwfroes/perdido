@@ -5,12 +5,12 @@ const BUCKET = 64;
 export class CollisionWorld {
   constructor(worldW, worldH) {
     this.worldW = worldW; this.worldH = worldH;
-    this.rects = [];
+    this.rects = []; this.revision = 0;
     this.buckets = new Map();
   }
   add(rect, owner = null) {
     const r = { x: rect.x, y: rect.y, w: rect.w, h: rect.h, owner };
-    this.rects.push(r);
+    this.rects.push(r); this.revision++;
     const bx0 = Math.floor(r.x / BUCKET), bx1 = Math.floor((r.x + r.w) / BUCKET);
     const by0 = Math.floor(r.y / BUCKET), by1 = Math.floor((r.y + r.h) / BUCKET);
     for (let by = by0; by <= by1; by++)
@@ -24,7 +24,7 @@ export class CollisionWorld {
   // remove um retângulo devolvido por add()
   remove(r) {
     if (!r) return false;
-    const i = this.rects.indexOf(r); if (i < 0) return false; this.rects.splice(i, 1);
+    const i = this.rects.indexOf(r); if (i < 0) return false; this.rects.splice(i, 1); this.revision++;
     const bx0 = Math.floor(r.x / BUCKET), bx1 = Math.floor((r.x + r.w) / BUCKET), by0 = Math.floor(r.y / BUCKET), by1 = Math.floor((r.y + r.h) / BUCKET);
     for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) { const l = this.buckets.get(bx + ',' + by); if (l) { const j = l.indexOf(r); if (j >= 0) l.splice(j, 1); } }
     return true;

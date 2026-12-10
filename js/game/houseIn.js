@@ -13,6 +13,8 @@ import { ObjectIndex } from '../engine/objectIndex.js';
 import { WorldDelta } from '../save/worldState.js';
 import { lightAt } from '../data/calendar.js';
 
+// cor (multiplicada) do piso de cada estilo: separa o piso da parede, que tinha o mesmo tom
+export const HOUSE_FLOOR_TINT = { quilombola: [184, 168, 168], indigena: [230, 224, 220], ribeirinho: [200, 184, 174] };
 export const HOUSE_IN = { W: 9, H: 7, BACK: 48, RES_PER_H: 5, DOOR_X: 4 };
 export const STYLES = {
   quilombola: { label: 'Casa de taipa',  kit: 'kit_casa',      type: 'casa',     stage1: 'casa_1',     window: 1, fireInside: false, water: false },
@@ -100,13 +102,57 @@ export class HouseInMixin {
     return this.leaveCave(true) && (silent || this.toast('Você saiu de casa.', 1.5), true);
   }
   // ---- desenho do cômodo (peças) ----
+  // 0.1.5 (perspectiva do interior): o piso não tem mais o contorno de 1 px que formava "painéis" de parede e é escurecido para se separar
+  // da parede; as laterais viram uma faixa contínua (antes: um pedaço de canto por tile, que parecia pino); sombra de oclusão sob as paredes,
+  // gradiente de luz (mais escuro ao fundo, mais claro na porta) e sombra sob cada móvel. Tudo por código: nenhuma arte nova.
+  houseArt(style, upper) {
+    this._houseArt ||= {}; const key = (upper ? 'up_' : '') + style; if (this._houseArt[key]) return this._houseArt[key];
+    const T = TS, tint = HOUSE_FLOOR_TINT[style] || [190, 180, 175], floor = [];
+    const pn = !upper && this.assets[`piso_${style}`];                               // 0.2.1: piso novo (4 tiles sem contorno): entra direto, sem escurecer
+    for (let f = 0; f < 4; f++) {
+      if (pn) { const c = document.createElement('canvas'); c.width = T; c.height = T; c.getContext('2d').drawImage(pn, f * T, 0, T, T, 0, 0, T, T); floor.push(c); continue; }
+      const src = upper ? this.assets[`up_${style}_piso${f}`] : this.assets[`in_${style}`]; if (!src) { floor.push(null); continue; }
+      const c = document.createElement('canvas'); c.width = T; c.height = T; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      const sx = upper ? 0 : f * T;
+      g.drawImage(src, sx, 0, T, T, 0, 0, T, T);
+      // contorno de 1 px: borda refeita a partir do anel de dentro (sem escalar a imagem)
+      g.drawImage(src, sx, 1, T, 1, 0, 0, T, 1); g.drawImage(src, sx, T - 2, T, 1, 0, T - 1, T, 1);
+      g.drawImage(src, sx + 1, 0, 1, T, 0, 0, 1, T); g.drawImage(src, sx + T - 2, 0, 1, T, T - 1, 0, 1, T);
+      g.drawImage(src, sx + 1, 1, 1, 1, 0, 0, 1, 1); g.drawImage(src, sx + T - 2, 1, 1, 1, T - 1, 0, 1, 1);
+      g.drawImage(src, sx + 1, T - 2, 1, 1, 0, T - 1, 1, 1); g.drawImage(src, sx + T - 2, T - 2, 1, 1, T - 1, T - 1, 1, 1);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${tint[0]},${tint[1]},${tint[2]})`; g.fillRect(0, 0, T, T); g.globalCompositeOperation = 'source-over';
+      floor.push(c);
+    }
+    return (this._houseArt[key] = { floor });
+  }
+  // faixa contínua de parede lateral: o miolo do pedaço de canto repetido, com a ponta de baixo
+  drawSideWall(ctx, img, side, y0, y1) {
+    const T = TS, sc = this.cave, dx = side === 0 ? 16 : (sc.map.W - 1) * T, sx = side === 0 ? 0 : 16, sy = T + 48;
+    const lat = this.assets[`lat_${sc.style}`];
+    if (lat) {                                                                     // 0.2.1: lateral da arte nova: topo (20 px), miolo (12 px, repete) e ponta de baixo (20 px)
+      const HC = 20, BODY = 12, HB = 20, yb = y1 - HB; let y = y0 + HC;
+      ctx.drawImage(lat, sx, 0, 16, HC, dx, y0, 16, HC);
+      while (y < yb) { const h = Math.min(BODY, yb - y); ctx.drawImage(lat, sx, HC, 16, h, dx, y, 16, h); y += h; }
+      ctx.drawImage(lat, sx, HC + BODY, 16, HB, dx, yb, 16, HB); return; }
+    let y = y0; const yEnd = y1 - 8;
+    while (y < yEnd) { const h = Math.min(12, yEnd - y); ctx.drawImage(img, sx, sy + 10, 16, h, dx, y, 16, h); y += h; }
+    ctx.drawImage(img, sx, sy + 24, 16, 8, dx, yEnd, 16, 8);
+  }
   drawHouseInside(ctx, camX, camY, vw, vh) {
     const sc = this.cave, img = this.assets[`in_${sc.style}`], T = TS, { W, H } = sc.map, DOOR_X = HOUSE_IN.DOOR_X; if (!img) return;
+    const art = this.houseArt(sc.style, !!sc.upper), WB = 2 * T + 16;                  // WB = onde a parede do fundo termina (piso visível começa)
     ctx.fillStyle = '#0d0a08'; ctx.fillRect(camX, camY, vw, vh);
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const f = (x * 7 + y * 3) % 4, up = sc.upper && this.assets[`up_${sc.style}_piso${f}`];
-      if (up) ctx.drawImage(up, x * T, y * T, T, T); else ctx.drawImage(img, f * T, 0, T, T, x * T, y * T, T, T); }
-    // tapete no meio
-    const rugX = sc.map.mid > 0 ? (sc.map.mid / 2 + 0.5) * T : W / 2 * T; ctx.drawImage(img, 0, T + 48 + T, 64, 64, Math.round(rugX - 32), Math.round(H / 2 * T - 24), 64, 64);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const f = (x * 7 + y * 3) % 4, fl = art.floor[f];
+      if (fl) ctx.drawImage(fl, x * T, y * T); else ctx.drawImage(img, f * T, 0, T, T, x * T, y * T, T, T); }
+    // tapete no meio (com sombra)
+    const rugX = sc.map.mid > 0 ? (sc.map.mid / 2 + 0.5) * T : W / 2 * T, rx = Math.round(rugX - 32), ry = Math.round(H / 2 * T - 24);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(rx + 3, ry + 5, 62, 62);
+    ctx.drawImage(img, 0, T + 48 + T, 64, 64, rx, ry, 64, 64);
+    // rodapé (arte nova): faixa de 8 px onde o piso encontra a parede do fundo
+    { const rp = !sc.upper && this.assets[`rodape_${sc.style}`]; if (rp) for (let x = 1; x < W - 1; x++) ctx.drawImage(rp, ((x * 5 + 1) % 3) * T, 0, T, 8, x * T, WB, T, 8); }
+    // luz no piso: mais escuro ao fundo (longe da porta), claro perto da frente
+    { const g = ctx.createLinearGradient(0, WB, 0, (H - 1) * T); g.addColorStop(0, 'rgba(6,3,1,0.34)'); g.addColorStop(0.55, 'rgba(6,3,1,0.08)'); g.addColorStop(1, 'rgba(6,3,1,0)');
+      ctx.fillStyle = g; ctx.fillRect(T, WB, (W - 2) * T, (H - 1) * T - WB); }
     if (sc.map.mid > 0) { const mx = sc.map.mid * T;                       // parede entre os cômodos (face de parede, com passagem embaixo)
       for (let y = 2; y < H - 3; y++) ctx.drawImage(img, 2 * T, T, T, 48, mx, y * T - 16, T, 48);
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(mx, (H - 3) * T - 2, T, 3); }
@@ -114,11 +160,23 @@ export class HouseInMixin {
     const win = this.cave && STYLES[sc.style].window;
     for (let x = 0; x < W; x++) { const k = x === 0 ? 3 : x === W - 1 ? 4 : (win && x === Math.floor(W / 2)) ? 1 : x % 3 === 0 ? 2 : 0;
       ctx.drawImage(img, k * T, T, T, 48, x * T, 2 * T - 48 + 16, T, 48); }
-    // laterais finas
-    for (let y = 2; y < H - 1; y++) { ctx.drawImage(img, 0, T + 48, 16, T, 16, y * T, 16, T); ctx.drawImage(img, 16, T + 48, 16, T, (W - 1) * T, y * T, 16, T); }
+    // sombra de oclusão onde o piso encontra as paredes (fundo, parede do meio, laterais e frente)
+    { const gy = (x0, y0, w, h, a, vert) => { const g = vert ? ctx.createLinearGradient(0, y0, 0, y0 + h) : ctx.createLinearGradient(x0, 0, x0 + w, 0);
+        g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h); };
+      gy(T, WB, (W - 2) * T, 20, 0.5, true);                                                            // sob a parede do fundo
+      if (sc.map.mid > 0) { gy(sc.map.mid * T, 2 * T + 32, T, 12, 0.35, true); }
+      { const gl = ctx.createLinearGradient(T, 0, T + 14, 0); gl.addColorStop(0, 'rgba(0,0,0,0.42)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(T, WB, 14, (H - 1) * T - WB); }
+      { const x0 = (W - 1) * T - 14, gr = ctx.createLinearGradient(x0 + 14, 0, x0, 0); gr.addColorStop(0, 'rgba(0,0,0,0.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, WB, 14, (H - 1) * T - WB); }
+      { const y0 = (H - 1) * T - 10, gf = ctx.createLinearGradient(0, y0 + 10, 0, y0); gf.addColorStop(0, 'rgba(0,0,0,0.38)'); gf.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gf; ctx.fillRect(T, y0, (W - 2) * T, 10); } }
+    // laterais: faixa contínua
+    this.drawSideWall(ctx, img, 0, WB, (H - 1) * T + 2); this.drawSideWall(ctx, img, 1, WB, (H - 1) * T + 2);
     // parede de baixo com a porta (o andar de cima tem guarda-corpo)
     const rail = sc.upper && this.assets[`up_${sc.style}_guarda`];
     for (let x = 0; x < W; x++) { if (rail) ctx.drawImage(rail, x * T, (H - 1) * T); else ctx.drawImage(img, x === DOOR_X ? 64 : 32, T + 48, T, 16, x * T, (H - 1) * T, T, 16); }
+    // sombra sob os móveis (elipse na base; a escada, a porta e a tocha de parede não)
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    for (const o of sc.objects) { const c = o.collider; if (!c || o.isHouseDoor || o.isStair || o.type === 'torch_wall') continue;
+      ctx.beginPath(); ctx.ellipse(c.x + c.w / 2, c.y + c.h - 1, c.w / 2 + 4, Math.max(4, c.h / 2 + 2), 0, 0, Math.PI * 2); ctx.fill(); }
     if (sc.upper) return;
     // luz do dia pela porta (e pela janela) — mais fraca se chove
     const day = 1 - lightAt(this.clock.hour)[3], rain = this.weather.raining ? 0.5 : 1;

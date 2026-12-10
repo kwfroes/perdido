@@ -52,13 +52,15 @@ export class TouchControls {
     // AGIR (direita)
     const act = this.act = this.btn('tc-act', '<b>AGIR</b><span></span>', 'Agir (E)'); this.label = act.querySelector('span');
     this.bindHold(act, () => { const s = this.app.session; if (s && s.secretAct && s.secretAct()) return; this.state.actDown(); }, () => this.state.actUp());   // com o código quase completo, o AGIR é do código (não age no jogo)
+    const stance=this.stance=this.btn('tc-stance','<b>FURTIVO</b><span>Em pé</span>','Alternar postura furtiva (C)');
+    this.bindTap(stance,'KeyC');
     // atalhos (canto superior direito, abaixo do relógio)
     const bar = this.bar = document.createElement('div'); bar.className = 'tc-bar';
     const bag = this.btn('', SVG.bag, 'Mochila (I)'), map = this.btn('', SVG.map, 'Mapa (F4)'), menu = this.btn('', SVG.menu, 'Salvar e menu (F2)');
     const tab = this.tabBtn = this.btn('tc-tab', SVG.tab, 'Trocar aba (Tab)'), zin = this.zin = this.btn('', SVG.plus, 'Aproximar'), zout = this.zout = this.btn('', SVG.minus, 'Afastar');
     this.bindTap(bag, 'KeyI'); this.bindTap(map, 'F4'); this.bindTap(menu, 'F2'); this.bindTap(tab, 'Tab'); this.bindTap(zin, 'Equal'); this.bindTap(zout, 'Minus');
     [bag, tab, map, zin, zout, menu].forEach(b => bar.appendChild(b));
-    root.append(base, act, bar); document.body.appendChild(root);
+    root.append(base, act, stance, bar); document.body.appendChild(root);
     // toque direto no canvas: inventário (abas, slots, receitas, Fabricar, X), diálogo (avança) e mapa (fecha)
     const cv = document.getElementById('game');
     if (cv) cv.addEventListener('pointerdown', (e) => {
@@ -94,6 +96,9 @@ export class TouchControls {
     const l = actLabel(s); if (l !== this._l) { this._l = l; this.label.textContent = l; }
     const inv = !!(s.inventory && s.inventory.open); if (inv !== this._inv) { this._inv = inv; this.tabBtn.hidden = !inv; }
     const win = inv || !!(s.cmd && s.cmd.open); if (win !== this._win) { this._win = win; this.base.style.visibility = win ? 'hidden' : ''; this.act.style.visibility = win ? 'hidden' : ''; for (const b of this.bar.children) if (b !== this.tabBtn) b.style.visibility = win ? 'hidden' : ''; if (win) this.state.releaseAll(); }   // janela aberta: some o joystick, o AGIR e os botões (só o Tab fica)
+    const posture=s.player?.posture||'stand';
+    if(posture!==this._posture){this._posture=posture;this.stance.querySelector('span').textContent=s.player?.postureProfile?.label||'Em pé';this.stance.classList.toggle('active',posture!=='stand');this.stance.setAttribute('aria-pressed',String(posture!=='stand'));}
+    this.stance.hidden=win||!!(s.overview?.open||s.dialog?.isOpen||s.menu?.open||s.placing||s.sleeping||s.fishing||s.task||s.wreck||s.boat?.sailing||s.player?.wading||s.player?.swimming||s.player?.inWater);
     const zi = this.renderer.canZoomIn(), zo = this.renderer.canZoomOut();
     if (zi !== this._zi) { this._zi = zi; this.zin.hidden = !zi; } if (zo !== this._zo) { this._zo = zo; this.zout.hidden = !zo; }
   }
