@@ -1,6 +1,7 @@
+import { defensiveHoneyAction, collectDefensiveHoney } from './defensiveBees.js';
 import { houseLevel } from './houseIn.js';
 const STUMP_OF = { tree_young: 'tree_stump_s', tree_tall: 'tree_stump_s', tree_sapling: 'tree_stump_s', tree_bushy: 'tree_stump_m', tree_mature: 'tree_stump_m', siri_4: 'tree_stump_m' };
-import { ROAST } from '../data/items.js';
+import { ROAST, HUNT } from '../data/items.js';
 // R1 — Coleta: colher, pegar, cortar, minerar, desgaste das ferramentas, golpe; comer, morrer e trouxas (S1).
 // Métodos da partida (Session) separados por assunto. São instalados no protótipo da Session por js/game/session.js
 // (installMixins): dentro deles, `this` continua sendo a partida — o comportamento é o mesmo de antes da divisão.
@@ -72,7 +73,7 @@ export class GatheringMixin {
     if (t && t.species === 'cururu' && !t.young) return this.items.adaga ? { kind: 'catch', item: 'carne_sapo', label: 'Abater o sapo' } : { kind: 'catchInfo', label: 'Sapo-cururu', why: noBlade };
     if (t && t.species === 'jabuti') return t.young ? { kind: 'catchInfo', label: 'Filhote de jabuti', why: 'É só um filhote. Melhor deixar crescer.' }
       : this.items.adaga ? { kind: 'catch', item: 'carne_jabuti', label: 'Abater o jabuti' } : { kind: 'catchInfo', label: 'Jabuti', why: noBlade };
-    if (t && t.species === 'teiu') return this.huntActionFor(t);                    // 5C.1: lança, facão ou arco
+    if (t && HUNT.HP[t.species]) return this.huntActionFor(t);                    // 5C.1: lança, facão ou arco
     if (!t || !t.type) return null;
     if (t.type === 'trouxa') return { kind: 'bundle', label: 'Pegar a trouxa' };
     if (t.home) return this.homeActionFor(t);
@@ -84,6 +85,7 @@ export class GatheringMixin {
     if (t.type === 'plant_herb') return { kind: 'pick', item: 'erva', n: 1, label: 'Colher erva' };                                // L1
     if (t.type === 'caveira_boi') return { kind: 'pick', item: 'caveira_boi', n: 1, label: 'Pegar a caveira de boi' };         // 0.2.1: vira capacete
     { const ca = this.caatAction(t); if (ca) return ca; }                                                                     // Caatinga: umbu, figo-da-índia, mandacaru, raquete
+    if(t.type==='hive_defensive')return defensiveHoneyAction(this,t);
     if (t.type === 'hive_busy') { const r = this.leafOk(t); return r && !r.ok ? { kind: 'leafInfo', why: 'Já tirei o mel. As abelhas precisam de uns dias.', label: 'Colmeia de uruçu' } : { kind: 'honey', label: 'Tirar mel' }; }
     if (t.type === 'tree_sapling') return { kind: 'pick', item: 'broto', n: 1, label: 'Tirar o broto' };   // A1: ingrediente do unguento
     if (t.type === 'mushrooms') return { kind: 'pick', item: 'cogumelo', n: 2, label: 'Colher cogumelos' };
@@ -142,9 +144,11 @@ export class GatheringMixin {
     if (a.kind === 'leaves') return this.pickLeaves(t);
     if (a.kind === 'resin') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 3)); const n = 1 + this.extra('coleta'); this.give('resina', n); this.gain('coleta', 3);
       this.toast(`+${n} resina (a árvore fica; volta a escorrer em 3 dias)  (total ${this.items.resina})`, 2.6); return true; }
+    if(a.kind==='defensiveHoney')return collectDefensiveHoney(this,t);
     if (a.kind === 'honey') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
       this.toast(`+${n} mel de uruçu (abelhas sem ferrão: não picam)  (total ${this.items.mel})`, 2.5); return true; }
     if (a.kind === 'catch') return this.catchAnimal(t, a);
+    if (a.kind === 'birdCapture') return this.captureBird(t);
     if (a.kind === 'melee') return this.melee(t, a);
     if (a.kind === 'shoot') return this.shoot(t);
     if (a.kind === 'leafInfo' || a.kind === 'catchInfo') { this.toast(a.why, 2.5); return true; }

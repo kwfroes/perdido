@@ -1,3 +1,4 @@
+import { restoreSocial } from '../systems/npcSocial.js';
 import { makeMind, mindSnapshot, restoreMind } from '../systems/agentMind.js';
 import { dayTasks } from '../systems/npcSchedule.js';
 const finitePoint=(q,w)=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<w.W*w.T&&q.y<w.H*w.T;
@@ -5,7 +6,7 @@ const round=x=>Math.round(x*10)/10;
 export function agentsToJSON(g){
   return {
     fingerprint:g.fingerprint,
-    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null})),
+    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,...(n.social?{social:n.social}:{})})),
     animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null})),
     villages:(g.villages||[]).filter(v=>v.pantry).map(v=>({id:v.isle,food:v.pantry.food,water:v.pantry.water})),
     foodCooldown:[...(g.fauna?.foodCooldown||[])].filter(([,t])=>t>g.clock.minutes).slice(0,5000)
@@ -17,6 +18,7 @@ export function restoreAgents(g,s){
   for(const q of Array.isArray(s.npcs)?s.npcs:[]){
     const n=ns.get(q?.id);if(!n)continue;
     n.mind=restoreMind(q.mind,n.seed);
+    n.social=restoreSocial(q.social,n,g.npcs||[],g.clock.minutes);
     if(q.seen&&finitePoint(q,W)&&g.npcTerrain(n,q.x,q.y)){n.x=q.x;n.y=q.y;n.seen=true;n.hidden=!!q.hidden;}
   }
   for(const q of Array.isArray(s.animals)?s.animals:[]){
@@ -55,7 +57,7 @@ export function abstractAgents(g,minutes){
     const m=n.mind ||= makeMind(n.seed),v=n.village;
     v.pantry ||= {food:Math.max(4,v.residents*2),water:Math.max(4,v.residents*3)};
     const tasks=dayTasks(n,day,v.places);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
-    advanceMind(m,elapsed,{rest:task.type==='sleep',social:task.type==='social',moving:false});
+    advanceMind(m,elapsed,{rest:task.type==='sleep',moving:false});
     if(task.type==='work'){
       if(['farm','fishing_spot','hunting_area'].includes(task.place))v.pantry.food=Math.min(100,v.pantry.food+elapsed/60);
       if(task.place==='water_source')v.pantry.water=Math.min(100,v.pantry.water+elapsed/30);

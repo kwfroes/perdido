@@ -20,6 +20,13 @@ G.waterDepthAt=old;P.setPosture('crouch');
 for(const [i,dir] of ['down','up','right','left','upRight','upLeft','downRight','downLeft'].entries()){
   P.facing=dir;step(1);assert.equal(P.lastFrame.row,i);assert.equal(P.lastFrame.col,4);assert(P.lastFrame.stealth);
 }
-P.setCharacter('male');step(1);assert(!P.lastFrame.stealth);
+for(const id of ['male','explorer_f','explorer_m']){
+P.setCharacter(id);
+for(const posture of ['crouch','crawl']){
+  const sheet=G.assets.characters[id].stealth[posture];assert.equal(sheet.width,240);assert.equal(sheet.height,512);P.setPosture(posture);
+  for(const [i,dir] of ['down','up','right','left','upRight','upLeft','downRight','downLeft'].entries()){P.facing=dir;step(1);assert.equal(P.lastFrame.row,i);assert(P.lastFrame.stealth);}
+}
+}
+P.setCharacter('explorer_m');P.setPosture('crouch');step(1);assert(P.lastFrame.stealth);
 P.setCharacter('female');P.setPosture('stand');
 console.log('OK | sessão real: C, toque virtual, renderização, modo bloqueado e água');

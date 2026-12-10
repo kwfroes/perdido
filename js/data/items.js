@@ -48,6 +48,7 @@ export const ITEMS = {
   kit_bancada:    { label: 'Bancada',          icon: 'assets/items/item_kit_bancada.png',           text: 'Para montar a bancada de trabalho.', place: 'bancada' },
   kit_casa:       { label: 'Casa (base)',      icon: 'assets/items/item_kit_casa.png',              text: 'Pedras e esteios para a base da casa. Depois: paredes, armação e telhado.', place: 'casa_1' },
   erva:           { label: 'Erva',             icon: 'assets/environment/plant_herb.png',           text: 'Folhinhas de cheiro forte. Tempero de caldos e remédios.' },
+  mel_silvestre:  { label: 'Mel silvestre', icon: 'assets/items/item_honey.png', text: 'Mel das abelhas defensivas, colhido de uma colmeia de favos.', food: { hunger: 13, energy: 17, hp: 4 } },
   mel:            { label: 'Mel de uruçu',     icon: 'assets/items/item_honey.png',                 text: 'Mel ralo e azedinho das abelhas sem ferrão.', food: { hunger: 10, energy: 15, hp: 4 } },
   ovo_coruja:     { label: 'Ovo de coruja',    icon: 'assets/items/item_ovo_coruja.png',            text: 'Um ovo branco e redondo de coruja. Ingrediente da Gemada de coruja.' },
   adaga:          { label: 'Adaga',            icon: 'assets/items/item_adaga.png',                 text: 'Lâmina curta de ferro com cabo de osso. Abate animais e é a chave de qualquer lenda. Não gasta.' },
@@ -55,6 +56,9 @@ export const ITEMS = {
   carne_sapo:     { label: 'Coxas de sapo',    icon: 'assets/items/item_carne_sapo.png',            text: 'Cruas fazem mal. Assadas, alimentam. Vão no Caldo de sapo.', food: { hunger: 6, hp: -6 } },
   carne_jabuti:   { label: 'Carne de jabuti',  icon: 'assets/items/item_carne_jabuti.png',          text: 'Crua faz mal. Assada, sustenta bem. Vai na Sopa de jabuti.', food: { hunger: 12, hp: -8 } },
   carne_teiu:     { label: 'Carne de teiú',    icon: 'assets/items/item_carne_teiu.png',            text: 'Crua faz mal. Assada, é saborosa. Vai na Moqueca de teiú.', food: { hunger: 10, hp: -6 } },
+  carne_ave:      { label: 'Carne de ave',     icon: 'assets/items/item_carne_ave.png',             text: 'Crua faz mal. Asse na fogueira ou no fogão.', food: { hunger: 7, hp: -5 } },
+  ave_assada:     { label: 'Ave assada',       icon: 'assets/items/item_ave_assada.png',            text: 'Porção de carne de ave assada.', food: { hunger: 18, energy: 7, hp: 3 } },
+  pena:           { label: 'Pena',            icon: 'assets/items/item_pena.png',                  text: 'Pena de ave. Material leve para usos futuros.' },
   file_peixe:     { label: 'Filé de peixe',    icon: 'assets/items/item_file_peixe.png',            text: 'Cru faz mal. Assado, é leve. Vai no Peixe do fundo.', food: { hunger: 8, hp: -4 } },
   sapo_assado:    { label: 'Coxas de sapo assadas', icon: 'assets/items/item_sapo_assado.png',      text: 'Tostadinhas. Parecem frango.', food: { hunger: 14, energy: 6 } },
   jabuti_assado:  { label: 'Jabuti assado',    icon: 'assets/items/item_jabuti_assado.png',         text: 'Carne escura e forte, assada no casco.', food: { hunger: 30, energy: 10, hp: 6 } },
@@ -89,8 +93,8 @@ export const ITEMS = {
   fruto_mandacaru: { label: 'Fruto de mandacaru', icon: 'assets/items/item_fruto_mandacaru.png',   text: 'O fruto do mandacaru: polpa clara e refrescante.', food: { hunger: 8, energy: 3, water: 10 } },
   raquete:        { label: 'Raquete de palmatória', icon: 'assets/items/item_raquete.png',          text: 'Raquete cortada, sem os espinhos. Verde e cheia de água: boa para matar a sede em apuros.', food: { hunger: 4, water: 24 } },
   caveira_boi:    { label: 'Caveira de boi',   icon: 'assets/items/item_caveira_boi.png',           text: 'A caveira de um boi, branqueada pelo sol. Com corda e folhas dá um capacete.' },
-  capacete_caveira: { label: 'Capacete de caveira', icon: 'assets/items/item_capacete_caveira.png', text: 'Caveira de boi forrada de folhas e presa com corda. Na Caatinga a sede cresce só 15% (em vez de 30%) e a chuva tira 15% menos de resistência.', use: 'wear', slot: 'head' },
-  capa_folhas:    { label: 'Capa de folhas',   icon: 'assets/items/item_capa_folhas.png',           text: 'Folhas largas sobrepostas e amarradas. Na chuva a resistência cai 40% mais devagar (na trovoada, 25%).', use: 'wear', slot: 'body' },
+  capacete_caveira: { label: 'Capacete de caveira', icon: 'assets/items/item_capacete_caveira.png', text: 'Caveira de boi forrada de folhas e presa com corda. Na Caatinga a sede cresce só 15% (em vez de 30%) e a chuva tira 15% menos de resistência. Reduz um pouco o dano das ferroadas.', use: 'wear', slot: 'head' },
+  capa_folhas:    { label: 'Capa de folhas',   icon: 'assets/items/item_capa_folhas.png',           text: 'Folhas largas sobrepostas e amarradas. Na chuva a resistência cai 40% mais devagar (na trovoada, 25%). Reduz parte do dano das ferroadas.', use: 'wear', slot: 'body' },
   ovo_calango:    { label: 'Ovo de calango',   icon: 'assets/items/item_ovo_calango.png',           text: 'Ovo mole e esbranquiçado, tirado de uma cova na terra. Cru, faz mal: asse na fogueira. Ingrediente da lenda Calango ligeiro (precisa de 8: são pequenos).', food: { hunger: 4, hp: -3, water: 1 } },
   ovo_calango_assado: { label: 'Ovo de calango assado', icon: 'assets/items/item_ovo_calango_assado.png', text: 'Ovo bem cozido: proteína e gordura para quem está em apuros.', food: { hunger: 10, energy: 5, hp: 1, water: 1 } },
   cataplasma:     { label: 'Cataplasma',       icon: 'assets/items/item_cataplasma.png',            text: 'Erva macerada com argila. Passada na picada, dobra a velocidade com que o veneno sai (~4 h). Não substitui descanso e comida.', use: 'cure' },
@@ -261,7 +265,7 @@ export const oreInfo = (type) => {
 // 4d.1: o que assa na fogueira (crua -> assada), na ordem de preferência
 export const ROAST = { pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
   mandioca: 'mandioca_assada', milho: 'milho_assado',
-  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
+  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
 
 // 5A: o que cada veio/cristal rende (com picareta de platina)
 export const GEM_YIELD = { vein_s: ['quartzo', 1], vein_m: ['quartzo', 2], vein_l: ['quartzo', 3], crystal_quartzo: ['quartzo', 3],
@@ -315,8 +319,11 @@ export const LEAF_MACHETE_BONUS = 0.5;   // cortar o arbusto folhoso com facão:
 export const HUNT = {
   MELEE: { lanca_ferro: 2, lanca_pedra: 1, facao_platina: 1, facao_ferro: 1 },  // dano de perto (a melhor que você tiver)
   ARROW: { flecha_ferro: 2, flecha_osso: 1 },                                     // dano da flecha (gasta a melhor)
-  HP: { teiu: 2 },                                                                // vida dos animais de caça
-  MEAT: { teiu: 'carne_teiu' },
+  HP: { teiu: 2, garca: 2, sanhaco: 1 },                                                                // vida dos animais de caça
+  MEAT: { teiu: 'carne_teiu', garca: 'carne_ave', sanhaco: 'carne_ave' },
+  BIRDS: { garca: { capture: 19, meat: 2, feathers: 2, returnDays: 5, hitY: 20, hitRadius: 9 },
+    sanhaco: { capture: 14, meat: 1, feathers: 1, returnDays: 3, hitY: 7, hitRadius: 6 } },
+  LOW_FLIGHT: 8,
   BOW_RANGE: 192, ARROW_SPEED: 300, RECOVER: 0.5, MELEE_RANGE: 40,
 };
 export const FISH = {   // por tipo de água (WATER_KIND): peixe, filés, tempo até morder [s], janela de fisgada [s]

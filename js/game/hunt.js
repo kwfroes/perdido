@@ -1,5 +1,5 @@
 // 5C.1 — Caça e pesca.
-//   Caça: teiú tem vida; lança (de perto: pedra 1, ferro 2) ou facão (1); arco atira flecha na direção do bicho (até ~6 tiles;
+//   Caça: teiú e aves têm vida; captura furtiva de aves com adaga; lança (de perto: pedra 1, ferro 2) ou facão (1); arco atira flecha na direção do bicho (até ~6 tiles;
 //         flecha osso 1, ferro 2; 50% volta para a mochila, +Caça). Sem a adaga, só espanta. Ferido, o bicho foge.
 //   Pesca: vara + anzol + minhoca, de frente para a água (rio, lago, mar): a boia afunda depois de uns segundos; E na hora fisga.
 //          Cedo: puxa vazio; tarde: o peixe leva a isca (e às vezes o anzol). Mar: cavala (2 filés); lago: tilápia; rio/vau: lambari.
@@ -9,8 +9,25 @@
 import { TILE as TS, TERRAIN as TR, WATER_KIND as WK } from '../world/constants.js';
 import { ITEMS, HUNT, FISH } from '../data/items.js';
 import { drawBeeSwarm } from './bees.js';
+import { lineOfSight } from '../engine/perception.js';
 
-const HUNTABLE = new Set(['teiu']);
+const HUNTABLE = new Set(Object.keys(HUNT.HP));
+// Colisão varrida da flecha, em coordenadas de tela do mundo. Primeiro
+// contato ganha, inclusive uma parede fina entre dois quadros.
+export function segmentCircleT(ax,ay,bx,by,cx,cy,r){
+  const dx=bx-ax,dy=by-ay,ox=ax-cx,oy=ay-cy,L=dx*dx+dy*dy;
+  const C=ox*ox+oy*oy-r*r;if(C<=0)return 0;if(!L)return Infinity;
+  const B=2*(ox*dx+oy*dy),D=B*B-4*L*C;if(D<0)return Infinity;
+  const t=(-B-Math.sqrt(D))/(2*L);return t>=0&&t<=1?t:Infinity;
+}
+export function segmentRectT(ax,ay,bx,by,r){
+  let lo=0,hi=1;
+  for(const [v,d,min,max] of [[ax,bx-ax,r.x,r.x+r.w],[ay,by-ay,r.y,r.y+r.h]]){
+    if(!d){if(v<min||v>max)return Infinity;continue;}
+    let a=(min-v)/d,b=(max-v)/d;if(a>b)[a,b]=[b,a];
+    lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)return Infinity;
+  }return lo;
+}
 const WORM_MAX = 6, SHADOW_MAX = 3;
 const dist = (a, b, x, y) => Math.hypot(a - x, b - y);
 
@@ -19,49 +36,104 @@ export class HuntMixin {
   // ---------- caça ----------
   meleeWeapon() { return Object.keys(HUNT.MELEE).find(k => this.items[k]) || null; }
   arrowKind() { return Object.keys(HUNT.ARROW).find(k => this.items[k]) || null; }
-  huntActionFor(t) {
-    const need = 'Sem a adaga não dá para aproveitar a caça. Faça uma na bancada.';
-    if (!this.items.adaga) return { kind: 'catchInfo', label: 'Teiú', why: need };
-    const w = this.meleeWeapon(), d = dist(t.x, t.y, this.player.x, this.player.y);
-    if (w && d <= HUNT.MELEE_RANGE) return { kind: 'melee', weapon: w, label: `Golpear (${ITEMS[w].label.toLowerCase()})` };
-    if (this.items.arco && this.arrowKind()) return { kind: 'shoot', label: 'Atirar (arco)' };
-    return { kind: 'catchInfo', label: 'Teiú', why: w ? 'Chegue mais perto para golpear.' : 'Rápido demais para pegar com a mão. Faça uma lança ou um arco.' };
+  huntingAllowed(){return !this.cave&&!this.wreck&&!this.boat?.sailing&&!this.player.swimming;}
+  huntable(a,melee=false){
+    if(!a||!HUNTABLE.has(a.species)||!this.fauna.animals.includes(a)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0)return false;
+    const bird=HUNT.BIRDS[a.species];
+    if(!bird)return true;
+    if(melee)return a.state!=='fly'&&a.state!=='circle'&&(a.alt||0)<=2&&(a.lift||0)<=2;
+    return (a.alt||0)+(a.lift||0)<=HUNT.LOW_FLIGHT;
   }
-  hurtAnimal(a, dmg, origin=null) {
+  huntPoint(a){
+    const bird=HUNT.BIRDS[a.species];
+    return {x:a.x,y:a.y-(bird?bird.hitY+(a.alt||0)+(a.lift||0):6),r:bird?.hitRadius||12};
+  }
+  wallTime(ax,ay,bx,by){
+    let hit=Infinity;
+    for(const r of this.collision.query(Math.min(ax,bx),Math.min(ay,by),Math.max(ax,bx),Math.max(ay,by)))
+      if(r.owner==='wall')hit=Math.min(hit,segmentRectT(ax,ay,bx,by,r));
+    return hit;
+  }
+  canCaptureBird(t){
+    const p=this.player,b=HUNT.BIRDS[t?.species];
+    return !!(b&&this.huntingAllowed()&&this.items.adaga&&p.posture==='crawl'&&!p.swing&&!p.wading&&!p.inWater&&this.huntable(t,true)&&
+      !(t.fleeT>0)&&!(t._alertT>0)&&dist(t.x,t.y,p.x,p.y)<=b.capture&&lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2));
+  }
+  huntActionFor(t) {
+    const label=t.def.label, bird=HUNT.BIRDS[t.species], info=why=>({kind:'catchInfo',label,why});
+    if (!this.items.adaga) return info('Sem a adaga não dá para aproveitar a caça. Faça uma na bancada.');
+    if(!this.huntingAllowed()||!this.huntable(t))return info('Fora do alcance.');
+    if(this.canCaptureBird(t))return {kind:'birdCapture',label:'Capturar furtivamente'};
+    const p=this.player,w=this.meleeWeapon(),d=dist(t.x,t.y,p.x,p.y);
+    if (w&&this.huntable(t,true)&&d<=(bird?24:HUNT.MELEE_RANGE)&&(!bird||lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))
+      return {kind:'melee',weapon:w,label:`Golpear (${ITEMS[w].label.toLowerCase()})`};
+    if (this.items.arco&&this.arrowKind()&&d<=HUNT.BOW_RANGE) {const q=this.huntPoint(t);return this.wallTime(p.x,this.bowY(),q.x,q.y)<1?info('Trajetória bloqueada.'): {kind:'shoot',label:'Atirar (arco)'};}
+    return info(bird?'Aproxime-se rastejando sem alertar a ave, ou use um arco.':w?'Chegue mais perto para golpear.':'Rápido demais para pegar com a mão. Faça uma lança ou um arco.');
+  }
+  captureBird(t){
+    if(!this.canCaptureBird(t)){this.toast('A ave percebeu você ou saiu do alcance.',2);return true;}
+    this.hurtAnimal(t,HUNT.HP[t.species]);return true;
+  }
+  hurtAnimal(a,dmg,origin=null) {
+    if(!this.huntable(a)||!Number.isFinite(dmg)||dmg<=0)return false;
     if (a.hp == null) a.hp = HUNT.HP[a.species] || 1;
-    a.hp -= dmg; a.fleeT = 4; a.hitT = 0.3;
+    a.hp = Math.max(0,a.hp-dmg); a.fleeT = 4; a.hitT = 0.3;
     if(!this.cave)this.sounds?.emit(this.player,'impact',a.x,a.y);
     a.lastThreat=origin||{x:this.player.x,y:this.player.y};
-    if (a.hp > 0) { this.toast(`Acertou! O ${a.def.label.toLowerCase()} fugiu ferido.`, 2); return false; }
-    this.fauna.animals = this.fauna.animals.filter(x => x !== a); (this.caught ||= new Set()).add(a.id);
+    if (a.hp > 0) { this.toast(`Acertou! ${a.def.label} fugiu ferido.`,2); return false; }
+    this.agentPhysics?.remove(a);
+    const bird=HUNT.BIRDS[a.species],meat=HUNT.MEAT[a.species],count=bird?.meat||1;
+    if(bird){
+      // Uma nova ave ocupa o território depois do intervalo, inclusive após save.
+      a._predated=true;a._returnAt=this.clock.minutes+bird.returnDays*1440;
+      a.flight=null;a.alt=0;a.lift=0;
+      this.give('pena',bird.feathers);
+    }else{
+      this.fauna.animals=this.fauna.animals.filter(x=>x!==a);(this.caught ||= new Set()).add(a.id);
+    }
     if (this.interaction.target === a) this.interaction.target = null;
-    const meat = HUNT.MEAT[a.species]; this.give(meat, 1); this.gain('caca', 20); this.mark('caca');
-    this.toast(`Caçou um ${a.def.label.toLowerCase()}! Com a adaga: +1 ${ITEMS[meat].label.toLowerCase()}.`, 3); return true;
+    this.give(meat,count);this.gain('caca',20);this.mark('caca');
+    this.toast(`Caçou: ${a.def.label.toLowerCase()}! +${count} ${ITEMS[meat].label.toLowerCase()}${bird?' e +'+bird.feathers+' pena(s)':''}.`,3);return true;
   }
-  melee(t, a) {
+  melee(t,a){
+    const bird=HUNT.BIRDS[t?.species],p=this.player;
+    if(!this.huntingAllowed()||!this.items.adaga||!a?.weapon||!this.items[a.weapon]||!HUNT.MELEE[a.weapon]||!this.huntable(t,true)||
+      dist(t.x,t.y,p.x,p.y)>(bird?24:HUNT.MELEE_RANGE)||(bird&&!lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))return false;
     const tool = a.weapon === 'lanca_ferro' ? 'spear_iron' : a.weapon === 'lanca_pedra' ? 'spear_stone' : a.weapon === 'facao_platina' ? 'plat_machete' : 'machete';
-    this.player.swing = { t: 0, tool }; this.vitals.strike(); this.wearTool(tool, 1); this.gain('caca', 3);
-    this.hurtAnimal(t, HUNT.MELEE[a.weapon]); return true;
+    p.setPosture?.('stand');p.swing={t:0,tool};this.vitals.strike();this.wearTool(tool,1);this.gain('caca',3);
+    this.hurtAnimal(t,HUNT.MELEE[a.weapon]);return true;
   }
+  bowY(){const p=this.player;return p.y-(p.posture==='crawl'?10:p.posture==='crouch'?16:22);}
   shoot(t) {
-    const k = this.arrowKind(); if (!k || !this.items.arco) return false;
-    this.items[k]--; if (!this.items[k]) delete this.items[k]; this.wearTool('bow', 1);
-    const p = this.player, sx = p.x, sy = p.y - 22, tx = t.x, ty = t.y - 6, L = Math.hypot(tx - sx, ty - sy) || 1, v = HUNT.ARROW_SPEED;
-    if(!this.cave)this.sounds?.emit(p,'bow',p.x,p.y);
-    this.shots.push({ x: sx, y: sy, vx: (tx - sx) / L * v, vy: (ty - sy) / L * v, run: 0, kind: k });
-    p.facing = Math.abs(tx - sx) > Math.abs(ty - sy) ? (tx > sx ? 'right' : 'left') : (ty > sy ? 'down' : 'up');
+    const k=this.arrowKind(),p=this.player;
+    if(!k||!this.items.arco||!this.items.adaga||!this.huntingAllowed()||!this.huntable(t)||dist(t.x,t.y,p.x,p.y)>HUNT.BOW_RANGE)return false;
+    const sx=p.x,sy=this.bowY(),q=this.huntPoint(t),tx=q.x,ty=q.y;
+    if(this.wallTime(sx,sy,tx,ty)<1)return false;
+    const L=Math.hypot(tx-sx,ty-sy)||1,v=HUNT.ARROW_SPEED;
+    this.items[k]--;if(!this.items[k])delete this.items[k];this.wearTool('bow',1);
+    this.sounds?.emit(p,'bow',p.x,p.y);
+    this.shots.push({x:sx,y:sy,vx:(tx-sx)/L*v,vy:(ty-sy)/L*v,run:0,kind:k});
+    p.facing=Math.abs(tx-sx)>Math.abs(t.y-p.y)?(tx>sx?'right':'left'):(t.y>p.y?'down':'up');
     return true;
   }
   shotsStep(dt) {
-    for (const s of this.shots) {
-      s.x += s.vx * dt; s.y += s.vy * dt; s.run += Math.hypot(s.vx, s.vy) * dt;
-      const hit = this.fauna.animals.find(a => HUNTABLE.has(a.species) && this.fauna.present(a) && dist(a.x, a.y - 6, s.x, s.y) < 12);
-      const wall = [...this.collision.query(s.x - 1, s.y - 1, s.x + 1, s.y + 1)].some(r => r.owner === 'wall' && s.x >= r.x && s.x <= r.x + r.w && s.y >= r.y && s.y <= r.y + r.h);   // a flecha passa por cima de pés de árvore e pedras; para nas paredes (caverna, casa)
-      if (hit) { s.done = true; this.gain('caca', 4); this.hurtAnimal(hit, HUNT.ARROW[s.kind],{x:s.x-s.vx/Math.hypot(s.vx,s.vy)*40,y:s.y-s.vy/Math.hypot(s.vx,s.vy)*40}); }
-      else if (wall || s.run > HUNT.BOW_RANGE * 1.3) s.done = true;
-      if (s.done && this.rand() < HUNT.RECOVER + this.sb('caca')) this.give(s.kind, 1);
+    if(this.cave){this.shots=[];return;}
+    for(const s of this.shots){
+      const ax=s.x,ay=s.y,v=Math.hypot(s.vx,s.vy)||1,travel=Math.min(v*dt,Math.max(0,HUNT.BOW_RANGE*1.3-s.run));
+      const bx=ax+s.vx/v*travel,by=ay+s.vy/v*travel;
+      let first=this.wallTime(ax,ay,bx,by),hit=null;
+      for(const a of this.fauna.animals){
+        if(!HUNTABLE.has(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0)continue;
+        if(HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
+        const q=this.huntPoint(a),t=segmentCircleT(ax,ay,bx,by,q.x,q.y,q.r);
+        if(t<first){first=t;hit=a;}
+      }
+      const t=Number.isFinite(first)?first:1;s.x=ax+(bx-ax)*t;s.y=ay+(by-ay)*t;s.run+=travel*t;
+      if(hit){s.done=true;this.gain('caca',4);this.hurtAnimal(hit,HUNT.ARROW[s.kind],{x:s.x-s.vx/v*40,y:s.y-s.vy/v*40});}
+      else if(Number.isFinite(first)||s.run>=HUNT.BOW_RANGE*1.3-.001)s.done=true;
+      if(s.done&&this.rand()<HUNT.RECOVER+this.sb('caca'))this.give(s.kind,1);
     }
-    this.shots = this.shots.filter(s => !s.done);
+    this.shots=this.shots.filter(s=>!s.done);
   }
   drawShots(ctx) {
     for (const s of this.shots) { const L = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / L * 9, dy = s.vy / L * 9;
@@ -70,12 +142,12 @@ export class HuntMixin {
   }
   // alvo do arco: o bicho de caça mais perto à frente, até o alcance
   bowTarget() {
-    if (!this.items.arco || !this.arrowKind() || !this.items.adaga) return null;
+    if (!this.items.arco || !this.arrowKind() || !this.items.adaga || !this.huntingAllowed()) return null;
     const p = this.player, [fx, fy] = p.facingVec; let best = null, bd = HUNT.BOW_RANGE;
     for (const a of this.fauna.animals) {
-      if (!HUNTABLE.has(a.species) || !this.fauna.present(a)) continue;
+      if(!HUNTABLE.has(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0||HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
       const dx = a.x - p.x, dy = a.y - p.y, d = Math.hypot(dx, dy); if (d > bd || d < 8) continue;
-      if ((dx * fx + dy * fy) / d < 0.55) continue; bd = d; best = a;
+      if ((dx * fx + dy * fy) / d < 0.55) continue; const q=this.huntPoint(a);if(this.wallTime(p.x,this.bowY(),q.x,q.y)<1)continue;bd=d;best=a;
     }
     return best;
   }

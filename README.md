@@ -1,6 +1,6 @@
 # Perdido (título provisório)
 
-**Mundo Vivo (0.3.3b — experimental):** agentes com física compartilhada, navegação, percepção, memória, prioridades e planos de abastecimento; reservas exclusivas da despensa, memória de alvos e furtividade com atlas próprios para Nawa. Veja [docs/MUNDO_VIVO.md](docs/MUNDO_VIVO.md). F3 duas vezes exibe colisores e rotas; testes: `npm run test:agents`.
+**Mundo Vivo (0.3.5a — experimental):** agentes com física compartilhada, navegação, percepção, memória, prioridades e planos de abastecimento; reservas exclusivas da despensa, memória de alvos e furtividade com atlas próprios para Nawa, Cauã, Helena e Mateus, aves com busca de alimentos, alarme coletivo e caça furtiva/com arco; colônias de abelhas defensivas com alerta, perseguição, dano, fumaça e mel silvestre; prévia dos quatro personagens caminhando em quatro direções; encontros sociais exclusivos entre moradores, afinidade persistente e diálogo contextual. Veja [docs/MUNDO_VIVO.md](docs/MUNDO_VIVO.md). F3 duas vezes exibe colisores e rotas; testes: `npm run test:agents`.
 Jogo top-down pixel art (tile 32 px) em HTML/CSS/JS + Canvas 2D. O mundo é uma ilha **gerada por semente**, com relevo,
 rios que realmente descem até o mar, lagos, trilhas e vegetação por bioma.
 
@@ -10,7 +10,7 @@ rios que realmente descem até o mar, lagos, trilhas e vegetação por bioma.
   (1 dia de jogo = 12 min reais); sobrevivência (vida, fome, energia, resistência, morte com trouxa); ferramentas de pedra a platina;
   fogo, forno, sal; canoa; cavernas; casa em 3 estilos e 3 níveis com interior; XP e Diário; lendas; caça, pesca e roça;
   natação e correnteza; **moradores nas vilas** com rotina semanal (6B-A, já com as correções do relatório 6B-A3).
-- **Próxima etapa:** 6B-B (clima nas rotinas, ferramentas na mão, casas das vilas por dentro, despensa). Já pronta: mochila em 3 colunas (categorias, grade com rolagem e card do item; tecla **Q** troca a categoria) e o **minimapa com GPS** (tecla **G**; marque o destino no mapa **F4** com o mouse, o toque ou as setas + E). **Comandos de desenvolvedor:** no computador, a tecla `'`; no celular, a sequência secreta de toques (veja `docs/ROADMAP.md`) abre uma tela de comandos em lista.
+- **Próxima etapa:** 0.3.5b (mão ativa e atlas direcional do cachorro-do-mato); seguida pela familiarização da fauna, atlas do gato-do-mato e companheiros autônomos. A 6B-B original será integrada nas rodadas de autonomia. Já pronta: mochila em 3 colunas (categorias, grade com rolagem e card do item; tecla **Q** troca a categoria) e o **minimapa com GPS** (tecla **G**; marque o destino no mapa **F4** com o mouse, o toque ou as setas + E). **Comandos de desenvolvedor:** no computador, a tecla `'`; no celular, a sequência secreta de toques (veja `docs/ROADMAP.md`) abre uma tela de comandos em lista.
 - **Outros documentos:** `docs/POVOS_E_CASAS.md` (povos, NPCs, casas e prompts de arte), `docs/MISSOES.json` (missões da 6C),
   `docs/FERRAMENTAS_E_TIERS.md`, `docs/MUNDO_VILAS_CAVERNAS.md`, `docs/GERADOR_V2.md`, `docs/MOBILE.md`.
 

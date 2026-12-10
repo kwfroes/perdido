@@ -28,7 +28,11 @@ Não foram avaliados FPS em celular real nem todos os layouts de portas/passagen
 | 0.3.2b | Furtividade | Agachar, rastejar, atenuação visual e sonora, teclado e toque; arte provisória até folhas próprias |
 | 0.3.3 | Cognição | Necessidades, personalidade, Utility AI, continuidade de tarefas, motivos de decisão |
 | 0.3.4 | Fauna e enxames | Busca real de alimento/água, abrigo, território, predadores e presas; captura/caça de aves; abelhas defensivas |
-| 0.3.5 | Moradores | Trabalho com resultados, ferramentas, estoque, clima, relações, diálogo contextual |
+| 0.3.4c | Seleção de personagem | Caminhada nas quatro direções na prévia dos quatro personagens; sem novos sprites |
+| 0.3.5a | Moradores | Trabalho com resultados, ferramentas, estoque, clima, relações, diálogo contextual; atlas furtivos de Mateus |
+| 0.3.5b | Mão ativa + arte do canídeo | Seletor na HUD (teclado e toque), ações contextuais e iluminação; começar atlas direcional do cachorro-do-mato em paralelo |
+| 0.3.5c | Fauna e familiarização + arte do felino | Cachorro-do-mato, alimentação oferecida, confiança gradual; atlas de locomoção do gato-do-mato em paralelo |
+| 0.3.5d | Companheiros | Seguir em faixa de conforto, explorar e reencontrar; gestos e estados adicionais dos dois animais, comandos, necessidades, colisão e persistência |
 | 0.3.6 | Ecossistema, persistência e arquitetura multirregional | Interações, população, recursos e simulação distante; coordenadas regionais, sementes derivadas, deltas e transição de regiões com migração de save |
 | 0.3.7 | Otimização | Orçamento de IA por quadro, teste em múltiplas sementes e celulares, balanceamento |
 | 0.4.0 | Expansões territoriais | Grade 3×3 de regiões 400×400 com o mapa original no centro; geração/carregamento sob demanda, viagem e progressão |
@@ -134,3 +138,126 @@ Validação adicional: `npm run test:perception:session` executa a sessão real,
 - Nawa: duas folhas definitivas para esta integração (80 quadros no total); arte gerada a partir dos sprites originais, normalizada para a paleta e grade existente. Animação por distância específica das posturas, sombra alongada no rastejo. Hitbox, velocidades, sentidos e as demais artes não foram alterados. Fallback continua para os outros três personagens e para tocha acesa; ver `PROMPTS_FURTIVIDADE.md`.
 - Testes: disputa por uma unidade, prioridade, ausência de companhia atrás de parede, memória de alvos, seleção de atlas real em Canvas para 8 direções e fallback. Mantida a auditoria das colisões de vila e fauna densa. Sem validação visual em celular real.
 - Próxima rodada: 0.3.4a, fauna avançada/caça de aves e sprites de Cauã. Abelhas defensivas permanecem em 0.3.4b com Helena. Expansão multirregional segue no cronograma.
+
+
+## Rodada 8 — 0.3.4a: aves, caça furtiva e sprites de Cauã
+- Garça procura pontos de pesca na margem; sanhaço busca árvores com fruta madura e pouso disponível. Planos explícitos de aproximação, consumo e descanso, incluindo água doce. Deslocamentos longos usam voo, sem teleporte. Fome/sede diminuem só ao concluir consumo; manchas naturais têm renovação (90 min para pesca, 180 min para fruta), não retiram itens/frutas do jogador.
+- A ave que percebe o jogador emite um alarme perceptível por aves da mesma espécie próximas, sujeito a distância, clima e obstáculos. Não há retransmissão em cadeia. A fuga procura pousar longe da ameaça lembrada, e não em um ponto aleatório em direção ao perigo.
+- Captura com E (ou ação no toque): adaga, postura rastejando, ave no chão sem alerta ou fuga, linha de visão e alcance curto (19 px garça, 14 px sanhaço). Lanças/facão funcionam no chão; arco permite abate no chão ou em voo baixo (até 8 px acima do solo). Flechas usam primeiro contato ao longo do segmento, inclusive paredes, e não atravessam o primeiro alvo atingido. Corujas/morcegos mantêm comportamento anterior.
+- Garça: 2 de carne e 2 penas, recolonização após 5 dias do jogo. Sanhaço: 1 de carne e 1 pena, após 3 dias. Estado de ausência salvo; sem recompensas duplicadas. Carne de ave assável na fogueira; penas são material reservado a receitas futuras. Novos três ícones próprios.
+- F3 inclui também aves pequenas e em voo na inspeção de decisões.
+- Cauã: 80 quadros próprios de agachado/rastejando, 2 atlas RGBA compatíveis com o motor. Nawa preservada; Helena e Mateus permanecem no fallback. Ver PROMPTS_FURTIVIDADE.md.
+- Testes automatizados específicos em `tests/birds.test.mjs`, incluindo persistência do retorno, caça, colisão varrida, alimentação e alarme. `npm test` passou; `npm run test:birds:session` e `npm run test:stealth:session` passaram no Canvas simulado. Validação visual e balanceamento em navegador/celular real ainda pendentes.
+- Próxima rodada: 0.3.4b — abelhas defensivas (sem alterar uruçu) e arte furtiva de Helena. As etapas de sociedade e expansão em nove regiões permanecem no cronograma.
+
+
+## Rodada 9 — 0.3.4b: abelhas defensivas e sprites de Helena
+- Nova colmeia de abelhas africanizadas, com favos visíveis e sprite distinto. Uruçu (colmeias, mel, voo visual e regeneração) preservada. A nova camada de objetos é determinística e nasce só em locais secos/livres, fora da área inicial e das ilhas de vila; até 4 em 200×200, 16 em 400×400. Não modifica geradores, terreno, objetos base, sementes ou fingerprint; em save legado, não sobrepõe construções/posição do jogador.
+- IA coletiva (sem 16 corpos físicos por enxame): ociosa → aviso (0,95 s) → perseguição → retorno → recuperação (4 s). Ameaça por aproximação/visão ou memória sonora (corrida, ferramenta, arco e impacto). Raio de alerta de 54 px em pé, 86 correndo, 38 agachado, 26 rastejando; eventos sonoros podem aumentar a distância. Afastar-se durante o aviso cancela. Em defesa, atualiza alvo pela visão ou último ruído; se perder contato, retorna após curto intervalo. Persegue por até 7 s ou até 180 px da colmeia; retorno por voo gradual, sem teleporte.
+- Ferroada: 7 pontos de vida, intervalo mínimo global de 1,2 s; parede/obstáculo evita ferroada direta. Capa de folhas reduz 30% e capacete de caveira 10% (combináveis, nunca imunidade). Fogueira acesa externa a 72 px da colmeia ou do jogador oferece proteção de fumaça; nadar, embarcar, entrar em casa/caverna ou chuva forte interrompem ataque. Guardas repousam à noite, mas coletar mel sem fumaça provoca defesa mesmo nesse horário.
+- Interação E: mel silvestre (2 unidades base; distinto do mel de uruçu, usa ícone de mel compartilhado), renovação após 5 dias de jogo; coleta sem fumaça provoca defesa imediata. Coleta durante trovoada bloqueada. O cooldown de colheita, HP e estados coletivos ativos são persistidos; saves antigos recebem camada nova sem exigir migração.
+- Zumbido de alarme espacial percebido por animais e moradores em alcance, sujeito a obstáculos/clima: fauna foge e NPC busca segurança; não há dano direto a NPCs/mobs nesta rodada. O alerta não vira lembrança falsa do jogador. F3 exibe estado, raio de alerta e limite de perseguição.
+- Helena: 80 quadros novos, atlas próprios de agachado e rastejo. Arte dos outros personagens preservada.
+- Testes: estados e perseguição, limites e intervalo, perda de contato, fumaça, noite, chuva, equipamento, reação de fauna, persistência e identidade do mapa; sessão simulada exercita coleta por E, dano, fumaça, retorno, reload e uruçu. `npm test` aprovado; teste de sessão da nova colmeia aprovado, teste de sprites aprovado, 22/22 verificações da uruçu preservadas e integração de NPCs reagindo ao alarme aprovada. A validação de sensação e balanceamento em jogo real fica pendente.
+- Próxima rodada: 0.3.5a — inteligência social dos moradores e sprites de Mateus.
+
+### Prompt de arte — colmeia defensiva
+Geração integrada, referências `assets/environment/hive_busy.png` e `hive_quiet.png`:
+
+> Use the original uruçu hollow log sprites ONLY for pixel density, scale, natural palette, perspective and outline. Generate a distinct Africanized honey bee colony: short upright broken dark brown trunk with a wide irregular opening exposing pale golden hexagonal honeycomb and amber wax patches. No painted bees, ground, shadow or text. Top-down 3/4 pixel art, limited palette, dark 1-pixel edge, light from upper left, transparent alpha. Isolated compact silhouette for 28×34 pixel sprite.
+
+Resultado normalizado: `assets/environment/hive_defensive.png` (28×34 RGBA).
+
+
+## Rodada 9 complementar — 0.3.4c: seleção de personagem
+- A prévia de "Quem vai se perder?" começa com 0,6 s em pose frontal e percorre frente, direita, costas e esquerda, andando a 8 quadros/s. Reaproveita as folhas dos quatro personagens e suas sequências de passos, inclusive alternância de pernas e balanço vertical.
+- Ao trocar personagem, reinicia a apresentação. Preferência de movimento reduzido mantém pose frontal. Sem novos sprites, alterações no jogo, dimensões da interface, colisões ou formato de save.
+- Testes de todos os ciclos/direções dos quatro personagens, apresentação em DOM simulado, troca de personagem, encerramento da animação e movimento reduzido.
+- Próxima rodada continua sendo 0.3.5a (inteligência social e arte furtiva de Mateus).
+
+## Decisões planejadas — mão ativa e companheiros
+
+### 0.3.5b — Mão ativa (infraestrutura reutilizável)
+A mão deve representar a intenção do jogador, não uma segunda mochila.
+- Adicionar botão **MÃO** junto de **AGIR** na interface de toque e atalho proposto **H** no teclado. Exibir ícone/nome/quantidade ou "Mão vazia"; abrir painel de seleção com itens carregados elegíveis, opção de guardar e fechamento pelos controles existentes. Sem sobreposição aos botões de postura, joystick ou inventário.
+- Equipar referencia um item real, sem retirar/copiar uma unidade do inventário. Equipar peixe não o come, equipar tocha não cria chama, equipar arma não dispara. A mochila mantém suas ações explícitas (comer, fabricar, usar); E/AGIR executa uma ação contextual com alvo elegível e validação de alcance, visibilidade e recursos. Exibir verbo claro ("Oferecer peixe", "Acender tocha", "Cortar", "Pescar").
+- Primeiros itens: mão vazia; tocha e lanterna; ferramentas, armas, vara, arpão; filé de peixe cru (`file_peixe`), carne de ave (`carne_ave`) e de teiú (`carne_teiu`). Integrar progressivamente ações existentes: corte, mineração, coleta, pesca, caça, iluminação. Ferramenta explicitamente empunhada tem prioridade; com mão vazia, manter escolha automática atual durante a transição. Se item equipado for incompatível, fornecer dica e permitir guardar/trocar; não gastar item indevidamente.
+- Preservar T como atalho de iluminação, I para mochila e C para postura. Integrar com o ciclo atual de tocha acesa, toco reaproveitável e lanterna: guardar/apagar de forma segura preservando combustível, não acender outra tocha ao reequipar o toco, não iluminar com a mesma mão ocupada por comida/arma. Luz fixa independente. Saves legados mantêm a iluminação atual até escolha explícita.
+- Renderizar itens pela âncora da mão e quadro/direção do personagem, aproveitando sobreposições de ferramenta/tocha; completar âncoras para novos atlas furtivos em rodada própria quando necessário. Inicialmente a indicação de mão na HUD deve ser confiável mesmo se algum item ainda não tiver arte em todas as poses.
+- Campo opcional `activeHand` validado ao carregar e após consumo, quebra, descarte ou morte. Conferir disponibilidade ou instância da tocha ativa/toco, limpar referência inválida sem duplicar item. Validar saves antigos, troca de mão e combustível, ações anteriores e toque em tela estreita.
+
+### 0.3.5c — Familiarização e nova espécie
+Introduzir o **cachorro-do-mato** como fauna própria e aproveitar o **gato-do-mato** existente. A possibilidade de criar vínculos com esses animais é uma liberdade ficcional do jogo, não uma representação de domesticação real nem incentivo a ter fauna silvestre como pet. Cães e gatos domésticos nos povoados poderão ser espécies separadas posteriormente.
+
+| Animal | Perfil inicial de jogo | Item oferecido | Benefício futuro (0.3.5d) |
+|---|---|---|---|
+| Gato-do-mato (existente) | Discreto, desconfiado, atividade noturna, caça pequena | Filé de peixe cru | Perceber pequenos animais/rastros próximos, alertar discretamente |
+| Cachorro-do-mato (novo) | Cauteloso, explorador, mais ativo no crepúsculo; bordas da mata e caatinga (configuração inicial de balanceamento) | Carne crua de ave ou teiú | Alertar para perigo, investigar rastros próximos |
+
+- Reusar a IA de fauna, necessidades, Utility AI (`agentMind.js`), percepção, memória, navegação e corpos físicos; adicionar objetivos de investigar alimento e familiarizar, não um segundo motor de NPCs. A nova espécie recebe perfil sensorial, habitat, dieta, velocidades, corpo, animações e regras de fuga próprios. Gerar IDs estáveis sem renumerar animais preexistentes, manter fingerprint/geração do terreno e conferir migração de saves.
+- Alimento na mão é um estímulo local, condicionado a alcance, fome, percepção e risco; não funciona como ímã através de paredes. Com aproximação silenciosa, o animal pode investigar por iniciativa própria; corrida, fogo próximo, ataques e perigo geram recuo. Não obrigá-lo a aproximar-se.
+- Ação explícita **Oferecer** registra uma oferta a um animal próximo. Debitar exatamente uma unidade somente quando o animal aceita/consome, revalidando estoque e contexto; cancelar se o alvo fugir, ficar indisponível ou houver outra ação invalidante. Sem consumo duplicado, sem recompensa repetida por E. Fome/saciedade, intervalos e ganhos limitados por dia de jogo evitam exploração.
+- Evolução individual: selvagem → curioso → tolerante → familiarizado → companheiro (última mudança entra em 0.3.5d). Registrar confiança e lembrança do jogador; violência reduz confiança, ameaça interrompe aproximação. Não prometer tempo fixo de domesticação: calibrar com o ciclo de 12 min e testes. Não exige capturar nem ferir o animal.
+- Persistir confiança pelo ID da fauna junto do estado já salvo. Não recriar indivíduos diferentes toda vez que saem da área ativa.
+
+### 0.3.5d — Companheiros autônomos
+- Ao atingir confiança suficiente, permitir estabelecer vínculo e escolher nome. Primeiro limite: um companheiro ativo por jogador; preparar suporte futuro a vários vinculados na base. Painel contextual com **Seguir**, **Esperar**, **Chamar**, **Voltar à base** (quando definida e alcançável) e **Liberar vínculo** com confirmação integrada à UI.
+- O companheiro continua agente: tem fome, sede, cansaço, vida, medo, procura abrigo, água e descanso. Comandos são objetivos, não movimento forçado. Perigo e necessidades urgentes podem interromper a ordem; mostrar motivo no HUD/diálogo contextual/F3. Alimentar exige recurso real. Não é invencível nem fonte ilimitada de loot.
+- Seguir com distância confortável, interação física e reserva de vagas; usar caminhos contornando obstáculos e não empurrar o jogador ou atravessar portas. Não teleportar no mesmo mapa para encobrir falhas de rota; desistir/replanejar de forma visível e permitir reencontro. Proteger alvo aliado de ações acidentais de caça.
+- Água profunda, canoa, cavernas e interiores têm regras de entrada/espera explícitas, respeitando locomoção e segurança da espécie. Inicialmente, esperar em local seguro quando não puder acompanhar. Ajustar viagens entre regiões na 0.3.6/0.4.0, sem duplicar ou abandonar silenciosamente o companheiro.
+- Persistir identidade, espécie, nome, confiança, necessidades, vida, posição, ordem, base e região. A mesma entidade muda de estado (selvagem → vinculada), sem gerar cópia; renovação de população não duplica um indivíduo vinculado. Simulação distante agregada com orçamento de IA, não atualizar rotas do mundo inteiro. Prever mortalidade, perda de vínculo e recuperação/reload de forma consistente.
+- Validação: reação a postura/ruído/obstáculos, recusa e consumo de oferta, confiança gradual, troca de mão, fuga, seguir em gargalos, espera, separação por água, carregamento de save novo/antigo e F3. Balancear benefícios e desempenho evitando que substituir a exploração ou a caça seja automático.
+
+### Arte — referência histórica do prompt lateral (substituída pelo plano direcional abaixo)
+Referência de estilo: `assets/animals/gato.png` e sprites terrestres do Perdido, não a aparência de um gato. Planejar uma folha por rodada, depois normalizar grade, recorte e transparência; o motor espelha a orientação lateral.
+
+> Original pixel art sprite sheet of a Brazilian wild canid (cachorro-do-mato) for Perdido, using the attached existing wildcat and terrestrial animal sprites ONLY for pixel density, top-down three-quarter viewpoint, limited earthy palette, one-pixel dark edge, light from upper left and game scale (32 px ground tile). Distinct small-to-medium wild canid, gray-brown coat, darker back and tail, pointed ears, slender muzzle, four-legged natural anatomy. Same individual, size, palette and right-facing orientation in every frame. Separate, equally spaced frames: idle, walk contact, walk passing, opposite walk contact, opposite walk passing, run contact, run extension, sniff ground, eat, sit, alert and sleep. Keep paws consistently aligned at the ground baseline, no clipping or overlaps, transparent alpha, no labels, grid, text, cast shadow or decoration. Target compact game-scale silhouettes; do not upscale into soft illustration.
+
+Nenhuma arte ou sistema de mão/companheiros foi entregue em 0.3.4c; esta seção estabelece a ordem e os critérios das próximas implementações. A expansão e os biomas novos permanecem no cronograma.
+
+## Rodada 10 — 0.3.5a: encontros sociais e memória de relacionamentos
+- Moradores em atividade social na agenda ou por necessidade chegam fisicamente ao destino; quando dois residentes da mesma vila estão disponíveis, parados, a menos de 48 px, com linha de visão e fora do intervalo de reencontro, podem formar um par exclusivo. Afinidade e proximidade priorizam a escolha; moradores da mesma casa têm preferência inicial. Um encontro dura 4 s reais e ambos viram o corpo para o interlocutor. Não há socialização automática só por estar parado, nem conversa simultânea com várias pessoas.
+- A conclusão reduz 12 pontos de necessidade social dos dois e atualiza, reciprocamente, afinidade (+5), contagem e momento do encontro. Afastamento, obstrução, conversa com jogador ou mudança de tarefa/necessidade interrompem sem crédito. Intervalo de 60 min do jogo para o mesmo par. Busca sem parceiro desiste após 8 s no destino e volta à agenda por um intervalo; não há teleporte. A produção anterior, a despensa, os planos de abastecimento, abrigo e sentidos são preservados.
+- Diálogo do jogador passa a reconhecer encontros repetidos, objetivos fisiológicos e interlocutores recentes. Conversas em sequência não reduzem sociabilidade repetidamente: intervalo de 60 min do jogo. XP continua apenas no primeiro encontro. F3 mostra o parceiro ativo.
+- Save por identidade estável de morador: até 16 relações, afinidade 0–100, contador, minuto do último encontro e memória de visitas do jogador. Relações inválidas/de outra vila não restauram; conversas ativas não são salvas. Simulação distante não inventa encontros nem afinidade.
+- Mateus: concluídos os dois atlas furtivos 240×512 (80 células), oito direções. Os quatro personagens passam a ter arte própria; fallback para tocha acesa permanece. Processo e prompts em PROMPTS_FURTIVIDADE.md.
+- Validação automatizada: encontros exclusivos, linha de visão, interrupção sem crédito, intervalo, reconhecimento do jogador e save legado; dois moradores em vila gerada caminham até o lazer e concluem conversa recíproca. Suíte npm test e renderização furtiva dos quatro em Canvas simulado passaram. A suíte browserless legada de NPCs foi encerrada pelo ambiente (código 137), sem resultado conclusivo; a integração específica de agentes passou.
+- Primeiro marco social, sem declarar simulação de família, economia individual, reputação coletiva ou diálogo gerado por IA completos. Conversas não precisam de serviço externo. Ainda falta planejar encontros fora dos pontos de lazer, cooperação por tarefas, resolver conflitos e relações de longo prazo em rodadas futuras.
+- Próxima rodada: 0.3.5b — mão ativa e primeira arte direcional do cachorro-do-mato, em paralelo à programação.
+
+## Refinamento de 0.3.5b–d — animação e autonomia dos companheiros
+
+### Locomoção animal: direções e atlas
+A fauna existente já se desloca em vetores livres, mas grande parte das folhas terrestres é lateral, vista para a direita e espelhada para a esquerda. Para companheiros acompanhando trajetos longos e curvas, esse visual não é suficiente. Não alterar a inteligência para restringir a caminhada a oito ângulos: quantizar **só o desenho**, por vetor de deslocamento real após colisões, com histerese perto do limite angular para não alternar linhas freneticamente. Quando parado, preservar direção ou olhar para o estímulo.
+
+| Rodada | Arte paralela | Critério |
+|---|---|---|
+| 0.3.5a | Mateus (último humano) | 2 atlas furtivos, 8 direções |
+| 0.3.5b | Cachorro-do-mato, locomoção | 5 vistas-base: frente, costas, direita, diagonal superior direita e inferior direita; demais espelhadas; caminhada/repouso |
+| 0.3.5c | Gato-do-mato, locomoção | Mesmas 5 vistas, identidade do gato existente preservada; reutilizar arte também na fauna selvagem, se validada |
+| 0.3.5d | Complementos de ambos | Trote/corrida, farejar, sentar/deitar, comer, alerta, descanso. Dividir por espécie/folha em subrodadas se a revisão exigir |
+
+- Um atlas por espécie e ação/grupo de ações, células e âncoras próprias (quadrúpede não usa a grade 48×64 do humano). Proposta de contrato: 5 linhas de vistas-base, 5 colunas (4 fases de marcha e pose em pé imóvel), mais atlas de corrida/gestos separado. Espelhar apenas as três vistas para a esquerda; frente e costas próprias. Identidade/paleta/tamanho constantes e patas alinhadas; distinguir marcha alternada de quatro patas e trote/corrida de verdade, sem andar humano. Não ampliar hitbox ao trocar sprite.
+- Animação por distância percorrida; não andar no lugar bloqueado, evitar reiniciar quadros a cada direção; parada, farejo, espera e olhar são ações separadas. Fallback lateral se arte incompleta, sem travar save ou carregamento. Primeiro o sprite do cachorro, depois o do gato; evitar gerar ambos e todos os gestos na mesma rodada.
+
+### Prompt de locomoção (usar uma espécie por geração)
+> Create an original transparent pixel art game contact sheet for Perdido. Same 32px tile scale, top-down three-quarter game camera, limited earthy palette, upper-left light and single-pixel outline as the attached existing terrestrial animal sprite. Use exactly 5 rows and 5 columns with wide transparent gutters. Rows: front (toward camera/down), back (away/up), right profile, upper-right diagonal (rear three-quarter), lower-right diagonal (front three-quarter). Columns: four sequential natural quadruped walking phases (alternating fore/hind contacts and weight transfer), then stationary standing. Same individual, dimensions, markings and proportions in every cell. Four legs, paws grounded, tail intact, no stretched/clipped shapes, no bipedal movement, no human clothing, no text, no grids or cast shadows. Transparent background. Left views will be mirrored by the game. 
+- Cachorro: adicionar ao prompt "Brazilian wild canid, cachorro-do-mato; slender muzzle, pointed ears, gray-brown coat, darker back and tail; use the existing cat sprite ONLY for scale/style, not feline anatomy."
+- Gato: anexar `assets/animals/gato.png` como identidade estrita; adicionar "The very same original wildcat from the reference, same coat and markings, feline anatomy, ears and tail; not a redesigned domestic cat." 
+- Gestos: repetir a referência aprovada por espécie e gerar folha menor por ação, explicitando vista e pose; não ativar até revisão de grade, direção e escala.
+
+### Seguir com liberdade, não como um objeto rebocado
+Modo **Acompanhar** é uma intenção social, não coordenada fixa atrás do jogador. Valores abaixo são parâmetros iniciais de teste (tile de 32 px), sujeitos a espécie, personalidade, terreno e balanceamento.
+| Faixa de distância | Comportamento preferido |
+|---|---|
+| 0–2 tiles (0–64 px) | Evitar ficar colado; parar, mudar de lado ou abrir espaço, sem empurrar |
+| 2–5 tiles (64–160 px) | Acompanhar confortável, andar ou descansar, variar posição lateral/atrás/à frente |
+| 5–9 tiles (160–288 px) | Exploração breve deliberada: farejar, investigar rastros, observar, perseguir curiosidade segura e voltar |
+| 9–12 tiles (288–384 px) | Retomar contato, abandonar distração e buscar caminho até último ponto percebido do jogador |
+| Acima de 12 tiles | Buscar reencontro por rota/último contato conhecido; se caminho ou percepção falhar, parar em ponto seguro, informar status e permitir chamar/rebuscar |
+
+- Usar bandas com histerese e objetivos temporários (2–6 s reais), ângulos amostrados válidos e traços individuais. Não mudar alvo todo quadro. Cachorro tende a patrulhar e retornar mais frequentemente; gato escolhe pausas mais longas, laterais, observações e retornos próprios. Distâncias não são "rédeas": insegurança, necessidade e topologia podem impedir reencontro, sem ignorar física.
+- Ritmo independente: andar, trotar quando atrasado, diminuir ao entrar na faixa confortável; nunca igualar mecanicamente cada giro do jogador. Pode passar à frente, cheirar um tronco, parar e olhar para trás enquanto o jogador anda. Furtividade do jogador sugere espera/andar discreto se treinado, não sincronização das pernas ou imunidade ao som.
+- Conhecimento limitado: visão/audição/cheiro como pistas com alcance, memória do último contato e pontos recentes seguros; não saber posição global através de água/paredes. Usar navegação e reservas atuais, alternar caminho ou aguardar se bloqueado. Não teleportar. Chamar tem resposta condicionada à distância e obstáculos, com indicador "voltando", "explorando", "esperando", "sem contato".
+- Ordem **esperar** fixa uma área de descanso segura; **voltar à base** segue trajetória possível; **chamar** aumenta prioridade de reencontro por tempo limitado; fome extrema, ferimento, medo e perigos ainda prevalecem. Animais não seguem automaticamente para água profunda/interior/caverna; encontro seguro explícito antes de travessia.
+- Testar caminhada reta, zigue-zague, corrida, parada repentina, obstáculo, passagem estreita, perda de contato, reencontro, afastamento voluntário e retorno, mudança de postura, save/load e personagem embarcado. Métricas: distância variável, ausência de sobreposição, alternância de poses, nenhuma mudança impossível de posição e nenhum consumo/XP duplicado. Não ampliar a área de IA global: manter orçamento de navegação, fazer reavaliação espaçada e simulação agregada distante.

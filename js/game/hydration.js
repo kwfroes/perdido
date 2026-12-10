@@ -82,5 +82,5 @@ export class HydrationMixin {
     if (v.cured) { v.cured = false; this.toast('O veneno passou.', 3); }
     const hi = v.poison >= 90; if (hi && !this._warnP) this.toast('O veneno está forte! Pare de se esforçar: só andar, descanse e coma.', 4); this._warnP = hi;
   }
-  deathCause() { const c = this.vitals.cause; return c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
+  deathCause() { const c = this.vitals.cause; return c === 'abelhas' ? 'As ferroadas do enxame derrubaram você.' : c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
 }

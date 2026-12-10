@@ -1,3 +1,4 @@
+import { colonySpecs, initDefensiveBees, updateDefensiveBees, drawDefensiveBees, defensiveBeesToJSON, DEFENSIVE_BEES, warningRadius } from './defensiveBees.js';
 import { CONFIG } from '../core/config.js';
 import { WATER_KIND as WK, TILE as TS } from '../world/constants.js';
 import { Camera } from '../engine/camera.js';
@@ -74,7 +75,8 @@ export class Session {
     this.water.setEnabled(loadWaterPref());
     // objetos gerados, cada um com id estável (tipo + posição); o delta do save tira, troca e acrescenta objetos
     const all = world.objects.map(o => { const w = this.makeObject(o); w.id = objectId(o); return w; });
-    this.allIds = new Set(all.map(o => o.id));
+    const beeSpecs=colonySpecs(world,this.fingerprint);
+    this.allIds = new Set([...all.map(o => o.id),...beeSpecs.map(o=>o.id)]);
     if (save && save.fingerprint !== this.fingerprint) {                       // o gerador mudou desde o save
       const n = this.delta.sanitize(this.allIds); this.restoreNotes.push(`O mundo mudou desde o save${n ? `: ${n} mudança(s) descartada(s)` : ''}.`);
     }
@@ -139,7 +141,7 @@ export class Session {
     this.initRiver();                                                          // correnteza dos rios
     this.initVillages(save);
     this.initGps(save);                                                        // Interface 2: destino e GPS
-    this.initNpcs(); restoreAgents(this,save?.agents);                                                           // 6B: moradores (posição calculada pela agenda)                                                   // 6A: vilas nas ilhas novas (antes da roça e das ruínas)
+    this.initNpcs(); initDefensiveBees(this,beeSpecs,save); restoreAgents(this,save?.agents);                                                           // 6B: moradores (posição calculada pela agenda)                                                   // 6A: vilas nas ilhas novas (antes da roça e das ruínas)
     this.initFarm(save);                                                       // 5C.2: roça                                       // 5A: entradas das cavernas (só 400x400)
     this.lanternOff = !!(save && save.lanternOff);
     this.torch = save && save.torch && save.torch.left > 0 ? { left: save.torch.left } : null; this.stub = save && save.torchStub && save.torchStub.left > 0 ? { left: save.torchStub.left } : null;
@@ -193,7 +195,7 @@ export class Session {
       items: { ...this.items }, durability: { ...this.dur }, delta: (this._over ? this._over.delta : this.delta).toJSON(),
       scene: this.cave ? (this.cave.isHouse ? { house: this.cave.home.id, upper: !!this.cave.upper } : { cave: this.cave.id }) : null, caves: this.cavesToJSON(), torch: this.torch && this.torch.left > 0 ? { left: Math.round(this.torch.left) } : null, torchStub: this.stub && this.stub.left > 0 ? { left: Math.round(this.stub.left) } : null,
       lanternOff: !!this.lanternOff, equip: { ...this.equip }, vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
-      agents: agentsToJSON(this),
+      agents: agentsToJSON(this), beeColonies: defensiveBeesToJSON(this),
       bundles: this.bundles.map(b => ({ id: b.id, x: b.x, y: b.y, items: { ...b.items }, durability: { ...b.durability }, xp: { ...(b.xp || {}) }, ...(b.cave !== undefined ? { cave: b.cave } : {}) })),
     };
   }
@@ -400,6 +402,7 @@ export class Session {
       if (!locked) this.npcStep(dt); if (!locked) this.exploreStep(); if (gameMin > 0) this.legendStep(); this.torchStep(gameMin); if (this.cave && !locked) this.caveStep(dt);
       { const st = wearStage(this.canoeFrac); this.boat.wearStage = st; const c = this.canoeObj, im = this.assets.canoeEmptyWorn && this.assets.canoeEmptyWorn[st]; if (c && im && c.img !== im) c.img = im; }
     }
+    if(!locked)updateDefensiveBees(this,dt);
     { // S1: status (pausa junto com o relógio)
       const rdt = locked ? 0 : dt, v = this.vitals, sail = this.boat.sailing;
       this.gearSync(); v.update(gameMin, rdt, { running: !sail && player.moving && player.running, rowing: (sail && this.boat.moving) || !!this.wreck, wading: !sail && player.moving && player.wading && !player.inWater, swimming: !sail && !this.wreck && !!player.swimming, swimLoad: this._swimLoad || 1, deep: !sail && !!player.swimming && player.depth >= 6, moving: sail ? this.boat.moving : player.moving }, this.envFor ? this.envFor() : null);
@@ -487,7 +490,7 @@ export class Session {
     drawAnimalsUpTo(Infinity); drawMooredUpTo(Infinity);
     for (const e of air) this.fauna.drawEntity(ctx, e, assets);       // quem está voando passa por cima das copas
     if (this.cave) this.drawBats(ctx);
-    this.drawBees(ctx, camX, camY, vw, vh); this.drawShots(ctx); this.drawFishing(ctx);
+    this.drawBees(ctx, camX, camY, vw, vh); drawDefensiveBees(this,ctx,camX,camY,vw,vh); this.drawShots(ctx); this.drawFishing(ctx);
     this.drawNight(ctx, camX, camY, vw, vh);                                     // luz do dia (com a luz das fogueiras)
     this.drawPlacing(ctx);
     if (state.debugLevel >= 2) this.drawDebug(ctx, camX, camY, vw, vh);
@@ -513,6 +516,11 @@ export class Session {
       if(b.kind==='player'||!b.agent.mind)continue;
       const d=Math.hypot(b.agent.x-p.x,b.agent.y-p.y);if(d<bd){bd=d;nearest=b.agent;}
     }
+    // Aves pequenas e em voo não têm corpo físico no chão, mas também pensam.
+    for(const a of this.fauna.animals){
+      if(!['garca','sanhaco'].includes(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn)continue;
+      const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;nearest=a;}
+    }
     if(!nearest||bd>240)return;
     const m=nearest.mind,W=Math.min(174,vw-12),H=Math.min(138,vh-10),x=6,y=44;
     ctx.save();ctx.fillStyle='rgba(12,22,25,0.89)';ctx.fillRect(x,y,W,H);
@@ -532,6 +540,7 @@ export class Session {
     ctx.fillText(m.carry?.food||m.carry?.water?'Carga: '+m.carry.food+' alimento / '+m.carry.water+' água':failure?'Falha: '+failure.detail:m.reason,x+4,y+112,W-8);
     const reservation=nearest._pantryReserved;
     if(reservation)ctx.fillText('Reserva: '+(reservation==='food'?'alimento':'água'),x+4,y+124,W-8);
+    else if(nearest._socialPartner)ctx.fillText('Companhia: '+nearest._socialPartner.name,x+4,y+124,W-8);
     else if(m.targetFailures&&Object.keys(m.targetFailures).length)ctx.fillText('Alvos evitados: '+Object.keys(m.targetFailures).filter(k=>m.targetFailures[k]>this.clock.minutes).length,x+4,y+124,W-8);
     ctx.restore();
   }
@@ -557,6 +566,15 @@ export class Session {
       if(path?.length){ctx.beginPath();ctx.moveTo(a.x,a.y);for(const p of path)ctx.lineTo(p.x,p.y);ctx.stroke();}
     }
     if(!this.cave){ctx.fillStyle="#fff";ctx.font="10px monospace";ctx.fillText("Rotas pendentes: "+this.agentNav.stats.queued+" | trabalho: "+this.agentNav.stats.units+" | sons: "+this.sounds.events.length,camX+8,camY+16);}
+    if(!this.cave)for(const s of this.defensiveBees.values()){
+      const {x,y}=s.hive,R=DEFENSIVE_BEES.LEASH;
+      if(x<camX-R||x>camX+vw+R||y<camY-R||y>camY+vh+R)continue;
+      ctx.save();ctx.strokeStyle='rgba(239,175,85,.55)';ctx.beginPath();ctx.arc(x,y,warningRadius(this.player),0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='rgba(230,95,65,.35)';ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#ffca80';ctx.font='9px monospace';ctx.fillText('Enxame: '+s.state,x-25,y+14);
+      if(s.state==='defend'||s.state==='return'){ctx.strokeStyle='#ff9c65';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(s.x,s.y);ctx.stroke();}
+      ctx.restore();
+    }
     // chunks
     ctx.strokeStyle = 'rgba(120,160,255,0.45)';
     const cs = this.ground.cs;

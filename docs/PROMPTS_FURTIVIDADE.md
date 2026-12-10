@@ -20,8 +20,8 @@
 | Rodada | Personagem | Entrega |
 |---|---|---|
 | 0.3.3b | Nawa | nawa_crouch.png + nawa_crawl.png — implementado, validação visual em jogo pendente |
-| 0.3.4a | Cauã | caua_crouch.png + caua_crawl.png |
-| 0.3.4b | Helena | helena_crouch.png + helena_crawl.png |
+| 0.3.4a | Cauã | caua_crouch.png + caua_crawl.png — implementado, validação visual em jogo pendente |
+| 0.3.4b | Helena | helena_crouch.png + helena_crawl.png — implementado, validação visual em jogo pendente |
 | 0.3.5a | Mateus | mateus_crouch.png + mateus_crawl.png |
 
 ## Nawa — ID `female`
@@ -208,3 +208,22 @@ Keep the same ground contact reference, proportions and scale in each frame. Cle
 - Arquivos finais: `assets/characters/stealth/nawa_crouch.png` e `assets/characters/stealth/nawa_crawl.png`, ambos 240×512, 40 quadros. Registro em `js/data/stealthSprites.js`; avanço por distância 6,5/5 px por quadro, respectivamente, sem mudar velocidade.
 - Tocha acesa: fallback comprimido intencional até mapear as mãos nas poses definitivas. Os outros três personagens seguem com fallback até as próprias rodadas.
 - Verificação: carregamento e seleção dos atlas reais em Canvas, oito direções, espera, movimento, retorno ao pé e fallback de Cauã. Revisão de animação e sensação de escala no navegador/celular real ainda necessária; as imagens de entrada são candidatas de IA, não garantia de animação perfeita.
+
+
+## Resultado da rodada 0.3.4a — Cauã
+- Quatro folhas candidatas revisadas por direção; as diagonais agachadas exigiram remoção do fundo residual cinza/claro. Escalas normalizadas por folha para manter a altura visual, paleta original e âncora dos pés.
+- Dois atlas RGBA 240×512 em `assets/characters/stealth/caua_crouch.png` e `assets/characters/stealth/caua_crawl.png`, com 40 quadros cada; 80 novos quadros, oito direções e idle. Seleção por distância de movimento.
+- Teste de sessão simulado confirmou carregamento e seleção de todas as direções em ambas as posturas. Nawa preservada, fallback para Helena/Mateus e tocha. Revisão da fluidez em navegador/celular real ainda pendente.
+
+
+## Resultado da rodada 0.3.4b — Helena
+- Quatro folhas geradas com os prompts acima e as duas referências originais de Helena (modo de geração de imagens integrado). Grade 4×5, 80 poses completas; transparência, paleta e âncora normalizadas por folha.
+- Atlas `assets/characters/stealth/helena_crouch.png` e `assets/characters/stealth/helena_crawl.png`: 240×512 RGBA, 40 quadros cada. Seleção por distância, 8 direções e idle.
+- Nawa e Cauã preservados. Mateus continua com fallback até 0.3.5a, assim como os três personagens com tocha acesa.
+- Revisão de escala e fluidez no navegador/celular real ainda necessária.
+
+## Resultado da rodada 0.3.5a — Mateus
+- Quatro folhas candidatas produzidas pelo gerador integrado usando as duas referências originais e os quatro prompts de Mateus acima. Grade 4×5 revisada, 20 células completas por folha; arquivos cardinais/diagonais em 1214×1295 (agachado) e 1402×1122 (rastejando).
+- Normalização RGBA em 48×64 por célula, paleta original, alfa binário e baseline: agachado .214 (cardinal), .195 (diagonal); rastejo .195 (cardinal), .20 (diagonal). Sem cortes de células. Dois atlas finais 240×512, 40 células por postura: `assets/characters/stealth/mateus_crouch.png` e `assets/characters/stealth/mateus_crawl.png`.
+- Os quatro personagens passam a ter atlas próprios em oito direções; fallback ainda existe se arte estiver indisponível/inválida ou ao portar tocha acesa, até validar âncoras. Revisão visual de fluidez no dispositivo real continua necessária.
+- Próxima arte em paralelo à 0.3.5b: cachorro-do-mato direcional; depois gato-do-mato e gestos, ver MUNDO_VIVO.md.

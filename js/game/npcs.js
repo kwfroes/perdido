@@ -1,3 +1,4 @@
+import { stepSocial, talkWithPlayer, relation } from '../systems/npcSocial.js';
 import { allocatePantry } from '../systems/pantryReservations.js';
 // 6B (pacote A) — moradores das vilas: identidade (semente), pontos de atividade, rotas navegáveis (A* em cache),
 // ativação por distância (liga a 30 tiles, desliga a 45: histerese), desenho e conversa. A posição vem da agenda
@@ -24,7 +25,7 @@ export function hasCompanion(physics,n){
   return false;
 }
 export class NpcMixin {
-  initNpcs() { this.npcs = []; for (const v of this.villages || []) this.populateVillage(v); this._npcActive = new Set(); this._npcT = 0; }
+  initNpcs() { this.npcs = []; for (const v of this.villages || []) this.populateVillage(v); this._npcActive = new Set(); this._npcT = 0; this._socialPairs = []; }
   // ---------- geração (identidade e lugares) ----------
   populateVillage(v) {
     const W = this.world, isle = W.vilaIsles.find(q => q.id === v.isle), rng = mulberry32(streamSeed(W.key || W.code, 'moradores-' + v.isle));
@@ -136,6 +137,7 @@ export class NpcMixin {
     const physics=this.agentPhysics, nav=this.agentNav, {FOOT_W:w,FOOT_H:h}=CONFIG.PLAYER;
     const now=this.clock.minutes,day=Math.floor(now/1440)+1,m=now%1440;
     const intents=[];
+    for(const n of this.npcs||[])n._socialReady=false;
     for(const n of this.npcs||[]){
       if(!this._npcActive.has(n.village.isle)||!n.seen||n._blockedSpawn)continue;
       if(n.talking>0){
@@ -152,7 +154,7 @@ export class NpcMixin {
       const routine=tasks[k];
       const mind=n.mind||(n.mind=makeMind(n.seed)), v=n.village;
       v.pantry ||= {food:Math.max(4,v.residents*2),water:Math.max(4,v.residents*3)};
-      advanceMind(mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:n.hidden&&n.state==='SLEEPING',moving:n.moving,social:n.state==='SOCIALIZING'&&hasCompanion(physics,n)});
+      advanceMind(mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:n.hidden&&n.state==='SLEEPING',moving:n.moving});
       const needs=mind.needs;
       // agente humano reage a uma ameaça percebida próxima, não a todos os mobs do mapa
       n._senseT=(n._senseT||0)-dt;
@@ -170,10 +172,10 @@ export class NpcMixin {
           const p=perceive(physics.collision,n,this.player,HUMAN_SENSES,{...env,lit:!!(this.lanternOn?.()||this.torch?.left>0)});
           if(p)remember(mind,'player',p,now,90);
         }
-        const heard=this.sounds?.hear(physics.collision,n,HUMAN_SENSES,{rain:env.rain,after:n._heardEvent||0,filter:e=>['tool','bow','impact','rattle'].includes(e.kind)});
+        const heard=this.sounds?.hear(physics.collision,n,HUMAN_SENSES,{rain:env.rain,after:n._heardEvent||0,filter:e=>['tool','bow','impact','rattle','bee_alarm'].includes(e.kind)});
         if(heard){
           n._heardEvent=heard.event;
-          if(heard.kind==='rattle'){if(!danger)remember(mind,'threat',sensoryMemory(heard),now,16);}
+          if(heard.kind==='rattle'||heard.kind==='bee_alarm'){if(!danger)remember(mind,'threat',sensoryMemory(heard),now,16);}
           else if(heard.strength>.14&&(!recall(mind,'sound',now)||mind.goal!=='investigate'))remember(mind,'sound',sensoryMemory(heard),now,18);
         }
       }
@@ -282,11 +284,8 @@ export class NpcMixin {
         else if(task.type==='investigate'){n.state='IDLE';n.face=[sound.x-n.x||1,sound.y-n.y];if(n._taskElapsed>=1.5){delete mind.memory.sound;mind.hold=0;}}
         else if(task.patrol){n.state='IDLE';if(n._taskElapsed>=8){n._patrol++;n._taskElapsed=0;n._goal=null;}}
         else {
-          n.state=task.type==='work'?'WORKING':'SOCIALIZING';
-          if(intention==='social'){
-            n._alone=hasCompanion(physics,n)?0:(n._alone||0)+dt;
-            if(n._alone>=8){abandonPlan(mind,now,30,'sem companhia');physics.unreserve(n);n._alone=0;}
-          }
+          n.state=task.type==='work'?'WORKING':'IDLE';
+          n._socialReady=task.type==='social';
           if(task.type==='work'){
             n._produce=(n._produce||0)+dt;
             if(n._produce>=15){n._produce=0;const place=task.place;
@@ -297,6 +296,15 @@ export class NpcMixin {
           n.face=[goal.x-n.x||1,goal.y-n.y];}
       }
       n.animT+=dt;
+    }
+    this._socialPairs=stepSocial(this.npcs||[],physics,dt,now,this._socialPairs);
+    for(const {n,mind,intention} of intents){
+      if(!n._socialReady||intention!=='social')continue;
+      // Um encontro concluído tem intervalo antes de outra conversa.
+      // Não ficar indefinidamente parado quando não há parceiro disponível.
+      n._alone=n._socialPartner?0:(n._alone||0)+dt;
+      if(mind.needs.social<35){mind.goal='routine';mind.hold=0;n._alone=0;}
+      else if(n._alone>=8){abandonPlan(mind,now,30,'sem companhia');physics.unreserve(n);n._alone=0;}
     }
   }
   // entidades para desenhar (mesma ordenação dos animais)
@@ -324,11 +332,19 @@ export class NpcMixin {
     n.mind ||= makeMind(n.seed);const mind=n.mind;
     const known=this.villageSaved.met?.has(n.id);
     remember(mind,'player',{x:p.x,y:p.y},this.clock.minutes,1440);
-    mind.needs.social=Math.max(0,mind.needs.social-15);
-    let extra=known?'Que bom ver você outra vez. ':'';
+    const encounter=talkWithPlayer(n,this.clock.minutes);
+    let extra=(known||encounter.known)?'Que bom ver você outra vez. ':'';
     if(mind.goal==='safety')extra+='Estou preocupado com um perigo por perto. ';
     else if(this.weather?.raining)extra+='A chuva está forte; melhor procurar abrigo. ';
     else if(n.village.pantry&&n.village.pantry.food<3)extra+='Estamos com pouco alimento guardado. ';
+    else if(mind.needs.thirst>75)extra+='Preciso ir buscar água daqui a pouco. ';
+    else if(mind.needs.hunger>75)extra+='Preciso passar em casa para comer. ';
+    else {
+      const friend=(this.npcs||[]).filter(q=>q!==n&&q.village===n.village&&relation(n,q))
+        .sort((a,b)=>relation(n,b).last-relation(n,a).last)[0];
+      if(friend&&this.clock.minutes-relation(n,friend).last<180)extra+='Estive conversando com '+friend.name+' há pouco. ';
+      else if(encounter.count>=3)extra+='Já conheço bem seu rosto por aqui. ';
+    }
     this.dialog.show(this.npcLabel(n) + ` — ${n.village.name}`, extra+(folga ? 'Hoje é dia de descanso. ' : '') + lines[k]);
     const met = (this.villageSaved.met ||= new Set()); if (!met.has(n.id)) { met.add(n.id); this.gain('exploracao', 3); }   // só o primeiro encontro rende XP
     return true;

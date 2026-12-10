@@ -104,6 +104,8 @@ export const OBJECT_DEFS = {
              text: 'Um tronco oco com um funil de cera escura na entrada. Está quieto agora.' },
   hive_busy: { img: 'hive_busy', sprite: [28, 30], label: 'Colmeia de uruçu', collider: { w: 14, h: 8 }, shadow: { w: 20, h: 5 }, radius: 10,
              text: 'Abelhas sem ferrão entram e saem pelo funil de cera. Lá dentro deve haver mel.' },
+  hive_defensive: { runtime: true, img: 'hive_defensive', sprite: [28, 34], label: 'Colmeia de abelhas africanizadas', collider: { w: 14, h: 8 }, shadow: { w: 22, h: 5 }, radius: 12,
+             text: 'Um tronco com favos dourados. As abelhas defendem a colônia. A fumaça de uma fogueira próxima ajuda a acalmá-las.' },
   // ---- ilhas: pitanga-anã, minérios e canoa (sprites de tools/build_island_assets.py) ----
   pitanga_bush: { img: 'pitanga_bush', sprite: [30, 30], label: 'Pitangueira-anã', collider: { w: 18, h: 8 }, shadow: { w: 24, h: 6 }, radius: 12,
              text: 'Um arbusto baixo de folhas pequenas e brilhantes. É uma pitangueira-anã.' },

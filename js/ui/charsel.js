@@ -16,6 +16,27 @@ export function sheetFor(id) {
 }
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Prévia em quatro direções, usando os mesmos quadros, espelhos e balanço do jogo.
+const PREVIEW_SEQUENCE = [['down', false, 600], ['down', true, 1600], ['right', true, 2200], ['up', true, 1600], ['left', true, 2200]];
+const PREVIEW_DURATION = PREVIEW_SEQUENCE.reduce((sum, phase) => sum + phase[2], 0);
+export function previewFrame(id, elapsedMs, reducedMotion = false) {
+  const c = CHARACTERS[id];
+  let t = reducedMotion ? 0 : Math.max(0, elapsedMs) % PREVIEW_DURATION;
+  let k = 0;
+  while (k < PREVIEW_SEQUENCE.length - 1 && t >= PREVIEW_SEQUENCE[k][2]) {
+    t -= PREVIEW_SEQUENCE[k][2]; k++;
+  }
+  const [dir, walking] = PREVIEW_SEQUENCE[k];
+  const row = c.rows[dir];
+  let col = c.idle, flip = false, dy = 0;
+  if (walking) {
+    const w = c.walk[dir], it = w[Math.floor(t * 8 / 1000) % w.length];
+    if (typeof it === 'number') col = it;
+    else { col = it.f; flip = !!it.flip; dy = it.dy || 0; }
+  }
+  return { dir, walking, row, col, flip, dy };
+}
+
 // Abre a tela. Devolve (Promise) o id escolhido, ou null se o jogador voltou. info = { seed, sizeLabel, slot }.
 // Só no navegador: precisa de #charsel de verdade (no harness de testes o menu pula esta tela).
 export function hasCharSelect() { const el = document.getElementById('charsel'); return !!(el && el.tagName === 'DIV'); }
@@ -24,15 +45,13 @@ export function runCharSelect(initial, info = {}) {
     const $ = (id) => document.getElementById(id), root = $('charsel'), list = $('cs-list'), fig = $('cs-fig'), sheet = $('cs-sheet');
     const ids = CHARACTER_ORDER.filter(id => CHARACTERS[id]); let cur = ids.includes(initial) ? initial : ids[0];
     $('cs-world').textContent = info.seed ? `Semente ${info.seed} · ${info.sizeLabel || ''} · espaço ${info.slot || 1}` : '';
-    // ---- personagem andando: frente parado, anda para a direita, costas, anda para a esquerda (frames da própria folha) ----
-    const SEQ = [['down', false, 1.6], ['right', true, 2.2], ['up', false, 1.2], ['left', true, 2.2]];
+    // Breve apresentação de frente, seguida da caminhada nas quatro direções.
     let t0 = performance.now(), raf = 0;
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const scale = () => (window.innerHeight < 520 ? 3 : 4);
     const draw = (now) => {
-      const c = CHARACTERS[cur], S = scale(), [cw, ch] = c.cell, total = SEQ.reduce((a, s) => a + s[2], 0);
-      let t = ((now - t0) / 1000) % total, k = 0; while (t > SEQ[k][2]) { t -= SEQ[k][2]; k++; }
-      const [dir, walking] = SEQ[k], row = c.rows[dir]; let col = c.idle, flip = false, dy = 0;
-      if (walking) { const w = c.walk[dir], it = w[Math.floor(t * 8) % w.length]; if (typeof it === 'number') col = it; else { col = it.f; flip = !!it.flip; dy = it.dy || 0; } }
+      const c = CHARACTERS[cur], S = scale(), [cw, ch] = c.cell;
+      const { row, col, flip, dy } = previewFrame(cur, now - t0, motion?.matches);
       fig.style.width = `${cw * S}px`; fig.style.height = `${ch * S}px`;
       fig.style.backgroundImage = `url('${c.file}')`; fig.style.backgroundSize = `${cw * 5 * S}px ${ch * 4 * S}px`;
       fig.style.backgroundPosition = `-${col * cw * S}px -${row * ch * S}px`; fig.style.transform = `translateY(${dy * S}px)${flip ? ' scaleX(-1)' : ''}`;

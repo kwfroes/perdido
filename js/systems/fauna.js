@@ -21,6 +21,7 @@ import { TADPOLE_SEASONS, FROG_CALL_SEASONS } from '../data/calendar.js';
 // Fora do horário (activity) o animal DESCANSA na pose 'rest' e não anda.
 const FRAME = {};                                   // quadro (nome) -> índice na tira, por folha
 for (const [k, m] of Object.entries(ANIMAL_SPRITES)) FRAME[k] = Object.fromEntries(m.frames.map((f, i) => [f, i]));
+const isBird=a=>a.species==='garca'||a.species==='sanhaco';
 const resourceKey=(food,target)=>food?'food:'+String(target.id??target.x+','+target.y):'water:'+target.x+','+target.y;
 const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
@@ -158,8 +159,83 @@ export class Fauna {
       const r=dist(a.x,a.y,px,py);if(r<bd){bd=r;best={x:px,y:py};}
     }return best;
   }
+  // A vida das aves usa os mesmos objetivos, mas os trajetos longos são
+  // feitos em voo. Frutas/peixes são manchas naturais renováveis, não loot.
+  birdFoodAt(a){
+    if(a.species==='sanhaco'){
+      const candidates=this.resourceIndex?.near(a.x-240,a.y-240,a.x+240,a.y+240,[])||[];
+      let best=null,bd=Infinity;
+      for(const o of candidates){
+        if(o.fruit!=='ripe'||!(o.fruitN>0)||o.id==null||(this.foodCooldown?.get(o.id)||0)>this.minutes||targetBlocked(a.mind,resourceKey(true,o),this.minutes))continue;
+        const p=this.physics.findFree(a,o.x,o.y+8,...a.def.foot,(x,y)=>this.traversable(a,x,y),32);
+        if(!p)continue;const d=dist(a.x,a.y,p.x,p.y);if(d<bd){bd=d;best={...p,id:o.id,source:o};}
+      }
+      return best;
+    }
+    // Uma mancha de pesca por tile de margem, cada uso renova depois de 90 min.
+    const point=p=>{if(!p||!this.tileOk(a,p.x,p.y))return null;const id='shore:'+Math.floor(p.x/T)+','+Math.floor(p.y/T);
+      return (this.foodCooldown?.get(id)||0)>this.minutes||targetBlocked(a.mind,'food:'+id,this.minutes)?null:{...p,id};};
+    let best=point({x:a.x,y:a.y}),bd=best?0:Infinity;if(best)return best;
+    for(let k=0;k<8;k++){const q=point(this.pickTarget(a,24,160,a.x,a.y));if(!q)continue;const d=dist(a.x,a.y,q.x,q.y);if(d<bd){best=q;bd=d;}}
+    return best;
+  }
+  birdMindStep(a,dt,active){
+    if(!this.physics||!Number.isFinite(this.minutes)||!active||a.sheltered||a.state==='fly'||a.lift>2)return false;
+    const m=a.mind,n=m.needs,now=this.minutes;
+    a._birdThinkT=(a._birdThinkT||0)-dt;
+    if(a._birdThinkT<=0){
+      a._birdThinkT=.8+(a.id%5)*.09;
+      const old=a._birdFood;
+      if(old&&((this.foodCooldown?.get(old.id)||0)>now||!this.traversable(a,old.x,old.y)||old.source&&(old.source.fruit!=='ripe'||!old.source.fruitN||!this.resourceIndex?.near(old.source.x-2,(old.source.sortY??old.source.y)-2,old.source.x+2,(old.source.sortY??old.source.y)+2,[]).includes(old.source))))a._birdFood=null;
+      if(n.hunger>48&&!a._birdFood&&!blocked(m,'forage',now))a._birdFood=this.birdFoodAt(a);
+      if(a._birdWater&&!this.traversable(a,a._birdWater.x,a._birdWater.y))a._birdWater=null;
+      if(n.thirst>55&&!a._birdWater&&!blocked(m,'drink',now))a._birdWater=this.waterAt(a);
+      choose(m,[
+        {id:'routine',score:43,reason:'território habitual'},
+        needAction('forage',n.hunger,{available:!!a._birdFood,reason:a.species==='garca'?'pescar na margem':'fruta madura localizada'}),
+        needAction('drink',n.thirst,{available:!!a._birdWater,reason:'água doce localizada'}),
+        needAction('rest',n.fatigue,{reason:'cansaço'})
+      ],{now,hold:4+m.traits.patience*4});
+    }
+    if(m.plan&&m.plan.goal!==m.goal){m.plan=null;a._needStuck=0;}
+    if(m.goal==='rest'){ensurePlan(m,'rest',['rest'],now);a.state='rest';a.anim='rest';a.resting=true;if(n.fatigue<25)finishPlan(m,now);return true;}
+    if(m.goal!=='forage'&&m.goal!=='drink')return false;
+    const food=m.goal==='forage',q=food?a._birdFood:a._birdWater;
+    if(!q||food&&(this.foodCooldown?.get(q.id)||0)>now){abandonPlan(m,now,4,'recurso indisponível');a._birdThinkT=0;return false;}
+    ensurePlan(m,m.goal,['approach','consume'],now,resourceKey(food,q));
+    const d=dist(a.x,a.y,q.x,q.y);
+    if(d>5){
+      if(planStep(m)==='consume'){m.plan.index=0;m.plan.elapsed=0;}
+      if(d>28||a.species==='sanhaco'){this.startFlight(a,q,0);return true;}
+      a.state='walk';a.anim='walk';a.target=q;
+      const moved=this.step(a,q.x,q.y,a.def.speed,dt);
+      if(moved>.02)a._needStuck=0;
+      else if(!['planning','yield','waiting'].includes(a._nav?.status))a._needStuck=(a._needStuck||0)+dt;
+      if(a._needStuck>2){avoidTarget(m,resourceKey(food,q),now);if(food)a._birdFood=null;else a._birdWater=null;abandonPlan(m,now,4);a._needStuck=0;}
+      return true;
+    }
+    a._needStuck=0;
+    if(planStep(m)==='approach')nextStep(m,now);
+    a.state=food?'forage':'drink';a.anim=food?(a.species==='garca'?'fish':'peck'):'idle';m.plan.elapsed+=dt;
+    if(m.plan.elapsed>=(food&&a.species==='garca'?3:2)){
+      if(food){n.hunger=Math.max(0,n.hunger-45);(this.foodCooldown ||= new Map()).set(q.id,now+(a.species==='garca'?90:180));a._birdFood=null;}
+      else{n.thirst=Math.max(0,n.thirst-55);a._birdWater=null;}
+      finishPlan(m,now);a._birdThinkT=0;this.startIdle(a,1,2);
+    }return true;
+  }
+  escapeLanding(a,threat){
+    let best=null,bd=-Infinity;
+    const start=dist(a.x,a.y,threat.x,threat.y);
+    for(let k=0;k<8;k++){
+      const q=this.pickTarget(a,180,320,a.x,a.y);if(!q)continue;
+      const d=dist(q.x,q.y,threat.x,threat.y);
+      if(d>start+25&&d>bd){best=q;bd=d;}
+    }
+    return best;
+  }
   mindStep(a,dt,px,py,active){
     if(!this.physics||!Number.isFinite(this.minutes)||a.def.behavior==='ambush')return false;
+    if(isBird(a))return this.birdMindStep(a,dt,active);
     const m=a.mind,n=m.needs,now=this.minutes;
     if(!active||a.sheltered||a.state==='fly'||a.state==='circle'||a.lift>2||a.def.behavior==='swimmer'||a.def.behavior==='flyer')return false;
     a._thinkT=(a._thinkT||0)-dt;
@@ -292,6 +368,14 @@ export class Fauna {
         const heard=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._playerHeard||0,filter:e=>e.source===this._player});
         if(heard)a._playerHeard=heard.event;
         sensed=sight||heard;
+        if(!sensed&&isBird(a)){
+          const alarm=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._birdAlarmHeard||0,filter:e=>e.kind==='bird_alarm'&&e.source?.species===a.species});
+          if(alarm){a._birdAlarmHeard=alarm.event;sensed={...alarm,alarm:true};}
+        }
+        if(!sensed){
+          const bee=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._beeAlarmHeard||0,filter:e=>e.kind==='bee_alarm'});
+          if(bee){a._beeAlarmHeard=bee.event;sensed={...bee,bee:true};}
+        }
         // Um passo furtivo fraco pode provocar atenção sem fuga imediata.
         if(!sight&&heard&&['crouch','crawl'].includes(heard.kind)&&heard.strength<.16&&!(a.fleeT>0)&&!a._alertT){
           a._alertT=.65;a._senseFace=[heard.x-a.x,heard.y-a.y];a.facing=heard.x>=a.x?1:-1;
@@ -307,7 +391,7 @@ export class Fauna {
       if(!sensed&&!(a.fleeT>0)){a.state='rest';a.anim='rest';a.alpha=1;return;}
     }
     if (sensed || a.fleeT > 0) {
-      if (sensed) { if(a.mind.plan){a.mind.plan=null;a.mind.hold=0;} a._alertT=0; a.fleeT = Math.max(a.fleeT || 0, 1.0); a.lastThreat={x:sensed.x,y:sensed.y}; if(Number.isFinite(this.minutes))remember(a.mind,'player',sensoryMemory(sensed),this.minutes,20); }
+      if (sensed) { if(isBird(a)){if(!sensed.alarm&&!sensed.bee&&!(a.fleeT>0))this.sounds?.emit(a,'bird_alarm',a.x,a.y,125);a._birdThinkT=0;} if(a.mind.plan){a.mind.plan=null;a.mind.hold=0;} a._alertT=0; a.fleeT = Math.max(a.fleeT || 0, 1.0); a.lastThreat={x:sensed.x,y:sensed.y}; if(Number.isFinite(this.minutes))remember(a.mind,sensed.bee?'threat':'player',sensoryMemory(sensed),this.minutes,20); }
       a.fleeT -= dt;
       if (def.flee === 'hide') { a.state = 'hide'; a.anim = 'hide'; a.timer = 2.5; return; }
       if (def.flee === 'dive') { a.alpha = 0.25; a.timer = 2; }
@@ -317,7 +401,7 @@ export class Fauna {
           const t = this.pickPerch(a); if (t) { this.startFlight(a, t, t.lift); return; }
           return;
         }
-        const t = this.pickTarget(a, 180, 320, a.x, a.y); if (t) { this.startFlight(a, t, 0); a.fleeT = 0; return; }
+        const t = isBird(a)&&a.lastThreat?this.escapeLanding(a,a.lastThreat):this.pickTarget(a,180,320,a.x,a.y); if (t) { this.startFlight(a, t, 0); a.fleeT = 0; return; }
       }
       if (def.flee === 'run' || def.flee === 'hop' || def.flee === 'dive') {
         const ax = a.x - (a.lastThreat?.x??a.x-1), ay = a.y - (a.lastThreat?.y??a.y), L = Math.sqrt(ax * ax + ay * ay) || 1;
@@ -342,6 +426,7 @@ export class Fauna {
         return;
       }
       case 'walk': {
+        if(!a.target){this.startIdle(a);return;}
         const sp = def.speed * a.speedMul, moved = this.step(a, a.target.x, a.target.y, sp, dt);
         const planning=['planning','yield','waiting'].includes(a._nav?.status);
         if(planning)a.timer+=dt;
@@ -428,7 +513,11 @@ export class Fauna {
     this._t = (this._t || 0) + dt; this._player=player;
     const R = this.radius, x0 = camX - R, y0 = camY - R, x1 = camX + vw + R, y1 = camY + vh + R; let n = 0;
     for (const a of this.animals) {
-      if(a._predated&&Number.isFinite(this.minutes)&&this.minutes>=a._returnAt){a._predated=false;a.x=a.homeX;a.y=a.homeY;this.startIdle(a);}
+      if(a._predated&&Number.isFinite(this.minutes)&&this.minutes>=a._returnAt){
+        a._predated=false;a.x=a.homeX;a.y=a.homeY;a.hp=null;a.fleeT=0;a._alertT=0;a.flight=null;a.alt=0;
+        a.mind.plan=null;a.mind.goal='routine';a.mind.hold=0;a.mind.memory={};a._birdFood=null;a._birdWater=null;a._thinkT=0;a._birdThinkT=0;
+        this.startIdle(a);
+      }
       if (a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1) continue;
       if (!this.present(a)) continue;
       n++;a._lastSimulatedAt=this.minutes;

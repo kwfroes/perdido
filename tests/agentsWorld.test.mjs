@@ -57,6 +57,14 @@ G.agentPhysics.clear();G.npcPrepare(0);G.agentNav.beginFrame();G.npcStep(1/60);G
 assert.equal(listener.mind.goal,'investigate');assert.equal(listener.mind.memory.sound.sense,'hearing');assert(!('source' in listener.mind.memory.sound));
 console.log('OK | morador interrompe agenda para investigar barulho');
 G.sounds.clear();
+// O mesmo morador deve reconhecer zumbido defensivo como perigo, não
+// curiosidade/ruído genérico; memória tem posição e não referência viva.
+listener._senseT=0;
+G.sounds.emit({species:'bee_colony'},'bee_alarm',listener.x+10,listener.y,125,1);
+G.agentPhysics.clear();G.npcPrepare(0);G.agentNav.beginFrame();G.npcStep(1/60);G.agentNav.endFrame();
+assert.equal(listener.mind.goal,'safety');assert.equal(listener.mind.memory.threat.kind,'bee_alarm');
+assert(!('source' in listener.mind.memory.threat));console.log('OK | morador busca segurança ao ouvir enxame');
+G.sounds.clear();
 // Chuva deve alterar objetivos reais e conduzir moradores ao abrigo.
 G.weather={raining:true}; let sheltered=0;
 for(let i=0;i<3600;i++){
@@ -93,6 +101,25 @@ assert.equal(critical._pantryReserved,'food');assert.equal(moderate._pantryReser
 assert.equal(critical.mind.plan.steps[0],'travel_home');assert.equal(moderate.mind.plan.steps[0],'travel_source');
 assert.equal(listener.village.pantry.food,1);
 console.log('OK | estoque disputado: prioridade crítica sem consumo duplicado');
+// Dois moradores com necessidade social encontram-se em pontos de lazer reais.
+for(const n of G.npcs){Object.assign(n.mind.needs,{hunger:0,thirst:0,fatigue:0,social:0});n.mind.goal='routine';n.mind.hold=0;n.mind.plan=null;n.mind.memory={};n.mind.blocked={};}
+for(const n of [moderate,critical]){
+  n.mind.needs.social=95;n.mind.traits.sociability=1;n.social=null;n._taskKey=null;
+}
+let faceToFace=false, completed=false;
+for(let i=0;i<7200&&!completed;i++){
+  const dt=1/60;G.time+=dt;G.clock.advance(dt);G.sounds.advance(dt);
+  G.agentPhysics.clear();G.agentPhysics.set(G.player,fw,fh,'player');G.npcPrepare(dt);
+  G.agentNav.beginFrame();G.npcStep(dt);G.agentNav.endFrame();
+  if(moderate._socialPartner===critical&&critical._socialPartner===moderate){
+    faceToFace=true;assert(!moderate.hidden&&!critical.hidden);assert(Math.hypot(moderate.x-critical.x,moderate.y-critical.y)<48);
+  }
+  if(moderate.social?.relations[critical.id]?.count){
+    assert.equal(critical.social.relations[moderate.id].count,1);completed=true;
+  }
+}
+assert(faceToFace&&completed,'moradores devem formar e concluir encontro real: '+JSON.stringify([moderate,critical].map(n=>({id:n.id,state:n.state,goal:n.mind.goal,x:n.x,y:n.y,hidden:n.hidden,needs:n.mind.needs}))));
+console.log('OK | dois moradores navegam até o lazer, conversam e registram afinidade recíproca');
 // Região mais populosa da fauna: corpos terrestres + necessidades elevadas.
 const bins=new Map();
 for(const a of fa.animals){
