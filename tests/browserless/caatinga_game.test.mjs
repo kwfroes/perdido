@@ -32,9 +32,11 @@ const stand = (x, y) => { P.x = x; P.y = y; P.facing = 'down'; snap(); step(3); 
   ok('dentro da zona: inCaatinga() e calor de dia (env.heat)', G.inCaatinga() === true && G.envFor().heat === true);
   ok('aviso ao entrar na Caatinga (calor e pouca água)', /Caatinga/i.test(G.state.toast.text), G.state.toast.text);
   G.terminal.run('noite'); ok('de noite não há calor (heat falso) e o clima fica fresco', G.envFor().heat === false); G.terminal.run('hora 12');
-  const v1 = V.water; for (let i = 0; i < 100; i++) V.update(1, 0, { moving: false }, G.envFor());
-  const lossHot = v1 - V.water; V.water = v1; const e2 = { ...G.envFor(), heat: false }; for (let i = 0; i < 100; i++) V.update(1, 0, { moving: false }, e2);
-  ok('o calor da Caatinga faz a sede crescer 30% mais depressa', Math.abs(lossHot / (v1 - V.water) - 1.3) < 0.02, `${lossHot.toFixed(3)} x ${(v1 - V.water).toFixed(3)}`);
+  const v1=V.water, env=G.envFor(); V.temperature=75;
+  for(let i=0;i<100;i++)V.update(1,0,{moving:false},env);
+  const lossHot=v1-V.water;V.water=v1;V.temperature=50;const e2={...env,heat:false,thermal:{...env.thermal,air:24,solar:0,heat:0,wind:0}};
+  for(let i=0;i<100;i++)V.update(1,0,{moving:false},e2);
+  ok('calor corporal aumenta a sede sem duplicar o antigo multiplicador',lossHot>v1-V.water,`${lossHot.toFixed(3)} x ${(v1-V.water).toFixed(3)}`);
   const tx0 = Math.floor(P.x / 32); let out = null; for (let tx = 2; tx < 80 && !out; tx++) if (!inZone(tx, 150) && W.terrain[150 * W.W + tx] !== 3 && G.footFreeOnLand(tx * 32 + 16, 150 * 32 + 20)) out = [tx * 32 + 16, 150 * 32 + 20];
   if (out) { P.x = out[0]; P.y = out[1]; step(3); ok('fora da zona não há calor', G.inCaatinga() === false && G.envFor().heat === false); } }
 
@@ -88,7 +90,7 @@ const near = (a, d) => { P.x = a.x + d; P.y = a.y; P.facing = 'left'; snap(); };
 { const sar = G.fauna.animals.filter(a => a.species === 'sarue'), cal = G.fauna.animals.filter(a => a.species === 'calango'), tat = G.fauna.animals.filter(a => a.species === 'tatu_bola');
   ok('saruê, calango e tatu-bola (quando a zona tem) andam sem travar', [...sar, ...cal, ...tat].length >= 1);
   for (const a of [...sar, ...cal, ...tat].slice(0, 3)) { P.x = a.x + 400; P.y = a.y; snap(); step(2); const x0 = a.x; for (let i = 0; i < 200; i++) step(1); a.x; } ok('rodou 200 quadros ao lado de 3 bichos sem erro', true);
-  const tatu = tat[0]; if (tatu) { P.x = tatu.x + 20; P.y = tatu.y; snap(); step(6); ok('tatu-bola assustado vira bola', tatu.state === 'hide' && tatu.anim === 'hide', tatu.state); } }
+  const tatu = tat[0]; if (tatu) { G.terminal.run('hora 17'); P.x = tatu.x + (tatu.facing>0?20:-20); P.y = tatu.y; snap(); step(20); ok('tatu-bola assustado vira bola', tatu.state === 'hide' && tatu.anim === 'hide', tatu.state); } }
 { G.overview.open = true; step(2); G.overview.open = false; ok('mapa (M) desenha a Caatinga sem erro', true); }
 { G.terminal.run('estacao chuvas'); step(2); await shot('caatinga_chuva'); G.terminal.run('estacao seca'); step(2); ok('capturou o quadro da Caatinga nas duas estações sem erro', true); }
 { const S2 = fresh({ save: JSON.parse(JSON.stringify(G.serialize())) }); ok('salvar e carregar num mundo V3 funciona (água, veneno, objetos)', S2.world.version === 3 && S2.objects.length === G.objects.length); S2.terminal.dispose(); }

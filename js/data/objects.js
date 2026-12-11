@@ -1,3 +1,4 @@
+import {COLD_DEFS} from './coldObjects.js';
 import {MANGROVE_DEFS} from './mangroveObjects.js';
 import { CAATINGA_DEFS } from './caatingaObjects.js';
 // Definições dos objetos do mundo (dados, não lógica).
@@ -251,4 +252,4 @@ export const OBJECT_DEFS = {
 // Decorativo = sem colisor e sem caixa de interação.
 export const isDecor = (type) => !OBJECT_DEFS[type].collider && !OBJECT_DEFS[type].hit;
 // Caatinga (0.2.0): definições em js/data/caatingaObjects.js
-Object.assign(OBJECT_DEFS, CAATINGA_DEFS,MANGROVE_DEFS);
+Object.assign(OBJECT_DEFS, CAATINGA_DEFS,MANGROVE_DEFS,COLD_DEFS);

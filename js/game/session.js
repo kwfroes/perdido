@@ -87,7 +87,7 @@ export class Session {
     this.time = 0;                                            // relógio da animação (s); não é o relógio do jogo da Fase 3
     this.water.setEnabled(loadWaterPref());
     // objetos gerados, cada um com id estável (tipo + posição); o delta do save tira, troca e acrescenta objetos
-    const all = world.objects.map(o => { const w = this.makeObject(o); w.id = objectId(o); return w; });
+    const all = world.objects.map(o => { const id = objectId(o), variant = world.coldFlora?.[id]; const w = this.makeObject(variant ? {...o,type:variant} : o); w.id = id; return w; });
     const beeSpecs=colonySpecs(world,this.fingerprint);
     this.allIds = new Set([...all.map(o => o.id),...beeSpecs.map(o=>o.id)]);
     if (save && save.fingerprint !== this.fingerprint) {                       // o gerador mudou desde o save
@@ -404,7 +404,7 @@ export class Session {
     const ui = dialog.isOpen || overview.open || this.inventory.open || this.terminal.open || this.cmd.open || (this.menu.open && ['hand','village','companion','travel'].includes(this.menu.kind)), locked = ui || !!(player.swing && player.swing.t < 0.12);   // o golpe no ar trava o jogador, mas NÃO o relógio nem o clima (a chuva não pode parar a cada golpe)
     const m0 = this.clock.minutes; this.clock.paused = ui; this.clock.advance(dt); const gameMin = Math.max(0, Math.min(60, this.clock.minutes - m0));   // terminal pulando dias não conta                            // o tempo para com o diálogo ou o mapa abertos
     this.tideStep();
-    this.weatherDt = ui ? 0 : dt; this.weather.update(this.clock.minutes, this.weatherDt); this.water.windOff = this.weather.windOff;
+    this.weatherDt = ui ? 0 : dt; this.weather.update(this.clock.minutes, this.weatherDt); this.weather.setSnow(this.climateLocal().snow); this.water.windOff = this.weather.windOff;
     this.fauna.night = this.clock.isNight; this.fauna.hour = this.clock.hour; this.fauna.minutes=this.clock.minutes; this.fauna.season = this.clock.info.season;
     if (this.sleeping && !locked) this.sleepStep(dt);
     if (!locked) { this.shotsStep(dt); this.fishStep(dt); this.groundStep(dt); }
@@ -476,14 +476,15 @@ export class Session {
     { // S1: status (pausa junto com o relógio)
       const rdt = locked ? 0 : dt, v = this.vitals, sail = this.boat.sailing;
       this.gearSync(); v.update(gameMin, rdt, { running: !sail && player.moving && player.running, rowing: (sail && this.boat.moving) || !!this.wreck, rowLoad:sail?this.boat.rowLoad:1, rowRest:sail?(this.boat.cabin?Math.max(.65,this.seaForces?.rest??1):this.seaForces?.rest):1, mudLoad: !sail&&player.moving?1-this.tideMudAt(player.x,player.y):0, wading: !sail && player.moving && player.wading && !player.inWater, swimming: !sail && !this.wreck && !!player.swimming, swimLoad: this._swimLoad || 1, deep: !sail && !!player.swimming && player.depth >= 6, moving: sail ? this.boat.moving : player.moving }, this.envFor ? this.envFor() : null);
-      player.tired = v.tired;
+      player.tired = v.tired || v.thermal.critical; player.thermalSpeed=v.thermalSpeed;
       if (v.dead) { const ct = this.deathCause(); v.cause = null; this.die(ct ? { text: ct } : {}); }
       else { const lowH = v.hunger < 15, lowHp = v.hp < v.maxHp * 0.25;
         if (lowH && !this._warnH) this.toast('Você está com muita fome. Coma alguma coisa (I).', 3.5); this._warnH = lowH;
         if (v.tired && !this._warnE) this.toast(sail?'Sem fôlego para remar com força. Descanse, mas cuidado com a deriva.':'Sem fôlego para correr. Descanse um pouco.', 2.5); this._warnE = v.tired;
         if (lowHp && !this._warnHp) this.toast('Sua vida está baixa!', 3); this._warnHp = lowHp;
         this.hydrationWarn();
-        const cold = v.res <= 0; if (cold && !this._warnC) this.toast('Você está com frio: cansa mais e não se recupera. Procure uma fogueira.', 4); this._warnC = cold; }
+        const lowRes=v.res<=0; if(lowRes&&!this._warnC)this.toast('Resistência esgotada. Descanse e procure abrigo.',3);this._warnC=lowRes;
+        const state=v.thermal.key;if(state!==this._thermalState&&gameMin>0){if(state==='cold')this.toast('Com frio. Procure abrigo ou uma fogueira.',3);else if(state==='hot')this.toast('Com calor. Procure sombra e hidrate-se.',3);else if(state==='hypothermia')this.toast('Hipotermia! Procure calor imediatamente.',4);else if(state==='hyperthermia')this.toast('Hipertermia! Afaste-se do calor e refresque-se.',4);this._thermalState=state;} }
     }
     this.overview.bundles = this.bundles.filter(b => b.cave === undefined); this.overview.caves = this.caveList.map(c => ({ x: c.x, y: c.y, seen: this.caveSaved.visited.has(c.id) })); this.overview.villages = this.villages.map(v => ({ x: v.x, y: v.y, seen: this.villageSaved.seen.has(v.isle) }));
     this.overview.wp = this.gps.wp; this.overview.gpsOn = this.gps.on;

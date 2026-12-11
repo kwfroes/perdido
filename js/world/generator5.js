@@ -7,6 +7,7 @@ import {TERRAIN as TR,BIOME as BI,ZONE,WATER_KIND as WK,TILE as T,COLD} from './
 import {formatCode,streamSeed} from './seed.js';
 import {makeNoise2D,fbm01} from './noise.js';
 import {OBJECT_DEFS} from '../data/objects.js';
+import {coldFlora} from './coldFlora.js';
 const COLD_SEED=/^REG-(?:NO|N|NE|O|L|SO|S|SE)-[A-Z0-9]+-F$/;
 function seaDistance(w){
  const {W,H}=w,N=W*H,d=new Uint8Array(N).fill(255),q=new Int32Array(N);let a=0,b=0;
@@ -36,7 +37,7 @@ export function coldLandscape(w){
  }
  w.coldInfo=info;
  // Recursos minerais, madeira comum, caminhos e povoações permanecem.
- // Na próxima rodada, a vegetação provisória dá lugar a araucárias e pinhões.
+ // A camada de flora abaixo transforma as espécies sem mudar a base.
  w.objects=w.objects.filter(o=>{
   if(!/^(tree_|bush_|plant_|flower_|banana_|coco_|siri_|pitanga_|hive_)/.test(o.type))return true;
   const i=Math.floor((o.y-1)/T)*W+Math.floor(o.x/T),k=cold[i],r=streamSeed(w.code,'frio-veg:'+o.type+':'+o.x+':'+o.y)%100;
@@ -45,6 +46,7 @@ export function coldLandscape(w){
   if(/^tree_/.test(o.type))return r<(k===COLD.COAST?18:k===COLD.FROST?42:56);
   return r<(k===COLD.FROST?25:65);
  });
+ coldFlora(w);
  w.zones=[{id:1,kind:ZONE.FRIO,size:info.land}];
  w.stats={...w.stats,objects:w.objects.length,decor:w.objects.filter(o=>!OBJECT_DEFS[o.type]?.collider).length,cold:{...info}};
  return w;

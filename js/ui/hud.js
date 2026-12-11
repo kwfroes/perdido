@@ -1,3 +1,4 @@
+import {thermalState} from '../systems/thermal.js';
 import { CONFIG } from '../core/config.js';
 import { formatTime, phaseOf } from '../data/calendar.js';
 
@@ -32,8 +33,9 @@ export function drawClock(ctx, c, vw, weather) {   // devolve { clock, weather }
     const ix = x - 22, iy = y; ctx.fillStyle = 'rgba(24,18,12,0.85)'; ctx.fillRect(ix, iy, 18, 16); ctx.strokeStyle = '#d9a066'; ctx.strokeRect(ix + 0.5, iy + 0.5, 17, 15);
     if (weather.state === 'clear') { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(ix + 9, iy + 8, 4, 0, Math.PI * 2); ctx.fill(); return rects; }
     ctx.fillStyle = weather.state === 'storm' ? '#9aa3b2' : '#d8dde4'; ctx.beginPath(); ctx.arc(ix + 7, iy + 7, 3.2, 0, Math.PI * 2); ctx.arc(ix + 11, iy + 6.5, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(ix + 4, iy + 7, 11, 3);
-    if (weather.state === 'rain' || weather.state === 'storm') { ctx.fillStyle = '#7fc4ff'; for (const dx of [5, 9, 13]) ctx.fillRect(ix + dx, iy + 11, 1, 3); }
-    if (weather.state === 'storm') { ctx.fillStyle = '#ffd23f'; ctx.fillRect(ix + 9, iy + 10, 2, 2); ctx.fillRect(ix + 8, iy + 12, 2, 2); }
+    if(weather.snow){ctx.fillStyle='#e2f2fa';for(const dx of [4,8,12]){ctx.fillRect(ix+dx,iy+11+(dx%3),2,2);}}
+    else if (weather.state === 'rain' || weather.state === 'storm') { ctx.fillStyle = '#7fc4ff'; for (const dx of [5, 9, 13]) ctx.fillRect(ix + dx, iy + 11, 1, 3); }
+    if (weather.state === 'storm'&&!weather.snow) { ctx.fillStyle = '#ffd23f'; ctx.fillRect(ix + 9, iy + 10, 2, 2); ctx.fillRect(ix + 8, iy + 12, 2, 2); }
   }
   return rects;
 }
@@ -45,6 +47,7 @@ const ICONS = {
   energy: ['..yy.', '.yy..', 'yyyy.', '..yy.', '.yy..'],
   res: ['.bbb.', 'bbbbb', 'bbbbb', '.bbb.', '..b..'],
   water: ['..c..', '.ccc.', 'ccwcc', 'cwccc', '.ccc.'],
+  temperature: ['..w..', '..w..', '..w..', '.www.', '.www.'],
   poison: ['.sss.', 's.s.s', 'sssss', '.sss.', '.s.s.'],
 };
 const ICOL = { r: '#e05a4a', o: '#e8913a', g: '#5fae4a', y: '#f2d24a', b: '#7fb7e0', c: '#22d6d0', w: '#c8f2fb', s: '#a6dc4c' };
@@ -52,6 +55,8 @@ export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null, ma
   const rows = [['hp', v.hp / v.maxHp, '#e05a4a', 0.25], ['hunger', v.hunger / 100, '#e8913a', 0.2], ['energy', v.energy / 100, '#f2d24a', 0.15]];
   if (Number.isFinite(v.res)) rows.push(['res', v.res / 100, '#7fb7e0', 0.2]);
   if (Number.isFinite(v.water)) rows.push(['water', v.water / 100, '#22d6d0', 0.2]);             // 0.1.6: hidratação
+  const thermal=Number.isFinite(v.temperature)?thermalState(v.temperature):null;
+  if(thermal)rows.push(['temperature',v.temperature/100,thermal.color,0]);
   if (v.poison > 0) rows.push(['poison', Math.min(1, v.poison / 100), '#8fd34a', 0]);          // 0.1.6: só aparece envenenado (barra cheia = veneno alto)
   const W = 54, H = rows.length * 9 + 5;
   ctx.fillStyle = 'rgba(24,18,12,0.8)'; ctx.fillRect(x, y, W + 16, H); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W + 15, H - 1);
@@ -59,7 +64,13 @@ export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null, ma
     const ry = y + 3 + i * 9, blink = f < low && Math.sin(t * 8) > 0;
     ICONS[k].forEach((r, yy) => [...r].forEach((c, xx) => { if (c !== '.') { ctx.fillStyle = ICOL[c]; ctx.fillRect(x + 3 + xx, ry + yy, 1, 1); } }));
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 11, ry + 1, W, 4);
-    ctx.fillStyle = blink ? '#ffffff' : col; ctx.fillRect(x + 11, ry + 1, Math.round(W * Math.max(0, Math.min(1, f))), 4);
+    if(k==='temperature'){
+      // Uma cor para todo o intervalo; o marcador branco percorre a barra.
+      ctx.fillStyle=col;ctx.fillRect(x+11,ry+1,W,4);
+      ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(x+11+Math.floor(W/2),ry+1,1,4);
+      const m=x+11+Math.round((W-2)*Math.max(0,Math.min(1,f)));
+      ctx.fillStyle=thermal.critical&&Math.sin(t*5)>0?'#e8d7ba':'#fff';ctx.fillRect(m,ry,2,6);
+    }else{ctx.fillStyle = blink ? '#ffffff' : col; ctx.fillRect(x + 11, ry + 1, Math.round(W * Math.max(0, Math.min(1, f))), 4);}
     const lg = legends && legends[k], im = lg && icons && icons[k];                 // L1: ícone da lenda ao lado do status
     if (im && !(lg.frac < 0.1 && Math.sin(t * 6) > 0)) { const ix = x + W + 18, iy = ry - 3;
       if (lg.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, im.width + 2, im.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, im.width, im.height); }
@@ -69,7 +80,7 @@ export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null, ma
     if (si && !(sp.frac < 0.1 && Math.sin(t * 6) > 0)) { const ei = rows.findIndex(r => r[0] === 'energy'), eg = legends.energy && icons.energy, ix = x + W + 18 + (eg ? icons.energy.width + 3 : 0), iy = y + 3 + ei * 9 - 3;
       if (sp.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, si.width + 2, si.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, si.width, si.height); }
       ctx.drawImage(si, ix, iy); } }
-  const tags = []; if (v.poison > 0) tags.push(v.poultice > 0 ? 'envenenado · cataplasma' : 'envenenado'); if (Number.isFinite(v.water) && v.water < 20) tags.push(v.water <= 0 ? 'desidratado' : 'com sede'); if (v.tired) tags.push('cansado'); if (v.gearTag) tags.push(v.gearTag); if (v.warm) tags.push('aquecido'); if (v.sheltered) tags.push('abrigado da chuva'); else if (!v.warm && Number.isFinite(v.res) && v.res <= 0) tags.push('com frio');
+  const tags = []; if (v.poison > 0) tags.push(v.poultice > 0 ? 'envenenado · cataplasma' : 'envenenado'); if (Number.isFinite(v.water) && v.water < 20) tags.push(v.water <= 0 ? 'desidratado' : 'com sede'); if (v.tired) tags.push('cansado'); if (v.gearTag) tags.push(v.gearTag); if (v.warm&&(!thermal||v.temperature<60)) tags.push('aquecido'); if (v.sheltered) tags.push('abrigado da chuva'); if(thermal&&thermal.key!=='comfort')tags.push(thermal.label); if(Number.isFinite(v.res)&&v.res<=0)tags.push('resistência esgotada');
   ctx.font = '8px monospace'; const lines=[];
   for(const tag of tags){const i=lines.length-1,combined=i>=0?lines[i]+' · '+tag:tag;
     if(i>=0&&ctx.measureText(combined).width+6<=maxTagW)lines[i]=combined;else lines.push(tag);}

@@ -1,3 +1,4 @@
+import {evolveThermal,thermalState} from './thermal.js';
 // S1 — status vitais: Vida (hp), Fome (hunger) e Energia (energy), de 0 a max.
 // Duas escalas de tempo:
 //   passiva (fome, vida) ........ em MINUTOS DE JOGO: só anda quando o relógio anda (pausa com janelas abertas e no retrato)
@@ -25,7 +26,7 @@ export const VITALS = {
   // S2 — resistência: pontos por HORA de jogo (negativo = cai)
   RES: { NIGHT: -4, RAIN: -10, STORM: -20, DRY: -3, CALM: 3, FIRE: 40, LOW: 25, COLD_EFFORT: 1.5 },
   // equipamento (0.2.1): fatores sobre o calor da Caatinga (só o EXCESSO de 30%) e sobre a perda de resistência na chuva e na trovoada
-  EQUIP: { capacete_caveira: { heat: 0.5, rain: 0.85, storm: 0.9 }, capa_folhas: { rain: 0.6, storm: 0.75 } },
+  EQUIP: { capacete_caveira: { heat: 0.5, rain: 0.85, storm: 0.9 }, capa_folhas: { rain: 0.6, storm: 0.75, insulation: .14 } },
   // hidratação (por minuto de jogo / por segundo real de esforço)
   WATER_DAYS: 1.5,                     // hidratação cheia -> zero em 1,5 dia de jogo, parado
   WATER_MULT: { DRY: 1.35, HEAT: 1.3, NIGHT: 0.8, RAIN: 0.6, REST: 0.5 },   // Seca, calor, noite, chuva, dormindo
@@ -42,7 +43,7 @@ export const VITALS = {
 export function gearFactors(equip) {
   const g = { heat: 1, rain: 1, storm: 1 };
   for (const k of [equip && equip.head, equip && equip.body]) { const e = k && VITALS.EQUIP[k]; if (e) for (const f of Object.keys(g)) if (e[f] !== undefined) g[f] *= e[f]; }
-  return g;
+  g.insulation=VITALS.EQUIP[equip?.body]?.insulation||0; return g;
 }
 export const TRAIT_KEYS = ['vigor', 'metabolism', 'lung', 'hardiness'];
 export const TRAIT_LABEL = { vigor: 'Vigor', metabolism: 'Metabolismo', lung: 'Fôlego', hardiness: 'Resistência' };
@@ -52,13 +53,15 @@ export class Vitals {
   constructor(traits, saved) {
     this.traits = { vigor: 50, metabolism: 50, lung: 50, hardiness: 50, ...(traits || {}) };
     this.maxHp = Math.round(100 + (this.traits.hardiness - 50) * 0.5);       // Resistência Ambiental: um pouco mais de vida
-    this.max = { hp: this.maxHp, hunger: 100, energy: 100, res: 100, water: 100, poison: VITALS.POISON.MAX };
+    this.max = { hp: this.maxHp, hunger: 100, energy: 100, res: 100, water: 100, temperature:100, wetness:1, poison: VITALS.POISON.MAX };
     const s = saved || {};
     this.hp = clamp(Number.isFinite(s.hp) ? s.hp : this.maxHp, 0, this.maxHp);
     this.hunger = clamp(Number.isFinite(s.hunger) ? s.hunger : 100, 0, 100);
     this.energy = clamp(Number.isFinite(s.energy) ? s.energy : 100, 0, 100);
     this.res = clamp(Number.isFinite(s.res) ? s.res : 100, 0, 100);
     this.water = clamp(Number.isFinite(s.water) ? s.water : 100, 0, 100);                 // saves antigos começam hidratados
+    this.temperature = clamp(Number.isFinite(s.temperature)?s.temperature:50,0,100);
+    this.wetness = clamp(Number.isFinite(s.wetness)?s.wetness:0,0,1);
     this.poison = clamp(Number.isFinite(s.poison) ? s.poison : 0, 0, VITALS.POISON.MAX);
     this.poultice = Number.isFinite(s.poultice) ? Math.max(0, s.poultice) : 0;            // minutos de jogo restantes da cataplasma
     this.gear = { heat: 1, rain: 1, storm: 1 };                                           // 0.2.1: a partida preenche com gearFactors(equip)
@@ -67,13 +70,33 @@ export class Vitals {
   }
   // S3: qualidades mudaram (dormindo): recalcula a vida máxima
   retrait() { const old = this.maxHp; this.maxHp = Math.round((100 + (this.traits.hardiness - 50) * 0.5) * ((this.legend && this.legend.maxHp) || 1)); this.max.hp = this.maxHp; if (this.maxHp > old) this.hp += this.maxHp - old; this.hp = Math.min(this.hp, this.maxHp); }
-  get effortMult() { return (clamp(1 - (this.traits.vigor - 50) * 0.005, 0.6, 1.4) * (this.res <= 0 ? VITALS.RES.COLD_EFFORT : 1)) * (this.skillEffort || 1) * ((this.legend && this.legend.effort) || 1); }   // S3: exploração reduz o esforço   // vigor 62 -> 6% a menos; resistência zerada: +50%
+  get thermal() { return thermalState(this.temperature); }
+  get thermalSpeed() {return this.thermal.critical ? .75 : 1;}
+  get thermalEffort(){return this.temperature<40?1+(40-this.temperature)/80:this.temperature>=80?1.25:1;}
+  thermalStep(minutes,env,act={},nonfatal=false){
+    if(!env||minutes<=0)return;
+    // Subpassos limitam o erro de exposição/dano durante descansos longos.
+    for(let left=minutes;left>0;){
+      const d=Math.min(left,5),old=this.temperature,r=evolveThermal(old,this.wetness,d,env,act,this.gear,this.traits.hardiness);
+      this.temperature=r.value;this.wetness=r.wet;this.thermalTarget=r.target;
+      const mean=(old+r.value)/2;
+      if(mean<20||mean>=80){
+        const severity=mean<20?(20-mean)/20:(mean-80)/20;
+        this.hp=Math.max(nonfatal?1:0,this.hp-d*(.09+.07*severity));
+        if(this.hp<=0)this.cause=mean<20?'hipotermia':'hipertermia';
+      }
+      if(nonfatal&&mean>=60)this.water=clamp(this.water-d*(mean>=80?.035:.014),0,100);
+      left-=d;
+    }
+  }
+  get effortMult() { return (clamp(1 - (this.traits.vigor - 50) * 0.005, 0.6, 1.4) * (this.res <= 0 ? VITALS.RES.COLD_EFFORT : 1)) * this.thermalEffort * (this.skillEffort || 1) * ((this.legend && this.legend.effort) || 1); }   // S3: exploração reduz o esforço   // vigor 62 -> 6% a menos; resistência zerada: +50%
   get hungerMult() { return clamp(1 - (this.traits.metabolism - 50) * 0.01, 0.6, 1.4) * ((this.legend && this.legend.hunger) || 1); }  // metabolismo 64 -> 14% mais devagar
   get foodMult() { return clamp(1 + (this.traits.metabolism - 50) * 0.01, 0.7, 1.4); }    // e aproveita melhor a comida
   get resMult() { return clamp(1 - (this.traits.hardiness - 50) * 0.01, 0.6, 1.4) * ((this.legend && this.legend.resLoss) || 1); }      // resistência alta perde mais devagar
   // gameMin: minutos de jogo que passaram (0 com janela aberta). dt: segundos reais (0 com janela aberta).
   // act: { running, rowing, wading, moving }   env (S2): { night, rain, storm, dry, fire }
   update(gameMin, dt, act = {}, env = null) {
+    if(env?.thermal)this.thermalStep(gameMin,env.thermal,act);
     const V = VITALS, em = this.effortMult, P = V.POISON, resting = !act.moving && !act.running && !act.rowing && !act.swimming && !act.wading;
     const rowLoad=Number.isFinite(act.rowLoad)?clamp(act.rowLoad,.15,4.5):1, rowRest=Number.isFinite(act.rowRest)?clamp(act.rowRest,.1,1):1;
     let dh = gameMin * (100 / (V.HUNGER_DAYS * 1440)) * this.hungerMult;
@@ -81,7 +104,7 @@ export class Vitals {
     this.hunger = clamp(this.hunger - dh, 0, 100);
     { // hidratação: tempo (com Seca, calor, noite, chuva) + esforço
       const M = V.WATER_MULT; let wm = 1;
-      if (env) { if (env.dry) wm *= M.DRY; if (env.heat) wm *= 1 + (M.HEAT - 1) * this.gear.heat; if (env.night) wm *= M.NIGHT; if (env.rain || env.storm) wm *= M.RAIN; }
+      if (env) { if (env.dry) wm *= M.DRY; if (!env.thermal && env.heat) wm *= 1 + (M.HEAT - 1) * this.gear.heat; if(env.thermal&&this.temperature>=60)wm*=1+Math.min(1,(this.temperature-60)/40)*(this.temperature>=80?1.3:.6); if (env.night) wm *= M.NIGHT; if (env.rain || env.storm) wm *= M.RAIN; }
       let dw = gameMin * (100 / (V.WATER_DAYS * 1440)) * wm;
       if (act.running) dw += V.RUN_W * dt; if (act.rowing) dw += V.ROW_W * rowLoad * dt;
       this.water = clamp(this.water - dw, 0, 100);
@@ -116,7 +139,7 @@ export class Vitals {
       this.poison = clamp(this.poison + add - gameMin * P.DECAY * mult, 0, P.MAX);
       if (this.poison <= 0) { this.cured = true; this.poultice = 0; }
     }
-    if (this.hp > 0 && this.hunger > 0 && this.water > 0 && this.poison <= 0 && this.res > 0 && this.hunger > 60 && this.energy > 30 && this.water > 40) this.hp += gameMin * V.REGEN_HP_PER_MIN;   // resistência zerada, sede ou veneno: não regenera
+    if (this.hp > 0 && !this.thermal.critical && this.hunger > 0 && this.water > 0 && this.poison <= 0 && this.res > 0 && this.hunger > 60 && this.energy > 30 && this.water > 40) this.hp += gameMin * V.REGEN_HP_PER_MIN;   // resistência zerada, sede ou veneno: não regenera
     this.hp = clamp(this.hp, 0, this.maxHp);
     if (this.energy < V.TIRED) this.tired = true; else if (this.energy > V.RESTED) this.tired = false;
   }
@@ -151,8 +174,8 @@ export class Vitals {
   // S4: fôlego (qualidade 50 = média; lenda Peixe do fundo +50%) reduz o gasto na água
   get lungMult() { return clamp(1 - (this.traits.lung - 50) * 0.01, 0.6, 1.4) / ((this.legend && this.legend.lung) || 1); }
   get dead() { return this.hp <= 0; }
-  respawn() { const r = VITALS.RESPAWN; this.hp = Math.min(this.maxHp, r.hp); this.hunger = r.hunger; this.energy = r.energy; this.res = Math.max(this.res, 50); this.water = r.water; this.poison = 0; this.poultice = 0; this.tired = false; }
-  heal() { this.hp = this.maxHp; this.hunger = 100; this.energy = 100; this.res = 100; this.water = 100; this.poison = 0; this.poultice = 0; this.tired = false; }
+  respawn() { const r = VITALS.RESPAWN; this.hp = Math.min(this.maxHp, r.hp); this.hunger = r.hunger; this.energy = r.energy; this.res = Math.max(this.res, 50); this.water = r.water; this.temperature=50;this.wetness=0; this.poison = 0; this.poultice = 0; this.tired = false; }
+  heal() { this.hp = this.maxHp; this.hunger = 100; this.energy = 100; this.res = 100; this.water = 100; this.temperature=50;this.wetness=0; this.poison = 0; this.poultice = 0; this.tired = false; }
   set(k, v) { this.max[k] !== undefined && (this[k] = clamp(v, 0, this.max[k])); if (k === 'energy') this.tired = this.energy < VITALS.TIRED; }
-  toJSON() { const r = (v) => Math.round(v * 10) / 10; return { hp: r(this.hp), hunger: r(this.hunger), energy: r(this.energy), res: r(this.res), water: r(this.water), poison: r(this.poison), poultice: Math.round(this.poultice) }; }
+  toJSON() { const r = (v) => Math.round(v * 10) / 10; return { hp: r(this.hp), hunger: r(this.hunger), energy: r(this.energy), res: r(this.res), water: r(this.water), temperature:r(this.temperature),wetness:Math.round(this.wetness*1000)/1000, poison: r(this.poison), poultice: Math.round(this.poultice) }; }
 }

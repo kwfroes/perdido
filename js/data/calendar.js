@@ -108,3 +108,10 @@ export function siriguelaView(season, dayOfSeason, hash) {
 // Estações em que os animais de lagoa aparecem / cantam (por índice de SEASONS)
 export const TADPOLE_SEASONS = [0, 1];
 export const FROG_CALL_SEASONS = [0, 3];
+
+// Safra anual: as sementes caem em uma janela de 24 dias, defasada por árvore.
+export const pinhaoWindow=day=>'p'+Math.floor(Math.max(0,day-1)/DAYS_PER_YEAR);
+export function pinhaoStateOn(day,hash){
+  const doy=Math.max(0,day-1)%DAYS_PER_YEAR,offset=hash%9;
+  return doy>=28+offset&&doy<52+offset;
+}

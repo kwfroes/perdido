@@ -1,3 +1,5 @@
+import {PINHAO_TREES} from '../data/coldObjects.js';
+import {pinhaoStateOn,pinhaoWindow} from '../data/calendar.js';
 import { OBJECT_DEFS } from '../data/objects.js';
 import { FRUIT_ANCHORS } from '../data/fruits.js';
 import { treeHash, fruitStateOn, siriguelaView, fruitWindow } from '../data/calendar.js';
@@ -9,6 +11,7 @@ const SPECIES_OF = { banana_4: 'banana', coco_4: 'coco', siri_4: 'siri', siri_dr
 
 export class Seasons {
   constructor(objects, assets, delta = null) {
+    this.pinhaos=objects.filter(o=>PINHAO_TREES.has(o.type));
     this.assets = assets; this.delta = delta;            // delta: colheitas (a fruta colhida só volta na próxima safra)
     this.trees = objects.filter(o => SPECIES_OF[o.type]).map(o => {
       o.species = SPECIES_OF[o.type]; o.hash = treeHash(o.x, o.y);
@@ -19,12 +22,17 @@ export class Seasons {
     // Caatinga: o mundo guarda a versão SECA; a estação troca o desenho (colisor e posição não mudam)
     this.caat = objects.filter(o => CAATINGA_VIEW[o.type] || CAATINGA_WET_ONLY.has(o.type));
   }
-  add(o) { if ((CAATINGA_VIEW[o.type] || CAATINGA_WET_ONLY.has(o.type)) && !this.caat.includes(o)) this.caat.push(o);
+  add(o) { if(PINHAO_TREES.has(o.type)&&!this.pinhaos.includes(o))this.pinhaos.push(o); if ((CAATINGA_VIEW[o.type] || CAATINGA_WET_ONLY.has(o.type)) && !this.caat.includes(o)) this.caat.push(o);
     if (SPECIES_OF[o.type] && !this.trees.includes(o)) { o.species = SPECIES_OF[o.type]; o.hash = treeHash(o.x, o.y); o.fruitCount = 1 + (o.hash >>> 7) % 6; this.trees.push(o); } }
-  remove(o) { const i = this.trees.indexOf(o); if (i >= 0) this.trees.splice(i, 1); const j = this.caat.indexOf(o); if (j >= 0) this.caat.splice(j, 1); }
+  remove(o) { const p=this.pinhaos.indexOf(o);if(p>=0)this.pinhaos.splice(p,1); const i = this.trees.indexOf(o); if (i >= 0) this.trees.splice(i, 1); const j = this.caat.indexOf(o); if (j >= 0) this.caat.splice(j, 1); }
   img(type, flip) { return (flip ? this.assets.flipped : this.assets)[type]; }
   apply(info) {
     const a = this.assets;
+    for(const o of this.pinhaos){
+      const h=treeHash(o.x,o.y),win=pinhaoWindow(info.day);
+      o.pinhaoN=pinhaoStateOn(info.day,h)&&!this.delta?.harvested(o.id,win)?2+(h>>>8)%4:0;
+      o.pinhaoImg=a.pinhao_ground;
+    }
     for (const o of this.caat) { const v = CAATINGA_VIEW[o.type]; if (v) o.setView(v[info.season], this.img(v[info.season], o.flip)); else o.hidden = !(info.season === 0 || info.season === 3); }
     for (const o of this.trees) {
       if (o.species === 'siri') {

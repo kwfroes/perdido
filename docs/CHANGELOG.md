@@ -2,6 +2,12 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.4c (2026-12-11)
+- Equilíbrio térmico global contínuo, HUD de cor única, calor/frio, hipotermia/hipertermia, clima local, neve, abrigos e conquista Além do Frio.
+
+## 0.4.4b (2026-12-11)
+- Flora fria determinística: araucárias, geada, campos, colheita anual de pinhões, fogueira e conquista Sementes da Serra. IDs e fingerprint V5 preservados.
+
 ## 0.4.4a (2026-12-11)
 - Gerador V5: regiões frias por semente, altitude relativa, campos, litoral, geada e neve, tiles e atlas; preservação do V4.
 

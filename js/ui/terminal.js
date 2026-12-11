@@ -81,7 +81,7 @@ export class Terminal {
           'clima <aberto|nublado|chuva|trovoada|auto>   relampago <on|off>',
           'agua <on|off>   personagem <nawa|caua|helena|mateus>',
           'vila [n | ir n]   nivel <1..4>   roca   caca   pesca   casa (kits)   bancada (de bolso)   dormir   canoa [<0..100> | quebrar | nova]   caverna [n | sair]   luz',
-          'versao   status   curar   vida <n>   fome <n>   energia <n>   resistencia <n>   hidratacao <n>   veneno <n>   (fogueira: dar kit_fogueira)',
+          'versao   status   curar   vida <n>   fome <n>   energia <n>   resistencia <n>   hidratacao <n>   temperatura <n>   veneno <n>   (fogueira: dar kit_fogueira)',
           'hora <hh[:mm]>   noite   manha   dia [+n]   estacao <chuvas|estiagem|seca|trovoadas|proxima>',
           'ir <inicio|canoa|ilhota|x y>   onde   limpar   fechar',
           'save validar | stats | teste | diagnostico | falha'].join('\n');
@@ -96,11 +96,11 @@ export class Terminal {
         if (!k) return `item desconhecido: ${name} (veja "itens")`;
         const n = Math.max(1, Math.min(999, parseInt(num || '1', 10) || 1)); s.give(k, n); return `+${n} ${ITEMS[k].label} (total ${s.items[k]}).`;
       }
-      case 'status': { const v = s.vitals, t = v.traits; return `vida ${v.hp.toFixed(1)}/${v.maxHp} | fome ${v.hunger.toFixed(1)} | energia ${v.energy.toFixed(1)}${v.tired ? ' (cansado)' : ''} | resistência ${v.res.toFixed(1)} | água ${v.water.toFixed(1)}${v.water < 20 ? ' (sede)' : ''} | veneno ${v.poison.toFixed(1)}${v.poultice > 0 ? ' (cataplasma ' + Math.round(v.poultice) + ' min)' : ''} | vigor ${t.vigor} metabolismo ${t.metabolism} fôlego ${t.lung} resistência ${t.hardiness} | trouxas ${s.bundles.length}`; }
+      case 'status': { const v = s.vitals, t = v.traits; return `vida ${v.hp.toFixed(1)}/${v.maxHp} | fome ${v.hunger.toFixed(1)} | energia ${v.energy.toFixed(1)}${v.tired ? ' (cansado)' : ''} | resistência ${v.res.toFixed(1)} | água ${v.water.toFixed(1)}${v.water < 20 ? ' (sede)' : ''} | equilíbrio térmico ${v.temperature.toFixed(1)} (${v.thermal.label}) | veneno ${v.poison.toFixed(1)}${v.poultice > 0 ? ' (cataplasma ' + Math.round(v.poultice) + ' min)' : ''} | vigor ${t.vigor} metabolismo ${t.metabolism} fôlego ${t.lung} resistência ${t.hardiness} | trouxas ${s.bundles.length}`; }
       case 'curar': s.vitals.heal(); return 'status cheios.';
-      case 'vida': case 'fome': case 'energia': case 'resistencia': case 'hidratacao': case 'veneno': {
+      case 'vida': case 'fome': case 'energia': case 'resistencia': case 'hidratacao': case 'temperatura': case 'veneno': {
         const n = parseFloat(args[0]); if (!Number.isFinite(n)) return `uso: ${cmd} <0..100>`;
-        const key = { vida: 'hp', fome: 'hunger', energia: 'energy', resistencia: 'res', hidratacao: 'water', veneno: 'poison' }[cmd]; s.vitals.set(key, n); return `${cmd}: ${s.vitals[key].toFixed(1)}.`;
+        const key = { vida: 'hp', fome: 'hunger', energia: 'energy', resistencia: 'res', hidratacao: 'water', temperatura:'temperature', veneno: 'poison' }[cmd]; s.vitals.set(key, n); return `${cmd}: ${s.vitals[key].toFixed(1)}.`;
       }
       case 'caverna': {                                                   // 5A: listar / entrar / sair
         if (!s.caveList.length) return 'este mundo não tem cavernas (só no 400x400).';

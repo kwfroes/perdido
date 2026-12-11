@@ -1,3 +1,5 @@
+import {clockInfo} from '../data/calendar.js';
+import {weatherAt} from '../data/weather.js';
 import { abstractAgents } from '../save/agentState.js';
 // 5B — casa do jogador (por fora nesta etapa): abrigo de palha, cama de folhas, baú, bancada e a casa em etapas.
 // Tudo fica no save em `homes: [{ id, type, x, y, items? }]` e `bed: { x, y }` (onde você acorda depois de desmaiar).
@@ -152,7 +154,17 @@ export class HomeMixin {
       s.done = true; const m0 = this.clock.minutes;
       if (s.night) this.clock.toHour(6); else this.clock.setMinutes(m0 + 240);
       const mins = this.clock.minutes - m0; if(this.npcs&&this.agentPhysics){abstractAgents(this,mins,{forceNpc:true});this.villageSocietyStep?.();} this.applyCalendar && this.applyCalendar();
-      this.fires.update(mins, this.weather.now); this.furnaces.update(mins); if (this.torch) this.torch.left = Math.max(0, this.torch.left - mins);
+      // Amostra o clima ao longo do sono; lenha que acaba deixa de aquecer.
+      let protectedCold=0,critical=false;const v0=this.vitals;
+      for(let elapsed=0;elapsed<mins;){
+        const d=Math.min(10,mins-elapsed),ci=clockInfo(m0+elapsed+d/2),w=this.weather.force?this.weather.now:weatherAt(this.weather.key,m0+elapsed+d/2),e=this.envFor(ci,w);
+        v0.thermalStep(d,e.thermal,{},true);
+        if(e.thermal.cold&&e.thermal.roof&&v0.temperature>=40&&v0.temperature<60)protectedCold+=d;
+        if(v0.thermal.critical)critical=true;
+        this.fires.update(d,w,f=>this.shelterAt(f.x,f.y-2)==='abrigo');this.furnaces.update(d);elapsed+=d;
+      }
+      if(s.night&&protectedCold>=Math.min(360,mins*.85)&&mins>=360&&!critical)this.mark('frio');
+      if (this.torch) this.torch.left = Math.max(0, this.torch.left - mins);
       const v = this.vitals; v.rest(mins, s.home); v.energy = 100; v.tired = false; v.res = s.home ? 100 : Math.min(100, v.res + 40); v.hunger = Math.max(0, v.hunger - 15);
       if (s.home && this.skills) for (const q of Object.keys(this.skills.pending)) this.skills.pending[q] *= 1.5;   // em casa: descanso melhor, fixa +50% da XP
       if (this.onSlept) this.onSlept(mins);

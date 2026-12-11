@@ -39,11 +39,12 @@ export class Weather {
     for (const s of this.splashes) s.age += dt; this.splashes = this.splashes.filter(s => s.age < 0.3);
     for (const r of this.ripples) r.age += dt; this.ripples = this.ripples.filter(r => r.age < 0.6);
   }
+  setSnow(snow){if(!this.now)return;this.now.snow=!!snow;if(snow)this.now.label=this.now.state==='storm'?'Nevasca':'Neve';}
   get raining() { return !!this.now && this.now.rain > 0.05; }
 
   // ---- poças: em tiles de grama ou terra escolhidos por hash; o tamanho cresce com a umidade ----
   puddleAt(tx, ty) {
-    const w = this.wet; if (w < 0.25) return 0;
+    const w = this.wet; if (w < 0.25 || this.now?.snow) return 0;
     const t = this.world.terrain[ty * this.world.W + tx]; if (t !== TR.GRASS && t !== TR.DIRT) return 0;
     const h = hash2(tx, ty, 7), share = t === TR.DIRT ? 0.18 : 0.06;        // terra batida empoça mais
     if (h > share * (w - 0.2) / 0.8) return 0;
@@ -59,7 +60,7 @@ export class Weather {
 
   // poças e ondinhas: no MUNDO (ctx transladado pela câmera), depois do chão e antes dos objetos
   drawGround(ctx, camX, camY, vw, vh) {
-    if (this.wet >= 0.25) {
+    if (this.wet >= 0.25 && !this.now?.snow) {
       const tx0 = Math.max(0, Math.floor(camX / T)), ty0 = Math.max(0, Math.floor(camY / T)), tx1 = Math.min(this.world.W - 1, Math.floor((camX + vw) / T)), ty1 = Math.min(this.world.H - 1, Math.floor((camY + vh) / T));
       for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
         const s = this.puddleAt(tx, ty); if (!s) continue;
@@ -78,10 +79,18 @@ export class Weather {
     const w = this.now; if (!w) return;
     if (w.cloud > 0.02) { ctx.fillStyle = `rgba(55,62,72,${(0.2 * w.cloud).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
     // chuva: riscos inclinados pelo vento; a quantidade segue a densidade e a área visível
-    const want = Math.round(w.rain * vw * vh / 900 * CONFIG.WEATHER.RAIN_DENSITY);
+    const want = Math.round(w.rain * vw * vh / (w.snow?1600:900) * CONFIG.WEATHER.RAIN_DENSITY);
     while (this.drops.length < want) this.drops.push(this.newDrop(vw, vh, true));
     if (this.drops.length > want) this.drops.length = want;
-    if (want) {
+    if(want&&w.snow){
+      ctx.fillStyle='rgba(235,245,255,.85)';
+      for(const d of this.drops){
+        if(dt){d.y+=38*d.v*dt;d.x+=(w.windX*42+Math.sin(d.y*.12)*9)*dt;}
+        if(d.y>vh+5)Object.assign(d,this.newDrop(vw,vh,false));
+        if(d.x<0)d.x=vw;if(d.x>vw)d.x=0;
+        ctx.fillRect(Math.round(d.x),Math.round(d.y),d.v>1?2:1,d.v>1?2:1);
+      }
+    }else if (want) {
       const fall = 380, sx = w.windX * 160, len = 7 + w.rain * 5, dx = sx / fall * len;
       ctx.strokeStyle = `rgba(200,220,240,${(0.35 + 0.25 * w.rain).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath();
       for (const d of this.drops) {
@@ -94,7 +103,7 @@ export class Weather {
       ctx.fillStyle = 'rgba(220,235,250,0.55)';
       for (const s of this.splashes) { const k = s.age / 0.3, r = 1 + 2 * k; ctx.fillRect(Math.round(s.x - r), Math.round(s.y), 1, 1); ctx.fillRect(Math.round(s.x + r), Math.round(s.y), 1, 1); ctx.fillRect(Math.round(s.x), Math.round(s.y - 1 - k), 1, 1); }
     }
-    if (w.flash > 0 && this.lightning) { ctx.fillStyle = `rgba(235,240,255,${(0.35 * w.flash).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
+    if (w.flash > 0 && this.lightning && !w.snow) { ctx.fillStyle = `rgba(235,240,255,${(0.35 * w.flash).toFixed(3)})`; ctx.fillRect(0, 0, vw, vh); }
   }
   newDrop(vw, vh, anywhere) {
     const r = Math.random;            // posição dos pingos é só efeito visual (não precisa ser determinística)

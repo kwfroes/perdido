@@ -89,8 +89,8 @@ ok('frutas dão um pouco de água (pitanga 5, siriguela 6, banana 8)', ITEMS.pit
 { G.envenenar(55); ok('envenenar: soma a dose, avisa e liga a flag', V.poison === 55 && /picado/.test(G.state.toast.text) && V.poisoned);
   step(2); ok('aviso de veneno consumido (flag volta a falso)', V.poisoned === false);
   const ctx = G.renderer.ctx; ctx.save(); const keys = drawVitals(ctx, V, 4, 4, 0, null, null); ctx.restore();
-  ok('HUD: linhas vida, fome, energia, resistência, água e (envenenado) veneno', JSON.stringify(keys) === JSON.stringify(['hp', 'hunger', 'energy', 'res', 'water', 'poison']), JSON.stringify(keys));
-  V.poison = 0; const k2 = (ctx.save(), drawVitals(ctx, V, 4, 4, 0, null, null)); ctx.restore(); ok('HUD: curado, a linha do veneno some', JSON.stringify(k2) === JSON.stringify(['hp', 'hunger', 'energy', 'res', 'water'])); }
+  ok('HUD: linhas vida, fome, energia, resistência, água, temperatura e (envenenado) veneno', JSON.stringify(keys) === JSON.stringify(['hp', 'hunger', 'energy', 'res', 'water', 'temperature', 'poison']), JSON.stringify(keys));
+  V.poison = 0; const k2 = (ctx.save(), drawVitals(ctx, V, 4, 4, 0, null, null)); ctx.restore(); ok('HUD: curado, a linha do veneno some', JSON.stringify(k2) === JSON.stringify(['hp', 'hunger', 'energy', 'res', 'water', 'temperature'])); }
 // sede: avisos
 { V.set('water', 15); G._warnW = false; step(2); ok('aviso de sede abaixo de 20%', /sede/.test(G.state.toast.text), G.state.toast.text); V.set('water', 80); }
 // terminal

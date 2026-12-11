@@ -1,6 +1,8 @@
 // Itens do inventário (Fase 4). Cada item: nome, ícone (arquivo já existente) e texto curto.
 // O inventário guarda só { chave: quantidade } (vai no save como `items`).
 export const ITEMS = {
+  pinhao: {label:'Pinhão',icon:'assets/items/item_pinhao.png',text:'Semente da araucária. Asse na fogueira para aproveitar melhor.',food:{hunger:5,energy:2}},
+  pinhao_assado: {label:'Pinhão assado',icon:'assets/items/item_pinhao_assado.png',text:'Pinhão quente, assado na casca.',food:{hunger:12,energy:5,hp:1}},
   pitanga:        { label: 'Pitanga',          icon: 'assets/fruits/items/pitanga_single_ripe.png', text: 'Pequena, vermelha e azedinha.', food: { hunger: 8, energy: 3, water: 5 } },
   siriguela:      { label: 'Siriguela',        icon: 'assets/fruits/items/siri_single_ripe.png',    text: 'Fruto alaranjado de casca fina e caroço grande.', food: { hunger: 12, energy: 5, water: 6 } },
   banana:         { label: 'Cacho de banana',  icon: 'assets/fruits/items/banana_cacho_ripe.png',   text: 'Um cacho inteiro, pesado e maduro.', food: { hunger: 22, energy: 10, hp: 3, water: 8 } },
@@ -176,13 +178,14 @@ export function wearFor(tool, kind, type) {
 export const ROCK_YIELD = { rock_m: 2, rock_l: 4 };                         // pedras ao quebrar (e +1 pedra lascada)
 // árvores que se derrubam: tora que cai ao lado do toco (e quanta madeira ela dá)
 export const TREES = {
+  tree_araucaria:'log_l',tree_araucaria_snow:'log_l',tree_araucaria_young:'log_m',
   tree_mangue_vermelho: 'log_m', tree_mangue_preto: 'log_m', tree_mangue_branco: 'log_m',
   tree_young: 'log_m', tree_tall: 'log_m', tree_dead: 'log_m',
   tree_01: 'log_l', tree_mature: 'log_l', tree_bushy: 'log_l', tree_giant: 'log_l', tree_fruit: 'log_l',
 };
 export const LOG_YIELD = { log_m: 2, log_l: 4 };
 // 4d.2: gravetos ao cortar um arbusto com o facão; folhas da planta de folhas largas
-export const BUSH_YIELD = { bush_s: 2, bush_m: 3, bush_l: 4, bush_leafy: 2, bush_plain: 2, bush_berry: 2 };
+export const BUSH_YIELD = { bush_frio:2,bush_frio_snow:2, bush_s: 2, bush_m: 3, bush_l: 4, bush_leafy: 2, bush_plain: 2, bush_berry: 2 };
 export const LEAF_YIELD = 3;
 // Fundição (4d.2 + 4e): o que o forno funde, quanto gasta e quantos minutos de JOGO por barra (1 h de jogo = 30 s reais)
 export const SMELT = {
@@ -280,7 +283,7 @@ export const oreInfo = (type) => {
 };
 
 // 4d.1: o que assa na fogueira (crua -> assada), na ordem de preferência
-export const ROAST = { pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
+export const ROAST = { pinhao:"pinhao_assado", pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
   mandioca: 'mandioca_assada', milho: 'milho_assado',
   ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', carne_uca:'uca_assado',carne_guaiamum:'guaiamum_assado',carne_aratu:'aratu_assado',ostra_crua:'ostra_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
 

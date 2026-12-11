@@ -13,7 +13,7 @@ import { ITEMS, CROPS, FARM } from '../data/items.js';
 import { mulberry32 } from '../world/noise.js';
 import { streamSeed } from '../world/seed.js';
 
-const LOW = /^(plant_grass|plant_fern|plant_herb|flower_)/;
+const LOW = /^(plant_grass|plant_campo_frio|plant_geada|plant_frio_fern|plant_fern|plant_herb|flower_)/;
 const HOES = [['enxada_ferro', 'hoe_iron'], ['enxada_pedra', 'hoe_stone']], SPADES = [['pa_ferro', 'spade_iron'], ['pa_madeira', 'spade_wood']];
 const keyOf = (tx, ty) => `${tx},${ty}`;
 
@@ -104,7 +104,7 @@ export class FarmMixin {
     if(this.harborWalkable?.(x0+16,y0+16)||this.tide?.potential(t.ty*this.world.W+t.tx))return true;
     if (['till','cova'].includes(t.op)&&!hoe)return true;
     if (t.op === 'till') {
-      for (const o of this.index.near(x0 - 4, y0 - 4, x0 + TS + 4, y0 + TS + 10, []).slice()) if (LOW.test(o.type) && o.x >= x0 && o.x < x0 + TS && o.y >= y0 && o.y < y0 + TS + 6) { if (o.type === 'plant_grass') this.give('capim', 1); this.takeObject(o); }
+      for (const o of this.index.near(x0 - 4, y0 - 4, x0 + TS + 4, y0 + TS + 10, []).slice()) if (LOW.test(o.type) && o.x >= x0 && o.x < x0 + TS && o.y >= y0 && o.y < y0 + TS + 6) { if (['plant_grass','plant_campo_frio','plant_geada'].includes(o.type)) this.give('capim', 1); this.takeObject(o); }
       this.farm.tilled.add(t.k); this.touchTile(t.k); this.player.swing = { t: 0, tool: hoe.tool }; this.wearTool(hoe.tool, 1); this.gain('coleta', 1); return true;
     }
     if (t.op === 'cova') { this.touchTile(t.k); this.farm.plots.set(t.k, { k: t.k, crop: null, grow: 0, dry: 0, water: 0, state: null }); this.player.swing = { t: 0, tool: hoe.tool }; this.wearTool(hoe.tool, 1); this.gain('coleta', 1); return true; }

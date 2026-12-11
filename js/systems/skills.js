@@ -18,6 +18,8 @@ export const XP_AT = [0, 30, 80, 150, 240, 360, 510, 700, 930, 1200, 1520];   //
 export const XP_RULES = { PER_LEVEL: 0.025, DEATH_LOSS: 0.10, QUAL_XP: 120, QUAL_MAX_GAIN: 15, QUAL_CAP: 90 };
 // marcos do Diário: a primeira vez dá XP extra
 export const MILESTONES = {
+  frio:{text:'Além do Frio',hint:'Durma uma noite fria protegida e mantenha o equilíbrio térmico.',skill:'exploracao',xp:35},
+  pinhao:{text:'Sementes da Serra',hint:'Recolha pinhões sem derrubar uma araucária.',skill:'coleta',xp:20},
   fogueira:  { text: 'A primeira fogueira acesa',       skill: 'fogo',       xp: 20 },
   arvore:    { text: 'A primeira árvore derrubada',     skill: 'corte',      xp: 15 },
   pedra:     { text: 'A primeira rocha partida',        skill: 'mineracao',  xp: 15 },

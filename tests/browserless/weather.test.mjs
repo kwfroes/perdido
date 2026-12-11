@@ -1,5 +1,5 @@
 // Clima no jogo real, sem navegador:   node tests/browserless/weather.test.mjs
-import { step, tap, fire, ctx2d, G } from './harness.mjs';
+import { step, tap, fire, ctx2d, ui2d, G } from './harness.mjs';
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
 const P = G.player, W = G.world, X = G.weather; X.force = null; step(3);   // o harness força tempo aberto para os outros testes; aqui, clima real
 const shot = () => ctx2d().getImageData(0, 0, G.renderer.width, G.renderer.height).data;
@@ -39,7 +39,7 @@ X.force = null; G.terminal.run('clima aberto'); step(1); ok('terminal: clima abe
 G.terminal.run('clima auto'); step(1); ok('terminal: clima auto volta ao automático', X.force === null);
 G.terminal.run('relampago off'); step(1); ok('terminal: relampago off desliga os clarões e guarda a escolha', X.lightning === false && globalThis.__store['perdido.relampago'] === '0'); G.terminal.run('relampago on'); step(1);
 // HUD
-{ X.force = 'rain'; step(2); const ctx = ctx2d(), orig = ctx.fillRect.bind(ctx); let drops = 0; ctx.fillRect = (x, y, w, h) => { if (ctx.fillStyle === '#7fc4ff' && w === 1 && h === 3) drops++; return orig(x, y, w, h); }; step(1); ctx.fillRect = orig;
+{ X.force = 'rain'; step(2); const ctx = ui2d(), orig = ctx.fillRect.bind(ctx); let drops = 0; ctx.fillRect = (x, y, w, h) => { if (ctx.fillStyle === '#7fc4ff' && w === 1 && h === 3) drops++; return orig(x, y, w, h); }; step(1); ctx.fillRect = orig;
   ok('ícone de chuva ao lado do relógio', drops === 3, String(drops)); }
 // água: vento empurra as ondas
 { const o0 = [...X.windOff]; step(60); ok('o vento acumula deriva nas ondas do mar', Math.hypot(X.windOff[0] - o0[0], X.windOff[1] - o0[1]) > 0.5 && G.water.windOff === X.windOff); }

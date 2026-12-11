@@ -44,7 +44,7 @@ export class WorldObject {
   }
   get sortY() { return this.y; }
   get label() { if (this.actionLabel) return this.actionLabel;                    // definido pela partida (colher, pegar, bater)
-    return this.viewDef.label + (this.fruit && this.fruitN > 0 ? ` (${FRUIT_STATE_LABEL[this.fruit]})` : '') + (this.flowerN ? ' (florida)' : ''); }
+    return this.viewDef.label + (this.pinhaoN ? " (pinhões no chão)" : "") + (this.fruit && this.fruitN > 0 ? ` (${FRUIT_STATE_LABEL[this.fruit]})` : '') + (this.flowerN ? ' (florida)' : ''); }
   get text() { if (this.textOverride) return this.textOverride; if (this.flowerN) return 'Os galhos ainda estão nus, mas cachinhos de flores rosadas já se abrem. Logo virão os frutos.';
     return (this.fruit && this.fruitN > 0 && FRUIT_TEXT[this.viewType] && FRUIT_TEXT[this.viewType][this.fruit]) || this.viewDef.text; }
   // retângulos (canto superior esquerdo + tamanho, no espaço do mundo) em que cada fruta é desenhada
@@ -66,6 +66,7 @@ export class WorldObject {
     }
     const sh = this.shake > 0 ? Math.round(Math.sin(this.shake * 60) * 2 * this.shake / 0.25) : 0;   // treme ao levar um golpe
     ctx.drawImage(this.img, Math.round(this.x - this.img.width / 2) + sh, Math.round(this.y - this.img.height));
+    if (this.pinhaoN && this.pinhaoImg) ctx.drawImage(this.pinhaoImg,Math.round(this.x+10),Math.round(this.y-7));
     if (this.fruit && this.fruitImgs) { const im = this.fruitImgs[this.fruit]; for (const r of this.fruitRects()) ctx.drawImage(im, r.x, r.y); }
     if (this.flowerN && this.flowerImgs) for (const r of this.flowerRects()) ctx.drawImage(r.img, r.x, r.y);
   }

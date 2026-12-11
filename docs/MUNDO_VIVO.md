@@ -706,3 +706,17 @@ Teste determinístico em `tests/maritimeBalance.test.mjs`. Os resultados não ga
 - Retirada da flora tropical incompatível das regiões frias; árvores comuns temporárias e recursos minerais sobrevivem. Fauna nativa restrita provisoriamente a garças e corujas; companheiros trazidos de outras regiões continuam possíveis. Araucárias, pinhões e fauna nova virão nas próximas versões.
 - Atlas usa quatro cores adicionais (d/e/f/g), mantendo neblina de áreas desconhecidas. O save registra apenas exploração/delta como antes; a assinatura V5 inclui máscaras frias. Carregamento regional sob demanda preservado.
 - Próxima 0.4.4b: vegetação de frio original, recursos, sprites e colheita. 0.4.4c: climatologia, precipitação e sobrevivência térmica. Revisões comportamentais 0.4.6c e 0.5.0h permanecem.
+
+## Rodada 0.4.4b — Flora das regiões frias
+- Araucárias adultas e jovens, copas com geada, arbustos de altitude, capim e vegetação rasteira: variantes determinísticas sobre as posições originais do V5, sem alterar terreno, IDs ou fingerprint do mapa.
+- Safra anual de pinhões: janela de 24 dias, defasada até oito dias por árvore; 2–5 sementes por adulta, bônus de coleta. Recolher com E e mão livre, sem derrubar a árvore; a próxima safra renova o recurso. Colheita persistente por região e árvore.
+- Pinhão cru/assado no inventário, fogueira, corte de árvores e coleta de capim/gravetos. A copa adulta protege da chuva conforme o sistema vigente. Árvores antigas e altas permanecem disponíveis para madeira nobre/resina.
+- Diário: Sementes da Serra, primeira coleta de pinhões, 20 XP de Coleta.
+- Próxima: 0.4.4c, clima e sobrevivência térmica (ainda não ativos). Fauna fria segue 0.4.4d–g; QA 0.4.4h.
+
+## Rodada 0.4.4c — Equilíbrio térmico global
+- Índice corporal abstrato 0–100 persistido no save, ponto ideal 50: hipotermia (0–19), frio (20–39), conforto (40–59), calor (60–79), hipertermia (80–100). HUD usa uma única cor e marcador móvel, abaixo da hidratação.
+- Clima local por bioma, altitude, hora e estação; nuvens, vento, chuva, imersão, esforço, sombra, roupas existentes, abrigos/casa/caverna/cabine e distância de fontes de calor. Neve/nevasca visual quando há precipitação nas zonas frias suficientemente baixas em temperatura; não congela a água.
+- Exposição gradual, umidade corporal persistente e secagem; frio exige energia extra, calor exige hidratação; extremos reduzem mobilidade, causam dano e impedem regeneração passiva. Resistência ambiental permanece distinta. Sono simula clima e consumo de lenha, mantém piso não letal do sono legado.
+- Conquista Além do Frio: noite fria com abrigo e conforto. Comando de teste `temperatura 50`; menu de comandos no celular também.
+- Novas vestimentas térmicas e balanceamento fino: 0.4.5/0.4.4h. Próxima: gralha-azul e truta (0.4.4d).

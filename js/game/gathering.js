@@ -1,13 +1,14 @@
+import {oysterAction,harvestOysters} from './estuary.js';
 import {crabAction,captureCrab} from './crabCapture.js';
 import { allowsHand, heldItem, handToolItems } from './activeHand.js';
 import { defensiveHoneyAction, collectDefensiveHoney } from './defensiveBees.js';
 import { houseLevel } from './houseIn.js';
-const STUMP_OF = { tree_young: 'tree_stump_s', tree_tall: 'tree_stump_s', tree_sapling: 'tree_stump_s', tree_bushy: 'tree_stump_m', tree_mature: 'tree_stump_m', siri_4: 'tree_stump_m' };
+const STUMP_OF = { tree_araucaria:"tree_stump_m",tree_araucaria_snow:"tree_stump_m",tree_araucaria_young:"tree_stump_s", tree_young: 'tree_stump_s', tree_tall: 'tree_stump_s', tree_sapling: 'tree_stump_s', tree_bushy: 'tree_stump_m', tree_mature: 'tree_stump_m', siri_4: 'tree_stump_m' };
 import { ROAST, HUNT } from '../data/items.js';
 // R1 — Coleta: colher, pegar, cortar, minerar, desgaste das ferramentas, golpe; comer, morrer e trouxas (S1).
 // Métodos da partida (Session) separados por assunto. São instalados no protótipo da Session por js/game/session.js
 // (installMixins): dentro deles, `this` continua sendo a partida — o comportamento é o mesmo de antes da divisão.
-import { fruitWindow } from '../data/calendar.js';
+import { fruitWindow, pinhaoWindow } from '../data/calendar.js';
 import { SWING_SPRITES } from '../data/swingSprites.js';
 import { BUSH_YIELD, LEAF_YIELD } from '../data/items.js';
 import { GEM_YIELD, RESIN_TREES, LEAVES, LEAF_MACHETE_BONUS, RUIN_LOOT } from '../data/items.js';
@@ -67,8 +68,9 @@ export class GatheringMixin {
     this.toast(`+${n} folha${n > 1 ? 's' : ''} larga${n > 1 ? 's' : ''}  (total ${this.items.folha_larga})`, 2.2); return true;
   }
   actionFor(t) {
-    if(t?.species==='uca')return crabAction(this,t);
-    if(t?.kind==='uca_burrow')return {kind:'catchInfo',label:'Toca de uçá',why:'O caranguejo se protege na toca. Espere a maré baixar e afaste-se.'};
+    if(t?.def?.behavior==='crab')return crabAction(this,t);
+    if(t?.kind==='oyster_bed')return oysterAction(this,t);
+    if(['uca_burrow','guaiamum_burrow'].includes(t?.kind))return {kind:'catchInfo',label:t.def.label,why:'O caranguejo se protege na toca. Afaste-se e aguarde.'};
     if (t && t.kind === 'calango_ninho') return this.nestAction(t);
     if (t && t.kind === 'owl_pellet') return { kind: 'pellet', label: 'Desmanchar a bolota (osso)' };
     if (t && t.kind === 'owl_egg') return t.empty ? { kind: 'leafInfo', label: 'Ninho vazio', why: 'O ninho já está vazio.' } : { kind: 'owlEgg', label: t.n > 1 ? `Pegar um ovo (${t.n - (t.taken || 0)} no ninho)` : 'Pegar o ovo' };                                  // L1
@@ -104,11 +106,12 @@ export class GatheringMixin {
     if (t.ruin) return this.delta.removed.has(`saque:${t.id}`) ? null : { kind: 'ruin', label: 'Revirar a ruína' };
     if (t.type === 'forno' && t.furnace) return this.furnaceActionFor(t.furnace);
     if (/^clay_\d$/.test(t.type)) return { kind: 'clay', label: 'Pegar argila' };
+    if (t.pinhaoN > 0 && !heldItem(this)) return {kind:"pinhao",label:"Recolher pinhões"};
     if (t.species && HARVEST[t.species] && t.fruit === 'ripe' && t.fruitN && (t.species !== 'siri' || t.viewType === 'siri_4')) return { kind: 'harvest', label: HARVEST[t.species].verb };
     if (t.species === 'banana' && t.fruit !== 'ripe' && t.fruit !== 'green') { const r = this.leafOk(t); return r.ok ? { kind: 'leaves', label: LEAVES.banana.label } : { kind: 'leafInfo', why: r.why, label: 'Bananeira' }; }
     if (t.species === 'coco' && t.fruit === 'ripe' && t.fruitN) return { kind: 'tooHigh', label: 'Coqueiro (cocos lá no alto)' };
     if (t.type === 'rock_s') return { kind: 'pickRock', label: 'Pegar pedra' };
-    if (t.type === 'plant_grass') { const tools=handToolItems(this), fc = tools.facao_platina ? 'plat_machete' : tools.facao_ferro ? 'machete' : null;
+    if (['plant_grass','plant_campo_frio','plant_geada'].includes(t.type)) { const tools=handToolItems(this), fc = tools.facao_platina ? 'plat_machete' : tools.facao_ferro ? 'machete' : null;
       return fc ? { kind: 'pick', item: 'capim', n: 2, label: 'Cortar capim (facão)', wear: fc } : { kind: 'pick', item: 'capim', n: 1, label: 'Colher capim' }; }
     if (t.type === 'siri_branch' || t.type === 'siri_branch_root') return { kind: 'pick', item: 'graveto', n: 2, label: 'Pegar gravetos' };
     if (LOG_YIELD[t.type]) return { kind: 'pickLog', label: 'Pegar a tora' };
@@ -135,6 +138,13 @@ export class GatheringMixin {
     if (a.kind === 'caat') return this.caatAct(t, a);
     if (a.kind === 'nest') return this.digNest(t);
     if (a.kind === 'owlEgg') return this.takeOwlEgg(t);
+    if (a.kind === 'pinhao') {
+      const win=pinhaoWindow(this.clock.info.day);
+      if(!this.objects.includes(t)||!t.pinhaoN||heldItem(this)||this.delta.harvested(t.id,win))return true;
+      const n=t.pinhaoN+this.extra('coleta');
+      this.delta.markHarvest(t.id,win);this.give('pinhao',n);this.gain('coleta',4);this.mark('pinhao');
+      this.seasons.apply(this.clock.info);this.toast('+'+n+' pinhões (a araucária permanece em pé)',2.5);return true;
+    }
     if (a.kind === 'harvest') {
       const h = HARVEST[t.species], n = t.fruitN * h.per + this.extra('coleta'), info = this.clock.info; this.gain('coleta', 4);
       this.delta.markHarvest(t.id, fruitWindow(t.species, info.day, t.hash)); this.give(h.item, n); this.seasons.apply(info);
@@ -157,6 +167,7 @@ export class GatheringMixin {
     if (a.kind === 'honey') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
       this.toast(`+${n} mel de uruçu (abelhas sem ferrão: não picam)  (total ${this.items.mel})`, 2.5); return true; }
     if (a.kind === 'catch') { if(!this.items.adaga||!allowsHand(this,'adaga'))return true; return this.catchAnimal(t,a); }
+    if (a.kind === 'oysterHarvest') return harvestOysters(this,t);
     if (a.kind === 'crabCapture') return captureCrab(this,t);
     if (a.kind === 'birdCapture') return this.captureBird(t);
     if (a.kind === 'melee') return this.melee(t, a);

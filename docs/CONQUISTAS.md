@@ -43,7 +43,8 @@ Planejamento aprovado para desenvolvimento incremental (0.4.3b). Não confundir 
 | uca | Guardião das Tocas | observar caranguejo-uçá retornar à toca (implementado 0.4.3c) | Exploração 20 | Bronze |
 | ostras | Tesouro do Estuário | colher ostras de forma sustentável (implementado 0.4.3d) | Coleta 25 | Bronze |
 | palafita | Casa sobre as Águas | concluir palafita adaptada ao mangue (implementada na 0.4.3e) | Construção 40 | Prata |
-| frio | Além do Frio | sobreviver a noite fria com abrigo adequado (0.4.4) | Exploração 35 | Prata |
+| pinhao | Sementes da Serra | recolher pinhões sem derrubar a araucária (implementado 0.4.4b) | Coleta 20 | Bronze |
+| frio | Além do Frio | dormir uma noite fria protegido, com equilíbrio térmico (implementado 0.4.4c) | Exploração 35 | Prata |
 | jiboia | Silêncio da Serpente | observar jiboia em seu habitat sem atacá-la (0.4.6a) | Exploração 30 | Prata |
 | onca | Rainha da Mata | observar onça-pintada com percepção/linha de visão reais (0.4.6b) | Exploração 35 | Prata |
 | onca_preta | Sombra da Mata | observar onça melânica em liberdade, sem precisar atacar (0.4.6b, secreta) | Exploração 50 | Ouro |

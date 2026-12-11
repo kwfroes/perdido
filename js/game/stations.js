@@ -1,5 +1,6 @@
+import {climateAt,thermalExposure} from '../systems/thermal.js';
 // A1: árvores de copa larga (raio de abrigo em px, a partir do tronco)
-const BIG_TREES = { tree_giant: 52, tree_01: 40, tree_mature: 36, tree_bushy: 34, tree_fruit: 36, siri_4: 32 };
+const BIG_TREES = { juazeiro:45,umbuzeiro_chuva:42,catingueira_chuva:25,tree_mangue_vermelho:34,tree_mangue_preto:30,tree_mangue_branco:27, tree_araucaria:38,tree_araucaria_snow:38, tree_giant: 52, tree_01: 40, tree_mature: 36, tree_bushy: 34, tree_fruit: 36, siri_4: 32 };
 // R1 — Estações de trabalho: fogueira (4d.1) e forno + argila (4d.2/4e) — opções, menus e ações.
 // Métodos da partida (Session) separados por assunto. São instalados no protótipo da Session por js/game/session.js
 // (installMixins): dentro deles, `this` continua sendo a partida — o comportamento é o mesmo de antes da divisão.
@@ -14,15 +15,28 @@ export class StationsMixin {
   // ---- 4d.1: fogueira ----
   attachFire(f) { f.obj = this.addObject({ type: f.kind || 'fogueira', x: f.x, y: f.y }, `fogueira:${f.id}`); f.obj.fire = f; f.obj._frame = null; return f.obj; }
   // S2: ambiente para a resistência
-  envFor() {
-    if (this.cave && this.cave.isHouse) { const p = this.player, w = this.fires.litNear(p.x, p.y, 999, this.cave.id); this.vitals.warm = w; this.vitals.sheltered = false;   // casa: protege de tudo; o fogo de dentro esquenta o cômodo todo
-      return { night: false, rain: false, storm: false, dry: false, fire: w, home: true }; }
-    if (this.cave) { this.vitals.warm = false; this.vitals.sheltered = false; return { night: false, rain: false, storm: false, dry: false, fire: false }; }   // 5A: a caverna abriga do tempo
-    const w = this.weather.now, heavy = this.fires.heavyRain(w), p = this.player;
-    const roof = this.boat.sailing&&this.boat.cabin?'cabine':this.shelterAt(p.x, p.y);                                          // 5B: abrigo e casa seguram chuva e trovoada
-    const cover = !!roof || (this.weather.raining && !heavy && this.underCanopy(p.x, p.y));   // A1: copa de árvore grande segura a chuva (a trovoada, não)
-    const env = { cabin:roof==='cabine', night: this.clock.isNight, storm: heavy && !roof, rain: !heavy && this.weather.raining && !cover, dry: this.clock.info.season === 2, heat: !this.clock.isNight && this.inCaatinga(), fire: this.fires.litNear(p.x, p.y, FIRE.WARM_R) || this.furnaces.litNear(p.x, p.y, FIRE.WARM_R * 0.8) };
-    this.vitals.warm = env.fire; this.vitals.sheltered = cover && (this.weather.raining || heavy); return env;
+  climateLocal(clock=this.clock.info,w=this.weather.now||{}) {
+    const p=this.cave?this._entranceBack||this.world.start:this.player;
+    return climateAt(this.world,p.x,p.y,clock,w);
+  }
+  envFor(clock=this.clock.info,w=this.weather.now||{}) {
+    const p=this.player,climate=this.climateLocal(clock,w),heavy=this.fires.heavyRain(w),raining=(w.rain||0)>.05;
+    const roof=this.cave?(this.cave.isHouse?'interior':'cave'):this.boat.sailing&&this.boat.cabin?'cabine':this.shelterAt(p.x,p.y);
+    const shade=!this.cave&&!this.boat.sailing&&this.underCanopy(p.x,p.y);
+    const cover=!!roof||(raining&&!heavy&&shade);
+    const scene=this.cave?.id??null;
+    let heat=0;
+    for(const f of this.fires.list)if(f.lit&&f.fuel>0&&(f.scene||null)===scene){
+      const dist=Math.hypot(f.x-p.x,f.y-p.y);
+      if(roof==='interior')heat=Math.max(heat,.65);
+      else if(dist<=FIRE.WARM_R)heat=Math.max(heat,1-.60*dist/FIRE.WARM_R);
+    }
+    if(!this.cave&&this.furnaces.litNear(p.x,p.y,FIRE.WARM_R*.8))heat=Math.max(heat,.65);
+    const wet=(!this.cave&&!this.boat.sailing)?p.swimming?1:p.wading ? .5:p.inWater ? .3:0:0;
+    const env={cabin:roof==='cabine',night:!this.cave&&(clock.hour>=18.5||clock.hour<5.5),storm:heavy&&!roof,rain:!heavy&&raining&&!cover,dry:!this.cave&&clock.season===2,heat:!this.cave&&climate.zone===1&&clock.hour>=5.5&&clock.hour<18.5,fire:heat>0,home:roof==='interior'};
+    env.thermal=thermalExposure(climate,{roof,shade,rain:cover?0:(w.rain||0),heat,water:wet});
+    this.vitals.warm=env.fire;this.vitals.sheltered=!this.cave&&cover&&(raining||heavy);
+    return env;
   }
   // embaixo da copa de uma árvore grande (perto do tronco, sem passar muito à frente dele)
   underCanopy(x, y) {
@@ -63,7 +77,7 @@ export class StationsMixin {
     else if (a.op === 'takeSalt') { this.give('sal', f.salt); this.toast(`+${f.salt} sal  (total ${this.items.sal})`, 2); f.salt = 0; }
     else if (a.op === 'charcoal') { this.items.carvao--; if (!this.items.carvao) delete this.items.carvao; f.fuel = Math.min(FIRE.MAX_FUEL, f.fuel + Math.round(FIRE.COAL_MIN * (1 + this.sb('fogo')))); f.noCoal += FIRE.COAL_MIN; this.gain('fogo', 1);
       this.toast(`Carvão na fogueira: ~${hrs(f.fuel)} h.${f.lit ? '' : ' E: acender.'}`, 2.2); }
-    else if (a.op === 'roast') { const k = a.item, out = ROAST[k]; this.gain('fogo', 3); this.items[k]--; if (!this.items[k]) delete this.items[k]; this.give(out, 1);
+    else if (a.op === 'roast') { const k = a.item, out = ROAST[k]; if (!f.lit || !out || !(this.items[k]>0)) return; this.gain('fogo', 3); this.items[k]--; if (!this.items[k]) delete this.items[k]; this.give(out, 1);
       this.toast(`Assou: ${ITEMS[out].label.toLowerCase()}  (total ${this.items[out]})`, 2); }
     else if (a.op === 'rain') this.toast('Chove forte demais para acender. Espere a chuva passar.', 2.5);
     else if (a.op === 'need') this.toast('Sem lenha. Traga madeira para acender.', 2.5);

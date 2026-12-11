@@ -39,6 +39,7 @@ export const COMMANDS = [
   withParam('energia', 'pessoa', 'Energia', 'Define a energia.', { key: 'n', label: 'Energia', opts: VIDA }, (v) => `energia ${v.n}`),
   withParam('resistencia', 'pessoa', 'Resistência', 'Define a resistência ao tempo (frio, chuva).', { key: 'n', label: 'Resistência', opts: VIDA }, (v) => `resistencia ${v.n}`),
   withParam('hidratacao', 'pessoa', 'Hidratação', 'Define a hidratação (100 = hidratado; 0 = desidratado).', { key: 'n', label: 'Água', opts: VIDA }, (v) => `hidratacao ${v.n}`),
+  withParam('temperatura','pessoa','Equilíbrio térmico','Define o marcador térmico (50 = confortável).',{key:'n',label:'Temperatura',opts:o('5','30','50','70','95')},v=>`temperatura ${v.n}`),
   withParam('veneno', 'pessoa', 'Veneno', 'Define o veneno (0 = limpo; 60 = picada de cobra; acima de 100 = grave).', { key: 'n', label: 'Veneno', opts: o('0', '25', '60', '100', '140') }, (v) => `veneno ${v.n}`),
   withParam('personagem', 'pessoa', 'Trocar personagem', 'Troca só o visual (as qualidades continuam).', { key: 'p', label: 'Quem', opts: o(['Nawa', 'nawa'], ['Cauã', 'caua'], ['Helena', 'helena'], ['Mateus', 'mateus']) }, (v) => `personagem ${v.p}`),
   // ---- Itens ----
