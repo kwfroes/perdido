@@ -1,5 +1,6 @@
 import { pantryOf,societySnapshot,restoreSociety } from '../systems/villageSociety.js';
 import {restoreWork, restoreVillageWork, abstractWork, workTask, collectForNeed} from '../systems/npcWork.js';
+import {transferredId} from './regionState.js';
 import {restoreCompanion} from '../systems/companions.js';
 import { restoreFamiliarity } from '../systems/familiarity.js';
 import { restoreSocial } from '../systems/npcSocial.js';
@@ -38,14 +39,14 @@ export function restoreAgents(g,s){
   }
   const bondedSpecies=new Set();
   for(const q of Array.isArray(s.animals)?s.animals:[]){
-    const a=as.get(q?.id);if(!a||q.species!==a.species)continue;
+    const a=as.get(q?.id)|| (transferredId(q?.id)&&q.companion?.bonded&&g.fauna.addTransferred?.(q));if(!a||q.species!==a.species)continue;
     // Uma vaga já recuperada deve nascer como nova geração, não herdar a posição ou mente morta.
     if(!q.companion&&Number.isFinite(q.returnAt)&&q.returnAt<=g.clock.minutes)continue;
     a.mind=restoreMind(q.mind,a.id);
     if(a.def.familiar)a.familiarity=restoreFamiliarity(q.familiarity,g.clock.minutes);
-    if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
+    if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y,true)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
     if(Number.isFinite(q.hp)&&q.hp>0)a.hp=q.hp;
-    if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
+    if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);if(a.companion.aboard&&g.boat?.sailing&&g.boat.petCapacity){Object.assign(a,g.boat.petSeat());}for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
     if(q.den&&!a.companion){a.sheltered=true;a.state='den';a.alpha=0;}
     if(!a.companion&&Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
   }
@@ -54,6 +55,16 @@ export function restoreAgents(g,s){
 // LOD abstrato: necessidades continuam avançando sem buscar caminhos ou
 // executar física fora da área ativa. Produção/consumo simplificados por hora.
 import { advanceMind } from '../systems/agentMind.js';
+// Agenda é determinística e não muda dentro do dia, salvo troca de ofício,
+ // moradia ou configuração da vila. Reutiliza durante o replay horário.
+const abstractSchedules=new WeakMap();
+function scheduleFor(n,day){
+  const places=n.village.places,old=abstractSchedules.get(n);
+  if(old&&old.day===day&&old.role===n.role&&old.home===n.home&&old.seed===n.seed&&old.places===places&&old.houses===places.houses.length)return old.tasks;
+  const tasks=dayTasks(n,day,places);
+  abstractSchedules.set(n,{day,role:n.role,home:n.home,seed:n.seed,places,houses:places.houses.length,tasks});
+  return tasks;
+}
 export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   if(!Number.isFinite(minutes)||minutes<=0)return;
   // Contabilizar só os minutos realmente fora da simulação detalhada.
@@ -67,7 +78,7 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   if(g._abstractT<60)return;
   const elapsed=Math.min(1440,g._abstractT);g._abstractT=0;
   for(const a of g.fauna.animals){
-    if(g.agentPhysics.bodies.has(a)||a._lastSimulatedAt>=g.clock.minutes-2||a._predated||regional&&a.companion)continue;
+    if(a.companion?.aboard||a.companion?.shelter||g.agentPhysics.bodies.has(a)||a._lastSimulatedAt>=g.clock.minutes-2||a._predated||regional&&a.companion)continue;
     const m=a.mind, active=g.fauna.isActive(a.def);
     advanceMind(m,elapsed,{rest:!active});
     // Abstração local: assume forrageamento de recursos do território, sem
@@ -92,7 +103,7 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   timeline.sort((a,b)=>a.at-b.at||String(a.n.id).localeCompare(String(b.n.id)));
   for(const {n,slice,at,mid} of timeline){
       const m=n.mind,v=n.village,d=Math.floor(Math.max(0,mid)/1440)+1,minute=Math.max(0,mid)%1440;
-      const tasks=dayTasks(n,d,v.places);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
+      const tasks=scheduleFor(n,d);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
       advanceMind(m,slice,{rest:task.type==='sleep',moving:false});
       abstractWork(n,workTask(n,task,at),at,slice,!!g.weather?.raining);
       for(const [need,res,amount] of [['hunger','food',45],['thirst','water',50]]){

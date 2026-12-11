@@ -40,7 +40,7 @@ click(dom['btn-play']);
 ok('falha ao montar a partida (mundo inválido): também volta ao menu com mensagem', await until(() => menuShown() && /Não foi possível criar este mundo/.test(err.textContent)), err.textContent);
 // erro some ao tentar de novo com sucesso
 globalThis.__generateOverride = null; input.value = 'ILHA CERTA'; setSize('G'); click(dom['btn-play']);
-ok('tentar de novo com gerador normal funciona e o menu some', await playing('V3-G-ILHA CERTA') && dom.menu.hidden === true);
+ok('tentar de novo com gerador normal funciona e o menu some', await playing('V5-G-ILHA CERTA') && dom.menu.hidden === true);
 ok('o erro anterior não fica "grudado" no menu seguinte', await F2() && err.hidden === true && err.textContent === '', err.textContent);
 
 // ---- demais fluxos ----
@@ -50,8 +50,8 @@ input.value = 'V1-P-ILHA'; (input.l.paste || []).forEach(f => f()); await sleep(
 ok('colar código v1: vira código completo, sem tamanho marcado e com aviso da versão', input.value === 'V1-P-ILHA' && curSize() === null && note.hidden === false && /v1/.test(note.textContent));
 click(dom['btn-play']); ok('jogar recria o mundo v1 (100x100) exato', await playing('V1-P-ILHA') && globalThis.__game.world.W === 100);
 ok('F2 volta ao menu', await F2());
-input.value = 'v3-e-aaaa-bbbb'; (input.l.paste || []).forEach(f => f()); await sleep(20);
-ok('colar código v3 enorme: semente e tamanho nos controles', input.value === 'AAAA-BBBB' && curSize() === 'E' && note.hidden === true);
+input.value = 'v5-e-aaaa-bbbb'; (input.l.paste || []).forEach(f => f()); await sleep(20);
+ok('colar código v5 enorme: semente e tamanho nos controles', input.value === 'AAAA-BBBB' && curSize() === 'E' && note.hidden === true);
 
 console.log(R.map(([c, n, e]) => `${c ? 'OK   ' : 'FALHA'} | ${n}${e ? ' | ' + e : ''}`).join('\n'));
 const fails = R.filter(r => !r[0]).length; console.log(`\n${R.length - fails} de ${R.length} verificações passaram${fails ? ` | ${fails} FALHAS` : ''}.`); process.exit(fails ? 1 : 0);

@@ -1,4 +1,4 @@
-// Perfis climáticos de projeto. Não geram terreno nem alteram o mundo central.
+// Perfis climáticos de projeto. O V4 consulta este catálogo para selecionar regiões elegíveis ao mangue.
 // A versão faz parte do atlas para impedir que novos conteúdos mudem a geografia já definida.
 import {REGIONS,regionById,regionalRoot,CENTER} from './regions.js';
 import {streamSeed} from './seed.js';
@@ -8,8 +8,8 @@ export const LEGACY_PROFILE_VERSION=1;
 export const BIOME_CATALOG=Object.freeze({
  mata:{label:'Mata Atlântica',implemented:true,temperature:[18,32],humidity:[.5,1],land:'floresta'},
  caatinga:{label:'Caatinga',implemented:true,temperature:[22,39],humidity:[0,.48],land:'semiárida'},
- manguezal:{label:'Manguezal',implemented:false,temperature:[19,35],humidity:[.55,1],land:'costeira',requires:['estuário','água salobra','baixa altitude']},
- gelo:{label:'Floresta fria e gelo',implemented:false,temperature:[-20,12],humidity:[0,1],land:'fria',requires:['temperaturas baixas']},
+ manguezal:{label:'Manguezal',implemented:true,temperature:[19,35],humidity:[.55,1],land:'costeira',requires:['estuário','água salobra','baixa altitude']},
+ gelo:{label:'Campos frios e serras nevadas',implemented:true,temperature:[-20,12],humidity:[0,1],land:'fria',requires:['temperaturas baixas']},
  cerrado:{label:'Cerrado',implemented:false,temperature:[18,35],humidity:[.25,.7],land:'savana'},
  restinga:{label:'Restinga',implemented:false,temperature:[17,34],humidity:[.25,1],land:'costeira',requires:['solo arenoso','proximidade do mar']},
  pantanal:{label:'Pantanal',implemented:false,temperature:[16,36],humidity:[.6,1],land:'inundável',requires:['planície','alagamento sazonal']},
@@ -27,11 +27,11 @@ export function regionProfile(root,id,version=PROFILE_VERSION){
  const temp=round(id===CENTER?26:clamp(26-21*coldness+4*(rnd(code,id+':temp')-.5),1,36));
  const humidity=round(id===CENTER?.65:clamp(.65-.32*dryness+.12*(rnd(code,id+':wet')-.5),.15,.95));
  const dominant=id===CENTER?'legacy':temp<12?'gelo':humidity<.42?'caatinga':'mata';
- const candidates=id===CENTER?['mata','caatinga']:dominant==='gelo'?['gelo','rupestre']:dominant==='caatinga'?['caatinga','cerrado','rupestre','restinga']:['mata','manguezal','restinga','pantanal','cerrado','rupestre'];
+ const candidates=id===CENTER?(/^V[45]-/.test(code)?['mata','caatinga','manguezal']:['mata','caatinga']):dominant==='gelo'?['gelo','rupestre']:dominant==='caatinga'?['caatinga','cerrado','rupestre','restinga']:['mata','manguezal','restinga','pantanal','cerrado','rupestre'];
  return {version,id,temperature:temp,humidity,dominant,candidates,legacy:id===CENTER};
 }
 export function regionProfiles(root,version=PROFILE_VERSION){return REGIONS.map(r=>regionProfile(root,r.id,version)).filter(Boolean);}
-// Elegibilidade futura do tile; não substitui as máscaras reais do gerador.
+// Elegibilidade climática e geográfica; não substitui as máscaras reais do gerador.
 // A zona central existente nunca muda por consulta deste catálogo.
 export function biomeCandidates(profile,{temperature=profile?.temperature,humidity=profile?.humidity,altitude=0,coast=false,estuary=false,salinity=0,sand=false,floodplain=false,rock=false}={}){
  if(!profile||!Number.isFinite(temperature)||!Number.isFinite(humidity))return [];

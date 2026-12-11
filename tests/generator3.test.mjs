@@ -14,8 +14,8 @@ const R = []; const ok = (n, c, e = '') => { R.push([c, n, e]); if (!c) console.
 const SEEDS = QUICK ? ['T4', 'T0', 'T1'] : ['T4', 'T0', 'T1', 'T2', 'T3', 'T5', 'T6', 'T7', 'T8', 'T9'];
 
 // ---- código e versões ----
-ok('mundos novos usam o gerador v3 e o v3 tem os tamanhos G e E', GENERATOR_VERSION === 3 && SIZES_BY_VERSION[3].G === 200 && SIZES_BY_VERSION[3].E === 400);
-ok('código V3-E-ABC é aceito e V2 continua aceito', parseCode('V3-E-ABC').ok && parseCode('V3-E-ABC').code.version === 3 && parseCode('V2-E-ABC').ok && parseCode('abc').code.version === 3);
+ok('mundos novos usam o gerador v5 e o v3 tem os tamanhos G e E', GENERATOR_VERSION === 5 && SIZES_BY_VERSION[3].G === 200 && SIZES_BY_VERSION[3].E === 400);
+ok('código V3-E-ABC é aceito e V2 continua aceito', parseCode('V3-E-ABC').ok && parseCode('V3-E-ABC').code.version === 3 && parseCode('V2-E-ABC').ok && parseCode('abc').code.version === 5);
 const worlds = []; for (const s of SEEDS) worlds.push(await gen3({ version: 3, size: 'E', seed: s }));
 const w0 = worlds[0];
 ok('o despachante gera V3 (versão 3, código V3-...)', w0.version === 3 && w0.code === 'V3-E-T4' && w0.zone instanceof Uint8Array && w0.zone.length === 160000);

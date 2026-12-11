@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {generateWorld} from '../js/world/index.js';
+import {parseCode} from '../js/world/seed.js';
+import {TideField,tideAt,tideForecast,TIDE_PERIOD} from '../js/world/tides.js';
+import {worldFingerprint} from '../js/save/worldState.js';
+import {Vitals} from '../js/systems/vitals.js';
+import {Player} from '../js/entities/player.js';
+import {HydrationMixin} from '../js/game/hydration.js';
+import {HuntMixin} from '../js/game/hunt.js';
+import {TERRAIN as TR} from '../js/world/constants.js';
+const root='V4-E-1808-1997';
+const w=await generateWorld(parseCode(root).code);
+const fingerprint=worldFingerprint(w),f=new TideField(w,root,0);
+assert.ok(f.active&&f.counts[2]>f.counts[1]&&f.counts[1]>0);
+const time=stage=>Array.from({length:720},(_,i)=>i).find(m=>tideAt(m,root).stage===stage);
+const low=time(0),mid=time(1),high=time(2);
+for(let m=0;m<TIDE_PERIOD;m+=31)assert.deepEqual(tideAt(m,root),tideAt(m+TIDE_PERIOD,root));
+for(let m=0;m<720;m++){const info=tideAt(m,root),next=tideForecast(info);assert.ok(next.minutes>0&&next.minutes<720);assert.equal(tideAt(m+next.minutes,root).label,next.label);assert.equal(tideAt(m+next.minutes-1,root).label,info.label);}
+f.update(low);assert.ok(!f.tier.some((_,i)=>f.flooded(i)));
+f.update(mid);assert.equal(f.tier.reduce((n,_,i)=>n+Number(f.flooded(i)),0),f.counts[1]);
+f.update(high);assert.equal(f.tier.reduce((n,_,i)=>n+Number(f.flooded(i)),0),f.counts[2]);
+let i=f.tier.findIndex((t,j)=>t===1&&f.flooded(j)&&f.exits(j).some(k=>!f.flooded(k)));assert.ok(i>=0);
+const dry=f.exits(i).find(j=>!f.flooded(j));assert.ok(f.allows(i,dry));assert.ok(!f.allows(dry,i));assert.equal(f.depth(i),2);
+for(let j=0;j<f.tier.length;j++)if(f.flooded(j)){assert.notEqual(w.terrain[j],TR.WATER);assert.ok(!w.reserved[j]);assert.ok(f.exits(j).length);}
+assert.equal(worldFingerprint(w),fingerprint);
+const p=new Player(100,100),input={isDown:k=>['KeyD','ShiftLeft'].includes(k),wasPressed:()=>false},collision={moveFoot:(x,y,w,h,dx,dy)=>({x:x+dx,y:y+dy})};
+p.update(.5,input,collision,false);const fast=p.x-100;assert.ok(p.running);p.x=100;p.mudFactor=.62;p.update(.5,input,collision,false);assert.ok(!p.running&&p.x-100<fast*.65);
+const v=new Vitals();v.energy=60;v.update(0,1,{moving:true,mudLoad:.38});assert.ok(v.energy<60);
+const x=(i%w.W)*32+16,y=Math.floor(i/w.W)*32+16;
+const fake={world:w,player:{x:x-28,y:y+4,facingVec:[1,0]},boat:{sailing:false},items:{cabaca:1},tideDepthAt:(x,y)=>f.depth(f.index(x,y-1))};
+assert.equal(HydrationMixin.prototype.waterAhead.call(fake).kind,'brackish');assert.equal(HuntMixin.prototype.fillTarget.call(fake),null);
+fake.harborWalkable=()=>true;assert.equal(HydrationMixin.prototype.waterAhead.call(fake),null);assert.equal(HuntMixin.prototype.fillTarget.call(fake),null);
+const before=f.revision;f.update(low);assert.ok(f.revision>before);assert.equal(f.depth(i),0);
+const old=await generateWorld(parseCode('V3-G-1808-1997').code);const disabled=new TideField(old);assert.equal(disabled.active,false);assert.equal(disabled.mud(0),1);assert.ok(!disabled.update(200));
+console.log('OK | marés determinísticas, inundação reversível, saída geométrica, lama/energia, hidratação e gerador intacto',f.counts);

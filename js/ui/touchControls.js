@@ -101,15 +101,21 @@ export class TouchControls {
     if (g.visualViewport) g.visualViewport.addEventListener('resize', () => this.renderer.fit());
     g.addEventListener('orientationchange', () => setTimeout(refit, 150));
     g.addEventListener('blur', () => this.state.releaseAll());
+    g.addEventListener('pageshow', refit);
+    g.document.addEventListener('visibilitychange',()=>{if(g.document.visibilityState==='visible')refit();else this.state.releaseAll();});
     refit();
   }
   // Jogar: tela cheia + trava em paisagem (Android/Chrome; no iOS o aviso de girar cuida disso)
   hookPlay() {
     const b = document.getElementById('btn-play'); if (!b || b === document.getElementById('game')) return;
-    b.addEventListener('click', async () => {
+    // Tela cheia e orientação somente após ação do jogador, inclusive Continuar.
+    const fullscreen = async () => {
       try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch { /* ok */ }
-      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch { /* ok */ }
-    }, true);
+      try { if (globalThis.screen?.orientation?.lock) await globalThis.screen.orientation.lock('landscape'); } catch { /* ok */ }
+      this.renderer.fit();
+    };
+    b.addEventListener('click', fullscreen, true);
+    document.getElementById('slots')?.addEventListener('click',e=>{if(e.target.closest?.('[data-action="continue"]'))fullscreen();},true);
   }
   // chamado a cada quadro pelo main.js
   sync() {

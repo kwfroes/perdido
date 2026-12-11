@@ -19,9 +19,9 @@ export class StationsMixin {
       return { night: false, rain: false, storm: false, dry: false, fire: w, home: true }; }
     if (this.cave) { this.vitals.warm = false; this.vitals.sheltered = false; return { night: false, rain: false, storm: false, dry: false, fire: false }; }   // 5A: a caverna abriga do tempo
     const w = this.weather.now, heavy = this.fires.heavyRain(w), p = this.player;
-    const roof = this.shelterAt(p.x, p.y);                                          // 5B: abrigo e casa seguram chuva e trovoada
+    const roof = this.boat.sailing&&this.boat.cabin?'cabine':this.shelterAt(p.x, p.y);                                          // 5B: abrigo e casa seguram chuva e trovoada
     const cover = !!roof || (this.weather.raining && !heavy && this.underCanopy(p.x, p.y));   // A1: copa de árvore grande segura a chuva (a trovoada, não)
-    const env = { night: this.clock.isNight, storm: heavy && !roof, rain: !heavy && this.weather.raining && !cover, dry: this.clock.info.season === 2, heat: !this.clock.isNight && this.inCaatinga(), fire: this.fires.litNear(p.x, p.y, FIRE.WARM_R) || this.furnaces.litNear(p.x, p.y, FIRE.WARM_R * 0.8) };
+    const env = { cabin:roof==='cabine', night: this.clock.isNight, storm: heavy && !roof, rain: !heavy && this.weather.raining && !cover, dry: this.clock.info.season === 2, heat: !this.clock.isNight && this.inCaatinga(), fire: this.fires.litNear(p.x, p.y, FIRE.WARM_R) || this.furnaces.litNear(p.x, p.y, FIRE.WARM_R * 0.8) };
     this.vitals.warm = env.fire; this.vitals.sheltered = cover && (this.weather.raining || heavy); return env;
   }
   // embaixo da copa de uma árvore grande (perto do tronco, sem passar muito à frente dele)

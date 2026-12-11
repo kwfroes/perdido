@@ -2,6 +2,77 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.4a (2026-12-11)
+- Gerador V5: regiões frias por semente, altitude relativa, campos, litoral, geada e neve, tiles e atlas; preservação do V4.
+
+## 0.4.3f (2026-12-11)
+- Fechamento do manguezal: previsão de maré, canais rasos, proteção ecológica e das passarelas, fuga de pets, validação de estruturas e roadmap da fauna.
+
+## 0.4.3e (2026-12-11)
+- Infraestrutura do mangue: passarelas elevadas, palafitas adaptadas, canoas na preamar, encalhe na vazante, guarda em terra e conquista Casa sobre as Águas. Diário de Fauna e regiões de mangue no cronograma.
+
+## 0.4.3d (2026-12-11)
+- Ecossistema do manguezal: guaiamum, aratu escalador, bancos de ostras renováveis, pesca salobra com tainha e robalo, alimentos e Tesouro do Estuário.
+
+## 0.4.3c (2026-12-11)
+- Manguezal vivo: caranguejo-uçá com tocas determinísticas, percepção, refúgio de maré, captura furtiva, alimento, renovação e Guardião das Tocas.
+
+## 0.4.3b (2026-12-11)
+- Marés determinísticas, lama, circulação e segurança dos pets no mangue; cronograma de fauna/continentes e catálogo de conquistas.
+
+## 0.4.3a (2026-12-11)
+- Gerador V4: manguezais em estuários, lama, água salobra, vegetação e atlas; cronograma 0.4.3a–f.
+
+## 0.4.2d (2026-12-11)
+- Balanceamento marítimo: propulsão por vento, progressão física de cascos, risco de reparo e chegada compatível com embarcações maiores
+
+## 0.4.2c (2026-12-11)
+- Píer e estaleiro, veleiro com cabine, dois companheiros, carga e manutenção portuária
+
+## 0.4.2b (2026-12-11)
+- Canoa reforçada transporta um companheiro; embarque e desembarque seguro, identidade regional única, persistência, recuperação de naufrágio e abrigo autônomo em casas e abrigos. Atlas de píer preparado para estaleiro e veleiro 0.4.2c.
+
+## 0.4.2a (2026-12-11)
+- Canoa reforçada: novo casco direcional, fabricação e melhoria de canoa fabricada, maior capacidade, resistência marítima, colisão proporcional e persistência regional. Ponto reservado para um companheiro na próxima rodada.
+- Revisão: fabricação de canoas comum e reforçada e melhoria de casco exigem bancada externa próxima de água navegável. A interface informa a condição e revalida ao fabricar.
+
+## 0.4.1c (2026-12-11)
+- Física marítima: vento, correntes, deriva, esforço, fadiga, desgaste por deslocamento e ondas, proteção costeira, navegação e HUD; mantém saves e gerador.
+
+## 0.4.1b (2026-12-11)
+- Perfis marítimos visuais por semente: mar calmo, aberto, revolto e tempestuoso, profundidade visual, paletas, ondas, espuma e HUD; terreno e saves preservados. Física marítima prevista para 0.4.1c.
+
+## 0.4.1a (2026-12-11)
+- Rumo no mapa mundial, menu de saídas cardinais, chegada fora da faixa de retorno e cronograma consolidado de expansão marítima.
+
+## 0.4.0 (2026-12-11)
+- Travessia marítima real entre vizinhos cardinais; canoa fabricada com remo, casco mínimo de 25%, energia e água mínimas de 20. Borda marítima, E/AGIR e confirmação.
+- Carregamento progressivo, cancelamento antes do commit, verificação do corredor marítimo e fingerprint, checkpoint de origem e rollback se geração ou persistência falhar.
+- Canoa, inventário, habilidades, relógio e vitais continuam globais; estado da região e pets ficam arquivados e retornam com a exploração. Nenhuma mudança de gerador.
+- Importação exclusiva .perdido; conversor de JSON temporário sem gravar slots. Compatibilidade com partidas anteriores preservada.
+- Validação automatizada: ida/volta real, GPS, pet, inventário, casco, falha simulada de geração/gravação, cancelamento, reabertura e exportação. Android físico pendente.
+
+## 0.3.8d (2026-12-11)
+- Nuvens cartográficas pixel art com volumes, contornos e sombras, máscara opaca e cache por região; sem alterações de exploração ou saves.
+
+## 0.3.8c (2026-12-11)
+- Validação semântica de saves locais e portáteis, regiões arquivadas, conversor legado sem ocupar espaço e comandos de diagnóstico/rollback isolado.
+
+## 0.3.8b (2026-12-11)
+- Exportação .perdido binária: gzip, AES-256-GCM, autenticação de cabeçalho, IV aleatório e limites de tamanho; importação JSON permanece temporariamente para migração.
+
+## 0.3.8a (2026-12-11)
+- Saves transacionais no IndexedDB: migração idempotente dos três espaços, cópia anterior recuperável, F2 aguarda commit; JSON legado temporariamente mantido.
+
+## 0.3.7 (2026-12-11)
+- Otimiza materialização, navegação e caches; reduz custo do atlas e replay; balanceia abastecimento das vilas em três sementes; mantém PWA 0.3.6d
+
+## 0.3.6d (2026-12-11)
+- Aprimora manifesto PWA com capturas reais, categorias e metadados; mantém correção experimental de inicialização Android da 0.3.6c
+
+## 0.3.6c (2026-12-11)
+- Diagnóstico PWA e abertura Android: modo standalone, tela cheia após ação, retomada e cache limitado ao jogo
+
 ## 0.3.6b (2026-12-11)
 - Ecossistema, reposição territorial da caça, perfis climáticos por semente e replay agregado regional
 

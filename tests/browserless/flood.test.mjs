@@ -21,7 +21,7 @@ CONFIG.FLOOD_AS_RIVER = false;   // este bloco testa as PEÇAS antigas (o caminh
   ok(`a cheia desenha PEÇAS (${a}) e CANTOS internos (${b}), não blocos de cor`, a > 5 && b >= 1); G.river.flooded = false; }
 CONFIG.FLOOD_AS_RIVER = true;
 { const { MILESTONES } = await import('../../js/systems/skills.js'), ms = Object.keys(MILESTONES);
-  ok(`medalha para cada um dos ${ms.length} marcos do Diário`, ms.length === 13 && ms.every(k => G.assets.itemIcons.diary[k]), ms.filter(k => !G.assets.itemIcons.diary[k]).join());
+  ok(`medalha para cada um dos ${ms.length} marcos do Diário`, ms.length >= 13 && ms.every(k => G.assets.itemIcons.diary[k]), ms.filter(k => !G.assets.itemIcons.diary[k]).join());
   const inv = G.inventory; G.skills.journal.push('fogueira'); inv.open = true; inv.tab = 'skills'; inv.cat = 1; inv.sel = 0; let imgs = 0, grey = 0; const o = ctx.drawImage.bind(ctx), all = Object.values(G.assets.itemIcons.diary);
   ctx.drawImage = (im, ...a) => { if (all.includes(im)) imgs++; else if (im && im.getContext) grey++; return o(im, ...a); }; G.render(); ctx.drawImage = o; ok(`o Diário desenha as medalhas (${imgs} em cor, ${grey} em cinza)`, imgs >= 1 && grey >= 5); inv.open = false; }
 { const inv = G.inventory, f = ctx.fillText.bind(ctx), count = (re) => { let n = 0; ctx.fillText = (t, ...a) => { if (re.test(String(t))) n++; return f(t, ...a); }; G.render(); ctx.fillText = f; return n; };

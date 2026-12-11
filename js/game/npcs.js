@@ -74,7 +74,7 @@ export class NpcMixin {
   // rota navegável entre dois pontos (A* na grade da ilha; casas bloqueiam, exceto a porta); em cache por par
   npcRoute(v, a, b) {
     const rev = this.villageRev(v); if (v._rev !== rev) { v._rev = rev; v.routes.clear(); v._blocked = null; }   // cenário mudou: refaz bloqueios e rotas
-    const key = `${Math.round(a.x)},${Math.round(a.y)}|${Math.round(b.x)},${Math.round(b.y)}`; if (v.routes.has(key)) return v.routes.get(key);   // (null também fica em cache)
+    const key = `${Math.round(a.x)},${Math.round(a.y)}|${Math.round(b.x)},${Math.round(b.y)}`; if (v.routes.has(key)) {const hit=v.routes.get(key);v.routes.delete(key);v.routes.set(key,hit);return hit;}   // (null também fica em cache)
     const W = this.world, id = v.isle, blocked = v._blocked || (v._blocked = this.villageBlocked(v));
     const bb = v._bbox || (v._bbox = (() => { let x0 = W.W, y0 = W.H, x1 = 0, y1 = 0; for (let y = 0; y < W.H; y++) for (let x = 0; x < W.W; x++) if (W.islet[y * W.W + x] === id) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       return { x0: x0 - 1, y0: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3 }; })());   // A* só na caixa da ilha (rápido)
@@ -82,6 +82,7 @@ export class NpcMixin {
     const glob = (i) => (bb.y0 + Math.floor(i / bb.w)) * W.W + bb.x0 + (i % bb.w);
     const cost = (i) => { const g = glob(i); return (W.islet[g] !== id || W.terrain[g] === TR.WATER || (blocked.has(g) && i !== s && i !== t)) ? Infinity : 1; };
     const tiles = s >= 0 && t >= 0 && s < bb.w * bb.h && t < bb.w * bb.h ? astar(bb.w, bb.h, s, t, cost) : null; let path;
+    if(v.routes.size>=256)v.routes.delete(v.routes.keys().next().value);
     if (!tiles || !tiles.length) { v.routes.set(key, null); return null; }          // sem caminho: NÃO existe rota reta (atravessaria água ou casa)
     path = [a]; for (const i of tiles) { const g = glob(i); path.push({ x: (g % W.W) * TS + 16, y: Math.floor(g / W.W) * TS + 22 }); } path.push(b);
     v.routes.set(key, path); return path;
@@ -120,7 +121,7 @@ export class NpcMixin {
   npcMaterialize(n) {
     const {FOOT_W:w,FOOT_H:h}=CONFIG.PLAYER, physics=this.agentPhysics;
     const valid=(x,y)=>this.npcTerrain(n,x,y);
-    const p=physics.findFree(n,n.x,n.y,w,h,valid,80);
+    const p=physics.materialize(n,n.x,n.y,w,h,valid,this.time,80);
     if(!p)return false;
     n.x=p.x;n.y=p.y;n.hidden=false;physics.set(n,w,h,'npc');return true;
   }

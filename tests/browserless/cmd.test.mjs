@@ -45,7 +45,7 @@ ok('tocar nos indicadores não faz nada no jogo (sem tela, sem efeito)', tapHud(
 ok('AGIR sozinho (sem o código) age normalmente', G.secretAct() === false);
 // ======== a tela de comandos ========
 G.openCommands(); step(2); G.cmd.draw(ctx, vw, vh); const h = G.cmd.hits;
-ok('abre com 6 categorias, lista, card, texto e Executar', h.cats.length === 6 && h.rows.length > 0 && !!h.exec && !!h.input && !!h.send && !!h.close);
+ok('abre com 7 categorias, lista, card, texto e Executar', h.cats.length === 7 && h.rows.length > 0 && !!h.exec && !!h.input && !!h.send && !!h.close);
 await shot('cmd_tela');
 ok('o jogo para enquanto a tela está aberta (tempo e teclas)', (() => { const m = G.clock.minutes; step(10); tap('KeyE'); step(2); return G.clock.minutes === m; })());
 // toda categoria tem comandos; todo comando roda sem erro e sem "desconhecido"

@@ -21,6 +21,7 @@ export class Renderer {
   }
   fit() {
     const w = window.innerWidth, h = window.innerHeight;
+    if(!(w>0&&h>0))return; // janela Android temporariamente sem tamanho durante a abertura/retomada
     const auto = Math.max(1, Math.round(h / CONFIG.REF_HEIGHT));
     const minS = CONFIG.ZOOM_MIN_SCALE, maxS = Math.max(CONFIG.ZOOM_MAX_FLOOR, auto);
     const s = Math.max(minS, Math.min(maxS, auto - this.zoomStep));

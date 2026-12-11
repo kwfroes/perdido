@@ -7,7 +7,7 @@ export const SKILLS = {
   corte:      { label: 'Corte',           quality: 'vigor',      bonus: 'menos golpes em árvores e arbustos' },
   mineracao:  { label: 'Mineração',       quality: 'vigor',      bonus: 'menos golpes e chance de minério extra' },
   fogo:       { label: 'Fogo e cozinha',  quality: 'metabolism', bonus: 'lenha e carvão duram mais' },
-  navegacao:  { label: 'Navegação',       quality: 'lung',       bonus: 'a canoa gasta menos; conserto no mar falha menos' },
+  navegacao:  { label: 'Navegação',       quality: 'lung',       bonus: 'menos desgaste, deriva e esforço no mar; conserto falha menos' },
   construcao: { label: 'Construção',      quality: 'hardiness',  bonus: 'etapas da casa mais rápidas' },
   exploracao: { label: 'Exploração',      quality: 'hardiness',  bonus: 'correr, remar e golpear gastam menos energia' },
   caca:       { label: 'Caça',            quality: 'vigor',      bonus: 'mais flechas recuperadas' },
@@ -30,6 +30,9 @@ export const MILESTONES = {
   dormir:    { text: 'A primeira noite numa cama',      skill: 'exploracao', xp: 15 },
   lenda:     { text: 'A primeira lenda preparada',      skill: 'fogo',       xp: 30 },
   caca:      { text: 'A primeira caça',                 skill: 'caca',       xp: 30 },
+  palafita:  {text:'Casa sobre as Águas',hint:'Conclua uma palafita sobre a faixa de maré.',skill:'construcao',xp:40},
+  ostras:    {text:'Tesouro do Estuário',hint:'Colha ostras maduras sem destruir o banco.',skill:'coleta',xp:25},
+  uca:       { text: 'Guardião das Tocas', hint:'Presencie um uçá entrando na própria toca.', skill:'exploracao', xp:20 },
   peixe:     { text: 'O primeiro peixe',                skill: 'pesca',      xp: 30 },
 };
 

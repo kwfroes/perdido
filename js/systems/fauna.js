@@ -1,3 +1,4 @@
+import {crabStep} from './crabs.js';
 import { findEscapeRoute } from '../engine/escapeRoute.js';
 import { QUADRUPED_WALK,quadrupedDirection,quadrupedWalkFrame,quadrupedPose } from '../data/quadrupedSprites.js';
 import { bonded,companionStep,recordTrail } from './companions.js';
@@ -77,14 +78,15 @@ export class Fauna {
   present(a) { return !a._predated && (!a.def.seasons || a.def.seasons.includes(this.season)); }
   isActive(def) { const a = def.activity; return a === 'any' || (a === 'night' ? this.night : a === 'day' ? !this.night : a === 'twilight' && this.hour != null ? (this.hour >= 5 && this.hour < 8 || this.hour >= 16.5 && this.hour < 19.5) : true); }
 
-  solid(a) { return this.present(a) && !a.sheltered && a.state !== 'fly' && a.state !== 'circle' && a.alt <= 2 && a.lift <= 2 && a.def.foot[0] >= 8 && !(a.def.ambush?.hidden && (a.state === 'rest'||a.state==='idle')); }
+  addTransferred(q) { const a=new Animal(q,this.world,this.fields,(q.id*2654435761+12345)>>>0);this.animals.push(a);return a; }
+  solid(a) { return this.present(a) && !a.companion?.aboard && !a.companion?.shelter && !a.sheltered && a.state !== 'fly' && a.state !== 'circle' && a.alt <= 2 && a.lift <= 2 && a.def.foot[0] >= 8 && !(a.def.ambush?.hidden && (a.state === 'rest'||a.state==='idle')); }
   inRange(a, x0,y0,x1,y1) { const R=this.radius; return a.x>=x0-R&&a.x<=x1+R&&a.y>=y0-R&&a.y<=y1+R; }
   prepareBodies(physics, nav, camX,camY,vw,vh) {
     this.physics=physics;this.nav=nav;
     for(const a of this.animals){
       if(!this.solid(a)||!bonded(a)&&!this.inRange(a,camX,camY,camX+vw,camY+vh))continue;
       const [w,h]=a.def.foot, valid=(x,y)=>this.traversable(a,x,y);
-      const at=physics.findFree(a,a.x,a.y,w,h,valid,48);
+      const at=physics.materialize(a,a.x,a.y,w,h,valid,this._t||0,48);
       if(at){a.x=at.x;a.y=at.y;physics.set(a,w,h,'animal');a._blockedSpawn=false;}
       else a._blockedSpawn=true;
     }
@@ -94,15 +96,18 @@ export class Fauna {
   // Habitats são preferência; terra firme pode ser cruzada por animais
   // terrestres durante busca de recursos/fuga. Especialistas aquáticos e
   // de margem mantêm suas restrições.
-  traversable(a,x,y){
+  traversable(a,x,y,restoring=false){
+    if(a.def.behavior==='crab')return this.tileOk(a,x,y);
+    if(this.harborWalkable?.(x,y-1))return true;
     const W=this.world,tx=Math.floor(x/T),ty=Math.floor((y-1)/T);
     if(tx<1||ty<1||tx>=W.W-1||ty>=W.H-1)return false;
     if(a.def.behavior==='swimmer'||a.def.habitat.on==='shore'||a.def.habitat.on==='perch')return this.tileOk(a,x,y);
     const t=W.terrain[ty*W.W+tx];
+    if(!restoring&&this.tide?.active&&!a.def.swims&&!this.tide.allows(this.harborWalkable?.(a.x,a.y-1)?-1:this.tide.index(a.x,a.y-1),ty*W.W+tx))return false;
     return t!==TR.WATER||(a.def.swims&&this.freshAt(tx,ty));
   }
   // água doce (rio, vau, lago): onde quem nada (teiú) pode entrar
-  freshAt(tx, ty) { const w = this.world; if(tx<0||ty<0||tx>=w.W||ty>=w.H)return false; const i = ty * w.W + tx, k = w.waterKind && w.waterKind[i]; return w.terrain[i] === 3 && (k === WK.LAKE || k === WK.RIVER || k === WK.FORD); }
+  freshAt(tx, ty) { const w = this.world; if(tx<0||ty<0||tx>=w.W||ty>=w.H)return false; const i = ty * w.W + tx, k = w.waterKind && w.waterKind[i]; return w.terrain[i] === 3 && !w.brackish?.[i] && (k === WK.LAKE || k === WK.RIVER || k === WK.FORD); }
   pickTarget(a, r0, r1, fromX = a.homeX, fromY = a.homeY) {
     for (let k = 0; k < 12; k++) {
       const ang = a.rng() * Math.PI * 2, d = r0 + a.rng() * (r1 - r0), x = fromX + Math.cos(ang) * d, y = fromY + Math.sin(ang) * d * 0.7;
@@ -112,6 +117,7 @@ export class Fauna {
   }
   // anda em direção ao alvo usando a colisão real (água funda e troncos bloqueiam) e sem sair do habitat. Devolve px andados.
   step(a, tx, ty, speed, dt) {
+    if(this.tide?.active&&!a.def.swims&&!this.harborWalkable?.(a.x,a.y-1))speed*=this.tide.mud(this.tide.index(a.x,a.y-1));
     const dx = tx - a.x, dy = ty - a.y, d = Math.sqrt(dx * dx + dy * dy); if (d < 1) return 0;
     const s = Math.min(d, speed * dt), mx = dx / d * s, my = dy / d * s;
     if (Math.abs(mx) > 0.05) a.facing = mx > 0 ? 1 : -1;
@@ -149,6 +155,7 @@ export class Fauna {
       if(e.retry>0){a.anim=a.def.anims.idle?'idle':'rest';return 0;}
       e.threat={x:threat.x,y:threat.y};
       const route=findEscapeRoute(this.physics,this.nav,a,threat,w,h,valid,keep);
+      if(route?.deferred){a.anim=a.def.anims.idle?'idle':'rest';return 0;}
       if(!route){e.retry=.5;a.anim=a.def.anims.idle?'idle':'rest';a._senseFace=[threat.x-a.x,threat.y-a.y];return 0;}
       e.path=route.path;e.blocked=0;
       if(route.detour&&a.fleeT>0&&!a._escapeExtended){a.fleeT=Math.max(a.fleeT,2.5);a._escapeExtended=true;}
@@ -377,11 +384,34 @@ export class Fauna {
     return false;
   }
 
+  tideEscape(a,dt){
+    const f=this.tide;if(!f?.active||!this.physics||!this.nav||a.def.swims||a.state==='fly'||a.state==='circle'||a.alt>2||a.lift>2)return false;
+    const i=f.index(a.x,a.y-1);if(!f.flooded(i)||this.harborWalkable?.(a.x,a.y-1)){if(a._tideTarget||a._compState==='tide'){const c=a.companion;if(c?.mode==='wait'&&c.anchor&&f.flooded(f.index(c.anchor.x,c.anchor.y-1))&&!this.harborWalkable?.(c.anchor.x,c.anchor.y-1))c.anchor={x:a.x,y:a.y};a._tideTarget=null;a._nav=null;a._compTarget=null;a._compThink=0;a._compState=null;a._tideRetry=0;}return false;}
+    a._compState='tide';a.mind.reason='procura terra firme com a maré alta';a.resting=false;
+    if(a._tideRetry>0){a._tideRetry-=dt;return true;}
+    const valid=(x,y)=>this.traversable(a,x,y);let goal=a._tideTarget;
+    if(goal&&(!valid(goal.x,goal.y)||Math.hypot(a.x-goal.x,a.y-goal.y)<3))goal=null;
+    if(!goal){
+      const decks=f.neighbors(i).filter(j=>this.harborWalkable?.((j%f.W)*T+16,Math.floor(j/f.W)*T+16));const exits=[...new Set([...decks,...f.exits(i)])];for(const j of exits){
+        const x=(j%f.W)*T+16,y=Math.floor(j/f.W)*T+22;
+        for(const [dx,dy] of [[0,0],[-8,0],[8,0],[0,-8],[0,8],[-8,-8],[8,8]])if(this.physics.free(a,x+dx,y+dy,...a.def.foot,valid,true)&&this.nav.segment(a,a,{x:x+dx,y:y+dy},...a.def.foot,valid)){goal={x:x+dx,y:y+dy};break;}
+        if(goal)break;
+      }
+      a._tideTarget=goal;a._nav=null;
+    }
+    if(!goal){a._tideRetry=.5;a.state='idle';a.anim='idle';return true;}
+    a.state='walk';a.anim='walk';
+    if(this.step(a,goal.x,goal.y,Math.max(65,a.def.runSpeed||a.def.speed||30),dt)<.01){a._tideStuck=(a._tideStuck||0)+dt;if(a._tideStuck>1){a._tideTarget=null;a._tideRetry=.5;a._tideStuck=0;}}
+    else a._tideStuck=0;
+    return true;
+  }
   updateAnimal(a, dt, px, py) {
     const def = a.def, beh = def.behavior, active = bonded(a)||this.isActive(def), pd = dist(a.x, a.y, px, py);
     if(this.physics&&Number.isFinite(this.minutes))advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting||a.state==='rest'||a.state==='den',moving:['walk','flee','hop','fly'].includes(a.state)});
     a.animT += dt; a.resting = false;
     if(a._alertT>0)a._alertT=Math.max(0,a._alertT-dt);
+    if(beh==='crab'){crabStep(this,a,dt,this._player||{x:px,y:py});return;}
+    if(beh==='walker'&&this.tideEscape(a,dt))return;
     if (beh === 'ambush') { this.updateAmbush(a, dt, px, py); return; }
     if (def.shelter && this.updateShelter(a, dt, px, py, active)) return;     // 0.2.2: abrigo (toca de lajedo, fresta de pedra)
     // ---- em voo ----
@@ -586,11 +616,11 @@ export class Fauna {
         this.startIdle(a);
       }
       if (!bonded(a)&&(a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1)) continue;
-      if (!this.present(a)) continue;
+      if (!this.present(a)||a.companion?.aboard||a.companion?.shelter) continue;
       n++;a._lastSimulatedAt=this.minutes;
       if(this.physics && a._blockedSpawn)continue;
       const ox=a.x,oy=a.y;
-      this.updateAnimal(a, dt, player.x, player.y);
+      if(!this.companionShelterStep?.(a,dt))this.updateAnimal(a,dt,player.x,player.y);else if(!a.companion?.shelter)advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting,moving:a.state==='walk'});
       if(QUADRUPED_WALK[a.species]){
         const dx=a.x-ox,dy=a.y-oy,d=Math.hypot(dx,dy);
         a.walkMoving=d>.01&&d<80;
@@ -606,7 +636,7 @@ export class Fauna {
       if(this.physics){
         const [w,h]=a.def.foot;
         if(this.solid(a)){
-          const p=this.physics.findFree(a,a.x,a.y,w,h,(x,y)=>this.traversable(a,x,y),48);
+          const p=this.physics.materialize(a,a.x,a.y,w,h,(x,y)=>this.traversable(a,x,y),this._t,48);
           if(p){a.x=p.x;a.y=p.y;this.physics.set(a,w,h,'animal');}
           else{this.physics.remove(a);a._blockedSpawn=true;}
         }else this.physics.remove(a);
@@ -618,9 +648,9 @@ export class Fauna {
   // animais e sinais cuja figura aparece na janela, em ordem de y
   visible(x0, y0, x1, y1, out = this._vis) {
     out.length = 0;
-    for (const a of this.animals) { if (!this.present(a) || a.sheltered || a._blockedSpawn) continue; const [cw, ch] = a.cell, top = a.y - a.lift - a.alt - ch;
+    for (const a of this.animals) { if (!this.present(a) || a.companion?.aboard || a.companion?.shelter || a.sheltered || a._blockedSpawn) continue; const [cw, ch] = a.cell, top = a.y - a.lift - a.alt - ch;
       if (a.x + cw / 2 >= x0 && a.x - cw / 2 <= x1 && top <= y1 && a.y + 4 >= y0) out.push(a); }
-    for (const p of this.props) if (!p.hidden && p.x + 24 >= x0 && p.x - 24 <= x1 && p.y - 20 <= y1 && p.y + 4 >= y0) out.push(p);
+    for (const p of this.props) if (!p.hidden && !(['uca_burrow','guaiamum_burrow','oyster_bed'].includes(p.kind)&&this.tide?.flooded(this.tide.index(p.x,p.y-1))) && p.x + 24 >= x0 && p.x - 24 <= x1 && p.y - 20 <= y1 && p.y + 4 >= y0) out.push(p);
     out.sort((a, b) => a.sortY - b.sortY || a.id - b.id);
     return out;
   }
@@ -628,8 +658,8 @@ export class Fauna {
   // alvo de interação: animal ou sinal mais perto dos pés (até range px)
   nearest(px, py, range) {
     let best = null, bd = range;
-    for (const a of this.animals) { if (a.sheltered || a._blockedSpawn || a.alt > 4 || a.lift > 12 || !this.present(a) || (a.def.ambush && a.def.ambush.hidden && a.state === 'rest')) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
-    for (const p of this.props) { if (p.hidden || p.sheltered) continue; const d = dist(p.x, p.y, px, py); if (d < bd) { bd = d; best = p; } }
+    for (const a of this.animals) { if (a.companion?.aboard || a.companion?.shelter || a.sheltered || a._blockedSpawn || a.alt > 4 || a.lift > 12 || !this.present(a) || (a.def.ambush && a.def.ambush.hidden && a.state === 'rest')) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
+    for (const p of this.props) { if (p.hidden || p.sheltered || (['uca_burrow','guaiamum_burrow','oyster_bed'].includes(p.kind)&&this.tide?.flooded(this.tide.index(p.x,p.y-1))||best?.def.behavior==='crab'&&best.id===p.animalId)) continue; const d = dist(p.x, p.y, px, py); if (d < bd) { bd = d; best = p; } }
     return best ? { target: best, dist: bd } : null;
   }
 
@@ -643,7 +673,7 @@ export class Fauna {
       if (d.nest && assets[d.nest]) { const left = (e.n || 1) - (e.taken || 0), nm = assets[left > 0 ? d.nest : d.nest.replace(/_a$/, '_b')] || assets[d.nest], ex = Math.round(e.x - nm.width / 2), ey = Math.round(e.y - nm.height + 4); ctx.drawImage(nm, ex, ey);   // ovo(s) de coruja dentro do ninho (toco), de 1 a 3
         const im0 = assets.animals[d.sheet], [cw0, ch0] = ANIMAL_SPRITES[d.sheet].cell, fi0 = FRAME[d.sheet][d.frame];
         for (let k = 0; k < left; k++) ctx.drawImage(im0, fi0 * cw0, 0, cw0, ch0, Math.round(e.x - cw0 / 2) + (left === 1 ? 0 : [[-4, 3], [4, 3], [0, -1]][k][0]), Math.round(e.y - ch0 - 20) + (left === 1 ? 0 : [[-4, 3], [4, 3], [0, -1]][k][1]), cw0, ch0); return; }
-      const img = assets.animals[d.sheet], [cw, ch] = ANIMAL_SPRITES[d.sheet].cell, fi = FRAME[d.sheet][d.frame];
+      const img = assets.animals[d.sheet], [cw, ch] = ANIMAL_SPRITES[d.sheet].cell, fi = FRAME[d.sheet][e.kind==='oyster_bed'&&this.oysterDepleted?.(e)?'sparse':d.frame];
       if (e.water) ctx.globalAlpha = 0.85;
       ctx.drawImage(img, fi * cw, 0, cw, ch, Math.round(e.x - cw / 2), Math.round(e.y - ch), cw, ch); ctx.globalAlpha = 1; return;
     }

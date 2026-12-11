@@ -2,13 +2,13 @@
 //
 // Código completo:  V2-E-K7QM-3XZP   (versão do gerador - tamanho - semente)
 //   V2  = versão do gerador (mundos antigos continuam reproduzíveis quando o gerador mudar)
-//   E   = tamanho, que depende da versão:   v1: P=100  M=150  G=200      v2 e v3: G=200  E=400
+//   E   = tamanho, que depende da versão:   v1: P=100  M=150  G=200      v2 a v5: G=200  E=400
 //   semente = qualquer texto; letras são normalizadas para maiúsculas
 // Texto que NÃO esteja no formato acima vira a semente, na versão atual e no tamanho escolhido no menu.
 
-export const GENERATOR_VERSION = 3;                 // versão usada em mundos novos
-export const SUPPORTED_VERSIONS = [1, 2, 3];
-export const SIZES_BY_VERSION = { 1: { P: 100, M: 150, G: 200 }, 2: { G: 200, E: 400 }, 3: { G: 200, E: 400 } };   // v3 = v2 + zonas de bioma por semente (só no 400x400; o 200x200 não recebe conteúdo novo)
+export const GENERATOR_VERSION = 5;                 // versão usada em mundos novos
+export const SUPPORTED_VERSIONS = [1, 2, 3, 4, 5];
+export const SIZES_BY_VERSION = { 1: { P: 100, M: 150, G: 200 }, 2: { G: 200, E: 400 }, 3: { G: 200, E: 400 }, 4: { G: 200, E: 400 }, 5: { G: 200, E: 400 } };   // v3 = v2 + zonas de bioma por semente (só no 400x400; o 200x200 não recebe conteúdo novo)
 export const SIZES = SIZES_BY_VERSION[1];           // tamanhos do gerador v1 (congelado)
 export const SIZE_LABELS = { G: 'Grande (200×200)', E: 'Enorme (400×400)' };
 export const DEFAULT_SIZE = 'G';             // lido de códigos SEM tamanho (mantém o mundo de quem já tinha a semente)

@@ -167,10 +167,19 @@ export const ANIMALS = {
     text:'Um cachorro-do-mato de pelo cinza e focinho estreito. Investiga os arredores, atento a ruídos.',
     restText:'Um cachorro-do-mato quieto, descansando no território.',
   },
+  uca: {
+    label:'Caranguejo-uçá',sheet:'uca',behavior:'crab',activity:'any',flee:'burrow',
+    habitat:{biomes:['MANGUE'],on:'land'},density:0,group:[1,1],
+    speed:15,runSpeed:58,fear:64,home:28,foot:[6,3],
+    anims:{idle:{frames:['idle'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:8},
+      flee:{frames:['walk0','walk1','walk2','walk3'],fps:14},eat:{frames:['eat','idle'],fps:2},rest:{frames:['idle'],fps:1}},
+    idles:['idle','eat'],text:'Um caranguejo de carapaça escura e patas avermelhadas. Procura folhas na lama e corre de lado para a própria toca quando assustado.',
+  },
 };
 
 // objetos estáticos que acompanham animais (decorativos, sem colisão): ninho de jabuti, ovos, egagrópilo de coruja, cordão de ovos de sapo
 export const FAUNA_PROPS = {
+  uca_burrow:{sheet:'uca',frame:'den',label:'Toca de uçá',text:'Uma abertura na lama. O caranguejo pode estar abrigado da maré; não dá para capturá-lo dentro da toca.'},
   jabuti_nest: { sheet: 'jabuti_f', frame: 'nest', label: 'Ninho de jabuti', text: 'Ovos brancos e redondos enterrados pela metade na terra revirada. Um jabuti fez o ninho aqui.' },
   cururu_eggs: { sheet: 'girino', frame: 'eggs', label: 'Ovos de sapo', text: 'Um cordão gelatinoso cheio de pontinhos pretos: ovos de sapo-cururu.' },
   owl_egg: { sheet: 'coruja', frame: 'egg', nest: 'prop_ninho_coruja_a', label: 'Ovo de coruja', text: 'Um ovo branco e redondo, no ninho que a coruja fez no toco, ao pé do poleiro.' },

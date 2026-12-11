@@ -1,13 +1,13 @@
 {
   "name": "Perdido — Ilhas, Estações e Travessias",
   "short_name": "Perdido",
-  "description": "Sobrevivência e exploração em ilhas tropicais geradas por semente.",
+  "description": "Sobrevivência e exploração em ilhas tropicais geradas por semente. Explore, fabrique ferramentas, construa abrigos e descubra um mundo vivo.",
   "lang": "pt-BR",
   "id": "perdido",
   "start_url": "./jogar.html?app=1",
   "scope": "./",
-  "display": "fullscreen",
-  "orientation": "landscape",
+  "display": "standalone",
+  "orientation": "any",
   "background_color": "#0e1410",
   "theme_color": "#0e1410",
   "icons": [
@@ -28,6 +28,35 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "dir": "ltr",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "assets/screenshots/exploracao-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Exploração da ilha no computador"
+    },
+    {
+      "src": "assets/screenshots/atlas-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Atlas das nove regiões do mundo"
+    },
+    {
+      "src": "assets/screenshots/exploracao-mobile.png",
+      "sizes": "960x432",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Exploração com controles de toque no celular (paisagem)"
     }
   ]
 }

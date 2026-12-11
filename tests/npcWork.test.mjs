@@ -28,3 +28,17 @@ g._npcActive=new Set([v.isle]);g.agentPhysics={bodies:new Map()};v.places={house
 const h=n.mind.needs.hunger;abstractAgents(g,59);g._npcActive.clear();abstractAgents(g,1);assert.equal(n.mind.needs.hunger,h);assert.equal(n._abstractPending,1);
 abstractAgents(g,60);assert.equal(n._abstractPending,0);assert.notEqual(n.mind.needs.hunger,h);
 console.log('OK | transição de LOD não ganha hora retroativa de produção');
+
+// Balanceamento: duas porções sob falta de água, sem criar estoque da fonte.
+{
+ const v={residents:8,pantry:{food:1,water:0}},n={role:'agricultor',village:v},m={role:'morador',village:v};
+ assert.equal(workTask(n,{type:'work',place:'farm'},0).place,'farm');
+ assert.equal(workTask(m,{type:'work',place:'farm'},0).place,'water_source');
+ const f={role:'pescador',village:v};
+ assert.equal(workTask(f,{type:'work',place:'dock'},0).place,'water_source');
+ abstractWork(m,{type:'work',place:'water_source'},60,60,false);
+ assert.equal(v.pantry.water,2);assert.equal(v.workSites.water_source.units,12);assert.equal(condition(m,'water_source'),76);
+ for(let i=0;i<12;i++)assert(collectForNeed(m,'water_source',60));
+ assert(!collectForNeed(m,'water_source',60));assert(!collectForNeed(m,'water_source',89));assert(collectForNeed(m,'water_source',90));
+ console.log('OK | água renovável e prioridades de abastecimento sem produção grátis');
+}

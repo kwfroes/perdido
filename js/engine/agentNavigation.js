@@ -16,7 +16,7 @@ function hit(a,b,x0,y0,x1,y1){
   }return true;
 }
 export class AgentNavigation {
-  constructor(physics,cell=16){this.physics=physics;this.cell=cell;this.jobs=[];this.frame=0;this.inFrame=false;this.order=new WeakMap();this.nextOrder=0;this.stats={queued:0,units:0};}
+  constructor(physics,cell=16){this.physics=physics;this.cell=cell;this.jobs=[];this.frame=0;this.inFrame=false;this.order=new WeakMap();this.nextOrder=0;this.stats={queued:0,units:0,ms:0,escapeSearches:0};this.escapeSearches=0;}
   segment(agent,a,b,w,h,valid,keep){
     const c=this.physics.collision,E=1e-5;
     if(!this.physics.free(agent,b.x,b.y,w,h,valid,false,keep))return false;
@@ -77,7 +77,10 @@ export class AgentNavigation {
     }return null;
   }
   route(agent,target,w,h,valid,keep){const it=this.plan(agent,copy(agent),copy(target),w,h,valid,keep);let r;do{r=it.next();}while(!r.done);return r.value;}
-  beginFrame(){this.inFrame=true;this.frame++;}
+  beginFrame(){this.inFrame=true;this.frame++;this.escapeSearches=0;}
+  // Fuga em linha reta e movimento continuam imediatos. Só a busca
+  // completa na grade local é limitada, para evitar várias no mesmo quadro.
+  takeEscapeSlot(){if(!this.inFrame)return true;if(this.escapeSearches>=1)return false;this.escapeSearches++;return true;}
   endFrame(maxUnits=128,maxMs=3){
     this.jobs=this.jobs.filter(j=>j.agent._nav===j.n&&j.n.requested===this.frame&&this.physics.bodies.has(j.agent)&&j.rev===this.physics.collision.revision);
     let units=0;const start=performance.now();
@@ -89,7 +92,7 @@ export class AgentNavigation {
     const pending=new Set(this.jobs.map(j=>j.n));
     // Jobs removidos por alteração de mapa, troca de intenção ou saída de cena não ficam presos.
     for(const b of this.physics.bodies.values()){const n=b.agent._nav;if(n?.pending&&!pending.has(n)){n.pending=false;if(!n.path)n.status='waiting';}}
-    this.stats={queued:this.jobs.length,units};this.inFrame=false;
+    this.stats={queued:this.jobs.length,units,ms:performance.now()-start,escapeSearches:this.escapeSearches};this.inFrame=false;
   }
   blocker(agent,target,w,h){
     const d=distance(agent,target);if(d<1)return null;

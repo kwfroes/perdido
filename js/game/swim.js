@@ -17,9 +17,9 @@ const TONE = [-0.30, -0.24, -0.10, 0, 0.08, 0.16, 0.28, 0.34];
 export class SwimMixin {
   // profundidade sob os pés (0 = terra/espuma da beira)
   waterDepthAt(x, y) {
-    const w = this.world; if (this.cave || !this.depth) return 0;
+    const w = this.world; if (this.cave || !this.depth || this.harborWalkable?.(x,y-1)) return 0;
     const tx = Math.floor(x / TS), ty = Math.floor((y - 1) / TS); if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return DEPTH.CAP;
-    const i = ty * w.W + tx; if (w.terrain[i] !== TR.WATER) return this.floodedAt && this.floodedAt(i) ? DEPTH.LEGS : 0; const d = this.depth[i];   // cheia: margem alagada = água na perna
+    const i = ty * w.W + tx; if (w.terrain[i] !== TR.WATER) return this.tideDepthAt?.(x,y) || (this.floodedAt && this.floodedAt(i) ? DEPTH.LEGS : 0); const d = this.depth[i];   // cheia: margem alagada = água na perna
     if (d <= 2) {                                   // espuma colada na terra: ainda é chão
       const I = CONFIG.WATER_INSET, lx = x - tx * TS, ly = (y - 1) - ty * TS, dry = (nx, ny) => w.at(nx, ny) !== TR.WATER;
       if ((lx < I && dry(tx - 1, ty)) || (lx > TS - I && dry(tx + 1, ty)) || (ly < I && dry(tx, ty - 1)) || (ly > TS - I && dry(tx, ty + 1))) return 0;

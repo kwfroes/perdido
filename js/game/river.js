@@ -51,13 +51,14 @@ export class RiverMixin {
   ensureFloodView() {
     if (this._fv) return this._fv;
     const fv = floodView(this.world, this.ringSet, this.cur.base, this.depth);
-    this._fv = fv; this.floodGround = new ChunkedGround(fv, this.assets); this.floodGround.setWet(!!this.caatWet); this.waterF = new WaterAnimator(fv, this.assets); this.waterF.setEnabled(this.water.enabled);
+    this._fv = fv; this.floodGround = new ChunkedGround(fv, this.assets); this.floodGround.setWet(!!this.caatWet); this.floodGround.marine=this.marine; this.waterF = new WaterAnimator(fv, this.assets); this.waterF.setMarine(this.marine,this.water.tex.marine); this.waterF.setEnabled(this.water.enabled);
     return fv;
   }
   // quanto da cheia já está visível (0..1): sobe e baixa aos poucos
   floodFade(dt) {
     const on = !!(this.river && this.river.flooded && !this.cave && this.floodReady()); if (on) this.ensureFloodView();
     const f = this._fa || 0; this._fa = on ? Math.min(1, f + dt / FLOOD_IN) : Math.max(0, f - dt / FLOOD_OUT);
+    if(f>0&&this._fa===0&&this.floodGround)this.floodGround.cache.clear(); // devolve canvases da cheia quando a fusão termina
   }
   floodPrefetch(camX, camY, vw, vh) { if (this._fv && (this._fa > 0 || (this.river && this.river.flooded)) && !this.cave) this.floodGround.prefetch(camX, camY, vw, vh); }
   drawFloodGround(ctx, camX, camY, vw, vh, fa) { ctx.save(); if (fa < 1) ctx.globalAlpha = fa; this.floodGround.draw(ctx, camX, camY, vw, vh); ctx.restore(); }

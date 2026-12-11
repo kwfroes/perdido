@@ -14,8 +14,10 @@ export class HydrationMixin {
     const p = this.player, [fx, fy] = p.facingVec, w = this.world;
     for (const d of [28, 44]) {
       const x = p.x + fx * d, y = p.y + fy * d - 4, tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) continue;
+      if(this.harborWalkable?.(x,y))continue;
       const i = ty * w.W + tx;
-      if (w.terrain[i] === TR.WATER) return { kind: (w.waterKind[i] || WK.SEA) === WK.SEA ? 'sea' : 'fresh', x: Math.round(x), y: Math.round(y) };
+      if (w.terrain[i] === TR.WATER) return { kind: w.brackish?.[i] ? 'brackish' : (w.waterKind[i] || WK.SEA) === WK.SEA ? 'sea' : 'fresh', x: Math.round(x), y: Math.round(y) };
+      if(this.tideDepthAt?.(x,y+1))return {kind:'brackish',x:Math.round(x),y:Math.round(y)};
       if (this.floodedAt && this.floodedAt(i)) return { kind: 'fresh', x: Math.round(x), y: Math.round(y) };
     }
     return null;
@@ -24,7 +26,7 @@ export class HydrationMixin {
   waterTarget() {
     const s = this.waterAhead(); if (!s) return null;
     const v = this.vitals, opts = [], thirsty = v.water < VITALS.DRINK_FULL;
-    if (thirsty || s.kind === 'sea') opts.push({ op: 'drink', label: s.kind === 'sea' ? 'Beber água do mar' : 'Beber água', hint: s.kind === 'sea' ? 'salgada: piora a sede' : `+${VITALS.RIVER_SIP}`, kind: s.kind });
+    if (thirsty || s.kind !== 'fresh') opts.push({ op: 'drink', label: s.kind === 'brackish' ? 'Beber água salobra' : s.kind === 'sea' ? 'Beber água do mar' : 'Beber água', hint: s.kind !== 'fresh' ? 'não potável: piora a sede' : `+${VITALS.RIVER_SIP}`, kind: s.kind });
     const fill = s.kind === 'fresh' ? this.fillTarget() : null, fish = this.fishTarget();
     if (fill) opts.push({ op: 'fill', label: 'Encher a cabaça', hint: 'água doce', t: fill });
     if (fish) opts.push({ op: 'fish', label: fish.label, t: fish });
@@ -40,10 +42,11 @@ export class HydrationMixin {
     this.menu.show('Água', t.opts.map(o => ({ label: o.label, hint: o.hint, run: () => run(o) }))); return true;
   }
   drinkWater(kind) {
-    const v = this.vitals; if (kind !== 'sea' && v.water >= VITALS.DRINK_FULL) { this.toast('Você não está com sede.', 1.8); return true; }
+    const v = this.vitals; if (kind === 'fresh' && v.water >= VITALS.DRINK_FULL) { this.toast('Você não está com sede.', 1.8); return true; }
     if (this._drinkCd > this.time) return true; this._drinkCd = this.time + 0.5;
-    const d = v.drink(kind);
-    if (kind === 'sea') this.toast(`Água salgada! A sede piorou (${Math.round(d)} hidratação). Beba de rio ou lago.`, 3);
+    const d = v.drink(kind==='brackish'?'sea':kind);
+    if (kind === 'brackish') this.toast('Água salobra! Não é potável. Procure água doce.',3);
+    else if (kind === 'sea') this.toast(`Água salgada! A sede piorou (${Math.round(d)} hidratação). Beba de rio ou lago.`, 3);
     else this.toast(`Você bebeu água (+${Math.round(d)} hidratação).`, 1.8);
     return true;
   }
@@ -67,6 +70,7 @@ export class HydrationMixin {
   faunaEvents() {
     for (const ev of this.fauna.drainEvents()) {
       const A = ev.a.def.ambush, safe = this.boat.sailing || this.player.swimming || this.wreck || this.sleeping;
+      if(ev.kind==='ucaRetreat'){if(!safe)this.mark('uca');continue;}
       if (ev.kind === 'warn') { if (!safe) this.toast(A.warnText, 3); }
       else if (ev.kind === 'bite' && !safe) { this.envenenar(A.dose, A.biteText); this.hitFx = { x: this.player.x, y: this.player.y - 12, t: 0.25 }; }
     }

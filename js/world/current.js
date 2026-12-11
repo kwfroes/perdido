@@ -29,8 +29,8 @@ export function computeCurrent(world, depth) {
   const ring = [];
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const i = y * W + x; if (world.terrain[i] === TR.WATER) continue; let near = false, sea = false;   // margem (areia de rio também alaga; a de mar não)
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = wk[(y + dy) * W + x + dx]; if (k === WK.RIVER || k === WK.FORD) near = true; if (k === WK.SEA) sea = true; }
-    if (near && !sea) ring.push(i);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j=(y+dy)*W+x+dx,k=wk[j]; if (k === WK.RIVER || k === WK.FORD) near = true; if (k === WK.SEA || world.brackish?.[j]) sea = true; }
+    if (near && !sea && !world.mangrove?.[i]) ring.push(i);
   }
   return { base, rapid, ring };
 }
@@ -51,7 +51,7 @@ export function floodView(world, ring, base, depth) {
     }
     terrain[i] = TR.WATER; waterKind[i] = WK.FLOOD; flow[i] = best >= 0 ? world.flow[best] : 0; dep[i] = 1;
   }
-  return { W, H, T: world.T, terrain, waterKind, flow, depth: dep, baseTerrain: world.terrain, zone: world.zone };
+  return { W, H, T: world.T, terrain, waterKind, flow, depth: dep, baseTerrain: world.terrain, zone: world.zone, cold:world.cold,coldAltitude:world.coldAltitude,mangrove:world.mangrove, brackish:world.brackish,brackishShade:world.brackishShade };
 }
 
 // nível do rio agora. season: 0 Chuvas, 1 Estiagem, 2 Seca, 3 Trovoadas; wet: umidade do chão 0..1 (já atrasada); state: clima

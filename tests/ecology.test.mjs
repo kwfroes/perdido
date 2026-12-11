@@ -10,7 +10,7 @@ assert.ok(profiles.some(p=>p.dominant==='gelo'));
 assert.ok(profiles.some(p=>p.dominant==='caatinga'));
 assert.ok(profiles.some(p=>p.candidates.includes('manguezal')));
 assert.ok(Array.from({length:20},(_,i)=>regionProfiles('V3-E-SEED-'+i).find(p=>p.id==='N').dominant).some(x=>x!==profiles.find(p=>p.id==='N').dominant));
-assert.equal(BIOME_CATALOG.manguezal.implemented,false);
+assert.equal(BIOME_CATALOG.manguezal.implemented,true);
 const coast=profiles.find(p=>p.candidates.includes('manguezal'));
 assert.ok(biomeCandidates(coast,{temperature:26,humidity:.8,coast:true,estuary:true,salinity:.25,altitude:.04}).includes('manguezal'));
 assert.ok(!biomeCandidates(coast,{temperature:26,humidity:.8,coast:true,estuary:false,salinity:.25,altitude:.04}).includes('manguezal'));

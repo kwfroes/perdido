@@ -1,3 +1,4 @@
+import {fishAt} from './estuary.js';
 import {scheduleRenewal} from '../systems/ecology.js';
 import { allowsHand, heldItem } from './activeHand.js';
 // 5C.1 — Caça e pesca.
@@ -160,7 +161,7 @@ export class HuntMixin {
   waterInFront() {
     if (this.cave || this.boat.sailing || this.player.swimming) return null; const p = this.player, [fx, fy] = p.facingVec, w = this.world;
     const wet = (d) => { const x = p.x + fx * d, y = p.y + fy * d - 4, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
-      if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return null; const i = ty * w.W + tx; return w.terrain[i] === TR.WATER ? { x: Math.round(x), y: Math.round(y), kind: w.waterKind[i] || WK.SEA } : null; };
+      if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H||this.harborWalkable?.(x,y)) return null; const i = ty * w.W + tx; return w.terrain[i] === TR.WATER ? { x: Math.round(x), y: Math.round(y), kind: w.waterKind[i] || WK.SEA } : null; };
     if (!wet(28) && !wet(44)) return null;                                     // precisa estar na beira
     for (const d of [104, 88, 72, 56]) { const s = wet(d); if (s) return s; }  // a linha vai longe: a boia cai bem à frente
     return wet(44) || wet(28);
@@ -168,13 +169,15 @@ export class HuntMixin {
   // 5C.2: cabaça vazia de frente para água doce
   fillTarget() { if (!this.items.cabaca || this.cave || this.boat.sailing) return null; const p = this.player, [fx, fy] = p.facingVec, w = this.world; let s = null;
     for (const d of [28, 44]) { const x = p.x + fx * d, y = p.y + fy * d - 4, tx = Math.floor(x / TS), ty = Math.floor(y / TS), i = ty * w.W + tx;   // a água logo à frente
-      if (tx >= 0 && ty >= 0 && tx < w.W && ty < w.H && w.terrain[i] === TR.WATER) { s = { x: Math.round(x), y: Math.round(y), kind: w.waterKind[i] || WK.SEA }; break; } }
+      if(this.harborWalkable?.(x,y))continue;
+      if(this.tideDepthAt?.(x,y+1))return null;
+      if (tx >= 0 && ty >= 0 && tx < w.W && ty < w.H && w.terrain[i] === TR.WATER) { if(w.brackish?.[i])return null; s = { x: Math.round(x), y: Math.round(y), kind: w.waterKind[i] || WK.SEA }; break; } }
     if (!s || s.kind === WK.SEA) return null;
     return { pseudo: 'fill', spot: s, label: 'Encher a cabaça', text: '', x: s.x, y: s.y }; }
   fishTarget() {
     if (!this.items.vara || !allowsHand(this,'vara')) return null; const s = this.waterInFront(); if (!s) return null;
     const hook = FISH.HOOK.find(k => this.items[k]), bait = FISH.BAIT.find(k => this.items[k]);
-    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : 'Pescar', text: '', x: s.x, y: s.y };
+    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : fishAt(this,s).estuary?'Pescar no estuário':'Pescar', text: '', x: s.x, y: s.y };
   }
   startFishing(t) {
     if(!this.items.vara||!allowsHand(this,'vara')){this.toast('Equipe a vara para pescar.',2);return true;}
@@ -182,7 +185,7 @@ export class HuntMixin {
     if (!hook) { this.toast('Falta um anzol (de osso ou de ferro).', 2.5); return true; }
     if (!bait) { this.toast('Falta isca. Depois da chuva aparecem minhocas no chão.', 3); return true; }
     this.items[bait]--; if (!this.items[bait]) delete this.items[bait]; this.wearTool('rod', 1);
-    const F = FISH[t.spot.kind] || FISH[WK.SEA], wait = F.wait[0] + this.rand() * (F.wait[1] - F.wait[0]);
+    const F = fishAt(this,t.spot), wait = F.wait[0] + this.rand() * (F.wait[1] - F.wait[0]);
     this.fishing = { spot: t.spot, t: 0, bite: wait, window: F.window * (1 + 2 * this.sb('pesca')), hook, F };
     this.toast('Linha na água... espere a boia afundar e aperte E.', 2.5); return true;
   }
@@ -193,7 +196,7 @@ export class HuntMixin {
     if (f.t < f.bite) { this.fishing = null; this.toast('Puxou cedo demais: a isca se perdeu.', 2.2); return; }
     if (f.t <= f.bite + f.window) {                                     // fisgou!
       const n = f.F.meat; this.give('file_peixe', n); this.gain('pesca', 12); this.mark('peixe'); this.fishing = null;
-      this.catchFx = { img: f.F.img, t: 1.4 }; this.toast(`Pegou uma ${f.F.label}! +${n} filé${n > 1 ? 's' : ''} de peixe.`, 2.8); return;
+      this.catchFx = { img: f.F.img, t: 1.4 }; this.toast(`Pegou ${f.F.article||'uma'} ${f.F.label}! +${n} filé${n > 1 ? 's' : ''} de peixe.`, 2.8); return;
     }
   }
   fishStep(dt) {
@@ -257,8 +260,8 @@ export class HuntMixin {
     if (t.pseudo === 'worm') { this.worms = this.worms.filter(o => o !== t.ref); const n = 1 + this.extra('coleta'); this.give('minhoca', n); this.gain('coleta', 1);
       this.toast(`+${n} minhoca${n > 1 ? 's' : ''} (isca)  (total ${this.items.minhoca})`, 1.8); return true; }
     if (t.pseudo === 'harpoon') { if(!this.items.arpao||!allowsHand(this,'arpao'))return true; const s = t.ref; this.shadows = this.shadows.filter(o => o !== s); this.wearTool('harpoon', 1); this.player.swing = { t: 0, tool: 'harpoon' };
-      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')) { const F = FISH[s.kind] || FISH[WK.RIVER]; this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe');
-        this.catchFx = { img: F.img, t: 1.4 }; this.toast(`Arpoou uma ${F.label}! +${F.meat} filé${F.meat > 1 ? 's' : ''}.`, 2.5); }
+      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')) { const F = fishAt(this,s); this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe');
+        this.catchFx = { img: F.img, t: 1.4 }; this.toast(`Arpoou ${F.article||'uma'} ${F.label}! +${F.meat} filé${F.meat > 1 ? 's' : ''}.`, 2.5); }
       else { this.gain('pesca', 2); this.toast('Errou: o peixe sumiu na água.', 2); }
       return true; }
     if (t.pseudo === 'fish') return this.startFishing(t);

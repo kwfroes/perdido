@@ -1,7 +1,7 @@
 // 0.2.2 — Exportar/importar save em arquivo (módulo puro).   node tests/savefile.test.mjs
 import { makeExport, parseImport, fnv1a, isNewer, versionParts, FILE_FORMAT, MAX_IMPORT_BYTES, downloadText } from '../js/save/saveFile.js';
 const R = []; const ok = (n, c, e = '') => { R.push([c, n, e]); if (!c) console.log(`  FALHA | ${n} | ${e}`); };
-const save = (o = {}) => ({ version: 1, code: 'V3-E-ABCD-2345', fingerprint: 'deadbeef', savedAt: 1700000000000, playTime: 3700, clock: { minutes: 5000, day: 4, seasonLabel: 'Chuvas' }, player: { x: 100, y: 200, character: 'nawa' }, delta: { removed: [], added: [] }, items: { pedra: 3, ovo_calango: 8 }, vitals: { hp: 90, water: 55.5, poison: 12 }, ...o });
+const save = (o = {}) => ({ version: 1, code: 'V3-E-ABCD-2345', fingerprint: 'deadbeef', savedAt: 1700000000000, playTime: 3700, clock: { minutes: 5000, day: 4, seasonLabel: 'Chuvas' }, player: { x: 100, y: 200, character: 'female' }, delta: { removed: [], added: [] }, items: { pedra: 3, ovo_calango: 8 }, vitals: { hp: 90, water: 55.5, poison: 12 }, ...o });
 
 // ---- exportar ----
 const e = makeExport(save(), { slot: 2, gameVersion: '0.2.2', now: Date.UTC(2026, 10, 28, 12, 0, 0) });

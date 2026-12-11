@@ -5,7 +5,7 @@
 // Se algo "travar" numa versão velha: aumente VERSION e publique (o cache antigo é apagado).
 // A1: a navegação é pedida com fetch(req) PURO — passar opções (ex.: { cache }) num pedido de navegação faz o Chrome recusar,
 //     e o app instalado não abria.
-const VERSION = "perdido-0.3.6b";
+const VERSION = "perdido-0.4.4a";
 const CODE = /\.(?:html|js|mjs|css|json|webmanifest)$/i;
 
 self.addEventListener("install", (e) => {
@@ -15,7 +15,7 @@ self.addEventListener("install", (e) => {
       .open(VERSION)
       .then((c) =>
         c
-          .addAll(["./", "./jogar.html", "./manifest.webmanifest"])
+          .addAll(["./", "./jogar.html", "./manifest.webmanifest", "./js/pwa-boot.js"])
           .catch(() => {}),
       ),
   );
@@ -24,7 +24,7 @@ self.addEventListener("activate", (e) =>
   e.waitUntil(
     (async () => {
       for (const k of await caches.keys())
-        if (k !== VERSION) await caches.delete(k);
+        if (k.startsWith("perdido-") && k !== VERSION) await caches.delete(k);
       await self.clients.claim();
     })(),
   ),
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // só o que é do próprio site
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return; // só o que é do próprio site
   const isCode = req.mode === "navigate" || CODE.test(url.pathname);
   e.respondWith(isCode ? networkFirst(req) : cacheFirst(e, req));
 });

@@ -26,6 +26,30 @@ export class HomeMixin {
   }
   homesToJSON() { return this.homes.map(h => ({ id: h.id, type: h.type, x: h.x, y: h.y, ...(h.items ? { items: { ...h.items } } : {}), ...(h.inHouse ? { inHouse: h.inHouse } : {}),
     ...(STYLE_OF_TYPE[h.type] ? { style: STYLE_OF_TYPE[h.type] } : {}), ...(h.scene ? { insideDelta: h.scene.delta.toJSON() } : h.insideDelta ? { insideDelta: h.insideDelta } : {}), ...(h.upScene ? { upDelta: h.upScene.delta.toJSON() } : h.upDelta ? { upDelta: h.upDelta } : {}) })); }
+  stiltGround(x,y){
+    const i=this.tide?.index(x,y)??-1;
+    return i>=0&&this.tide.active&&!!this.world.brackish[i]&&this.depth[i]<=2;
+  }
+  palafitaReason(x,y,half=72){
+    if(!this.tide?.active)return '';
+    const f=this.houseFootprint(x,y,half),w=this.world,T=32;
+    let wet=false,mangue=false;
+    for(let ty=Math.floor(f.y0/T);ty<=Math.floor((f.y1-1)/T);ty++)for(let tx=Math.floor(f.x0/T);tx<=Math.floor((f.x1-1)/T);tx++){
+      const px=tx*T+16,py=ty*T+16,i=this.tide.index(px,py);
+      if(i<0)return 'Fora da ilha.';
+      if(w.mangrove[i]||w.brackish[i])mangue=true;
+      if(w.terrain[i]===3||this.tide.potential(i))wet=true;
+    }
+    if(!wet||!mangue)return '';
+    const b=this.boat;if(b.state!=='none'&&b.x>=f.x0-30&&b.x<=f.x1+30&&b.y>=f.y0-30&&b.y<=f.y1+30)return 'Afaste a embarcação.';
+    for(let ty=Math.floor(f.y0/T);ty<=Math.floor((f.y1-1)/T);ty++)for(let tx=Math.floor(f.x0/T);tx<=Math.floor((f.x1-1)/T);tx++){if(w.at(tx,ty)===3&&!this.stiltGround(tx*T+16,ty*T+16))return 'Palafita: somente água salobra rasa.';}
+    for(const dx of [-8,0,8]){
+      const px=x+dx,py=y+22,i=this.tide.index(px,py-1);
+      if(i<0||(!this.harborWalkable(px,py-1)&&(w.terrain[i]===3||this.tide.potential(i)))||!this.footFree(px,py))return 'Prepare uma passarela ou saída em terra firme na frente da palafita.';
+    }
+    return '';
+  }
+  stiltInMangrove(h){const f=this.houseFootprint(h.x,h.y);for(let y=f.y0;y<=f.y1;y+=16)for(let x=f.x0;x<=f.x1;x+=16){const i=this.tide?.index(x,y);if(i>=0&&(this.tide.potential(i)||this.stiltGround(x,y)))return true;}return false;}
   placeHome(type, x, y) {
     const inH = this.cave && this.cave.isHouse ? this.cave.id.slice(5) : null; const h = this.attachHome({ type, x, y, ...(inH ? { inHouse: inH } : {}) }); this.gain('construcao', 15); this.mark('abrigo');
     this.toast(STYLE_OF_TYPE[type] ? `Base ${type === 'palafita_1' ? 'da palafita' : type === 'oca_1' ? 'da oca' : 'da casa'} pronta. Chegue perto para continuar a obra.` : ['rede', 'jirau', 'talha'].includes(type) ? `${type === 'rede' ? 'Rede pendurada' : type === 'jirau' ? 'Jirau montado' : 'Talha no lugar'}.` : type === 'casa_1' ? 'Base da casa pronta. Chegue perto para levantar as paredes.' : type === 'abrigo' ? 'Abrigo montado. Embaixo dele a chuva não pega.' : `${LABEL[type][0].toUpperCase()}${LABEL[type].slice(1)} montad${type === 'cama' || type === 'bancada' ? 'a' : 'o'}.`, 2.8);
@@ -66,6 +90,7 @@ export class HomeMixin {
   startUpgrade(h, st) {
     const miss = Object.entries(st.needs).filter(([k, q]) => (this.items[k] || 0) < q);
     if (miss.length) { this.toast(`${st.label}: falta ${miss.map(([k, q]) => `${q - (this.items[k] || 0)} ${ITEMS[k].label.toLowerCase()}`).join(', ')}.`, 4); return; }
+    if(h.type.startsWith('palafita')){const why=this.palafitaReason(h.x,h.y,Math.round(OBJECT_DEFS[st.type].sprite[0]*.45));if(why){this.toast(why,3);return;}}
     const b = this.upgradeBlockers(h, st); if (b.length) { this.toast('Para ampliar, ' + this.blockerSummary(b).replace('Limpe o terreno', 'limpe em volta da casa'), 4); return; }
     this.task = { kind: 'build', home: h, stage: st, t: 0, need: Math.round(st.minutes * (1 - this.sb('construcao'))) };
     this.toast(`${st.label}... (Esc cancela; o material só é gasto no fim)`, 2.5);
@@ -90,7 +115,7 @@ export class HomeMixin {
   buildDone(k) {
     const st = k.stage, h = k.home; for (const [it, q] of Object.entries(st.needs)) { this.items[it] -= q; if (!this.items[it]) delete this.items[it]; }
     if (st.upgrade) this.resetHouseScenes(h);
-    const w = this.changeHomeType(h, st.type); this.interaction.target = w; this.gain('construcao', 30); if (FINISHED.has(st.type)) this.mark('casa');
+    const w = this.changeHomeType(h, st.type); this.interaction.target = w; this.gain('construcao', 30); if (FINISHED.has(st.type)) {this.mark('casa');if(st.type.startsWith('palafita')&&this.stiltInMangrove(h))this.mark('palafita');}
     if (st.upgrade) { this.mark('casa'); this.toast(st.n === 2 ? 'A casa cresceu! Agora são dois cômodos.' : 'Casa de dois andares pronta! A escada fica no canto da sala.', 3.5); return; }
     this.toast(FINISHED.has(st.type) ? `${STYLES[STYLE_OF_TYPE[st.type]].label} pronta! E na porta para entrar; perto dela a chuva e a trovoada não te pegam.` : `Pronto: ${st.label.toLowerCase()}.`, 3.5);
   }

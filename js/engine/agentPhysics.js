@@ -10,14 +10,16 @@ const keys = (r) => {
   return out;
 };
 export class AgentPhysics {
-  constructor(collision) { this.collision = collision; this.bodies = new Map(); this.buckets = new Map(); this.reservations=new Map(); }
-  clear() { this.bodies.clear(); this.buckets.clear(); }
+  constructor(collision) { this.collision = collision; this.bodies = new Map(); this.buckets = new Map(); this.reservations=new Map(); this.materialization=new WeakMap(); this.materializationLimit=8; this.materializationStats={searches:0,deferred:0}; }
+  clear() { this.bodies.clear(); this.buckets.clear(); this.materializationStats={searches:0,deferred:0}; }
   remove(agent) {
     const b = this.bodies.get(agent); if (!b) return;
     for (const k of b.keys) { const s = this.buckets.get(k); s.delete(b); if (!s.size) this.buckets.delete(k); }
     this.bodies.delete(agent);
   }
   set(agent, w, h, kind, solid = true) {
+    const previous=this.bodies.get(agent);
+    if(solid&&previous&&previous.kind===kind&&previous.w===w&&previous.h===h&&previous.rect.x===agent.x-w/2&&previous.rect.y===agent.y-h)return;
     this.remove(agent);
     if (!solid || !Number.isFinite(agent.x) || !Number.isFinite(agent.y)) return;
     const b = { agent, kind, w, h, rect: footRect(agent.x, agent.y, w, h) }; b.keys = keys(b.rect);
@@ -48,6 +50,20 @@ export class AgentPhysics {
     for(const [other,q] of this.reservations)if(other!==agent&&overlaps(r,q))return false;
     return true;
   }
+  // Posição atual sempre é verificada imediatamente. Só as buscas em anéis
+  // (caras, quando a posição está realmente bloqueada) disputam o orçamento.
+  materialize(agent,x,y,w,h,valid,now,max=64,keep=null) {
+    if(this.free(agent,x,y,w,h,valid,true,keep)){this.materialization.delete(agent);return {x,y};}
+    const last=this.materialization.get(agent),rev=this.collision.revision;
+    if((last&&last.rev===rev&&last.x===x&&last.y===y&&now<last.next)||this.materializationStats.searches>=this.materializationLimit){
+      this.materializationStats.deferred++;return null;
+    }
+    this.materializationStats.searches++;
+    const p=this.findFree(agent,x,y,w,h,valid,max,keep);
+    if(p)this.materialization.delete(agent);
+    else this.materialization.set(agent,{x,y,rev,next:now+.35});
+    return p;
+  }
   // Busca posição válida em anéis crescentes. Usada exclusivamente ao materializar
   // um agente, desembarcar ou corrigir um estado inválido, nunca como movimento.
   findFree(agent, x, y, w, h, valid, max = 64, keep = null) {
@@ -64,6 +80,7 @@ export class AgentPhysics {
   // Passos curtos, projeção por eixo e aproximação binária da superfície;
   // sem atravessar um corpo fino mesmo em quadros longos.
   move(agent, x, y, w, h, dx, dy, valid = null, keep = null) {
+    if(Math.abs(dx)<EPS&&Math.abs(dy)<EPS)return {x,y};
     const n = Math.max(1, Math.ceil(Math.hypot(dx,dy) / 2));
     let nx=x, ny=y;
     const initial=footRect(x,y,w,h);
@@ -102,7 +119,10 @@ export class AgentPhysics {
     }
     if(!agent._avoid){
       let blocker=null;
-      for(let k=2;k<=Math.min(d,36)&&!blocker;k+=2){
+      const scan=Math.min(d,36),sweep=footRect(agent.x,agent.y,w,h);
+      sweep.x+=Math.min(0,ux*scan);sweep.y+=Math.min(0,uy*scan);sweep.w+=Math.abs(ux*scan);sweep.h+=Math.abs(uy*scan);
+      const nearby=[...this.query(sweep)].some(b=>b.agent!==agent&&overlaps(sweep,b.rect));
+      for(let k=2;nearby&&k<=scan&&!blocker;k+=2){
         const r=footRect(agent.x+ux*k,agent.y+uy*k,w,h);
         for(const b of this.query(r))if(b.agent!==agent&&overlaps(r,b.rect)){blocker=b;break;}
       }

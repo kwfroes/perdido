@@ -28,7 +28,7 @@ export class WorldDelta {
     let dropped = 0;
     for (const id of [...this.removed]) if (!ids.has(id) && !/^(pellet|ovo):/.test(id)) { this.removed.delete(id); dropped++; }
     for (const id of [...this.changed.keys()]) if (!ids.has(id)) { this.changed.delete(id); dropped++; }
-    for (const id of [...this.harvest.keys()]) if (!ids.has(id) && !/^(ninho|ovos):/.test(id)) { this.harvest.delete(id); dropped++; }   // ninhos (calango, coruja) são sinais da fauna, não objetos do mundo
+    for (const id of [...this.harvest.keys()]) if (!ids.has(id) && !/^(ninho|ovos|ostras):/.test(id)) { this.harvest.delete(id); dropped++; }   // ninhos (calango, coruja) são sinais da fauna, não objetos do mundo
     for (const id of [...this.hits.keys()]) if (!ids.has(id)) { this.hits.delete(id); dropped++; }
     return dropped;
   }
@@ -39,6 +39,8 @@ export function worldFingerprint(world) {
   let h = 0x811c9dc5 >>> 0;
   const mix = (v) => { h ^= v & 0xff; h = Math.imul(h, 16777619) >>> 0; h ^= (v >>> 8) & 0xff; h = Math.imul(h, 16777619) >>> 0; h ^= (v >>> 16) & 0xff; h = Math.imul(h, 16777619) >>> 0; };
   const t = world.terrain; for (let i = 0; i < t.length; i += 1) { h ^= t[i]; h = Math.imul(h, 16777619) >>> 0; }
+  if(world.version>=4&&world.mangrove)for(let i=0;i<world.mangrove.length;i++)mix(world.mangrove[i]);
+  if(world.version>=5&&world.cold)for(let i=0;i<world.cold.length;i++){mix(world.cold[i]);mix(world.coldAltitude[i]);}
   mix(world.objects.length);
   for (const o of world.objects) { mix(o.x); mix(o.y); for (let k = 0; k < o.type.length; k++) { h ^= o.type.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; } }
   mix(world.start.x); mix(world.start.y);

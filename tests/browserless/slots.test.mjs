@@ -24,6 +24,12 @@ ok('jogo novo começa', await until(() => G() && G().world && G().world.code ===
 ok('o jogo novo já ocupa o espaço 1 (salvo ao começar)', await until(() => !!store['perdido.save.1']));
 const g1 = G(); g1.clock.setMinutes(g1.clock.minutes + 3 * 1440 + 200); g1.applyCalendar();
 g1.player.x = g1.world.start.x + 40; g1.player.y = g1.world.start.y + 10; g1.items.pitanga = 7;
+// Simula ausência de quota: o F2 deve manter a sessão viva, não perder a partida.
+const realSave = A().store.save;
+A().store.save = async () => ({ ok: false, error: 'Quota excedida (teste)' });
+fire('keydown', 'F2'); fire('keyup', 'F2');
+ok('F2 com falha de gravação não volta ao menu', await until(() => A().lastSave?.reason === 'menu' && !A().lastSave.ok && !A().savingMenu) && !menuShown() && G() === g1 && A().mode === 'playing');
+A().store.save = realSave;
 ok('F2 salva e volta ao menu', await F2() && A().lastSave && A().lastSave.ok && A().lastSave.reason === 'menu');
 ok('menu mostra o resumo do espaço 1 (código, dia 4, Chuvas) e os outros dois vazios', /ESPACO UM/.test(dom.slots.innerHTML) && /Dia 4/.test(dom.slots.innerHTML) && (dom.slots.innerHTML.match(/class="slot empty/g) || []).length === 2, dom.slots.innerHTML.slice(0, 200));
 // ---- continuar ----
@@ -31,8 +37,18 @@ const before = JSON.stringify((({ savedAt, playTime, ...r }) => r)(JSON.parse(st
 slotClick('continue', 1);
 ok('Continuar carrega o espaço 1', await until(() => G() && G() !== g1 && G().world && G().world.code === 'V3-G-ESPACO UM'));
 G().clock.paused = true; const after = JSON.stringify((({ savedAt, playTime, ...r }) => r)(G().serialize()));
-{ const a = JSON.parse(after), b = JSON.parse(before), dm = Math.abs(a.clock.minutes - b.clock.minutes); delete a.clock.minutes; delete b.clock.minutes;
-  ok(`estado carregado é idêntico ao salvo (posição, personagem, canoa, itens, delta; relógio ${dm.toFixed(2)} min de diferença = quadros rodados depois de carregar)`, JSON.stringify(a) === JSON.stringify(b) && dm < 1); }
+{
+  const a = JSON.parse(after), b = JSON.parse(before), dm = Math.abs(a.clock.minutes - b.clock.minutes);
+  delete a.clock.minutes; delete b.clock.minutes;
+  // O relógio foi saltado três dias acima; durante a restauração a fauna normaliza
+  // dia de familiaridade, metas e necessidades. Não comparar temporários de IA.
+  const stableAgents = q => ({ fingerprint: q.fingerprint,
+    animals: q.animals.map(z => ({ id: z.id, species: z.species, hp: z.hp, traits: z.mind.traits, trust: z.familiarity?.trust ?? 0 })),
+    npcs: q.npcs.map(z => z.id), villages: q.villages.map(z => z.id) });
+  ok('identidade, fingerprint, atributos e confiança da fauna preservados', JSON.stringify(stableAgents(a.agents)) === JSON.stringify(stableAgents(b.agents)));
+  delete a.agents; delete b.agents;
+  ok(`estado carregado é idêntico ao salvo (posição, personagem, canoa, itens, delta; relógio ${dm.toFixed(2)} min de diferença = quadros rodados depois de carregar)`, JSON.stringify(a) === JSON.stringify(b) && dm < 1, 'diferenças: ' + Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).join(', '));
+}
 G().clock.paused = false;
 // ---- espaço 2 independente ----
 await F2(); slotClick('select', 2); dom['seed-input'].value = 'ESPACO DOIS'; pickG(); click(dom['btn-play']);
@@ -51,7 +67,7 @@ store['perdido.save.3'] = '{isso não é json'; slotClick('select', 1); slotClic
 dom.menu.hidden = true; slotClick('continue', 3);
 ok('Continuar num save quebrado volta ao menu com mensagem clara (sem travar)', await until(() => menuShown() && /Espaço 3/.test(dom['seed-error'].textContent)), dom['seed-error'].textContent);
 // ---- mundo mudou ----
-const s1 = JSON.parse(store['perdido.save.1']); s1.fingerprint = '00000000'; store['perdido.save.1'] = JSON.stringify(s1);
+const s1 = JSON.parse(store['perdido.save.1']); s1.fingerprint = '00000000'; if(s1.agents)s1.agents.fingerprint=s1.fingerprint;if(s1.ecology)s1.ecology.fingerprint=s1.fingerprint; store['perdido.save.1'] = JSON.stringify(s1);
 slotClick('continue', 1);
 ok('mundo mudou: pergunta antes de carregar', await until(() => dom.mismatch.hidden === false && /mudou/.test(dom.mismatch.innerHTML)));
 (dom.mismatch.l.click || []).forEach(f => f({ target: { dataset: { action: 'mismatch-load' } } }));

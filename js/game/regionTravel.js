@@ -1,0 +1,77 @@
+// Travessia cardinal, sem gerar vizinhos durante a exploração normal.
+import {TILE as T,TERRAIN,WATER_KIND as WK} from '../world/constants.js';
+import {boundaryPlan,regionById} from '../world/regions.js';
+import {Boat} from '../systems/boat.js';
+import {parseCode} from '../world/seed.js';
+import {stageRegionSave,transferredId} from '../save/regionState.js';
+import {worldFingerprint} from '../save/worldState.js';
+import {validateSave} from '../save/saveData.js';
+import {deck} from './harbor.js';
+
+const EDGES=[[-1,0],[1,0],[0,-1],[0,1]];
+export const TRAVEL_EDGE_TILES=3.5, ARRIVAL_INSET=4, ARRIVAL_MAX_SHIFT=32;
+const sea=(w,x,y)=>x>=0&&y>=0&&x<w.W&&y<w.H&&w.terrain[y*w.W+x]===TERRAIN.WATER&&w.waterKind?.[y*w.W+x]===WK.SEA;
+function strip(w,dx,dy,p,depth=7,radius=1){
+  // Corredor de três tiles na faixa marítima; não confundir lago/estuário com mar.
+  for(let d=0;d<depth;d++)for(let j=-radius;j<=radius;j++){
+    const x=dx?(dx<0?d:w.W-1-d):p+j,y=dy?(dy<0?d:w.H-1-d):p+j;
+    if(!sea(w,x,y))return false;
+  }
+  return true;
+}
+export function travelOffers(s){
+  const a=s.regionAtlas,b=s.boat,w=s.world;
+  if(!a?.enabled||!b.sailing||s.cave||s.wreck||!b.fits(b.x,b.y))return [];
+  const distances=[b.x,w.W*T-b.x,b.y,w.H*T-b.y];
+  const choices=EDGES.map(([dx,dy],i)=>({dx,dy,d:distances[i],p:Math.floor((dx?b.y:b.x)/T)}))
+    .filter(e=>e.d<=TRAVEL_EDGE_TILES*T&&strip(w,e.dx,e.dy,e.p,4,b.sailboat?3:1)).sort((a,b)=>a.d-b.d);
+  if(!choices.length)return [];
+  for(const e of choices)e.plan=boundaryPlan(a.rootCode,a.active,e.dx,e.dy,e.p);
+  const planned=choices.filter(e=>e.plan);
+  if(!planned.length)return [{blocked:'Limite do mundo',label:'Limite do mundo'}];
+  const blocked=!s.canoe.built||!s.builtCanoe?'Construa uma canoa':b.cabin?'Saia da cabine':!b.canNavigate&&!b.hasPaddle?'Precisa de remo':s.canoe.broken||s.canoeFrac<.25?'Canoa precisa de 25%':s.vitals.energy<20?'Energia mínima: 20':s.vitals.water<20?'Hidratação mínima: 20':null;
+  const preferred=s.overview?.worldView?.route;
+  planned.sort((q,r)=>Number(r.plan.to===preferred)-Number(q.plan.to===preferred));
+  return planned.map(e=>{
+    const name=regionById(e.plan.to).label,visited=!!a.charts[e.plan.to];
+    const passengers=s.boatPassengers?.()||(s.boatPassenger?.()?[s.boatPassenger()]:[]);const conflict=passengers.some(passenger=>(a.archives[e.plan.to]?.state?.agents?.animals||[]).some(q=>q.companion&&(q.species===passenger.species||transferredId(passenger.id)&&q.id===passenger.id)));
+    return {plan:e.plan,dx:e.dx,dy:e.dy,blocked:blocked||(conflict?'Já há um companheiro dessa espécie no destino':null),label:'Travessia: '+name,name,visited};
+  });
+}
+export function travelOffer(s,to=null){
+  const offers=travelOffers(s);
+  return (to?offers.find(o=>o.plan?.to===to):offers[0])||null;
+}
+export function safeArrival(world,offer,reinforced=false,sailboat=false,harbors=[]){
+  const {dx,dy,plan}=offer,b=new Boat(world,null),p=dx?plan.entry.ty:plan.entry.tx;
+  const length=dx?world.H:world.W;
+  const docks=harbors.map(deck);
+  b.blockedAt=(x,y)=>docks.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
+  for(let i=0;i<=ARRIVAL_MAX_SHIFT;i++)for(const n of i?[p+i,p-i]:[p]){
+    if(n<ARRIVAL_INSET||n>length-1-ARRIVAL_INSET||!strip(world,-dx,-dy,n,10,sailboat?3:1))continue;
+    // Chegar depois da faixa de ativação da viagem impede retorno involuntário.
+    const tx=dx?(dx>0?ARRIVAL_INSET:world.W-1-ARRIVAL_INSET):n;
+    const ty=dy?(dy>0?ARRIVAL_INSET:world.H-1-ARRIVAL_INSET):n;
+    const x=tx*T+T/2,y=ty*T+T/2;
+    if(b.fits(x,y,reinforced,sailboat))return {x,y};
+  }
+  return null;
+}
+// A função só prepara uma cópia. O chamador possui o checkpoint persistente e decide o commit.
+export async function prepareTravel(save,offer,{generate,progress=()=>{},yieldFn=async()=>{},check=()=>{}}){
+  const p=offer?.plan;
+  if(!p||offer.blocked||save.atlas?.active!==p.from)throw Error('Rota indisponível.');
+  const canonical=boundaryPlan(save.atlas.rootCode,p.from,offer.dx,offer.dy,offer.dx?p.entry.ty:p.entry.tx);
+  if(!canonical||canonical.to!==p.to||canonical.code!==p.code)throw Error('Rota inválida.');
+  const parsed=parseCode(p.code);if(!parsed.ok)throw Error('Semente inválida.');
+  check();
+  const world=await generate(parsed.code,{onProgress:(t,f)=>{check();progress(t,f);},yieldFn:async()=>{check();await yieldFn();check();}});
+  check();
+  if(world.code!==p.code||world.W!==400||world.H!==400)throw Error('Região gerada não corresponde à rota.');
+  const arrival=safeArrival(world,{...offer,plan:canonical},save.boat?.wear?.reinforced===true,save.boat?.wear?.sailboat===true,save.atlas?.archives?.[p.to]?.state?.harbors||[]);if(!arrival)throw Error('Nenhuma chegada marítima segura.');
+  const staged=stageRegionSave(save,p.to,worldFingerprint(world),arrival);
+  if(!staged)throw Error('Histórico regional incompatível. Preserve o jogo original.');
+  staged.save.boat.dir=offer.dx>0?2:offer.dx<0?6:offer.dy>0?4:0;
+  const valid=validateSave(staged.save);if(!valid.ok)throw Error(valid.error);
+  return {world,arrival,save:staged.save};
+}

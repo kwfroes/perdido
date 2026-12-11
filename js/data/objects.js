@@ -1,3 +1,4 @@
+import {MANGROVE_DEFS} from './mangroveObjects.js';
 import { CAATINGA_DEFS } from './caatingaObjects.js';
 // Definições dos objetos do mundo (dados, não lógica).
 // collider: retângulo sólido na BASE do sprite (copa/folhas são só visuais).
@@ -125,6 +126,7 @@ export const OBJECT_DEFS = {
              text: 'Uma rocha azulada, com veios prateados que quase não se veem. Rara.' },
   ore_platina_big: { img: 'ore_platina_big', sprite: [48, 51], label: 'Minério de platina (jazida)', collider: { w: 40, h: 16 }, shadow: { w: 50, h: 10 }, radius: 22,
              text: 'Uma rocha azulada, com veios prateados que quase não se veem. Rara. Esta é grande: aqui deve haver uma jazida.' },
+  canoe_reinforced: { img: 'canoe_reinforced', runtime: true, sprite: [102,40], label: 'Canoa reforçada', collider: { w: 86, h: 18 }, shadow: { w: 96, h: 10 }, radius: 46, text: 'Casco de madeira nobre com reforços de ferro.' },
   canoe: { img: 'canoe', sprite: [82, 26], label: 'Canoa', collider: { w: 64, h: 10 }, shadow: { w: 76, h: 8 }, radius: 34,
              text: 'Uma canoa de madeira virada para o mar. Sem remo, não sai do lugar.' },
   // remo: não bloqueia a passagem (sem colisor), mas é INTERATIVO (hit = caixa de interação). Item à parte da canoa.
@@ -249,4 +251,4 @@ export const OBJECT_DEFS = {
 // Decorativo = sem colisor e sem caixa de interação.
 export const isDecor = (type) => !OBJECT_DEFS[type].collider && !OBJECT_DEFS[type].hit;
 // Caatinga (0.2.0): definições em js/data/caatingaObjects.js
-Object.assign(OBJECT_DEFS, CAATINGA_DEFS);
+Object.assign(OBJECT_DEFS, CAATINGA_DEFS,MANGROVE_DEFS);

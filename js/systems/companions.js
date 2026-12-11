@@ -12,13 +12,13 @@ export function restoreCompanion(a,raw,world){
   const anchor=validPoint(raw.anchor,world)?point(raw.anchor):point(a);
   const last=validPoint(raw.last,world)?point(raw.last):point(a);
   const name=typeof raw.name==='string'&&/^[\p{L}\p{N} '-]{1,20}$/u.test(raw.name)?raw.name:a.def.label;
-  return {bonded:true,mode:raw.mode==='wait'?'wait':'follow',anchor,last,name};
+  return {bonded:true,mode:raw.mode==='wait'?'wait':'follow',anchor,last,name,...(raw.aboard===true?{aboard:true,...(raw.cabin?{cabin:true}:{})}:{}),...(raw.shelter&&typeof raw.shelter.house==='string'&&Number.isFinite(raw.shelter.x)&&Number.isFinite(raw.shelter.y)?{shelter:{...raw.shelter}}:{})};
 }
 export function canBond(f,a,ctx){
   return !!(a?.def?.familiar&&!bonded(a)&&f.animals.includes(a)&&f.present(a)&&!a.sheltered&&!a._blockedSpawn&&
     ctx?.calm&&!ctx.player.moving&&!(a.fleeT>0)&&d(a,ctx.player)>=10&&d(a,ctx.player)<=BOND_RANGE&&
     (a.familiarity?.trust||0)>=BOND_TRUST&&!f.offer&&companions(f).length<MAX_COMPANIONS&&
-    !companions(f).some(q=>q.species===a.species)&&lineOfSight(f.collision,a.x,a.y-2,ctx.player.x,ctx.player.y-2));
+    !f.archivedCompanionSpecies?.has(a.species)&&!companions(f).some(q=>q.species===a.species)&&lineOfSight(f.collision,a.x,a.y-2,ctx.player.x,ctx.player.y-2));
 }
 export function bond(f,a,ctx){
   if(!canBond(f,a,ctx))return false;
@@ -27,7 +27,7 @@ export function bond(f,a,ctx){
   trace(a.mind,'bond','vínculo com jogador',f.minutes);return true;
 }
 export function commandCompanion(f,a,cmd,p,land=true){
-  if(!bonded(a)||!f.present(a)||!['follow','wait','call'].includes(cmd)||!land||d(a,p)>CALL_RANGE)return false;
+  if(!bonded(a)||a.companion.aboard||a.companion.shelter||!f.present(a)||!['follow','wait','call'].includes(cmd)||!land||d(a,p)>CALL_RANGE)return false;
   const c=a.companion;if(cmd==='wait'){c.mode='wait';c.anchor=point(a);}
   else{c.mode='follow';c.last=point(p);a._called=cmd==='call'?14:5;}
   a._compTarget=null;a._compThink=0;a._nav=null;a._compStuck=0;a._trailIndex=null;
@@ -138,4 +138,4 @@ export function companionStep(f,a,dt,p,land){
   if((a._compStuck||0)>2||a._nav?.failures>=2){a._compStuck=0;a._compRetry=2.5;a._compTarget=null;a._nav=null;return idle(a,'wait','rota indisponível');}
   return true;
 }
-export const companionStatus=a=>!bonded(a)?'selvagem':a.fleeT>0?'assustado':a.companion.mode==='wait'?'esperando':({return:'retornando',explore:'explorando',needs:'atendendo necessidades',rest:'descansando',wait:'aguardando',idle:'observando',yield:'dando passagem'})[a._compState]||'acompanhando';
+export const companionStatus=a=>!bonded(a)?'selvagem':a.companion.aboard?(a.companion.cabin?'na cabine':'a bordo'):a.companion.shelter?'abrigado em casa':a.fleeT>0?'assustado':a._compState==='tide'?'buscando terra firme':a.companion.mode==='wait'?'esperando':({return:'retornando',explore:'explorando',needs:'atendendo necessidades',rest:'descansando',wait:'aguardando',idle:'observando',yield:'dando passagem',shelter:'buscando abrigo'})[a._compState]||'acompanhando';

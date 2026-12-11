@@ -2,6 +2,7 @@ import { CONFIG } from '../core/config.js';
 import { TERRAIN as TR, WATER_KIND as WK, FLOW_DIRS, TILE as T } from './constants.js';
 import { blobIndex } from '../engine/autotile.js';
 import { mulberry32 } from './noise.js';
+import {MARINE_TYPES,NO_SEA} from './marine.js';
 
 // Água animada. O chão (ChunkedGround) continua ESTÁTICO e em cache; esta camada é desenhada por cima, só nos tiles de água
 // visíveis, e nunca sai da água:
@@ -81,6 +82,36 @@ function crestLayer(seed) {                              // cristas horizontais 
   }
   return toCanvas(buf);
 }
+// Cristas em degraus de pixel, com vales escuros e bordas claras.
+// A densidade, o comprimento e a espuma aumentam conforme o tipo de mar.
+function marineCrests(level) {
+  const buf=newBuf(),rng=mulberry32(310+level),count=[16,19,25,31][level];
+  for(const s of sites(rng,count,level===3?9:12)){
+    const L=8+level*3+Math.floor(s.r*6),height=level===3?3:level===2?2:1;
+    for(let k=0;k<L;k++){
+      const f=k/(L-1),curve=Math.round(Math.abs(f-.5)*height*2),y=s.y+curve;
+      const end=k<2||k>L-3,bright=level>=2&&k>=3&&k<L-2;
+      put(buf,s.x+k,y+1,8,39,74,end?95:165);
+      if(level>=2&&k>2&&k<L-3)put(buf,s.x+k,y+2,12,53,83,105);
+      put(buf,s.x+k,y,bright?232:172,bright?249:222,bright?255:239,end?105:bright?235:183);
+      if(level===3&&k%5===2&&!end)put(buf,s.x+k,y-1,228,249,255,150);
+    }
+  }
+  return toCanvas(buf);
+}
+function marineFoam(level){
+  const buf=newBuf(),rng=mulberry32(470+level);
+  for(const s of sites(rng,level===3?36:22,level===3?6:9)){
+    const L=3+Math.floor(s.r*5)+(level===3?2:0);
+    for(let k=0;k<L;k++){
+      if(k===1&&s.r2<.4)continue;
+      const y=s.y+(k===0||k===L-1?1:0);
+      put(buf,s.x+k,y,217,245,251,k===0||k===L-1?120:210);
+      if(level===3&&k%3===1)put(buf,s.x+k,y+1,173,220,239,128);
+    }
+  }
+  return toCanvas(buf);
+}
 function sparkleFrames(seed) {                           // brilhos que crescem e somem: 4 quadros, mesmas posições, fases diferentes
   const rng = mulberry32(seed), pts = sites(rng, 36, 9), frames = [];
   const level = [0.35, 1, 0.35, 0];
@@ -140,6 +171,11 @@ export class WaterAnimator {
   }
 
   setEnabled(on) { this.enabled = !!on; }
+  setMarine(profile,shared=null){
+    this.marine=profile;
+    // Reusa as mesmas texturas na vista da cheia; máximo 5 canvases de 128².
+    if(profile)this.tex.marine=shared||{crests:[this.tex.crest,marineCrests(1),marineCrests(2),marineCrests(3)],foam:[null,null,marineFoam(2),marineFoam(3)]};
+  }
 
   pattern(ctx, canvas) {
     let m = this.pats.get(ctx); if (!m) { m = new Map(); this.pats.set(ctx, m); }
@@ -161,8 +197,12 @@ export class WaterAnimator {
   // estilo de um tile de água: { kind: 'S'|'L'|'R'|'F', dir: 0..8 } (rio/vau sem direção de fluxo viram "lago")
   styleOf(i) {
     const wk = this.world.waterKind, kind = wk ? wk[i] : WK.SEA;
+    if(this.world.brackish?.[i])return 'L';
     if (kind === WK.FLOOD) { const d = this.world.flow ? this.world.flow[i] : 0; return d ? 'D' + d : 'L'; }   // cheia: anda com o rio vizinho
     if (kind === WK.RIVER || kind === WK.FORD) { const d = this.world.flow ? this.world.flow[i] : 0; if (d) return (kind === WK.FORD ? 'F' : 'R') + d; return 'L'; }
+    if(kind===WK.SEA&&this.marine){
+      const level=this.marine.types[i];if(level!==NO_SEA&&level!==undefined)return 'S'+level;
+    }
     return kind === WK.LAKE ? 'L' : 'S';
   }
 
@@ -178,10 +218,13 @@ export class WaterAnimator {
       if (this.layers.main) this.fill(ctx, this.tex.river[key], dx * s1, dy * s1, x, y, w, h, a, ox, oy);
       return;
     }
-    const lake = c === 'L', sp = CONFIG.WATER_WAVE_SPEED * (lake ? 0.5 : 1), a = lake ? 0.55 : 1;
+    const lake = c === 'L', level=c==='S'&&style.length>1?Number(style[1]):-1, marine=MARINE_TYPES[level], sp = CONFIG.WATER_WAVE_SPEED * (marine?marine.waveSpeed:lake?0.5:1), a = marine?marine.waveAlpha:lake?0.55:1;
     const wo = this.windOff || [0, 0];                       // deriva extra pelo vento (js/systems/weather.js)
-    if (this.layers.crest) this.fill(ctx, this.tex.crest, Math.floor(t * sp + wo[0] * (lake ? 0.5 : 1)), Math.floor(t * sp * 0.5 + wo[1] * (lake ? 0.5 : 1)), x, y, w, h, a, ox, oy);
-    if (this.layers.sparkle) this.fill(ctx, this.tex.sparkle[Math.floor(t * CONFIG.WATER_SPARKLE_FPS) % FRAMES_SPARKLE], 0, 0, x, y, w, h, lake ? 0.7 : 1, ox, oy);
+    if (this.layers.crest) this.fill(ctx, marine&&this.tex.marine?this.tex.marine.crests[level]:this.tex.crest, Math.floor(t * sp + wo[0] * (lake ? 0.5 : 1)), Math.floor(t * sp * 0.5 + wo[1] * (lake ? 0.5 : 1)), x, y, w, h, a, ox, oy);
+    if(marine&&level>=2&&this.layers.crest&&this.tex.marine?.foam[level]){
+      this.fill(ctx,this.tex.marine.foam[level],Math.floor(t*sp*.65+wo[0]),Math.floor(t*sp*.30+wo[1]),x,y,w,h,marine.foam,ox,oy);
+    }
+    if (this.layers.sparkle) this.fill(ctx, this.tex.sparkle[Math.floor(t * CONFIG.WATER_SPARKLE_FPS) % FRAMES_SPARKLE], 0, 0, x, y, w, h, marine&&level>=2?.42:lake ? 0.7 : 1, ox, oy);
   }
 
   // Tile de borda: a textura é recortada pela máscara de água da peça (a espuma e a areia molhada não são tocadas).

@@ -1,6 +1,7 @@
 import { VERSION, BUILD_DATE } from '../version.js';
 import { CHARACTERS } from '../data/characters.js';
-import { makeExport, parseImport, downloadText, isNewer } from '../save/saveFile.js';
+import { downloadSave, isNewer } from '../save/saveFile.js';
+import { makePortableExport, readSaveFile, PORTABLE_MIME } from '../save/portableSave.js';
 import { CONFIG } from '../core/config.js';
 import { hasCharSelect, runCharSelect } from './charsel.js';
 import { parseCode, randomSeedText, formatCode, DEFAULT_SIZE, MENU_DEFAULT_SIZE, GENERATOR_VERSION, SIZES_BY_VERSION, FULL_CODE_RE } from '../world/seed.js';
@@ -34,12 +35,12 @@ function renderSlots(el, slots, selected, pendingDelete) {
       const m = s.summary, del = pendingDelete === s.slot
         ? `<button type="button" data-action="delete-confirm" data-slot="${s.slot}" class="danger">Apagar mesmo</button><button type="button" data-action="delete-cancel" data-slot="${s.slot}">Não</button>`
         : `<button type="button" data-action="delete" data-slot="${s.slot}" title="Apagar">✕</button>`;
-      return `<div class="slot${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info"><b>${esc(m.code)}</b><span class="d">${CHARACTERS[m.character] ? esc(CHARACTERS[m.character].short) + ' · ' : ''}Dia ${m.day} · ${esc(m.season)} · ${fmtTime(m.playTime)}</span></span>`
+      return `<div class="slot${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info"><b>${esc(m.code)}</b><span class="d">${CHARACTERS[m.character] ? esc(CHARACTERS[m.character].short) + ' · ' : ''}Dia ${esc(m.day)} · ${esc(m.season)} · ${fmtTime(m.playTime)}${s.recovered ? ' · Cópia anterior recuperada' : ''}</span></span>`
         + `<button type="button" data-action="continue" data-slot="${s.slot}" class="primary small">Continuar</button><button type="button" data-action="export" data-slot="${s.slot}" title="Exportar este jogo para um arquivo" aria-label="Exportar o espaço ${s.slot} para um arquivo">⭳</button>${del}</div>`;
     }
-    if (s.broken) return `<div class="slot broken${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Save com problema: ${esc(s.error)}</span><button type="button" data-action="delete" data-slot="${s.slot}">✕</button></div>`;
+    if (s.broken) return `<div class="slot broken${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Save com problema: ${esc(s.error)}</span>${pendingDelete === s.slot ? `<button type="button" data-action="delete-confirm" data-slot="${s.slot}" class="danger">Apagar mesmo</button><button type="button" data-action="delete-cancel" data-slot="${s.slot}">Não</button>` : `<button type="button" data-action="delete" data-slot="${s.slot}">✕</button>`}</div>`;
     return `<div class="slot empty${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Vazio</span></div>`;
-  }).join('') + `<p class="hint small">O novo jogo vai para o espaço ${selected}${slots.find(s => s.slot === selected && s.summary) ? ' (substitui o que está lá)' : ''}.</p>`;
+  }).join('') + `<p class="hint small">O novo jogo vai para o espaço ${selected}${slots.find(s => s.slot === selected && !s.empty) ? ' (substitui o que está lá)' : ''}.</p>`;
 }
 
 // Mostra o menu. Devolve (Promise):
@@ -55,42 +56,66 @@ export function runMenu(opts = {}) {
     const redraw = () => renderSlots(slotsEl, slots, selected, pendingDelete);
     // ---- 0.2.2: exportar / importar save (arquivo) ----
     const impBtn = document.getElementById('btn-import'), impFile = document.getElementById('file-import'), impMsg = document.getElementById('import-msg');
-    let pendingImport = null;
+    const convertBtn = document.getElementById('btn-convert');
+    let pendingImport = null, busy = false, converting = false;
     const say = (html, kind = '') => { if (!impMsg) return; impMsg.innerHTML = html; impMsg.className = 'hint small ' + kind; impMsg.hidden = !html; };
-    const doExport = async (n) => {
-      if (!opts.onExport) { say('Exportar não está disponível aqui.', 'err'); return; }
-      const r = await opts.onExport(n); if (!r || !r.ok) { say('Não consegui ler o espaço ' + n + ': ' + esc((r && r.error) || 'erro'), 'err'); return; }
-      const f = makeExport(r.data, { slot: n, gameVersion: VERSION });
-      if (downloadText(f.name, f.text)) say(`Exportei o espaço ${n}: <b>${esc(f.name)}</b>. Guarde o arquivo; para voltar, use "Importar save".`, 'ok');
-      else say('O navegador não deixou baixar o arquivo.', 'err');
+    const withIO = async (task) => {
+      if (busy) return;
+      busy = true; if (impBtn) impBtn.disabled = true; if(convertBtn)convertBtn.disabled=true;
+      try { await task(); } catch (e) { say(esc(e?.message || 'Não foi possível concluir a operação.'), 'err'); }
+      finally { busy = false; if (impBtn) impBtn.disabled = false; if(convertBtn)convertBtn.disabled=false; }
     };
+    const doExport = n => withIO(async () => {
+      pendingImport = null;
+      if (!opts.onExport) { say('Exportar não está disponível aqui.', 'err'); return; }
+      say('Preparando arquivo .perdido…');
+      const r = await opts.onExport(n); if (!r || !r.ok) { say('Não consegui ler o espaço ' + n + ': ' + esc((r && r.error) || 'erro'), 'err'); return; }
+      const f = await makePortableExport(r.data, { slot: n, gameVersion: VERSION });
+      if (downloadSave(f.name, f.bytes, PORTABLE_MIME)) say(`Exportei o espaço ${n}: <b>${esc(f.name)}</b>. Guarde o arquivo; para voltar, use "Importar save".`, 'ok');
+      else say('O navegador não deixou baixar o arquivo.', 'err');
+    });
     const targetSlot = () => { const cur = slots.find(s => s.slot === selected); if (cur && cur.empty) return selected; const free = slots.find(s => s.empty); return free ? free.slot : selected; };
-    const finishImport = async (n, data, summary) => {
+    const finishImport = async (n, data, summary, warn = '') => {
       if (!opts.onImport) { say('Importar não está disponível aqui.', 'err'); return; }
+      say('Gravando jogo no espaço ' + n + '…');
       const r = await opts.onImport(n, data); if (!r || !r.ok) { say('Não consegui gravar no espaço ' + n + ': ' + esc((r && r.error) || 'erro'), 'err'); return; }
       slots = r.slots || slots; selected = n; pendingImport = null; redraw();
-      say(`Save importado no espaço ${n}: <b>${esc(summary.code)}</b>, dia ${summary.day}${summary.season ? ' · ' + esc(summary.season) : ''}. Clique em Continuar.`, 'ok');
+      say(`Save importado no espaço ${n}: <b>${esc(summary.code)}</b>, dia ${esc(summary.day)}${summary.season ? ' · ' + esc(summary.season) : ''}. Clique em Continuar.${warn}`, 'ok');
     };
-    const onFile = async () => {
+    const onFile = () => withIO(async () => {
       const f = impFile && impFile.files && impFile.files[0]; if (!f) return;
-      let text; try { text = await f.text(); } catch { say('Não consegui ler o arquivo.', 'err'); return; }
-      if (impFile) impFile.value = '';                                // permite escolher o mesmo arquivo de novo
-      const p = parseImport(text); if (!p.ok) { say(esc(p.error), 'err'); return; }
-      const n = targetSlot(), cur = slots.find(s => s.slot === n), warn = p.from && isNewer(p.from, VERSION) ? ` Atenção: o arquivo veio de um jogo mais novo (v${esc(p.from)}); algumas coisas podem não aparecer.` : '';
-      if (cur && cur.summary) {
-        pendingImport = { n, data: p.data, summary: p.summary };
-        say(`O arquivo tem <b>${esc(p.summary.code)}</b> (dia ${p.summary.day}). O espaço ${n} já tem um jogo: substituir?${warn}<br><button type="button" data-action="import-confirm" class="danger">Substituir o espaço ${n}</button><button type="button" data-action="import-cancel">Cancelar</button>`);
+      pendingImport = null;
+      if (impFile) impFile.value = ''; // permite escolher o mesmo arquivo de novo
+      say('Lendo e verificando o arquivo…');
+      const p = await readSaveFile(f,{allowLegacy:converting}); if (!p.ok) { say(esc(p.error), 'err'); return; }
+      if (converting) {
+        if(!p.legacy){say('Este arquivo já está no formato .perdido; não precisa converter.','ok');return;}
+        const out=await makePortableExport(p.data,{gameVersion:VERSION,slot:0});
+        const downloaded=downloadSave(out.name,out.bytes,PORTABLE_MIME);say(downloaded?'Conversão concluída. Nenhum espaço foi alterado. Guarde o JSON original até testar o .perdido.':'Não consegui baixar o arquivo convertido.', downloaded?'ok':'err');
         return;
       }
-      await finishImport(n, p.data, p.summary); if (warn) say((impMsg ? impMsg.innerHTML : '') + warn, 'ok');
-    };
-    const onImpMsg = async (e) => { const a = e.target && e.target.dataset && e.target.dataset.action; if (!a) return;
-      if (a === 'import-cancel') { pendingImport = null; say(''); } else if (a === 'import-confirm' && pendingImport) { const q = pendingImport; await finishImport(q.n, q.data, q.summary); } };
-    const onImpClick = () => { if (impFile && impFile.click) impFile.click(); };
+      const n = targetSlot(), cur = slots.find(s => s.slot === n);
+      const warn = (p.from && isNewer(p.from, VERSION) ? ` Atenção: o arquivo veio de um jogo mais novo (v${esc(p.from)}); algumas coisas podem não aparecer.` : '')
+        + (p.legacy ? ' Formato JSON legado: suporte temporário. Exporte este espaço novamente para obter um .perdido e guarde o original até testar.' : '');
+      if (cur && !cur.empty) {
+        pendingImport = { n, data: p.data, summary: p.summary, warn };
+        say(`O arquivo tem <b>${esc(p.summary.code)}</b> (dia ${esc(p.summary.day)}). O espaço ${n} já tem um jogo: substituir?${warn}<br><button type="button" data-action="import-confirm" class="danger">Substituir o espaço ${n}</button><button type="button" data-action="import-cancel">Cancelar</button>`);
+        return;
+      }
+      await finishImport(n, p.data, p.summary, warn);
+    });
+    const onImpMsg = async (e) => { if (busy) return; const a = e.target && e.target.dataset && e.target.dataset.action; if (!a) return;
+      if (a === 'import-cancel') { pendingImport = null; say(''); } else if (a === 'import-confirm' && pendingImport) {
+        const q = pendingImport; pendingImport = null; await withIO(() => finishImport(q.n, q.data, q.summary, q.warn));
+      } };
+    const onImpClick = () => { if (!busy && impFile && impFile.click) {converting=false;impFile.accept=".perdido,application/octet-stream";impFile.click();} };
+    const onConvertClick=()=>{if(!busy&&impFile?.click){converting=true;impFile.accept=".json,application/json";impFile.click();}};
+    if(convertBtn)convertBtn.addEventListener('click',onConvertClick);
     if (impBtn) impBtn.addEventListener('click', onImpClick);
     if (impFile) impFile.addEventListener('change', onFile);
     if (impMsg) impMsg.addEventListener('click', onImpMsg);
     const onSlots = async (e) => {
+      if (busy) return;
       let t = e.target; while (t && t !== slotsEl && !(t.dataset && t.dataset.action)) t = t.parentNode;
       if (!t || !t.dataset) return; const a = t.dataset.action, n = +t.dataset.slot; if (!n) return;
       if (e.stopPropagation) e.stopPropagation();
@@ -98,7 +123,12 @@ export function runMenu(opts = {}) {
       if (a === 'export') { await doExport(n); return; }
       if (a === 'delete') pendingDelete = n;
       else if (a === 'delete-cancel') pendingDelete = 0;
-      else if (a === 'delete-confirm') { pendingDelete = 0; if (opts.onDelete) slots = await opts.onDelete(n); }
+      else if (a === 'delete-confirm') { pendingDelete = 0; if (opts.onDelete) await withIO(async () => {
+        const r = await opts.onDelete(n);
+        if (Array.isArray(r)) slots = r;
+        else if (r?.ok) slots = r.slots;
+        else say(esc(r?.error || 'Não foi possível apagar.'), 'err');
+      }); }
       else if (a === 'select') selected = n;
       redraw();
     };
@@ -133,6 +163,8 @@ export function runMenu(opts = {}) {
 
     updateSizeNote();
     const play = () => {
+      if (busy) return;
+      if (opts.storageError) { showError(opts.storageError); return; }
       const r = parseCode(input.value, getSize());
       if (!r.ok) { showError(r.error); input.focus(); return; }
       showError('');
@@ -169,7 +201,7 @@ export function runMenu(opts = {}) {
       input.removeEventListener('keydown', onKey); input.removeEventListener('paste', onPaste); input.removeEventListener('blur', normalize);
       radios.forEach(r => r.removeEventListener('change', onSize));
       if (slotsEl) slotsEl.removeEventListener('click', onSlots);
-      const off = (el, t, f) => { if (el && el.removeEventListener) el.removeEventListener(t, f); }; off(impBtn, 'click', onImpClick); off(impFile, 'change', onFile); off(impMsg, 'click', onImpMsg); say('');
+      const off = (el, t, f) => { if (el && el.removeEventListener) el.removeEventListener(t, f); }; off(impBtn, 'click', onImpClick); off(convertBtn,'click',onConvertClick); off(impFile, 'change', onFile); off(impMsg, 'click', onImpMsg); say('');
     };
     $('btn-play').addEventListener('click', play); $('btn-random').addEventListener('click', random);
     input.addEventListener('keydown', onKey); input.addEventListener('paste', onPaste); input.addEventListener('blur', normalize);

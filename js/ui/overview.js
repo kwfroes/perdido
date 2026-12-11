@@ -19,6 +19,7 @@ export class Overview {
     for (let i = 0; i < W * H; i++) {
       let col = COL[world.terrain[i]]; const b = BCOL[world.biome[i]]; if (b && world.terrain[i] === TR.GRASS) col = b;
       if (world.waterKind && world.terrain[i] === TR.WATER) col = WCOL[world.waterKind[i]] || col;
+      if(world.cold?.[i])col=[null,[139,143,132],[123,151,109],[179,195,178],[229,239,243]][world.cold[i]];else if(world.brackish?.[i])col=[81,126,108];else if(world.biome[i]===BI.MANGUE)col=[93,104,65];
       img.data[i * 4] = col[0]; img.data[i * 4 + 1] = col[1]; img.data[i * 4 + 2] = col[2]; img.data[i * 4 + 3] = 255;
     }
     g.putImageData(img, 0, 0);
@@ -31,7 +32,7 @@ export class Overview {
   refreshChart(){
     if(!this.atlas||this._mapRevision===this.atlas.revision)return;
     const g=this.canvas.getContext('2d');g.clearRect(0,0,this.world.W,this.world.H);g.drawImage(this.baseCanvas,0,0);
-    g.imageSmoothingEnabled=false;g.drawImage(exploredCanvas(this.atlas.charts[this.atlas.active],{mask:true}),0,0,this.world.W,this.world.H);this._mapRevision=this.atlas.revision;
+    g.imageSmoothingEnabled=false;g.drawImage(exploredCanvas(this.atlas.charts[this.atlas.active],{mask:true,id:this.atlas.active}),0,0,this.world.W,this.world.H);this._mapRevision=this.atlas.revision;
   }
   known(tx,ty){return !this.atlas||this.atlas.discovered(tx,ty);}
   toggleMode(){if(!this.atlas)return false;this.mode=this.mode==='local'?'world':'local';this.hits=null;this.layout=null;return true;}
@@ -91,6 +92,6 @@ export class Overview {
     ctx.fillText(this.atlas?'Região '+(this.atlas.active==='C'?'central':this.atlas.active)+' · '+this.atlas.percent(this.atlas.active).toFixed(1).replace('.',',')+'% explorado':this.world.code+' ('+W+'x'+H+' tiles)', Math.max(5,x0), y0 - 6, this.atlas?Math.max(50,vw-92-Math.max(5,x0)):vw-10);
     ctx.fillStyle = '#c8bfae'; ctx.font = '9px monospace';
     ctx.fillText(this.touch ? 'Toque no mapa para marcar o destino' : 'Clique, ou setas + E: marcar o destino   M / Esc: fechar   K: copiar código', Math.max(4,x0), y0 + h + 28,vw-8);
-    ctx.fillText((this.atlas?'nuvens: desconhecido | ':'')+'ponto vermelho: lugar | azul-claro: vau | ocre: Caatinga' + (this.bundles && this.bundles.length ? ' | amarelo: trouxa' : ''), Math.max(4,x0), y0 + h + 39,vw-8);
+    ctx.fillText((this.atlas?'nuvens: desconhecido | ':'')+'ponto vermelho: lugar | azul-claro: vau | ocre: Caatinga' + (this.world.cold?' | branco: neve':'') + (this.bundles && this.bundles.length ? ' | amarelo: trouxa' : ''), Math.max(4,x0), y0 + h + 39,vw-8);
   }
 }

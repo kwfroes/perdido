@@ -1,36 +1,24 @@
-# Saves do Perdido
+# Saves do Perdido — 0.4.0
 
 ## Onde ficam
-Até o Supabase entrar: no **navegador** (localStorage), em 3 espaços (`perdido.save.1..3`). Cada espaço é um JSON (`js/save/saveData.js`, `SAVE_VERSION = 1`). O mesmo formato vai para o Supabase depois (`js/save/supabaseStore.js`).
-Limpar os dados do site apaga os saves: **exporte uma cópia** de vez em quando.
+No navegador: IndexedDB transacional, três espaços. LocalStorage só quando a API IndexedDB não existe. A migração mantém o documento interno v1 e não apaga os saves legados. Com Supabase configurado, a interface de armazenamento é a mesma.
+Limpar dados do site pode apagar partidas: exporte backups.
 
-## Exportar e importar (0.2.2)
-No menu inicial (a tecla **F2** salva o jogo e volta para ele):
-
+## Exportar e importar
+No menu inicial (F2 salva e retorna; no toque, menu):
 | Ação | Como |
 |---|---|
-| **Exportar** | botão **⭳** no espaço. Baixa `perdido_<código>_dia<N>_espaco<N>.perdido.json` |
-| **Importar** | **Importar save…** abaixo da lista, escolha o arquivo |
+| Exportar | Botão ⭳ no espaço. Baixa um arquivo binário .perdido. |
+| Importar | Importar save…; escolha o arquivo .perdido. |
+| Recuperar JSON anterior | Converter JSON legado; selecione o arquivo .json ou .perdido.json; importe o .perdido gerado. Não modifica nenhum espaço. |
 
-**Onde o arquivo entra:** no primeiro espaço **vazio**. Se os três estiverem ocupados, no espaço selecionado, e o jogo **pergunta antes de substituir**. Depois é só **Continuar**.
+A importação utiliza o primeiro espaço vazio ou pergunta antes de substituir um espaço ocupado. O formato portátil usa gzip e AES-GCM autenticado, com chave pública no cliente: protege de danos e edição casual, não é mecanismo antitrapaça. O envelope interno mantém versão, checksum e validação semântica. Limite de expansão: 25 MiB. Requer HTTPS ou localhost e navegador moderno.
+Desde 0.4.0, JSON não é aceito na importação normal, somente no conversor temporário. Preserve o original até verificar o convertido. Arquivos .perdido de 0.3.8b e documentos locais v1 continuam aceitos.
 
-**O que o jogo confere antes de aceitar** (`js/save/saveFile.js`, o mesmo `validateSave` do jogo):
-- é um JSON e tem menos de 25 MB;
-- o envelope é do Perdido (`format: "perdido-save"`) ou é um save cru (o mesmo JSON, sem envelope);
-- a soma de verificação (FNV-1a) bate: um arquivo **cortado ou editado** é recusado;
-- tem código de mundo, relógio, jogador e mudanças do mundo; a versão do save não é mais nova que a do jogo.
-Se o arquivo veio de uma versão **mais nova do jogo**, ele abre, com um aviso.
+## Travessias regionais
+O save tem uma região ativa, atlas e arquivos de regiões que o jogador visitou. O inventário, a canoa, as habilidades, os vitais e o relógio são globais. A viagem confirma a gravação da origem, gera o vizinho sob demanda, verifica o fingerprint e a chegada marítima, aplica o histórico e só então grava e ativa o destino. Se falhar antes do commit, permanece na origem. IndexedDB fornece commit atômico e cópia anterior; não fechar o navegador durante uma gravação. Não há salvamento por quadro durante a tela de carregamento. Se uma região arquivada não corresponder ao gerador, a travessia é recusada em vez de sobrescrever seu histórico.
 
-**Se o mundo mudou entre versões** (o gerador foi alterado), o jogo faz a pergunta de sempre: "Carregar mesmo assim" ou "Começar de novo".
-
-## Formato do arquivo
-```json
-{ "format": "perdido-save", "gameVersion": "0.2.2", "exportedAt": "2026-11-28T12:00:00.000Z",
-  "slot": 1, "check": "a1b2c3d4", "data": { "version": 1, "code": "V3-E-ABCD-2345", "fingerprint": "...", "clock": {}, "player": {}, "delta": {}, "...": "..." } }
-```
-`check` é uma proteção contra acidente (arquivo cortado, copiado errado), **não** contra trapaça: quem quiser editar o save refaz a soma.
-
-## Levar o save do computador para o celular
-1. No computador: F2, **⭳** no espaço, guarde o arquivo (OneDrive, e-mail, cabo).
-2. No celular: abra o jogo, no menu **Importar save…**, escolha o arquivo.
-3. Continuar. (O jogo do celular precisa ser de uma versão igual ou mais nova.)
+## Levar o save de computador para celular
+1. F2, exportar espaço, transferir arquivo .perdido.
+2. No celular, abrir jogo atualizado via HTTPS, Importar save…, escolher .perdido.
+3. Continuar. Se for JSON antigo, converter antes de importar.

@@ -1,4 +1,4 @@
-// 0.2.2 — Exportar e importar um save como ARQUIVO (até o Supabase: backup, passar do computador para o celular, guardar uma cópia).
+// Formato JSON legado (migração e testes; exportação pública usa portableSave.js) — exportar e importar um save como ARQUIVO (até o Supabase: backup, passar do computador para o celular, guardar uma cópia).
 //   Arquivo: JSON com um envelope { format: 'perdido-save', gameVersion, exportedAt, slot, check, data: <o save, igual ao do navegador/Supabase> }.
 //   `check` = soma de verificação (FNV-1a) do texto do save: detecta arquivo cortado ou editado à mão por engano (não é proteção contra trapaça).
 //   Importar aceita o envelope e também um save "cru" (o mesmo JSON sem envelope). O save passa pelo MESMO validateSave do jogo antes de ser aceito.
@@ -39,8 +39,11 @@ export function versionParts(v) { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v
 export function isNewer(a, b) { const x = versionParts(a), y = versionParts(b); if (!x || !y) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; }
 // baixa um arquivo de texto (navegador). Devolve true se conseguiu iniciar o download.
 export function downloadText(name, text, doc = globalThis.document, url = globalThis.URL) {
+  return downloadSave(name, text, 'application/json', doc, url);
+}
+export function downloadSave(name, data, mime = 'application/octet-stream', doc = globalThis.document, url = globalThis.URL) {
   try {
-    const blob = new Blob([text], { type: 'application/json' }), href = url.createObjectURL(blob), a = doc.createElement('a');
+    const blob = new Blob([data], { type: mime }), href = url.createObjectURL(blob), a = doc.createElement('a');
     a.href = href; a.download = name; a.style.display = 'none'; doc.body.appendChild(a); a.click();
     setTimeout(() => { try { doc.body.removeChild(a); url.revokeObjectURL(href); } catch { /* ignora */ } }, 1500); return true;
   } catch { return false; }

@@ -83,7 +83,7 @@ const BOAT_ICON = ['.......', 'b.....b', '.bbbbb.'];
 export function drawCanoeBar(ctx, c, x, y, t = 0) {
   const W = 54, f = Math.max(0, Math.min(1, c.frac)), blink = f < 0.1 && Math.sin(t * 8) > 0;
   ctx.fillStyle = 'rgba(24,18,12,0.8)'; ctx.fillRect(x, y, W + 16, 10); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W + 15, 9);
-  BOAT_ICON.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch !== '.') { ctx.fillStyle = '#b07a46'; ctx.fillRect(x + 2 + xx, y + 3 + yy, 1, 1); } }));
+  BOAT_ICON.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch !== '.') { ctx.fillStyle = c.sailboat ? '#e1d2a7' : c.reinforced ? '#bcc3b7' : '#b07a46'; ctx.fillRect(x + 2 + xx, y + 3 + yy, 1, 1); } }));
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 11, y + 3, W, 4);
   ctx.fillStyle = blink ? '#ffffff' : f > 0.5 ? '#b07a46' : f > 0.25 ? '#e8913a' : '#e05a4a'; ctx.fillRect(x + 11, y + 3, Math.round(W * f), 4);
 }
@@ -118,6 +118,8 @@ export function drawHud(ctx, info) {
     return;
   }
   if (info.clock) { ctx.save(); ctx.translate(info.vw, 0); ctx.scale(k, k); const r = drawClock(ctx, info.clock, 0, info.weather); ctx.restore();
+    if(info.tide){ctx.save();ctx.translate(info.vw,0);ctx.scale(k,k);ctx.font='8px monospace';const title='Maré '+info.tide.label,tw=ctx.measureText(title).width+10,ty=Math.max(r.clock.y+r.clock.h,r.weather.y+r.weather.h)+3;box(ctx,title,-tw-4,ty,'#b4dcca');if(info.tide.next){const n=info.tide.next,t=n.label+' ~'+Math.floor(n.minutes/60)+'h'+String(n.minutes%60).padStart(2,'0');box(ctx,t,-ctx.measureText(t).width-14,ty+13,'#b4dcca');}ctx.restore();}
+    if(info.coldZone){ctx.save();ctx.translate(info.vw,0);ctx.scale(k,k);ctx.font='8px monospace';const t=['','Costa fria','Campo frio','Geada','Neve nas serras'][info.coldZone];box(ctx,t,-ctx.measureText(t).width-14,Math.max(r.clock.y+r.clock.h,r.weather.y+r.weather.h)+3,'#cae4ed');ctx.restore();}
     if (hits) for (const n of ['clock', 'weather']) { const q = r[n]; hits[n] = { x: info.vw + q.x * k - PADH, y: q.y * k - PADH, w: q.w * k + 2 * PADH, h: q.h * k + 2 * PADH }; hits.clockBottom = (r.clock.y + r.clock.h) * k; } }
   let vitH = 41;
   if (info.vitals) { ctx.save(); ctx.translate(4, vy0); ctx.scale(k, k); const keys = drawVitals(ctx, info.vitals, 0, 0, info.time || 0, info.legends, info.legendIcons, (info.vw-8)/k); ctx.restore(); vitH = keys.length * 9 + 5 + keys.tagLines*12;

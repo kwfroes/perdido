@@ -38,7 +38,7 @@ export class CavesMixin {
     this.caveList = []; this.caveScenes = {}; this.cave = null; this._over = null;
     this.caveSaved = { visited: new Set(saved && saved.visited || []), deltas: { ...(saved && saved.deltas || {}) } };
     const w = this.world; if (CAVES.BIG_MAP_ONLY && w.W < 400) return;
-    const W = w.W, H = w.H, rng = mulberry32(streamSeed(w.key || w.code, 'caves')), bio = w.biome, isl = w.islet;
+    const W = w.W, H = w.H, rng = mulberry32(streamSeed(w.key || w.code, 'caves')), bio = w.baseBiome||w.biome, isl = w.islet;
     const land = (tx, ty) => tx > 2 && ty > 2 && tx < W - 3 && ty < H - 3 && w.at(tx, ty) !== 3 && !(isl && isl[ty * W + tx]);
     const st = w.start, cands = [];
     for (let ty = 6; ty < H - 6; ty += 3) for (let tx = 6; tx < W - 6; tx += 3) {

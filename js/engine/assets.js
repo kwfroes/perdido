@@ -15,10 +15,14 @@ import { ITEMS } from '../data/items.js';
 import { SWING_SPRITES } from '../data/swingSprites.js';
 
 const FILES = {
+  pierAtlas:'assets/harbor/pier_atlas.png', yardMarker:'assets/harbor/yard.png', sailHull:'assets/harbor/sail_hull.png', sailTop:'assets/harbor/sail_top.png',
+  reinforcedHull: 'assets/boat/reinforced_hull.png',
   ground:     'assets/tilesets/ground_32.png',
   grass_dirt: 'assets/tilesets/transitions/grass_dirt_overlay.png',
   grass_sand: 'assets/tilesets/transitions/grass_sand_overlay.png',
   sand_water: 'assets/tilesets/transitions/sand_water_overlay.png',
+  mangrove_ground: 'assets/tilesets/mangrove_ground_32.png',
+  cold_ground: 'assets/tilesets/cold_ground_32.png',
   caat_ground: 'assets/tilesets/caatinga_ground_32.png',        // 0.2.0: chão da Caatinga (linha 1 terra, 2 rachada, 3 brotos)
 };
 // imagens dos objetos: uma por definição em js/data/objects.js (chave = nome do tipo = nome do arquivo)
@@ -33,7 +37,7 @@ for (const k of HUNT_SPRITES) FILES[k] = `assets/fish/${k}.png`;   // 5C.1
 FILES.farm_terra = 'assets/farm/terra.png';   // 5C.2
 for (const n of ['-', 'N', 'E', 'S', 'W', 'NE', 'ES', 'SW', 'NW', 'NS', 'EW', 'NES', 'NSW', 'NEW', 'ESW', 'full_0', 'full_1']) FILES[`flood_${n}`] = `assets/flood/f_${n}.png`;   // cheia: margem alagada (16 peças + 2 de água cheia)
 for (const n of ['NW', 'NE', 'SE', 'SW']) FILES[`floodc_${n}`] = `assets/flood/c_${n}.png`;   // cheia: 4 cantos internos (a água continua nos 4 lados e uma diagonal é chão)
-for (const k of ['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe']) FILES[`diary_${k}`] = `assets/items/diary_${k}.png`;   // medalhas do Diário
+for (const k of ['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe', 'uca', 'ostras', 'palafita']) FILES[`diary_${k}`] = `assets/items/diary_${k}.png`;   // medalhas do Diário
 for (const k of Object.keys(NPC_SPRITES.sheets)) FILES[`npc_${k}`] = `assets/npcs/${k}.png`;   // 6B
 for (const st of ['indigena', 'quilombola', 'ribeirinho']) for (const k of ['piso0', 'piso1', 'piso2', 'piso3', 'guarda']) FILES[`up_${st}_${k}`] = `assets/home/up_${st}_${k}.png`;   // andar de cima
 for (const k of ['in_indigena', 'in_ribeirinho', 'in_quilombola', 'luz_janela', 'luz_porta', 'fogao_0', 'fogao_1', 'fogao_2', 'fogao_3', 'rede_ocupada']) FILES[k] = `assets/home/${k}.png`;   // casa por dentro
@@ -79,11 +83,27 @@ export async function loadAssets() {
   { const ov = assets.grass_dirt, g0 = assets.caat_ground, mk = (row) => { const c = document.createElement('canvas'); c.width = ov.width; c.height = ov.height; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       for (let ty = 0; ty < c.height / 32; ty++) for (let tx = 0; tx < c.width / 32; tx++) x.drawImage(g0, 0, row * 32, 32, 32, tx * 32, ty * 32, 32, 32);
       x.globalCompositeOperation = 'destination-in'; x.drawImage(ov, 0, 0); return c; };
-    assets.grass_caat = { dry: mk(0), wet: mk(2) }; }
+    assets.grass_caat = { dry: mk(0), wet: mk(2) };
+    const c=document.createElement('canvas');c.width=ov.width;c.height=ov.height;const g=c.getContext('2d');
+    for(let y=0;y<c.height;y+=32)for(let x=0;x<c.width;x+=32)g.drawImage(assets.mangrove_ground,0,0,32,32,x,y,32,32);
+    g.globalCompositeOperation='destination-in';g.drawImage(ov,0,0);assets.grass_mangrove=c; }
+  // Transições do frio: mesma topologia de 47 peças; textura original em nova paleta.
+  {const shape=assets.grass_dirt,src=assets.cold_ground;
+    assets.cold_blobs=[null,null];
+    for(let row=2;row<=3;row++){const c=document.createElement('canvas');c.width=shape.width;c.height=shape.height;const g=c.getContext('2d');
+      for(let y=0;y<c.height;y+=32)for(let x=0;x<c.width;x+=32)g.drawImage(src,0,row*32,32,32,x,y,32,32);
+      g.globalCompositeOperation='destination-in';g.drawImage(shape,0,0);assets.cold_blobs[row]=c;}
+    const tint=(src,color)=>{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=color;g.fillRect(0,0,c.width,c.height);return c;};
+    assets.cold_dirt=tint(assets.grass_dirt,'rgba(117,124,113,.40)');
+    assets.cold_sand=tint(assets.grass_sand,'rgba(145,156,151,.50)');
+    assets.cold_water=tint(assets.sand_water,'rgba(71,112,139,.30)');
+  }
   // água rasa (vau): a mesma folha de transição da água, mais clara. 'source-atop' tinge só os pixels de água/espuma da folha
   { const src = assets.sand_water, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
     const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = 'rgba(222,246,240,0.42)'; g.fillRect(0, 0, c.width, c.height); assets.sand_water_shallow = c; }
+    g.fillStyle = 'rgba(222,246,240,0.42)'; g.fillRect(0, 0, c.width, c.height); assets.sand_water_shallow = c;
+    assets.sand_water_brackish=[src];
+    for(let n=1;n<=4;n++){const b=document.createElement('canvas');b.width=src.width;b.height=src.height;const z=b.getContext('2d');z.drawImage(src,0,0);z.globalCompositeOperation='source-atop';z.fillStyle=`rgba(82,91,47,${n*.1375})`;z.fillRect(0,0,b.width,b.height);assets.sand_water_brackish.push(b);} }
   // fruta na árvore, agrupada por espécie e estado, com a versão espelhada (para árvores espelhadas)
   const mirror = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.translate(img.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0); return c; };
   assets.fruitTree = {}; assets.fruitTreeFlipped = {};
@@ -117,6 +137,8 @@ export async function loadAssets() {
     for (const [t, im] of Object.entries(assets.canoeStrips)) if (im) { const [cw, ch] = CANOE_SPRITES[t].cell, sk = await loadImage(sheetOf[t]).then(canoePalette).catch(() => null);
       assets.canoeWorn[t] = wornVariants(im, pal, cw, ch, CANOE_SPRITES.frames, sk); }
     assets.canoeEmptyWorn = wornVariants(assets.canoe, pal, assets.canoe.width, assets.canoe.height, 1); }
+  assets.reinforcedEmptyWorn = [assets.canoe_reinforced];
+  for(let st=1;st<4;st++){const c=document.createElement('canvas');c.width=102;c.height=40;c.getContext('2d').drawImage(assets.reinforcedHull,st*112+5,232,102,40,0,0,102,40);assets.reinforcedEmptyWorn.push(c);}
   assets.swing = {}; for (const [k, f] of Object.entries(SWING_SPRITES.file)) assets.swing[k] = await loadImage(f).catch(() => null);
   { // 5A: morcego voando para a esquerda = cada quadro espelhado
     const src = assets.bat_fly, [cw, ch, n] = CAVE_SPRITES.bat_fly, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d');
@@ -124,7 +146,7 @@ export async function loadAssets() {
     assets.bat_fly_flip = c; }
   assets.legendIcons = Object.fromEntries(['res', 'hp', 'energy', 'hunger', 'lung', 'speed'].map(k => [k, assets[`lenda_${k}`]]));
   assets.itemIcons = Object.fromEntries(Object.keys(ITEMS).map(k => [k, assets[`icon_${k}`]]));
-  assets.itemIcons.diary = Object.fromEntries(['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe'].map(k => [k, assets[`diary_${k}`]]));
+  assets.itemIcons.diary = Object.fromEntries(['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe', 'uca', 'ostras', 'palafita'].map(k => [k, assets[`diary_${k}`]]));
   assets.characters = {};
   const ids = Object.keys(CHARACTERS);
   for (let i = 0; i < ids.length; i++) {

@@ -1,3 +1,4 @@
+import {drawMarineTint} from './marine.js';
 import { CONFIG } from '../core/config.js';
 import { TERRAIN as TR, WATER_KIND as WK, TILE as T } from './constants.js';
 import { blobIndex, drawBlob } from '../engine/autotile.js';
@@ -8,7 +9,7 @@ import { blobIndex, drawBlob } from '../engine/autotile.js';
 export class ChunkedGround {
   constructor(world, assets, { chunkTiles = CONFIG.CHUNK_TILES, maxChunks = CONFIG.MAX_CHUNKS } = {}) {
     this.world = world; this.assets = assets;
-    this.ct = chunkTiles; this.cs = chunkTiles * T; this.max = maxChunks;
+    this.ct = chunkTiles; this.cs = chunkTiles * T; this.max = maxChunks; this.ceiling = maxChunks;
     this.cols = Math.ceil(world.W / chunkTiles); this.rows = Math.ceil(world.H / chunkTiles);
     this.cache = new Map(); this.built = 0; this.wet = false;     // wet: a Caatinga está na chuva (brotos); troca por estação
   }
@@ -21,12 +22,18 @@ export class ChunkedGround {
     // vista da cheia (floodView): a água é a da vista, mas a terra (areia, trilha) de baixo continua a de verdade: só a camada de água muda
     const bt = world.baseTerrain || terrain, getB = (x, y) => bt[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)];
     const zn = world.zone, isZn = (x, y) => !!zn && zn[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)] === 1;
-    const isDirt = (x, y) => getB(x, y) === TR.DIRT && !isZn(x, y);          // 0.2.1: trilha dentro da Caatinga não tem contorno de grama (vira terra rachada)
-    const isSand = (x, y) => getB(x, y) === TR.SAND || getB(x, y) === TR.WATER;
+    const isMangue=(x,y)=>!!world.mangrove&&world.zone?.[Math.min(Math.max(y,0),H-1)*W+Math.min(Math.max(x,0),W-1)]===2;
+    const isDirt = (x, y) => getB(x, y) === TR.DIRT && !isZn(x, y) && !isMangue(x,y);          // 0.2.1: trilha dentro da Caatinga não tem contorno de grama (vira terra rachada)
+    const isSand = (x, y) => (getB(x, y) === TR.SAND && !isMangue(x,y)) || getB(x, y) === TR.WATER;
     const isWater = (x, y) => get(x, y) === TR.WATER;
     const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
     for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++)
       ctx.drawImage(assets.ground, (hash(x, y) % 3) * T, 0, T, T, ox + (x - tx0) * T, oy + (y - ty0) * T, T, T);
+    const cold=world.cold,coldAt=(x,y)=>cold?.[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))]||0;
+    if(cold&&assets.cold_ground)for(let y=ty0;y<ty1;y++)for(let x=tx0;x<tx1;x++){
+      const k=coldAt(x,y);if(!k)continue;
+      ctx.drawImage(assets.cold_ground,(hash(x,y)%3)*T,(k===1?1:0)*T,T,T,ox+(x-tx0)*T,oy+(y-ty0)*T,T,T);
+    }
     // Caatinga (zonas do gerador v3): terra seca por cima da grama, antes da trilha, da areia e da água
     const zone = world.zone, ca = assets.grass_caat, cg = assets.caat_ground;
     if (zone && ca && cg) {
@@ -38,15 +45,33 @@ export class ChunkedGround {
         if (getB(x, y) === TR.DIRT) ctx.drawImage(cg, ((h >>> 6) % 3) * T, T, T, T, dx, dy, T, T);       // trilha na Caatinga: terra rachada (distingue do chão em volta)
       }
     }
+    if(world.mangrove&&assets.grass_mangrove)for(let y=ty0;y<ty1;y++)for(let x=tx0;x<tx1;x++){
+      if(!isMangue(x,y))continue;const dx=ox+(x-tx0)*T,dy=oy+(y-ty0)*T,bi=blobIndex(isMangue,x,y);
+      if(bi===46)ctx.drawImage(assets.mangrove_ground,(hash(x,y)%3)*T,0,T,T,dx,dy,T,T);
+      else drawBlob(ctx,assets.grass_mangrove,bi,dx,dy,T);
+    }
     const wk = world.waterKind;
-    const layers = [[assets.grass_dirt, isDirt], [assets.grass_sand, isSand], [assets.sand_water, isWater]];
-    for (const [sheet, isB] of layers)
+    const layers = [[cold&&assets.cold_dirt||assets.grass_dirt,isDirt],[cold&&assets.cold_sand||assets.grass_sand,isSand],[cold&&assets.cold_water||assets.sand_water,isWater]];
+    const drawSnow=()=>{if(!cold||!assets.cold_blobs)return;
+      for(const [level,row] of [[3,2],[4,3]]){
+        const inLayer=(x,y)=>coldAt(x,y)>=level&&getB(x,y)!==TR.DIRT&&getB(x,y)!==TR.WATER;
+        for(let y=ty0;y<ty1;y++)for(let x=tx0;x<tx1;x++){
+          if(!inLayer(x,y))continue;const dx=ox+(x-tx0)*T,dy=oy+(y-ty0)*T,bi=blobIndex(inLayer,x,y);
+          if(bi===46)ctx.drawImage(assets.cold_ground,(hash(x,y)%3)*T,row*T,T,T,dx,dy,T,T);
+          else drawBlob(ctx,assets.cold_blobs[row],bi,dx,dy,T);
+        }
+      }
+    };
+    for (const [sheet, isB] of layers){
+      if(isB===isWater)drawSnow();
       for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++) {
         if (!isB(x, y)) continue;
         // vau: mesma forma da água, desenhada com a folha mais clara (água rasa: dá para ver o leito)
-        const sh = (isB === isWater && wk && wk[y * W + x] === WK.FORD && assets.sand_water_shallow) ? assets.sand_water_shallow : sheet;
+        const sh = isB===isWater&&world.brackishShade?.[y*W+x]&&assets.sand_water_brackish?assets.sand_water_brackish[world.brackishShade[y*W+x]]:(isB === isWater && wk && wk[y * W + x] === WK.FORD && assets.sand_water_shallow) ? assets.sand_water_shallow : sheet;
         drawBlob(ctx, sh, blobIndex(isB, x, y), ox + (x - tx0) * T, oy + (y - ty0) * T, T);
       }
+    }
+    drawMarineTint(ctx,this.marine,tx0,ty0,tx1,ty1,ox,oy);
   }
   build(cx, cy) {
     const c = document.createElement('canvas'); c.width = this.cs; c.height = this.cs;
@@ -68,14 +93,33 @@ export class ChunkedGround {
       r0: Math.max(0, Math.floor((camY - margin) / this.cs)), r1: Math.min(this.rows - 1, Math.floor((camY + vh - 1 + margin) / this.cs)),
     };
   }
+  // O cache acompanha a janela e zoom: reserva a faixa vizinha sem manter
+  // dezenas de canvases numa tela pequena. Nunca expulsa tiles visíveis
+  // por causa de prefetch (inclusive em monitores grandes).
+  fitBudget(camX,camY,vw,vh) {
+    const count=r=>Math.max(0,r.c1-r.c0+1)*Math.max(0,r.r1-r.r0+1);
+    const visible=count(this.range(camX,camY,vw,vh)),nearby=count(this.range(camX,camY,vw,vh,this.cs));
+    this.max=Math.max(visible,Math.min(this.ceiling,Math.max(12,nearby)));
+    while(this.cache.size>this.max)this.cache.delete(this.cache.keys().next().value);
+  }
   // ctx já deve estar transladado por (-camX, -camY)
   draw(ctx, camX, camY, vw, vh) {
+    this.fitBudget(camX,camY,vw,vh);
     const { c0, c1, r0, r1 } = this.range(camX, camY, vw, vh);
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) ctx.drawImage(this.get(c, r), c * this.cs, r * this.cs);
   }
   // Constrói no máximo 1 pedaço por quadro na faixa ao redor da tela, para não travar ao andar.
   prefetch(camX, camY, vw, vh) {
+    this.fitBudget(camX,camY,vw,vh);
     const { c0, c1, r0, r1 } = this.range(camX, camY, vw, vh, this.cs);
+    if(this.cache.size>=this.max){
+      // Só libera espaço se houver um pedaço fora da faixa vizinha.
+      let outside;for(const key of this.cache.keys()){const x=key%this.cols,y=Math.floor(key/this.cols);if(x<c0||x>c1||y<r0||y>r1){outside=key;break;}}
+      if(outside===undefined)return;
+      // Retira apenas se for realmente necessário construir outro pedaço.
+      for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(!this.cache.has(r*this.cols+c)){this.cache.delete(outside);this.get(c,r);return;}
+      return;
+    }
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++)
       if (!this.cache.has(r * this.cols + c)) { this.get(c, r); return; }
   }

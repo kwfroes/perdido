@@ -9,10 +9,10 @@ Documentos de referência (nesta pasta):
 - `PERDIDO_Rotinas_NPCs_6B.docx` e `PERDIDO_Relatorio_Correcoes_6B_A3.docx` — especificação da 6B e relatório de correções (guardar nesta pasta).
 - Este é o **único** roadmap do projeto (a versão antiga `ROADMAP atualizado.md` foi removida).
 
-## Estado atual (28/11/2026)
+## Estado atual (11/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.3.6b` (2026-12-11).
-**Etapa ativa:** Mundo Vivo — 0.3.6b (ecossistema, simulação distante e perfis de bioma); próxima 0.3.7 (otimização e balanceamento). Ver [MUNDO_VIVO.md](MUNDO_VIVO.md).
+**Versão atual:** `0.4.4a` (2026-12-11).
+**Etapa ativa:** 0.4.4a (geração do bioma frio). Próxima: 0.4.4b (vegetação e recursos). 0.3.6d aplicada pelo autor em 11/12/2026; confirmação em Android real pendente.
 
 **Cronograma vigente do projeto Mundo Vivo:** ver a sequência detalhada em [MUNDO_VIVO.md](MUNDO_VIVO.md). Decisões de 10/12/2026: 0.3.2b furtividade (agachar e rastejar); 0.3.3 cognição e planejamento; 0.3.4 fauna avançada, captura de aves e abelhas defensivas (uruçu preservada); 0.3.4c prévia dos personagens; 0.3.5a sociedade dos NPCs e sprites furtivos de Mateus; 0.3.5b mão ativa (equipar itens e ações contextuais) + atlas direcional do cachorro-do-mato; 0.3.5c refinamento da mão ativa (pegada e orientação); 0.3.5d cachorro-do-mato e familiarização + atlas direcional do gato-do-mato; 0.3.5e correções técnicas de F3, zoom e comandos móveis; 0.3.5f zoom e interface em planos independentes (1x–3x garantidos); 0.3.5g interface e controles (F4/? ajuda, M mapa, Consumíveis e roda sem zoom); 0.3.5h trabalho e inventários dos moradores; 0.3.5i cooperação e comunicação; 0.3.5j sociedade e economia das vilas; 0.3.5k companheiros autônomos com exploração e retorno livres, comandos, persistência e gestos adicionais; 0.3.6a fundação multirregional e cartografia; 0.3.6b ecossistema, simulação distante e perfis de biomas; 0.3.7 otimização; 0.4.0 expansão em grade 3×3 de regiões 400×400 (original no centro), 0.4.x biomas como manguezal e gelo. A expansão é criada/carregada sob demanda, com progressão e persistência regional; não é um único mapa todo em memória. Arte furtiva em quatro rodadas-alvo (Nawa, Cauã, Helena e Mateus), em paralelo à IA: [PROMPTS_FURTIVIDADE.md](PROMPTS_FURTIVIDADE.md).
 
@@ -40,6 +40,60 @@ Documentos de referência (nesta pasta):
 | Caatinga | ✔ (0.2.0 + 0.2.1) Zonas de bioma por **semente** (gerador v3; 22% dos mundos sem Caatinga; costa e rios ficam verdes; ilha pequena nunca), chão seco/chuva, 29 plantas com troca por estação, **lajedos com toca e pedras com fresta**, 5 bichos (saruê, tatu-bola, calango; **cascavel e escorpião** com aviso, parte deles na boca da toca), calor, colheitas que dão água, **ninho de calango** (ovos enterrados, só na chuva), **tocas no chão**, **caveira de boi → capacete**. Falta: argila rachada, caça aos bichos perigosos, bichos entrando nos abrigos, continente (mesmo campo), açudes (ver pendências) |
 | Hidratação e veneno | ✔ (0.1.6) Hidratação (beber rio, lago, cheia, talha, cabaça; mar piora), veneno (cura com tempo, descanso e comida; esforço mata; cataplasma de erva + argila dobra) |
 | Missões | ⏳ Textos e regras em `docs/MISSOES.json`; entram na 6C |
+
+
+### Persistência e retirada gradual do JSON (decisão de 11/12/2026)
+- [x] **0.3.8a** — IndexedDB local com commit atômico por espaço, migração única dos três espaços, cópia anterior válida e aviso de recuperação. Mantém formato v1, fingerprints, importação/exportação legadas; testar migração em Android/PWA antes da próxima rodada.
+- [x] **0.3.8b** — formato portátil `.perdido` binário versionado, gzip e AES-GCM autenticado; único formato de exportação pelo menu. Importação JSON apenas como legado, com aviso e conversão por nova exportação; preservar os fingerprints do terreno e dos agentes. Chave pública embutida no cliente: dificulta edição casual e detecta corrupção, não é anti-cheat confiável. Validação Android real pendente.
+- [x] **0.3.8c** — endurecer validação (limites de tamanho, entidades, inventário, atlas e integridade), conversor legado sem ocupar espaço e comandos de diagnóstico no modo desenvolvedor. Testes de ida/volta, arquivos antigos e novos e rollback isolado; validação em navegador/Android real pendente.
+- [x] **0.3.8d** — polimento de cartografia: nuvens pixel art opacas com massa, luz e sombra; textura contínua e cache por região; sem alterar exploração, gerador ou saves.
+- [x] **0.4.0** — importação exclusivamente .perdido; conversor de recuperação JSON temporário até validar a migração em Android real. Travessia cardinal por mar com canoa construída e remo, requisitos de casco e vitais, carregamento progressivo, checkpoint de origem, validação de chegada, commit e rollback.
+- [ ] **0.4.x** — balanceamento e testes físicos Android: FPS, memória, quota de nove regiões, travessia offline e retomada PWA; transporte seguro de pets; recursos, clima, fauna e terrenos de manguezal e gelo por versões de geração; retirar conversor após validar migração física.
+
+## Cronograma consolidado — expansão 0.4.x (11/12/2026)
+
+Este quadro consolida as propostas anteriores, sem descartar as funcionalidades. Marcos históricos abaixo continuam como registro. As especificações detalhadas estão em [MUNDO_VIVO.md](MUNDO_VIVO.md).
+
+| Versão | Marco | Estado |
+|---|---|---|
+| 0.4.0 | Expansão 3×3, travessia transacional e saves | ✔ |
+| 0.4.1a | Refinamento das travessias, navegação, chegada e retorno | ✔ |
+| 0.4.1b | Tipos de mar, profundidade, cores e ondas; zonas determinísticas incluindo mar calmo, aberto, revolto e tempestuoso | ✔ |
+| 0.4.1c | Ventos, correnteza marítima, deriva, desgaste e exaustão; integração com clima e habilidade de navegação | ✔ |
+| 0.4.2a | Canoa reforçada, sprites, fabricação e melhorias com madeira nobre de árvore gigante e ferro; maior autonomia e resistência; bancada próxima a água navegável para fabricação/melhoria | ✔ |
+| 0.4.2b | Embarque, transporte e desembarque de companheiros (1 na reforçada, gato OU cachorro), sprites a bordo, save sem duplicação, recuperação de naufrágio e acesso autônomo a casas/abrigos | ✔ |
+| 0.4.2c | Píer de madeira e estaleiro costeiro (construção, atracação e lançamento); embarcação à vela com cabina acessível (abrigo móvel), 2 companheiros com acesso autônomo à cabina, compartimento de carga, propulsão pelo vento, menor esforço/desgaste e maior autonomia | ✔ |
+| 0.4.2d | Balanceamento das embarcações, rotas e riscos marítimos, incluindo mar revolto | ✔ |
+| 0.4.3a | Geração procedural, terreno, transições, água salobra e vegetação | ✔ |
+| 0.4.3b | Marés, lama, movimentação, colisões e comportamento dos pets | ✔ |
+| 0.4.3c | Caranguejo-uçá, sprites, tocas, percepção e captura | ✔ |
+| 0.4.3d | Guaiamum, aratu, ostras, pesca e renovação ecológica | ✔ |
+| 0.4.3e | Palafitas adaptadas, passarelas, navegação em canais, encalhe e armazenamento de canoas | ✔ |
+| 0.4.3f | Balanceamento de canais, previsão de maré, proteção de plataformas/habitats, fuga de pets e QA | ✔ |
+| 0.4.4a | Geração do bioma frio: campos, costa fria, altitude, neve e geada | ✔ |
+| 0.4.4b | Araucárias, pinhões, vegetação, recursos e sprites | Próxima |
+| 0.4.4c | Temperatura, hipotermia, abrigo e aquecimento | Pendente |
+| 0.4.4d | Gralha-azul e truta-arco-íris (introduzida); sprites e interações | Pendente |
+| 0.4.4e | Veado-campeiro, grupos, fuga e caça | Pendente |
+| 0.4.4f | Graxaim-do-campo, forrageamento e caça | Pendente |
+| 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | Pendente |
+| 0.4.4h | Balanceamento e QA do bioma frio | Pendente |
+| 0.4.5 | Progressão por equipamentos e exploração regional, proteção térmica e instrumentos | Pendente |
+| 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade | Pendente |
+| 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca e suçuarana (Puma concolor), IA compartilhada de grandes felinos, predação, território, percepção e observação | Pendente |
+| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna (3 curiosidades por espécie em encontros distintos), primeira revisão comportamental guiada pela pesquisa, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração | Pendente |
+| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas | Pendente |
+| 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Pendente |
+| 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce | Pendente |
+| 0.5.0d | Capivaras, grupos e fuga por água | Pendente |
+| 0.5.0e | Jacarés, emboscada terrestre e aquática | Pendente |
+| 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação | Pendente |
+| 0.5.0g | Lontra, martim-pescador-verde e biguatinga; cadeia alimentar aquática | Pendente |
+| 0.5.0h | Revisão final de toda a fauna e ecossistemas após inclusão das espécies: IA, colisão, percepção, habitat, caça, fuga, grupos, reprodução/renovação e balanceamento | Pendente |
+
+Pesquisa do Diário de Fauna: [DIARIO_FAUNA.md](DIARIO_FAUNA.md). Em edição pelo autor; desbloqueio somente ao alcance real de E/AGIR, sem obrigar a caça.
+
+Compromissos transversais: manter IA, autonomia e ecologia dos agentes; sementes e fingerprints dos mundos já visitados; compatibilidade de saves; nuvens de exploração; controles mobile e desktop; pixel art; não carregar as nove regiões de uma só vez. As pendências anteriores de NPCs, missões, arte e ecossistema continuam no cronograma Mundo Vivo e nas seções específicas; não são canceladas por este quadro.
 
 ## Feito
 - [x] 0.3.6b — perfis climáticos por semente (versionados; centro imutável), catálogo de biomas e elegibilidade local, renovação limitada de teiús, preparação de replay regional com trabalho, roça, fogo, fornos e sociedade. Travessia real e novos biomas permanecem na 0.4.x.
@@ -254,3 +308,14 @@ Os que dava para corrigir sem arte e sem desenho novo foram **corrigidos nesta r
 - O mapa **200x200 não recebe mais conteúdo novo**: platina, continentes, vilas e ilhas de vila só no 400x400.
 - O gerador v2 segue sendo alterado no lugar (um jogador só); o save avisa quando o mundo mudou. Congelar numa v3 quando houver outros jogadores.
 - Teclas de depuração ficam no terminal (não no teclado do jogo).
+
+## Expansão planejada — fauna e geografia
+
+- Continentes não exigem mapa único: compor massas terrestres contínuas com regiões de 400×400, bordas coerentes, rios compartilhados e transições a pé, preservando carregamento incremental e neblina. A ilha central continua ponto de referência; regiões podem ter grandes ilhas, arquipélagos ou segmentos continentais. Lagos grandes e vegetação de água doce precedem capivaras, jacarés e sucuris.
+- Jiboia: segmentos que seguem trajetória, emboscada, constrição sem veneno, fome/saciedade; reaproveitar a locomoção na sucuri, semiaquática. As presas respondem naturalmente, sem depender do jogador.
+- Onças são uma espécie, Panthera onca; variante melânica por semente, habitat e ID persistente. Pelagem não altera atributos arbitrariamente; camuflagem contextual. Probabilidades propostas (não prevalência universal): Caatinga 40,7%, Cerrado 17%, Mata Atlântica 14,6% como referência de jogo, Pantanal 0%; bioma frio sem ocorrência. Densidade baixa, território amplo, repouso, emboscada, perseguição curta, natação; caça por fome e saciedade. Sprites em quatro direções, caminhar, correr, furtividade, ataque, nado, repouso. Conquistas Rainha da Mata e Sombra da Mata por observação, sem precisar matar.
+- Catálogo e critérios de conquistas: [CONQUISTAS.md](CONQUISTAS.md). Adicionar eventos conforme funcionalidade e revisar o Diário na 0.4.6c. A migração de mundos antigos segue prioridade reduzida durante testes, sem conversão automática de gerador.
+
+### Diretrizes da pesquisa de fauna
+- [DIARIO_FAUNA.md](DIARIO_FAUNA.md): pesquisa interna para orientar curiosidades e comportamento. Fontes permanecem apenas no documento, não no jogo. Priorizar jogabilidade, naturalidade e desempenho em vez de simulação científica exaustiva.
+- Revisão inicial na 0.4.6c, revisão final na 0.5.0h, incluindo todas as espécies novas e antigas. Preservar mecânicas existentes até o respectivo refinamento.

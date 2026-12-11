@@ -52,7 +52,7 @@ export function itemTag(k, dur = {}, equip = null) {
 }
 
 export class Inventory {
-  constructor() { this.open = false; this.sel = 0; this._tab = 'items'; this.cat = 0; this.msg = null; this.touch = false; this.hits = null; this.scroll = 0; this.chest = null; this.nearBench = false; this.ltier = 0; this.cols = 8; this.rowsVis = 6; }
+  constructor() { this.open = false; this.sel = 0; this._tab = 'items'; this.cat = 0; this.msg = null; this.touch = false; this.hits = null; this.scroll = 0; this.chest = null; this.nearBench = false; this.boatBench = {}; this.ltier = 0; this.cols = 8; this.rowsVis = 6; }
   // trocar de aba zera categoria e rolagem
   get tab() { return this._tab; }
   set tab(v) { if (v !== this._tab) { this._tab = v; this.cat = 0; this.scroll = 0; } }
@@ -104,8 +104,9 @@ export class Inventory {
   // pode fabricar? { ok, why }
   canCraft(r, items) {
     if (r.max && (items[r.item] || 0) >= r.max) return { ok: false, why: 'Você já tem' };
-    if (r.tool && !items[r.tool]) return { ok: false, why: 'Precisa de ' + ITEMS[r.tool].label.toLowerCase() };
-    if (r.bench && !this.nearBench) return { ok: false, why: 'Precisa estar perto da bancada' };
+    if (r.tool && !(r.toolAny || [r.tool]).some(t=>items[t])) return { ok: false, why: 'Precisa de ' + ITEMS[r.tool].label.toLowerCase() + (r.toolAny ? ' ou superior' : '') };
+    if (r.boatBench && !this.boatBench[r.boatBench]) return { ok: false, why: 'Precisa de bancada perto de água navegável' };
+    if (r.bench && !r.boatBench && !this.nearBench) return { ok: false, why: 'Precisa estar perto da bancada' };
     if (r.sea && !this.nearSea) return { ok: false, why: 'Precisa estar na beira do mar' };
     for (const [k, n] of Object.entries(r.needs)) if ((items[k] || 0) < n) return { ok: false, why: 'Falta material' };
     return { ok: true };
@@ -136,7 +137,7 @@ export class Inventory {
     const hits = this.hits = { kind: this.tab, box: { x, y, w: bw, h: bh }, tabs: [], cats: [], cells: [], craft: null, eat: null, legend: null, ltiers: [], close: null, up: null, down: null };
     // abas
     ctx.font = 'bold 10px monospace';
-    const tabs = this.chest ? [['items', 'Mochila'], ['chest', `Baú ${Object.keys(this.chest.items).length}/20`]] : [['items', 'Itens'], ['craft', 'Fabricar'], ['legends', 'Lendas'], ['skills', 'Hab.']]; let tx = x + PAD + 2;
+    const tabs = this.chest ? [['items', 'Mochila'], ['chest', `${this.chest.cargo?'Carga':'Baú'} ${Object.keys(this.chest.items).length}/20`]] : [['items', 'Itens'], ['craft', 'Fabricar'], ['legends', 'Lendas'], ['skills', 'Hab.']]; let tx = x + PAD + 2;
     for (const [k, label] of tabs) { const lw = ctx.measureText(label).width; ctx.fillStyle = this.tab === k ? '#d9a066' : '#7d6b55'; ctx.fillText(label, tx, y + 14); if (this.tab === k) ctx.fillRect(tx, y + 17, lw, 1);
       hits.tabs.push({ k, x: tx - 4, y, w: lw + 8, h: 24 }); tx += lw + 14; }
     if (this.touch) { const bx = x + bw - 24, by = y + 3; ctx.strokeStyle = '#d9a066'; ctx.strokeRect(bx + 0.5, by + 0.5, 19, 17); ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText('X', bx + 7, by + 13); hits.close = { x: bx - 6, y: by - 4, w: 32, h: 26 }; }
@@ -284,8 +285,8 @@ export class Inventory {
       ctx.font = 'bold 8px monospace'; ctx.fillStyle = '#d9a066'; if (y < bot - 22) ctx.fillText('Precisa:', ix, y); y += 10;
       const row = (txt, ok) => { if (y > bot - (btn ? 22 : 4)) return; ctx.fillStyle = ok ? '#7fd36a' : '#e05a4a'; ctx.fillRect(ix, y - 6, 4, 4); ctx.font = '8px monospace'; ctx.fillStyle = ok ? '#a8e08a' : '#e08a7a'; ctx.fillText(txt, ix + 8, y); y += 10; };
       for (const [k, n] of Object.entries(r.needs)) row(`${ITEMS[k].label} ${Math.min(items[k] || 0, n)}/${n}`, (items[k] || 0) >= n);
-      if (r.tool) row(`${ITEMS[r.tool].label} (ferramenta)`, !!items[r.tool]);
-      if (r.bench) row('Perto da bancada', !!this.nearBench); if (r.sea) row('Na beira do mar', !!this.nearSea);
+      if (r.tool) row(`${ITEMS[r.tool].label}${r.toolAny ? ' ou superior' : ''} (ferramenta)`, (r.toolAny || [r.tool]).some(t=>items[t]));
+      if (r.boatBench) row('Bancada perto da água', !!this.boatBench[r.boatBench]); else if (r.bench) row('Perto da bancada', !!this.nearBench); if (r.sea) row('Na beira do mar', !!this.nearSea);
       y += 2; if (this.msg) lines(this.msg, 'bold 8px monospace', /fez/.test(this.msg) ? '#a8e08a' : '#e8c84a');
       else if (c.ok) lines('Pronto para fabricar.', 'bold 8px monospace', '#a8e08a'); else lines(c.why === 'Você já tem' ? 'Você já tem esta ferramenta.' : c.why + '.', 'bold 8px monospace', '#e8c84a');
       if (!this.touch) lines('E: fabricar', 'bold 8px monospace', '#d9a066');
@@ -302,7 +303,7 @@ export class Inventory {
       const sk = this.skills; if (!sk) return;
       if (this.cat === 1) { const k = MS_KEYS[this.sel], m = MILESTONES[k], done = sk.journal.includes(k); y += 4; this.drawMedal(ctx, this.icons && this.icons.diary && this.icons.diary[k], ix + Math.floor((iw - 44) / 2), y, 44, done); y += 52;
         ctx.font = 'bold 9px monospace'; ctx.fillStyle = done ? '#a8e08a' : '#c8bfae'; lines(m.text, 'bold 9px monospace', done ? '#a8e08a' : '#c8bfae', 11); y += 3;
-        lines(done ? 'Concluído.' : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
+        if(m.hint)lines(m.hint,'8px monospace','#c8bfae'); lines(done ? 'Concluído.' : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
       const k = SKILL_ORDER[this.sel], Sk = SKILLS[k], xp = sk.xp[k], lv = sk.level(k), lo = XP_AT[lv], hi = XP_AT[Math.min(10, lv + 1)];
       ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText(Sk.label, ix, y + 8); ctx.fillStyle = '#d9a066'; ctx.fillText(`nível ${lv}`, ix + iw - ctx.measureText(`nível ${lv}`).width, y + 8); y += 16;
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(ix, y, iw, 6); ctx.fillStyle = '#d9a066'; ctx.fillRect(ix, y, Math.round(iw * (lv >= 10 ? 1 : (xp - lo) / (hi - lo))), 6); y += 14;

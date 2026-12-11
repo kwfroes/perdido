@@ -38,7 +38,7 @@ export class FamiliarityMixin {
     if(--this.items[offer.item]<=0)delete this.items[offer.item];
     this.handSync();return true;
   }
-  companionLand(){const p=this.player,w=this.world;const dry=!w?.terrain||w.terrain[Math.floor((p.y-1)/TILE)*w.W+Math.floor(p.x/TILE)]!==TR.WATER;return dry&&!this.cave&&!this.wreck&&!this.boat.sailing&&!p.inWater&&!p.swimming&&!p.wading;}
+  companionLand(){const p=this.player,w=this.world;const dry=this.harborWalkable?.(p.x,p.y-1)||!w?.terrain||w.terrain[Math.floor((p.y-1)/TILE)*w.W+Math.floor(p.x/TILE)]!==TR.WATER;return dry&&!this.tideDepthAt?.(p.x,p.y)&&!this.cave&&!this.wreck&&!this.boat.sailing&&!p.inWater&&!p.swimming&&!p.wading;}
   companionList(){return companions(this.fauna);}
   companionCanOpen(){return !this.terminal.open&&!this.cmd.open&&!this.dialog.isOpen&&!this.overview.open&&!this.inventory.open&&!this.task&&!this.placing&&!this.sleeping&&!this.fishing&&!this.menu.open;}
   companionOpen(){
@@ -59,7 +59,7 @@ export class FamiliarityMixin {
   companionMenu(a){
     if(!bonded(a)||!this.fauna.present(a))return false;
     const c=a.companion,p=this.player,d=Math.hypot(a.x-p.x,a.y-p.y);
-    const reachable=this.companionLand()&&d<=CALL_RANGE,near=d<=28&&this.companionLand();
+    const available=!c.aboard&&!c.shelter;const reachable=available&&this.companionLand()&&d<=CALL_RANGE,near=available&&d<=28&&this.companionLand();
     const command=cmd=>()=>{if(commandCompanion(this.fauna,a,cmd,p,this.companionLand()))this.toast(cmd==='wait'?c.name+' vai esperar aqui.':c.name+' ouviu seu chamado.',2);else this.toast('Fora do alcance em terra.',2);};
     const ctx=this.familiarContext(),feed=near&&canOffer(this.fauna,a,ctx,this.clock.minutes);
     this.menu.show(c.name,[
@@ -77,6 +77,8 @@ export class FamiliarityMixin {
   }
   syncFamiliarity(){
     const f=this.fauna,ctx=f.familiarContext=this.familiarContext(),offer=f.offer;
+    f.companionShelterStep=(a,dt)=>this.companionShelterStep(a,dt);
+    if(f._companionArchive!==this.regionAtlas?.archives){f._companionArchive=this.regionAtlas?.archives;f.archivedCompanionSpecies=new Set(Object.values(f._companionArchive||{}).flatMap(r=>(r.state.agents?.animals||[]).filter(a=>a.companion).map(a=>a.species)));}
     f.companionLand=this.companionLand();f.ownerWalking=!!this.input&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>this.input.isDown(k));if(!f.companionLand)f._trailBreak=true;
     if(!offer)return;
     const a=f.animals.find(a=>a.id===offer.id);

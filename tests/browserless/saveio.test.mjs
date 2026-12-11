@@ -1,8 +1,8 @@
-// 0.2.2 — Exportar e importar save pelo menu (F2), de ponta a ponta (DOM simulado):   node tests/browserless/saveio.test.mjs
+// 0.3.8b — Exportar e importar save pelo menu (F2), de ponta a ponta (DOM simulado):   node tests/browserless/saveio.test.mjs
 // jogo novo -> F2 -> exportar o espaço (arquivo) -> importar em outro espaço -> Continuar; arquivo ruim; substituir com confirmação.
 process.env.NOAUTO = '1'; process.env.W = '1920'; process.env.H = '1080';
 const mk = (extra = {}) => { const l = {}; return Object.assign({ l, addEventListener: (t, f) => (l[t] || (l[t] = [])).push(f), removeEventListener: (t, f) => { l[t] = (l[t] || []).filter(x => x !== f); }, focus() {}, select() {}, blur() {}, hidden: true, value: '', textContent: '', innerHTML: '', checked: false, classList: { add() {}, remove() {} } }, extra); };
-const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), slots: mk(), mismatch: mk(), 'btn-import': mk(), 'file-import': mk(), 'import-msg': mk() };
+const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), slots: mk(), mismatch: mk(), 'btn-import': mk(), 'btn-convert': mk(), 'file-import': mk(), 'import-msg': mk() };
 const radios = ['G', 'E'].map(v => mk({ value: v, checked: v === 'G' }));
 globalThis.__dom = dom; globalThis.__radios = radios;
 const { fire, step } = await import('./harness.mjs');
@@ -24,8 +24,10 @@ import { resolveObjectURL } from 'node:buffer';
 const downloads = []; const realCreate = document.createElement;
 document.createElement = (t) => t === 'a' ? { style: {}, click() { downloads.push({ href: this.href, name: this.download }); } } : realCreate(t);
 document.body = { appendChild() {}, removeChild() {} };
-const readDownload = async (d) => { const b = resolveObjectURL(d.href); return b ? await b.text() : null; };
-const msg = () => dom['import-msg'], pickFile = async (text) => { dom['file-import'].files = [{ text: async () => text }]; (dom['file-import'].l.change || []).slice().forEach(f => f({})); await sleep(30); };
+const readDownload = async (d) => { const b = resolveObjectURL(d.href); return b ? new Uint8Array(await b.arrayBuffer()) : null; };
+const { parsePortableImport } = await import('../../js/save/portableSave.js');
+const { makeExport } = await import('../../js/save/saveFile.js');
+const msg = () => dom['import-msg'], pickFile = async (data, name = typeof data === 'string' ? 'teste.json' : 'teste.perdido') => { dom['file-import'].files = [new File([data], name)]; await Promise.all((dom['file-import'].l.change || []).slice().map(f => f({}))); };
 const msgClick = (action) => (msg().l.click || []).slice().forEach(f => f({ target: { dataset: { action } } }));
 const slotsHtml = () => dom.slots.innerHTML, slotCount = () => (slotsHtml().match(/class="slot( selected)?"/g) || []).length;
 
@@ -38,27 +40,38 @@ G().player.x += 96; G().items.ovo_calango = 5; G().vitals.set('water', 37); G().
 const px = Math.round(G().player.x), py = Math.round(G().player.y);
 ok('F2 volta ao menu com o espaço 1 salvo e o botão ⭳ aparece nele', await F2() && /data-action="export" data-slot="1"/.test(slotsHtml()) && !/data-action="export" data-slot="2"/.test(slotsHtml()));
 // ---- exportar ----
-slotClick('export', 1); await sleep(50);
-ok('exportar baixa 1 arquivo .perdido.json com o nome do mundo, dia e espaço', downloads.length === 1 && /^perdido_V3-G-ESPACO-IO_dia\d+_espaco1\.perdido\.json$/.test(downloads[0].name), JSON.stringify(downloads));
+slotClick('export', 1); await until(() => downloads.length === 1 && /Exportei/.test(msg().innerHTML));
+ok('exportar baixa 1 arquivo .perdido com o nome do mundo, dia e espaço', downloads.length === 1 && /^perdido_V3-G-ESPACO-IO_dia\d+_espaco1\.perdido$/.test(downloads[0].name), JSON.stringify(downloads));
 const fileText = await readDownload(downloads[0]);
-ok('o arquivo é o envelope do jogo e traz o save (código, itens, vitais, lanterna)', (() => { const j = JSON.parse(fileText); return j.format === 'perdido-save' && j.data.code === 'V3-G-ESPACO IO' && j.data.items.ovo_calango === 5 && Math.abs(j.data.vitals.water - 37) < 1 && j.data.lanternOff === true; })());
+const parsed = await parsePortableImport(fileText);
+ok('o arquivo binário contém o save (código, itens, vitais, lanterna)', parsed.ok && parsed.data.code === 'V3-G-ESPACO IO' && parsed.data.items.ovo_calango === 5 && Math.abs(parsed.data.vitals.water - 37) < 1 && parsed.data.lanternOff === true);
 ok('aviso de sucesso na tela (nome do arquivo)', msg().hidden === false && /Exportei o espaço 1/.test(msg().innerHTML) && /ok/.test(msg().className), msg().innerHTML);
 slotClick('export', 2); await sleep(30); ok('exportar espaço vazio: não baixa nada', downloads.length === 1);
 // ---- importar: o destino é o primeiro espaço vazio (o 1 está ocupado) ----
 await pickFile(fileText);
 ok('importar com o espaço 1 ocupado: vai para o primeiro vazio (2), sem perguntar, e avisa', /Save importado no espaço 2/.test(msg().innerHTML) && /V3-G-ESPACO IO/.test(msg().innerHTML) && /data-slot="2"/.test(slotsHtml()) && !!store['perdido.save.2'], msg().innerHTML);
-ok('o espaço 2 ficou igual ao 1 (mesmo save)', store['perdido.save.2'] === JSON.stringify(JSON.parse(fileText).data) || JSON.parse(store['perdido.save.2']).code === 'V3-G-ESPACO IO');
+ok('o espaço 2 ficou igual ao 1 (mesmo save)', store['perdido.save.2'] === JSON.stringify(parsed.data));
 ok('o espaço 1 continua como estava', JSON.parse(store['perdido.save.1']).code === 'V3-G-ESPACO IO');
-await pickFile(fileText); ok('importar de novo: vai para o espaço 3 (último vazio)', /espaço 3/.test(msg().innerHTML) && !!store['perdido.save.3']);
+await pickFile(makeExport(parsed.data).text); ok('JSON legado recusado sem alterar slot', /somente .perdido/.test(msg().innerHTML) && !store['perdido.save.3']);
+await pickFile(fileText);ok('terceiro espaço recebe arquivo oficial', !!store['perdido.save.3']);
 // ---- sem espaço vazio: pergunta antes de substituir ----
 const before = store['perdido.save.3']; await pickFile(fileText);
 ok('todos ocupados: pergunta antes de substituir o espaço escolhido', /já tem um jogo: substituir\?/.test(msg().innerHTML) && /data-action="import-confirm"/.test(msg().innerHTML) && store['perdido.save.3'] === before, msg().innerHTML);
 msgClick('import-cancel'); ok('Cancelar: some a pergunta e nada muda', msg().hidden === true && store['perdido.save.3'] === before);
-{ const tampered = JSON.parse(fileText); tampered.data.clock.day = 77; const tt = JSON.stringify({ ...tampered, check: JSON.parse(fileText).check }); await pickFile(tt);
+{ const tampered = fileText.slice(); tampered[tampered.length-1] ^= 1; await pickFile(tampered);
   ok('arquivo alterado depois de exportar é recusado, e nada é gravado', /alterado ou está danificado/.test(msg().innerHTML) && /err/.test(msg().className) && store['perdido.save.3'] === before, msg().innerHTML); }
-await pickFile('isto não é um save'); ok('arquivo que não é save: erro claro na tela', /não é um arquivo de save|JSON válido/.test(msg().innerHTML) && /err/.test(msg().className));
-await pickFile(fileText); msgClick('import-confirm'); await sleep(30);
+await pickFile('isto não é um save'); ok('arquivo que não é save: erro claro na tela', /somente .perdido|não é um arquivo de save|JSON válido/.test(msg().innerHTML) && /err/.test(msg().className));
+await pickFile(fileText); msgClick('import-confirm'); await until(() => /Save importado no espaço 3/.test(msg().innerHTML));
 ok('Substituir: grava e avisa; o menu continua', /Save importado no espaço 3/.test(msg().innerHTML) && menuShown());
+// ---- conversão sem importar em nenhum slot ----
+const allBefore=JSON.stringify(store);
+dom['file-import'].click=()=>{};
+click(dom['btn-convert']);
+await pickFile(makeExport(parsed.data).text);
+ok('converter JSON legado produz .perdido sem alterar nenhum espaço', /Conversão concluída/.test(msg().innerHTML)&&JSON.stringify(store)===allBefore&&downloads.length===2);
+const converted=await parsePortableImport(await readDownload(downloads[1]));
+ok('arquivo convertido preserva a partida', converted.ok&&JSON.stringify(converted.data)===JSON.stringify(parsed.data));
+click(dom['btn-import']);
 // ---- continuar o importado: tudo volta (posição, itens, água, veneno, lanterna apagada) ----
 slotClick('continue', 2);
 ok('Continuar o espaço importado carrega o mundo certo', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO IO' && G().items.ovo_calango === 5));

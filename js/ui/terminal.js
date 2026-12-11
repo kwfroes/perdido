@@ -1,3 +1,6 @@
+import { inspectSave, diagnosticLines, testSaveRollback } from '../save/saveDiagnostics.js';
+import { makePortableExport } from '../save/portableSave.js';
+import { downloadSave, downloadText } from '../save/saveFile.js';
 import { VERSION, BUILD_DATE } from '../version.js';
 import { CHARACTERS } from '../data/characters.js';
 import { CONFIG } from '../core/config.js';
@@ -15,13 +18,14 @@ const WEATHER = { aberto: 'clear', nublado: 'cloudy', chuva: 'rain', trovoada: '
 const norm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export class Terminal {
-  constructor(session) {
+  constructor(session, {attach=true}={}) {
     this.s = session; this.open = false; this.line = ''; this.out = []; this.hist = []; this.hi = -1; this.asking = false;
     try { this.unlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch { this.unlocked = false; }
     this.onKey = (e) => this.key(e);
-    if (globalThis.addEventListener) globalThis.addEventListener('keydown', this.onKey, true);   // captura: o jogo não recebe as teclas
+    if(attach)this.activate();
   }
-  dispose() { if (globalThis.removeEventListener) globalThis.removeEventListener('keydown', this.onKey, true); }
+  activate(){if(!this.attached&&globalThis.addEventListener){globalThis.addEventListener('keydown',this.onKey,true);this.attached=true;}}
+  dispose() { if (this.attached&&globalThis.removeEventListener) globalThis.removeEventListener('keydown', this.onKey, true);this.attached=false; }
   print(t) { for (const l of String(t).split('\n')) this.out.push(l); if (this.out.length > 60) this.out.splice(0, this.out.length - 60); }
   show() { this.open = true; this.line = ''; this.hi = -1; this.asking = !this.unlocked; this.out = this.asking ? ['Código:'] : this.out.length ? this.out : ['Terminal. Digite "ajuda".']; }
   close() { this.open = false; this.asking = false; if (this.s.input) this.s.input.reset(); }
@@ -51,6 +55,25 @@ export class Terminal {
     const s = this.s, [cmd0, ...args] = cmdLine.trim().split(/\s+/), cmd = norm(cmd0), a0 = norm(args[0] || '');
     const findItem = (name) => { const n = norm(name); return ITEM_ORDER.find(k => k === n || norm(ITEMS[k].label) === n) || ITEM_ORDER.find(k => norm(ITEMS[k].label).startsWith(n)); };
     switch (cmd) {
+      case 'save': {
+        // Acesso explícito pelo terminal desbloqueado ou painel de comandos secreto.
+        if (!(this.unlocked || s.cmd?.open)) return 'Abra o modo desenvolvedor para usar os comandos de save.';
+        if (!['validar','stats','teste','diagnostico','falha'].includes(a0)) return 'save validar | stats | teste | diagnostico | falha';
+        const data = s.serialize(), info = inspectSave(data, globalThis.__app?.store?.kind || 'local');
+        if (a0==='validar' || a0==='stats' || !info.ok) return diagnosticLines(info);
+        if (a0==='diagnostico') return downloadText('perdido-diagnostico.json',JSON.stringify(info,null,2))?'Diagnóstico exportado (não é um save).':'Não consegui baixar o diagnóstico.';
+        if (this.saveDevBusy) return 'Aguarde a operação anterior.';
+        this.saveDevBusy=true;
+        const task=a0==='teste'
+          ? makePortableExport(data,{gameVersion:VERSION,slot:0}).then(f=>downloadSave('teste_'+f.name,f.bytes)?'Save de teste .perdido exportado.':'Não consegui baixar o save.')
+          : testSaveRollback(data).then(r=>r.ok?'Rollback confirmado; partida intacta.':r.error);
+        task.catch(e=>'Erro: '+e.message).then(msg=>{
+          this.print(msg);
+          if(s.cmd?.open && s.cmd.last===cmdLine) s.cmd.result=[msg];
+          s.toast(msg,4);
+        }).finally(()=>{this.saveDevBusy=false;});
+        return a0==='teste'?'Preparando save de teste…':'Simulando falha em banco isolado…';
+      }
       case 'versao': return `Perdido v${VERSION} (${BUILD_DATE})`;
       case 'ajuda': case 'help': case '?':
         return ['dar <item> [n] | dar ferramentas | dar materiais | dar tudo | itens',
@@ -60,7 +83,8 @@ export class Terminal {
           'vila [n | ir n]   nivel <1..4>   roca   caca   pesca   casa (kits)   bancada (de bolso)   dormir   canoa [<0..100> | quebrar | nova]   caverna [n | sair]   luz',
           'versao   status   curar   vida <n>   fome <n>   energia <n>   resistencia <n>   hidratacao <n>   veneno <n>   (fogueira: dar kit_fogueira)',
           'hora <hh[:mm]>   noite   manha   dia [+n]   estacao <chuvas|estiagem|seca|trovoadas|proxima>',
-          'ir <inicio|canoa|ilhota|x y>   onde   limpar   fechar'].join('\n');
+          'ir <inicio|canoa|ilhota|x y>   onde   limpar   fechar',
+          'save validar | stats | teste | diagnostico | falha'].join('\n');
       case 'itens': return ITEM_ORDER.join(', ');
       case 'dar': {
         if (!args.length) return 'uso: dar <item> [quantidade]';

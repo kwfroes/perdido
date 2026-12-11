@@ -4,9 +4,10 @@ import { TERRAIN as TR, BIOME as BI, WATER_KIND as WK, TILE as T } from './const
 import { mulberry32 } from './noise.js';
 import { streamSeed } from './seed.js';
 import { OBJECT_DEFS } from '../data/objects.js';
+import {TideField} from './tides.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
 
-const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING, CAATINGA: BI.CAATINGA };
+const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING, CAATINGA: BI.CAATINGA, MANGUE:BI.MANGUE };
 // poleiros: altura (fração da altura do sprite) e deslocamento horizontal (fração da largura) onde a ave pousa / o morcego se pendura
 export const PERCH_POINTS = {
   tree_stump: [[0, 0.92]], rock_l: [[0, 0.86]], hive_quiet: [[0, 0.98]],
@@ -63,13 +64,58 @@ export function placeFauna(world) {
   const sx = world.start.x, sy = world.start.y, byType = {};
   for (const o of world.objects) (byType[o.type] ||= []).push(o);
   let id = 0;
+  const tide=world.mangroveInfo?.land?new TideField(world):null;
   for (const [name, def] of Object.entries(ANIMALS)) {
+    if(world.coldInfo?.land&&!['garca','coruja'].includes(name))continue;
     const hb = def.habitat;
+    const centers = [];
+    if(name==='uca'){
+      // V4 apenas; stream exclusivo, sem mudar as vagas de espécies antigas.
+      if(!world.mangroveInfo?.land)continue;
+      const cr=mulberry32(streamSeed(world.key||world.code,'uca-v1')),cells=[];
+      for(let i=0;i<W*H;i++)if(world.mangrove[i]===1&&!world.reserved?.[i])cells.push(i);
+      for(let k=cells.length-1;k>0;k--){const j=Math.floor(cr()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]];}
+      const desired=Math.min(64,Math.max(8,Math.round(cells.length/12)));
+      for(const i of cells){
+        if(centers.length>=desired)break;
+        const x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(Math.hypot(x-sx,y-sy)<100||centers.some(q=>Math.hypot(x-q.x,y-q.y)<64)||!free(x,y,24,16))continue;
+        animals.push({id:id++,species:name,x,y});centers.push({x,y});
+        props.push({kind:'uca_burrow',x,y,animalId:id-1});
+      }
+      continue;
+    }
+    if(name==='guaiamum'||name==='aratu'){
+      if(!tide?.active)continue;
+      const cr=mulberry32(streamSeed(world.key||world.code,name+'-v1')),cells=[];
+      if(name==='guaiamum'){
+        for(let i=0;i<W*H;i++)if(world.mangrove[i]===2&&!world.reserved?.[i]&&!tide.potential(i)&&F.dWater[i]>=3){
+          cells.push({x:i%W*T+16,y:Math.floor(i/W)*T+20});
+        }
+      }else{
+        for(const o of world.objects)if(/^tree_mangue_/.test(o.type)){
+          for(const dx of [23,-23,25,-25]){
+            const q={x:o.x+dx,y:o.y+8},i=tide.index(q.x,q.y-1);
+            if(i>=0&&world.mangrove[i]&&world.terrain[i]!==TR.WATER&&!world.reserved?.[i]&&free(q.x,q.y,15,8)){cells.push(q);break;}
+          }
+        }
+      }
+      for(let k=cells.length-1;k>0;k--){const j=Math.floor(cr()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]];}
+      const want=Math.min(name==='aratu'?45:32,Math.max(4,Math.ceil(cells.length/(name==='aratu'?6:18))));
+      for(const q of cells){
+        if(centers.length>=want)break;
+        const {x,y}=q;
+        if(Math.hypot(x-sx,y-sy)<100||centers.some(p=>Math.hypot(x-p.x,y-p.y)<72)||!free(x,y,name==='guaiamum'?30:12,name==='guaiamum'?19:7))continue;
+        if(animals.some(a=>a.species==='uca'&&Math.hypot(x-a.x,y-a.y)<24))continue;
+        animals.push({id:id++,species:name,x,y});centers.push(q);
+        if(name==='guaiamum')props.push({kind:'guaiamum_burrow',x,y,animalId:id-1});
+      }
+      continue;
+    }
     if ((hb.on === 'water' || hb.on === 'shore' || (hb.near && hb.near.water === 'fresh')) && !world.waterKind) continue;    // mundo v1: sem tipos de água
     const only = hb.biomes && hb.biomes.length && hb.biomes.every(b => b === 'CAATINGA');                  // bichos da Caatinga: densidade pela área de Caatinga
     let area = land; if (only) { area = 0; for (let i = 0; i < W * H; i++) if (world.biome[i] === BI.CAATINGA) area++; }
     const want = Math.max((def.min && def.min[W]) || 0, Math.round(def.density * area / 10000));
-    const centers = [];
     if (hb.on === 'perch') {                                                  // poleiros: objetos do mundo
       const cands = [];
       for (const t of hb.perch) for (const o of byType[t] || []) for (let p = 0; p < (PERCH_POINTS[t] || []).length; p++) cands.push([o, p]);
@@ -128,6 +174,19 @@ export function placeFauna(world) {
         let best = null; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const ttx = tx + dx, tty = ty + dy; if (habitatOk(world, F, ANIMALS.girino, ttx, tty)) { const d = dx * dx + dy * dy; if (!best || d < best.d) best = { d, ttx, tty }; } }
         if (best) props.push({ kind: 'cururu_eggs', x: best.ttx * T + 16, y: best.tty * T + 18, water: true });
       }
+    }
+  }
+  if(tide?.active){
+    const cr=mulberry32(streamSeed(world.key||world.code,'ostras-v1')),cells=[],spots=[];
+    for(let i=0;i<W*H;i++)if(tide.potential(i)&&world.mangrove[i]===1){
+      const x=i%W*T+16,y=Math.floor(i/W)*T+21;
+      if(free(x,y,19,8)&&!props.some(p=>Math.hypot(p.x-x,p.y-y)<22))cells.push({x,y});
+    }
+    for(let k=cells.length-1;k>0;k--){const j=Math.floor(cr()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]];}
+    for(const q of cells){
+      if(spots.length>=Math.min(48,Math.max(4,Math.round(cells.length/11))))break;
+      if(spots.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<62))continue;
+      spots.push(q);props.push({kind:'oyster_bed',...q});
     }
   }
   animals.sort((a, b) => a.id - b.id);

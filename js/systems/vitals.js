@@ -75,22 +75,25 @@ export class Vitals {
   // act: { running, rowing, wading, moving }   env (S2): { night, rain, storm, dry, fire }
   update(gameMin, dt, act = {}, env = null) {
     const V = VITALS, em = this.effortMult, P = V.POISON, resting = !act.moving && !act.running && !act.rowing && !act.swimming && !act.wading;
+    const rowLoad=Number.isFinite(act.rowLoad)?clamp(act.rowLoad,.15,4.5):1, rowRest=Number.isFinite(act.rowRest)?clamp(act.rowRest,.1,1):1;
     let dh = gameMin * (100 / (V.HUNGER_DAYS * 1440)) * this.hungerMult;
-    if (act.running) dh += V.RUN_H * dt; if (act.rowing) dh += V.ROW_H * dt;
+    if (act.running) dh += V.RUN_H * dt; if (act.rowing) dh += V.ROW_H * rowLoad * dt;
     this.hunger = clamp(this.hunger - dh, 0, 100);
     { // hidratação: tempo (com Seca, calor, noite, chuva) + esforço
       const M = V.WATER_MULT; let wm = 1;
       if (env) { if (env.dry) wm *= M.DRY; if (env.heat) wm *= 1 + (M.HEAT - 1) * this.gear.heat; if (env.night) wm *= M.NIGHT; if (env.rain || env.storm) wm *= M.RAIN; }
       let dw = gameMin * (100 / (V.WATER_DAYS * 1440)) * wm;
-      if (act.running) dw += V.RUN_W * dt; if (act.rowing) dw += V.ROW_W * dt;
+      if (act.running) dw += V.RUN_W * dt; if (act.rowing) dw += V.ROW_W * rowLoad * dt;
       this.water = clamp(this.water - dw, 0, 100);
     }
     let de = 0;
     if (act.running) de -= V.RUN_E * em * dt;
-    else if (act.rowing) de -= V.ROW_E * em * dt;
+    else if (act.rowing) de -= V.ROW_E * rowLoad * em * dt;
     else if (act.swimming) de -= (act.moving ? V.SWIM_E : V.SWIM_IDLE_E) * em * this.lungMult * (act.swimLoad || 1) * (act.deep ? V.DEEP_E : 1) * dt;   // S4 + correnteza
     else if (act.wading) de -= V.WADE_E * em * dt;
-    else de += (act.moving ? V.WALK_E : V.REST_E) * (this.hunger < V.LOW_HUNGER ? 0.5 : 1) * (this.water < V.LOW_WATER ? 0.5 : 1) * dt;
+    else if(act.mudLoad>0)de-=.4*em*dt;
+    else de += (act.moving ? V.WALK_E : V.REST_E) * rowRest * (this.hunger < V.LOW_HUNGER ? 0.5 : 1) * (this.water < V.LOW_WATER ? 0.5 : 1) * dt;
+    if(act.mudLoad>0&&!act.rowing&&!act.swimming)de-=Math.min(.6,act.mudLoad)*2.4*em*dt;
     this.energy = clamp(this.energy + de, 0, 100);
     this.drowning = !!act.swimming && this.energy <= 0;                     // S4: sem energia nadando: afoga devagar
     if (this.drowning) this.hp = clamp(this.hp - VITALS.DROWN_HP * (act.deep ? VITALS.DEEP_HP : 1) * dt, 0, this.maxHp);
@@ -98,7 +101,7 @@ export class Vitals {
       const R = V.RES; let rate;
       if (env.fire) rate = R.FIRE;
       else if (env.home) rate = 5;                                          // dentro de casa: +5/h mesmo sem fogo
-      else { let loss = 0; if (env.storm) loss += R.STORM * this.gear.storm; else if (env.rain) loss += R.RAIN * this.gear.rain; if (env.night) loss += R.NIGHT; if (env.dry) loss += R.DRY;
+      else { let loss = 0; if (env.storm) loss += R.STORM * this.gear.storm; else if (env.rain) loss += R.RAIN * this.gear.rain; if (env.night) loss += R.NIGHT*(env.cabin?.4:1); if (env.dry) loss += R.DRY;
         rate = loss < 0 ? loss * this.resMult : R.CALM; }
       this.res = clamp(this.res + rate * gameMin / 60, 0, 100);
     }

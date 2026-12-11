@@ -8,6 +8,7 @@ export const CMD_CATS = [
   { id: 'casa',      label: 'Casa e obra',  color: '#d9a066' },
   { id: 'mundo',     label: 'Mundo',        color: '#5fae4a' },
   { id: 'agua',      label: 'Água e canoa', color: '#4aa8d8' },
+  { id: 'save', label: 'Salvamento', color: '#d9a066' },
 ];
 const o = (...pairs) => pairs.map(p => Array.isArray(p) ? p : [String(p), String(p)]);
 const VIDA = o(['0', '0'], ['25', '25'], ['50', '50'], ['100', '100']);
@@ -17,6 +18,11 @@ const simple = (id, cat, label, desc, cmd) => ({ id, cat, label, desc, params: [
 const withParam = (id, cat, label, desc, param, make) => ({ id, cat, label, desc, params: [param], make });
 
 export const COMMANDS = [
+  simple('save_val','save','Validar partida','Verifica a estrutura e a coerência do save, sem modificar dados.','save validar'),
+  simple('save_stats','save','Estatísticas do save','Tamanho, NPCs, fauna, companheiros e casas por região.','save stats'),
+  simple('save_test','save','Exportar save de teste','Cria uma cópia .perdido da sessão atual, sem ocupar espaço.','save teste'),
+  simple('save_diag','save','Exportar diagnóstico','Baixa um JSON apenas com indicadores; não é um jogo salvo.','save diagnostico'),
+  simple('save_fail','save','Simular falha','Aborta uma transação num banco isolado e verifica rollback.','save falha'),
   // ---- Tempo ----
   withParam('hora', 'tempo', 'Hora do dia', 'Muda o relógio para a hora escolhida (o dia continua o mesmo).', { key: 'h', label: 'Hora', opts: o(['0h', '0'], ['6h', '6'], ['9h', '9'], ['12h', '12'], ['15h', '15'], ['18h', '18'], ['21h', '21']) }, (v) => `hora ${v.h}`),
   simple('manha', 'tempo', 'Manhã (06:00)', 'Pula para as 6 da manhã.', 'manha'),

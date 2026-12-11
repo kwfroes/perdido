@@ -16,6 +16,16 @@
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
+  <!-- Visível antes de carregar CSS ou módulos: distingue falha do launcher de falha do jogo. -->
+  <div id="boot-status" role="status" style="position:fixed;inset:0;z-index:60;background:#0e1410;color:#f3e9d8;display:grid;place-items:center;text-align:center;padding:20px;font:15px system-ui,sans-serif;">
+    <div style="max-width:420px">
+      <h1 style="color:#d9a066;font-size:24px;margin:0 0 12px">PERDIDO</h1>
+      <p id="boot-message">Iniciando o aplicativo…</p>
+      <p id="boot-detail" style="font-size:12px;margin-top:12px;color:#c8bfae"></p>
+      <button id="boot-retry" type="button" hidden style="margin-top:16px;padding:10px 18px;border:1px solid #d9a066;border-radius:6px;background:#392d20;color:#fff">Tentar novamente</button>
+    </div>
+  </div>
+  <script src="js/pwa-boot.js"></script>
   <div id="game-frame">
     <canvas id="game" width="640" height="360"></canvas>
     <canvas id="game-ui" width="640" height="360" aria-hidden="true"></canvas>
@@ -35,7 +45,7 @@
       <div id="mismatch" class="mismatch" hidden></div>
       <div class="cols">
       <div class="col-saves"><div id="slots" class="slots"></div>
-        <div class="slot-tools"><button id="btn-import" type="button" title="Trazer um save salvo em arquivo (.json) para um espaço">⭱ Importar save…</button><input id="file-import" type="file" accept=".json,.perdido,application/json" hidden></div>
+        <div class="slot-tools"><button id="btn-import" type="button" title="Trazer um arquivo .perdido para um espaço">⭱ Importar save…</button><button id="btn-convert" type="button" title="Converter save JSON legado sem ocupar um espaço">Converter JSON legado</button><input id="file-import" type="file" accept=".perdido,application/octet-stream" hidden></div>
         <div id="import-msg" class="hint small" aria-live="polite" hidden></div>
         <p class="hint small">⭳ no espaço salva aquele jogo num arquivo (cópia de segurança, ou para levar ao celular). Importar traz o arquivo de volta.</p></div>
 

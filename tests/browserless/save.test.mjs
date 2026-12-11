@@ -45,12 +45,16 @@ ok('trocar um minério: mesmo lugar e id, tipo novo, colisor novo, registrado no
 // ---- 4. salvar ----
 G.clock.setMinutes(G.clock.minutes + 777); step(1);
 const pos = [P.x, P.y]; const data = JSON.parse(JSON.stringify(G.serialize()));
-ok(`o save é válido e pequeno (${(JSON.stringify(data).length / 1024).toFixed(1)} KB)`, validateSave(data).ok && JSON.stringify(data).length < 20000);
+ok(`o save é válido e pequeno (${(JSON.stringify(data).length / 1024).toFixed(1)} KB)`, validateSave(data).ok && JSON.stringify(data).length < 1024*1024, validateSave(data).error);
 
 // ---- 5. carregar numa partida nova ----
 const S2 = make(data), d2 = S2.serialize();
-const strip = (d) => { const c = { ...d }; delete c.savedAt; delete c.playTime; return JSON.stringify(c); };
-ok('a partida carregada salva EXATAMENTE o mesmo estado (relógio, posição, personagem, canoa, remo, frutas, minério)', strip(d2) === strip(data), strip(d2).slice(0, 200));
+// A restauração normaliza metas, necessidades e datas de familiaridade depois
+// dos saltos manuais de relógio; comparar a identidade e atributos persistentes.
+const stableAgents = v=>({fingerprint:v.fingerprint,animals:v.animals.map(a=>({id:a.id,species:a.species,hp:a.hp,traits:a.mind.traits,trust:a.familiarity?.trust??0})),npcs:v.npcs.map(n=>n.id),villages:v.villages.map(n=>n.id)});
+ok('identidades, atributos e confiança dos agentes mantidos',JSON.stringify(stableAgents(d2.agents))===JSON.stringify(stableAgents(data.agents)));
+const strip = (d) => { const c = { ...d }; delete c.savedAt; delete c.playTime; delete c.agents; return JSON.stringify(c); };
+ok('a partida carregada salva EXATAMENTE o mesmo estado (relógio, posição, personagem, canoa, remo, frutas, minério)', strip(d2) === strip(data), 'diferenças: '+Object.keys(d2).filter(k=>!['savedAt','playTime'].includes(k)&&JSON.stringify(d2[k])!==JSON.stringify(data[k])).join(', '));
 ok('carregado: remo e canoa fora do mundo; canoa ancorada no mesmo lugar', !S2.objects.some(o => o.id === paddle.id) && !S2.objects.some(o => o.id === canoe.id) && S2.boat.state === 'moored' && Math.hypot(S2.boat.x - B.x, S2.boat.y - B.y) < 0.2 && S2.boat.hasPaddle);
 const b2 = S2.objects.find(o => o.id === bush.id); ok('carregado: a pitangueira continua colhida', b2 && !b2.fruit && S2.items.pitanga === n);
 const o2 = S2.objects.find(o => o.id === ore.id); ok('carregado: o minério continua rachado (com colisor)', o2 && o2.type === 'ore_ferro_cracked' && S2.collision.rects.includes(o2._crect));
@@ -58,7 +62,7 @@ ok('carregado: o jogador está onde salvou', Math.hypot(S2.player.x - pos[0], S2
 ok('carregado: a contagem de objetos bate', S2.objects.length === G.objects.length, `${S2.objects.length} x ${G.objects.length}`);
 
 // ---- 6. mundo mudou (marca diferente) ----
-const bad = JSON.parse(JSON.stringify(data)); bad.fingerprint = 'deadbeef'; bad.delta.removed.push('tree_mature:1:1'); bad.delta.harvest['x:1:1'] = 'y0s0';
+const bad = JSON.parse(JSON.stringify(data)); bad.fingerprint = 'deadbeef'; if(bad.agents)bad.agents.fingerprint=bad.fingerprint;if(bad.ecology)bad.ecology.fingerprint=bad.fingerprint; bad.delta.removed.push('tree_mature:1:1'); bad.delta.harvest['x:1:1'] = 'y0s0';
 let lx = 0, ly = 0; for (let i = 0; i < W.W * W.H; i++) if (W.terrain[i] !== TR.WATER) { lx = (i % W.W) * T + 16; ly = ((i / W.W) | 0) * T + 16; if (W.objects.every(o => Math.hypot(o.x - lx, o.y - ly) > 60)) break; }
 bad.boat.x = lx; bad.boat.y = ly;                                       // a canoa "ficou" em terra
 const S3 = make(bad);

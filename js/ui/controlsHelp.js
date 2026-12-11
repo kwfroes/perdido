@@ -23,6 +23,7 @@ export const HELP_PAGES = [
     ['Setas / W A S D','Selecionar item ou mover cursor do mapa'],
     ['M','Abrir / fechar mapa'],
     ['Tab (no mapa 400×400)','Alternar mapa local e mundial'],
+    ['E / AGIR (borda do mar)','Travessia com canoa fabricada'],
     ['G','Ligar / desligar GPS'],
     ['Clique / E / Enter','Marcar destino no mapa; X / Delete limpa']
   ]},

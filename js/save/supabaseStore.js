@@ -31,6 +31,7 @@ export class SupabaseSaveStore {
     return validateSave(data.data);
   }
   async save(slot, saveData) {
+    const valid = validateSave(saveData); if (!valid.ok) return valid;
     const u = await this.user(); if (!u) return { ok: false, error: 'Entre na sua conta para salvar.' };
     const known = this.loadedAt.get(slot);
     if (known) {

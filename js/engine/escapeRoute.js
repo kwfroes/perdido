@@ -16,6 +16,7 @@ export function findEscapeRoute(physics,nav,a,threat,w,h,valid,keep){
   const d=away||1, dx=(origin.x-threat.x)/d,dy=(origin.y-threat.y)/d;
   const direct={x:origin.x+(dx||(!away?1:0))*80,y:origin.y+dy*80};
   if(clear(origin,direct))return {path:[direct],detour:false};
+  if(nav.takeEscapeSlot&&!nav.takeEscapeSlot())return {deferred:true};
   const queue=[{ix:0,iy:0,...origin,cost:0,parent:null}], seen=new Set(['0,0']);
   let best=null,score=-Infinity;
   for(let i=0;i<queue.length;i++){

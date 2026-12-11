@@ -30,7 +30,11 @@ export const ITEMS = {
   picareta_platina: { label: 'Picareta de platina', icon: 'assets/items/item_picareta_platina.png', text: 'Abre qualquer minério e as jazidas de platina. Quase não gasta.' },
   machado_platina:  { label: 'Machado de platina',  icon: 'assets/items/item_machado_platina.png',  text: 'Derruba qualquer árvore num golpe; a árvore velha em dois.' },
   facao_platina:    { label: 'Facão de platina',    icon: 'assets/items/item_facao_platina.png',    text: 'Corta arbustos e folhas num golpe só.' },
-  kit_canoa:      { label: 'Canoa nova',       icon: 'assets/items/item_kit_canoa.png',             text: 'Tábuas e cordas para montar uma canoa na beira da água. Dura bem mais que a velha.', place: 'canoe' },
+  kit_walkway: {label:'Kit de passarela',icon:'assets/items/item_kit_walkway.png',text:'Trecho elevado de 1 bloco. Ligue terra firme e plataformas no mangue.',place:'walkway'},
+  kit_pier: {label:'Kit de píer',icon:'assets/items/item_kit_pier.png',text:'2×4 blocos, bancada náutica e machado de ferro ou platina.',place:'pier'},
+  lona: {label:'Lona',icon:'assets/items/item_lona.png',text:'Tecido resistente para velas e cabine.'},
+  kit_canoa_reforcada: { label: 'Canoa reforçada', icon: 'assets/items/item_kit_canoa_reforcada.png', text: 'Madeira nobre e ferro para montar um casco resistente. Fabricação em bancada perto de água navegável.', place: 'canoe_reinforced' },
+  kit_canoa:      { label: 'Canoa nova',       icon: 'assets/items/item_kit_canoa.png',             text: 'Tábuas e cordas para montar uma canoa. Fabricação em bancada perto de água navegável.', place: 'canoe' },
   resina:         { label: 'Resina',           icon: 'assets/items/item_resina.png',                text: 'Seiva grossa de árvore alta. Faz a tocha pegar fogo e durar.' },
   tocha:          { label: 'Tocha',            icon: 'assets/items/item_tocha.png',                 text: 'Madeira, fibra e resina. Acesa na mão, ilumina em volta por ~3 h de jogo.', use: 'light' },
   tocha_fixa:     { label: 'Tocha fixa',       icon: 'assets/cave/torch_wall_0.png',                text: 'Tocha num suporte de pedra. Fica acesa onde você colocar.', place: 'torch_wall' },
@@ -56,6 +60,14 @@ export const ITEMS = {
   carne_sapo:     { label: 'Coxas de sapo',    icon: 'assets/items/item_carne_sapo.png',            text: 'Cruas fazem mal. Assadas, alimentam. Vão no Caldo de sapo.', food: { hunger: 6, hp: -6 } },
   carne_jabuti:   { label: 'Carne de jabuti',  icon: 'assets/items/item_carne_jabuti.png',          text: 'Crua faz mal. Assada, sustenta bem. Vai na Sopa de jabuti.', food: { hunger: 12, hp: -8 } },
   carne_teiu:     { label: 'Carne de teiú',    icon: 'assets/items/item_carne_teiu.png',            text: 'Crua faz mal. Assada, é saborosa. Vai na Moqueca de teiú.', food: { hunger: 10, hp: -6 } },
+  carne_guaiamum: {label:'Guaiamum cru',icon:'assets/items/item_carne_guaiamum.png',text:'Carne de crustáceo. Asse antes de comer.',food:{hunger:8,hp:-6}},
+  guaiamum_assado:{label:'Guaiamum assado',icon:'assets/items/item_guaiamum_assado.png',text:'Porção farta de caranguejo.',food:{hunger:23,energy:8,hp:3}},
+  carne_aratu:{label:'Aratu cru',icon:'assets/items/item_carne_aratu.png',text:'Pequeno crustáceo. Asse antes de comer.',food:{hunger:4,hp:-4}},
+  aratu_assado:{label:'Aratu assado',icon:'assets/items/item_aratu_assado.png',text:'Porção leve de aratu.',food:{hunger:12,energy:4,hp:2}},
+  ostra_crua:{label:'Ostra crua',icon:'assets/items/item_ostra_crua.png',text:'Ostra do estuário. Asse antes de comer.',food:{hunger:3,hp:-5}},
+  ostra_assada:{label:'Ostra assada',icon:'assets/items/item_ostra_assada.png',text:'Ostra preparada no fogo.',food:{hunger:9,energy:3,hp:1}},
+  carne_uca:      { label:'Caranguejo-uçá cru', icon:'assets/items/item_carne_uca.png', text:'Alimento coletado no mangue. Asse antes de comer.', food:{hunger:6,hp:-5} },
+  uca_assado:     { label:'Caranguejo assado', icon:'assets/items/item_uca_assado.png', text:'Porção de caranguejo bem assado.', food:{hunger:16,energy:6,hp:2} },
   carne_ave:      { label: 'Carne de ave',     icon: 'assets/items/item_carne_ave.png',             text: 'Crua faz mal. Asse na fogueira ou no fogão.', food: { hunger: 7, hp: -5 } },
   ave_assada:     { label: 'Ave assada',       icon: 'assets/items/item_ave_assada.png',            text: 'Porção de carne de ave assada.', food: { hunger: 18, energy: 7, hp: 3 } },
   pena:           { label: 'Pena',            icon: 'assets/items/item_pena.png',                  text: 'Pena de ave. Material leve para usos futuros.' },
@@ -164,6 +176,7 @@ export function wearFor(tool, kind, type) {
 export const ROCK_YIELD = { rock_m: 2, rock_l: 4 };                         // pedras ao quebrar (e +1 pedra lascada)
 // árvores que se derrubam: tora que cai ao lado do toco (e quanta madeira ela dá)
 export const TREES = {
+  tree_mangue_vermelho: 'log_m', tree_mangue_preto: 'log_m', tree_mangue_branco: 'log_m',
   tree_young: 'log_m', tree_tall: 'log_m', tree_dead: 'log_m',
   tree_01: 'log_l', tree_mature: 'log_l', tree_bushy: 'log_l', tree_giant: 'log_l', tree_fruit: 'log_l',
 };
@@ -229,7 +242,11 @@ export const RECIPES = [
   { item: 'tocha_fixa',     needs: { tocha: 2, pedra: 2 },                       out: 1 },
   { item: 'lanterna',       needs: { quartzo: 2, barra_platina: 1, corda: 1 },   out: 1, bench: true, max: 1 },
   { item: 'remo',           needs: { madeira: 2 }, tool: 'machado_pedra',        out: 1, max: 1 },
-  { item: 'kit_canoa',      needs: { madeira: 10, corda: 4 }, tool: 'machado_ferro', out: 1, bench: true, max: 1 },
+  {item:'kit_walkway',needs:{madeira:4,corda:1},out:1,bench:true},
+  {item:'kit_pier',needs:{madeira:20,corda:6,barra_ferro:2},tool:'machado_ferro',toolAny:['machado_ferro','machado_platina'],out:1,bench:true,boatBench:'common'},
+  {item:'lona',needs:{fibra:10,corda:2},out:1,bench:true},
+  { item: 'kit_canoa_reforcada', needs: { madeira_nobre: 12, madeira: 6, barra_ferro: 4, corda: 6 }, tool: 'machado_ferro', toolAny: ['machado_ferro','machado_platina'], out: 1, bench: true, boatBench: 'reinforced', max: 1 },
+  { item: 'kit_canoa',      needs: { madeira: 10, corda: 4 }, tool: 'machado_ferro', out: 1, bench: true, boatBench: 'common', max: 1 },
   { item: 'picareta_ferro', needs: { barra_ferro: 2, madeira: 2, corda: 1 },     out: 1, bench: true, max: 1 },
   { item: 'machado_ferro',  needs: { barra_ferro: 2, madeira: 2, corda: 1 },     out: 1, bench: true, max: 1 },
   { item: 'facao_ferro',    needs: { barra_ferro: 2, madeira: 1, corda: 1 },     out: 1, bench: true, max: 1 },
@@ -265,7 +282,7 @@ export const oreInfo = (type) => {
 // 4d.1: o que assa na fogueira (crua -> assada), na ordem de preferência
 export const ROAST = { pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
   mandioca: 'mandioca_assada', milho: 'milho_assado',
-  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
+  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', carne_uca:'uca_assado',carne_guaiamum:'guaiamum_assado',carne_aratu:'aratu_assado',ostra_crua:'ostra_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
 
 // 5A: o que cada veio/cristal rende (com picareta de platina)
 export const GEM_YIELD = { vein_s: ['quartzo', 1], vein_m: ['quartzo', 2], vein_l: ['quartzo', 3], crystal_quartzo: ['quartzo', 3],
@@ -331,6 +348,8 @@ export const FISH = {   // por tipo de água (WATER_KIND): peixe, filés, tempo 
   2: { label: 'tilápia', img: 'peixe_lago', meat: 1, wait: [3, 7], window: 0.85 },
   3: { label: 'lambari', img: 'peixe_rio',  meat: 1, wait: [2, 6], window: 0.75 },
   4: { label: 'lambari', img: 'peixe_rio',  meat: 1, wait: [2, 6], window: 0.75 },
+  tainha:{label:'tainha',article:'uma',img:'peixe_tainha',meat:2,wait:[3,7],window:.8,estuary:true},
+  robalo:{label:'robalo',article:'um',img:'peixe_robalo',meat:2,wait:[4,8],window:.7,estuary:true},
   BAIT: ['minhoca'], HOOK: ['anzol_ferro', 'anzol_osso'], HOOK_LOSS: { anzol_osso: 0.25, anzol_ferro: 0.05 },
   HARPOON_CHANCE: 0.45, SALT_MIN: 120, SALT_OUT: 2, SEASON_BONUS: 1.2,
 };

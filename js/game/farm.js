@@ -88,6 +88,7 @@ export class FarmMixin {
   }
   farmTarget() {
     if (this.cave || this.boat.sailing) return null; const { tx, ty } = this.frontTile(), k = keyOf(tx, ty), plot = this.farm.plots.get(k);
+    if(this.harborWalkable?.(tx*TS+16,ty*TS+16)||this.tide?.potential(ty*this.world.W+tx))return null;
     const hoe = this.bestOf(HOES), base = { pseudo: 'farm', tx, ty, k, text: '', x: tx * TS + 16, y: ty * TS + 20 };
     if (plot && !plot.crop) {
       if (this.items.maniva) return { ...base, op: 'plant', crop: 'mandioca', label: 'Plantar maniva' };
@@ -100,6 +101,7 @@ export class FarmMixin {
   }
   farmAct(t) {
     const hoe = this.bestOf(HOES), x0 = t.tx * TS, y0 = t.ty * TS;
+    if(this.harborWalkable?.(x0+16,y0+16)||this.tide?.potential(t.ty*this.world.W+t.tx))return true;
     if (['till','cova'].includes(t.op)&&!hoe)return true;
     if (t.op === 'till') {
       for (const o of this.index.near(x0 - 4, y0 - 4, x0 + TS + 4, y0 + TS + 10, []).slice()) if (LOW.test(o.type) && o.x >= x0 && o.x < x0 + TS && o.y >= y0 && o.y < y0 + TS + 6) { if (o.type === 'plant_grass') this.give('capim', 1); this.takeObject(o); }

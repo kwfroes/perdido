@@ -42,7 +42,8 @@ Não foram avaliados FPS em celular real nem todos os layouts de portas/passagen
 | 0.3.5k | Companheiros | Seguir em faixa de conforto, explorar e reencontrar; gestos e estados adicionais dos dois animais, comandos, necessidades, colisão e persistência |
 | 0.3.6a | Fundação multirregional e cartografia | IDs, coordenadas, sementes, envelope de saves, névoa persistente, compatibilidade legado |
 | 0.3.6b | Ecossistema, perfis climáticos e simulação distante | Renovação da caça, catálogo de biomas, recuperação/produção agregada durante ausência |
-| 0.3.7 | Otimização | Orçamento de IA por quadro, teste em múltiplas sementes e celulares, balanceamento |
+| 0.3.6c/d | PWA Android (extra) | Inicialização experimental, standalone, diagnóstico e metadados; 0.3.6d aplicada em 11/12/2026, abertura pelo ícone ainda não confirmada |
+| 0.3.7 | Otimização | Orçamento de IA por quadro, caches, replay, balanceamento em três sementes; teste automatizado em viewport móvel, validação em aparelho pendente |
 | 0.4.0 | Expansões territoriais | Grade 3×3 de regiões 400×400 com o mapa original no centro; geração/carregamento sob demanda, viagem e progressão |
 | 0.4.x | Novos biomas | Manguezal, regiões geladas e outros biomas a definir, com fauna, recursos e desafios próprios |
 
@@ -398,3 +399,310 @@ Repriorização: completar os moradores antes de reaproveitar sua autonomia nos 
 - Limite explícito: até 14 dias detalhados de replay agregado; para ausências maiores, primeiros sete e últimos sete dias. Não se multiplica produção no período omitido. Alagamentos históricos não são reconstituídos; evolução de plantas e colônias nesse cenário é aproximada. Companheiros não são movidos pelo replay. A integração de transporte de pets, travessia, persistência transacional e budget dos saves continua na 0.4.0. Sessão retira marcador só depois de aplicar a atualização; teste de reabertura evita produção duplicada.
 - Próxima 0.3.7: otimização de renderização, custos de save/replay e desempenho mobile; 0.4.0: geração sob demanda, travessias, chegada segura, rollback, continuidade de barco e companheiros. 0.4.x: biomas funcionais em marcos (manguezal e gelo como prioridades), estética, fauna, recursos, perigos e progressão.
 - Testes: `npm test` e `npm run test:ecology:session` (simulação de arquivo/retorno, colheita de caça, fogo e fornos, estoque das vilas, save sem duplicação). Não há viagem jogável ainda.
+
+
+## Rodada 0.3.7 — Otimização e balanceamento (11/12/2026)
+
+- Base confirmada pelo autor: 0.3.6d aplicada; mantém manifesto standalone, orientação livre, diagnóstico antes do motor e capturas de instalação. Não presumir que o launcher Android foi corrigido. Atualização da SW apenas pelo versionamento normal.
+- Física: corpos imóveis não são reinseridos desnecessariamente no índice; busca lateral usa filtro espacial prévio. A posição original de um agente é sempre testada; somente o resgate por anéis disputa oito buscas por quadro e, se falhar, espera 350 ms antes de repetir na mesma posição/revisão. Quando o local se libera, materializa imediatamente. Nenhuma passagem pela água/parede é autorizada.
+- Navegação: preserva a fila incremental de 128 unidades; 3 ms no desktop e 2 ms no toque (limite cooperativo, um passo pode ultrapassá-lo). Fuga direta continua imediata, mas a busca completa de desvio terrestre fica limitada a uma por quadro; agentes restantes aguardam e tentam de novo. F3 duas vezes mostra fila, unidades, duração da fila, buscas e desvios. Não é um teto absoluto de tempo para toda a IA.
+- Terreno: cache LRU adaptado à área efetivamente visível e à margem de prefetch; não gira continuamente o cache cheio. Em viewport de 800×450, as três sementes mantiveram 15–20 chunks em vez de reservar até 64 (~1 MiB RGBA por chunk, sem contar overhead). O cache da cheia é liberado ao terminar o recuo visual. Sem redução da resolução ou retirada de animações.
+- Memória: cache de rotas de agenda limitado a 256 entradas/vila. A agenda diária determinística é reutilizada no replay horário; strings de cartografia são recodificadas somente quando há nova exploração. Saves e fingerprints continuam compatíveis. Nenhuma compressão ou alteração de formato. Quota real de nove regiões e gravação transacional continuam para 0.4.0.
+- Abastecimento: água se renova a cada 30 minutos de jogo por unidade (antes 90), com capacidade de 14 intacta. Trabalhadores antecipam água abaixo de duas porções por morador e comida abaixo de uma. Com ambos baixos, agricultor prioriza comida e morador água; pescador pode buscar água no turno do cais. Até duas porções/hora de trabalho agregado sob falta de água (abaixo de uma por morador), ainda com ferramenta, fonte, estoque e desgaste individuais; nenhuma produção noturna ou na chuva inventada.
+- Validação semanal agregada (168 horas por semente, chuva por 6 horas), antes/depois de ajustar abastecimento, com todas as unidades finitas:
+
+| Semente | Amostras críticas antes | Depois | Estoque final alimento/água | Moradores finais |
+|---|---:|---:|---:|---:|
+| V3-E-1808-1997 | 75 | 0 | 5/9 | 9 |
+| V3-E-FE1 | 84 | 0 | 11/2 | 10 |
+| V2-E-RG005-OGD | 109 | 4 | 7/8 | 10 |
+
+Amostra crítica = morador/hora com fome ou sede >= 85; 4 de 4.872 depois, contra 268 de 4.851 antes. As reservas ainda podem zerar temporariamente; não é garantia universal de equilíbrio. Sem alterações nos raios/velocidades dos companheiros, pois os testes de locomoção, ordens e persistência continuaram estáveis.
+- Teste sintético de 32 posições bloqueadas × 60 quadros: 96 buscas completas (contra 1.920 se todas tentassem a cada quadro), reentrada imediata ao liberar o obstáculo. Testes de zoom, companheiros, reentrada regional, cache, agentes e geração preservada. Medições no ambiente de testes, não FPS de aparelho real.
+- Próximo marco: 0.4.0 — travessia marítima para vizinho cardinal, tela de carregamento progressiva, geração de uma região por vez, chegada segura e transacional, retomada/rollback e salvamento do histórico, regras explícitas para companheiros e canoa. Antes de publicar, medir FPS, memória e tempo de carregamento em Android real; esses testes físicos ainda não foram executados.
+
+**Execução dos testes:** `npm test` passou; testes Canvas de zoom, companheiros, ecossistema e otimização passaram (incluindo cheia desenhada e liberação do cache nas três sementes). O teste prolongado legado `floodriver.test.mjs` foi encerrado com código 137 pelo ambiente, inclusive em resolução menor; a rodada usa adicionalmente o teste direcionado de subida, recuo, renderização e liberação de cache, que passou. Não declarar o teste prolongado aprovado.
+
+## Rodada 0.3.8a — Fundação de persistência (11/12/2026)
+- Banco estável `perdido-saves`, tabela `slots`, versão de banco 1 (independente da versão do jogo e do cache PWA). Cada espaço tem estado atual e última cópia válida numa transação; gravação só confirma no commit.
+- Migração única e atômica dos três espaços de `perdido.save.N`, inclusive marcadores de vazios/excluídos. Originais legados ficam intocados na migração, não são atualizados pelos novos saves. Exclusão confirmada cria marcador e tenta remover a chave legada; não há ressurreição.
+- Falha de validação do estado atual permite ler a cópia anterior com aviso no menu e na partida; save de versão futura não sofre rollback automático. Falha de abertura não provoca troca silenciosa para localStorage. Fallback somente quando não existe API IndexedDB. Nenhuma alteração de estrutura do save v1, gerador, código do mundo ou fingerprints.
+- F2 aguarda commit antes de retornar; o jogo continua se falhar, podendo tentar novamente. Autosave a cada 60 segundos, tentativa ao ocultar app/aba e pagehide; fechamento abrupto pode impedir o último commit. O banco não é backup externo: exportar antes de limpar dados, trocar origem/navegador ou aparelho. Não abrir a mesma partida simultaneamente em duas abas (último commit vence).
+- Teste de migração, rollback, recuperação e exclusão com IndexedDB simulado; testes de sessão e de menu preservam o fluxo de importação/exportação anterior. Testar em navegador e Android reais.
+- Sequência: 0.3.8b formato binário portátil comprimido e autenticado; 0.3.8c validação e fase final de conversão; 0.4.0 encerra importação/exportação pública JSON após migração verificada, mantendo saves locais existentes. Travessia regional só depois da fundação validada.
+
+## Rodada 0.3.8b — Arquivo portátil .perdido (11/12/2026)
+- Exportação pública somente `.perdido`, com conteúdo gzip e AES-256-GCM via APIs nativas do navegador. O save interno v1 e IndexedDB da 0.3.8a não mudam. Não altera geração, semente, fingerprint de mundo, fingerprint de agentes, estado de fauna/NPCs, atlas ou inventário.
+- Protocolo portátil v1, suite 1: bytes 0–7 magic ASCII PERDIDO seguido de NUL; byte 8 versão; byte 9 suite; bytes 10–21 IV de 96 bits aleatório por exportação; bytes 22 em diante ciphertext e tag GCM de 128 bits. Cabeçalho completo é AAD. Payload é gzip do envelope UTF-8 de save com checksum legado. A derivação SHA-256 do rótulo de chave público e imutável está documentada no código (`js/save/portableSave.js`).
+- Sem servidor, senha, dependência externa ou vinculação de aparelho: o arquivo é portátil. **A chave é pública no cliente** e quem a conhece pode fabricar arquivos válidos. Não promete confidencialidade, autoria, inviolabilidade ou anti-cheat; a autenticação detecta corrupção ou edição sem recomputar a tag. Validação semântica em profundidade fica para 0.3.8c.
+- Máximo 26 MiB no arquivo binário e 25 MiB em UTF-8 descomprimido ou JSON legado. Checagem de tamanho antes de ler o arquivo; descompressão com limite enquanto lê o stream, após autenticação. Cabeçalho, versão, suite, truncamento e tag inválidos são recusados sem gravar. JSON com extensão `.perdido` não é aceito como legado.
+- Fluxo do menu: informa preparação, leitura, gravação e resultado; bloqueia ações de save simultâneas até concluir. Mantém confirmação antes de substituir espaço ocupado. JSON legado ainda aceito temporariamente e acompanhado de aviso para reexportar em .perdido, inclusive após confirmar substituição. Não apaga o original nem altera arquivo local automaticamente.
+- Requer Web Crypto em contexto seguro (HTTPS/localhost) e CompressionStream/DecompressionStream gzip. Se indisponíveis, mostra erro específico sem alterar o save local ou cair silenciosamente para exportação JSON. O teste em Android/PWA real permanece pendente.
+- Testes: `npm test` inclui codec portátil; `node tests/browserless/saveio.test.mjs` percorre exportação, importação, legado, confirmação, adulteração e sessão restaurada. Save completo de teste 0.3.7 (292.862 bytes) convertido em aproximadamente 63.826 bytes (78,2% menor) e comparado integralmente; novos IVs fazem os arquivos diferirem.
+- Próxima 0.3.8c: validação semântica, ferramenta temporária de conversão e modo desenvolvedor. Encerramento da importação pública JSON na 0.4.0 após migração validada, sem apagar jogos locais.
+
+## Rodada 0.3.8c — Consistência, conversão e ferramentas de save (11/12/2026)
+- Validação semântica no contrato comum de save v1, aplicado à leitura/gravação local/IndexedDB/Supabase e arquivos JSON legados/binários. Limites de profundidade (40), nós (2 milhões), coleções (160 mil), texto, números finitos e rejeição de chaves perigosas/referências circulares. Validação não reescreve os campos: os opcionais antigos continuam opcionais; forno antigo com fila numérica e covas vazias são aceitos.
+- Código do mundo precisa usar gerador/tamanho suportado; posição e atributos do personagem, vitais, itens e quantidades, durabilidade, equipamento, coordenadas e tipos de construções/objetos, cultivos, fornos, fauna, IDs únicos, vínculos, confiança, necessidades, memória, e fingerprints internos são verificados. Atlas conserva validação anterior; cada arquivo regional recebe a mesma inspeção de estado local. Não regenera o mundo durante importação: o fingerprint real ainda é conferido ao abrir a partida. Algumas estruturas de IA são tolerantes e revalidadas pelo sistema de restauração; não é verificador absoluto de gameplay ou anti-cheat.
+- Arquivo corrompido/incoerente é recusado com campo/motivo antes de ser usado; IndexedDB continua recuperando a cópia anterior válida. A validação e o limite portátil podem marcar dados previamente inválidos como quebrados; não apagar o original, nem substituir o slot sem confirmação. O contrato portátil, fingerprints e banco existentes permanecem estáveis.
+- Menu: **Converter JSON legado** valida o arquivo e baixa um .perdido sem importar, modificar ou ocupar espaço. Importação JSON temporária permanece acompanhada de aviso. Não aceitar diagnóstico como save. Última janela projetada para migração; retirada só na 0.4.0 após verificar a conversão e compatibilidade.
+- Modo desenvolvedor: terminal desbloqueado ou painel secreto já existentes; categoria Salvamento. `save validar` (integridade), `save stats` (bytes JSON, NPC/fauna/pets/casas por região), `save teste` (snapshot portátil atual sem gravar), `save diagnostico` (JSON de indicadores, não importável), `save falha` (transação abortada em banco temporário independente com confirmação do rollback). Sem falhas injetadas no save real, sem exclusão do banco de partidas. Bytes são estimativas do documento serializado, não quota medida do IndexedDB.
+- Testes: contrato v1, rejeições semânticas, conversão do save completo 0.3.7, codec 0.3.8b, rollback simulado em banco separado, menu e sessão. Validação física em Android/PWA permanece pendente. A próxima entrega será a travessia regional 0.4.0; geração sob demanda, chegada e commit/rollback devem usar o contrato.
+
+## Rodada 0.3.8d — Nuvens cartográficas (11/12/2026)
+- Substitui o padrão senoidal de cor por nuvens pixel art de duas camadas: cúmulos arredondados, contornos discretos, áreas iluminadas e sombras azul-acinzentadas.
+- Textura determinística nas coordenadas globais da grade, sem consultar terreno nem clima. Cada uma das 9 regiões recebe um recorte distinto da mesma textura; cache máximo de nove recortes RGB (270.000 bytes). Gerada uma vez por região, não a cada quadro.
+- A máscara continua totalmente opaca nas células desconhecidas e transparente nas descobertas. Preserva as regras de exploração, GPS, mapa, semente e formato de save; não revela terrenos através das nuvens. A legenda de interrogação recebe contorno contrastante.
+- Testes da paleta/cache e sessão Atlas verificam opacidade, transparência, navegação, descoberta e recarga. Próxima etapa continua 0.4.0.
+
+## Rodada 0.4.0 — Travessia regional (11/12/2026)
+
+- Grade 3×3, 400×400 por região, 1.440.000 tiles lógicos. Vizinhos cardinais, sem salto diagonal ou além do mundo. Cenários pequenos 200×200 permanecem isolados.
+- Progressão inicial: construir uma canoa (a canoa encontrada serve para exploração local), possuir remo, ter 25% de casco ou mais, energia e hidratação de pelo menos 20. Reme à faixa de até 3,5 tiles da borda no mar aberto; E/AGIR abre confirmação. Sem cobrança artificial de combustível para o remo.
+- O mundo de origem é congelado e salvo; o destino é gerado com semente derivada, ponto de chegada no corredor marítimo mais próximo ao longo da borda oposta e verificação do casco. Caso o fingerprint não corresponda ao arquivo anterior, não aplicar o delta nem viajar. Esc/toque em Cancelar antes da gravação mantém a origem. A sessão de destino só é ativada depois de salvar o documento validado. Commits locais são serializados; a garantia transacional principal é IndexedDB.
+- Somente uma região em simulação. Durante a preparação coexistem temporariamente a origem e o destino para rollback; após commit, a origem é liberada, restando seus dados persistidos (não o terreno e caches). Relógio não avança no carregamento. Replay agregado limitado ao retornar, sem simular quadro a quadro o passado.
+- Canoa construída, capacidade e desgaste persistem globalmente, assim como inventário, atributos, XP e Diário. Casas, roças, NPCs, GPS, trilhas de exploração, fauna e alterações são regionais; não há duplicação de embarcação ao chegar. Um pet fica na região de origem, com nome, vínculo e posição arquivados; o aviso aparece antes de confirmar. Ao retornar ele volta a existir na mesma região, sem teleporte. Transporte ativo de pets por barco é próximo marco, não incluído nesta versão.
+- A névoa do atlas se abre apenas no destino e conforme a caminhada/navegação; outras regiões continuam cobertas.
+- Importação normal somente .perdido, incluindo arquivos 0.3.8b. Conversor temporário de recuperação JSON preservado até validar migração no Android real. Saves internos v1 permanecem compatíveis.
+- Teste integrado: C → L → C, pet, GPS, casco, inventário, falha gerador, falha de commit, cancelamento, carga, exportação; bateria de testes automatizada. Validação física mobile e medições de orçamento de memória/armazenamento pendentes.
+- Próximos marcos: balanceamento da distância até bordas, indicadores de rotas, transporte/espera de companheiros, geração por bioma (manguezal, gelo) e requisitos de equipamento/vestuário, sem adulterar mapas já explorados.
+
+
+## Rodada 0.4.1a — Rumo, bordas e chegada segura (11/12/2026)
+
+- Atlas mundial: selecionar uma região cardinal adjacente, E/Enter ou botão **Marcar rota**; X/limpar rota. Ao remar, HUD mostra rumo e distância geométrica até a faixa marítima. O rumo é temporário da sessão, independente do GPS local, sem piloto automático, rota sobre terreno ou descoberta artificial das nuvens.
+- Travessia: se houver duas saídas cardinais válidas em um canto, menu mostra ambas; o rumo marcado prioriza a opção, sem decidir pelo jogador. Revalidação da saída escolhida antes do checkpoint. Indicadores distinguem nova região e retorno; menu mostra casco e requisitos, com aviso de pets.
+- Chegada: 4,5 tiles da borda oposta, fora da faixa de ativação de 3,5 tiles; casco virado para o interior, corredor de mar de 3 tiles de largura por 10 de profundidade, afastamento dos cantos. Busca de alternativa até 32 tiles paralelos; se não houver ponto seguro, cancela a viagem sem gravar destino. Não altera gerador, relógio, inventário ou desgaste por carregamento. O jogador pode remar de volta à faixa para retornar voluntariamente.
+- Validação automatizada: 24 rotas cardinais orientadas na grade real da semente V3-E-1808-1997, costa obstruída, limite lateral, limite exterior, cantos, controle de rumo por mouse/toque e teclado, nuvens, GPS independente, ida/volta com persistência e rollback. Teste Android físico segue pendente.
+
+## Rodada 0.4.1b — Perfis marítimos visuais (11/12/2026)
+
+- Campo marítimo determinístico pela semente de origem, nas coordenadas globais do atlas 3×3. Exposição em mar aberto contínua através das bordas; costas locais protegem águas adjacentes. Regiões externas podem ter mares mais severos, sem classes obrigatórias por região.
+- Quatro classes de mar: calmo, aberto, revolto e tempestuoso. Diferem na paleta, velocidade e formato das ondas, brilho e espuma. Quatro faixas de profundidade visual usam distância à terra como aproximação, não batimetria física. Nenhuma mudança à natação, correnteza, casco, velocidade ou consumo nesta rodada.
+- HUD da canoa identifica classes e profundidade, separado da indicação de rumo. Apenas tiles marítimos recebem tratamento: rios, lagos e vaus mantêm comportamento e aparência; a vista da cheia reaproveita o perfil e texturas.
+- Três mapas compactos de bytes para a região ativa (480 kB em 400×400), tons no cache do terreno e texturas pequenas reutilizadas. Desligar animação mantém a paleta. Não carrega outros mapas, não muda o gerador, fingerprints ou esquema do save. Perfil recalculado deterministicamente ao carregar; mapas legados 200×200 sem alterações.
+- Testes de determinismo, continuidade nas bordas, classes e proteção costeira, renderização, profundidade visual e compatibilidade com saves. Android real permanece pendente.
+
+## Rodada 0.4.1c — Física e riscos marítimos (11/12/2026)
+
+- Campo de correntes determinístico, com direção que varia suavemente em coordenadas globais e pelo relógio do jogo; vento usa o clima local existente. A força do mar é atenuada até desaparecer junto à costa (4 tiles de terra ou menos), com transição até 20 tiles. Não afeta rios, lagos, natação ou mapas 200×200.
+- Deriva mesmo sem comando, limitada a 50 px/s; casco permanece sujeito à colisão e bordas. Remar a favor ou contra deriva altera esforço, águas mais fortes reduzem velocidade e recuperação de energia. Exaustão em mar aberto reduz propulsão, sem travar totalmente. Pausa de interface congela movimento e desgaste; conserto em andamento no mar não elimina o risco.
+- Desgaste por distância mais abrasão das ondas por segundo (inclusive à deriva). Multiplicadores de casco no mar aberto: encontrada 1/2/7/12 e fabricada 0,7/1,5/5/9 nas quatro classes, respectivamente. Chuva 1,5× e trovoada 2× originais; na costa preserva 1× antes do clima. Navegação reduz desgaste, deriva e carga adicional; XP depende de remada efetiva, não de dano recebido. Naufrágio, tábua, morte e reparo usam os sistemas existentes.
+- HUD: direção para onde vento/deriva empurram, intensidade em px/s, esforço relativo, multiplicador de casco efetivo e indicação de desgaste por ondas. Aviso ao entrar em águas perigosas. Não há bloqueio adicional por tipo de embarcação; requisitos de travessia continuam.
+- Valores iniciais, sujeitos a 0.4.2d. Nenhuma alteração no gerador, fingerprints, esquema de save ou travessia transacional. Canoa reforçada, companheiros e vela seguem nas rodadas 0.4.2a–c.
+
+## Cronograma consolidado do Mundo Vivo — 0.4.x
+
+| Versão | Entrega |
+|---|---|
+| 0.4.0 (entregue) | Expansão e travessia transacional |
+| 0.4.1a (entregue) | Refinamento de travessias, rumo, chegada e retorno |
+| 0.4.1b (entregue) | Mares calmo, aberto, revolto e tempestuoso; profundidade, paleta, ondas e espuma; perfis marítimos por semente e continuidade das bordas |
+| 0.4.1c (entregue) | Vento, correntes, deriva física, esforço e desgaste; clima agrava condições naturais; navegação reduz penalidades |
+| 0.4.2a (entregue) | Canoa reforçada: madeira nobre das árvores gigantes, barras de ferro, madeira comum e corda; bancada e ferramentas de ferro ou melhores; sprite próprio e melhoria de barco fabricado quando viável |
+| 0.4.2b (entregue) | Embarque voluntário, aproximação autônoma, pet visível a bordo (1 na reforçada), desembarque seguro, identidade única no save, recuperação de naufrágio e acesso autônomo a casas/abrigos |
+| 0.4.2c (entregue) | Píer de madeira e estaleiro costeiro; embarcação à vela: propulsão conforme direção do vento, remo auxiliar, menor exaustão, resistência e autonomia, 2 pets, carga e cabina acessível autonomamente pelos pets como abrigo móvel |
+| 0.4.2d (entregue) | Balancear embarcações e mares, temporais, reparos, risco e retorno; testar progressão ambiental e validar rotas |
+| 0.4.3a | Geração procedural, terreno, transições, água salobra e vegetação (entregue) |
+| 0.4.3b | Marés, lama, movimentação, colisões e comportamento dos pets (entregue) |
+| 0.4.3c | Caranguejo-uçá, sprites, tocas, percepção e captura (entregue) |
+| 0.4.3d | Guaiamum, aratu, ostras, pesca e renovação ecológica (entregue) |
+| 0.4.3e | Palafitas, passarelas, navegação em canais e armazenamento de canoas (Concluída) |
+| 0.4.3f | Balanceamento, desempenho, compatibilidade de saves e revisão geral do bioma (Próxima) |
+| 0.4.4 | Bioma frio: neve, clima, sobrevivência térmica e fauna |
+| 0.4.5 | Progressão por equipamentos de exploração, instrumentos e vestimentas |
+| 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade |
+| 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca, predação, território, percepção e observação |
+| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração |
+| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue e comunidades adaptadas |
+| 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões |
+| 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce |
+| 0.5.0d | Capivaras, grupos e fuga por água |
+| 0.5.0e | Jacarés, emboscada terrestre e aquática |
+| 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação |
+| 0.5.0g | Lontras, aves aquáticas e balanceamento ecológico da cadeia alimentar |
+
+### Projeto marítimo — decisões originais de balanceamento
+
+O perigo natural deve indicar a progressão, sem barreiras invisíveis adicionais por tipo de embarcação. Mares mais escuros e revoltos têm ventos e ondas que empurram o barco, aumentam o consumo de energia e aceleram o desgaste. A canoa comum é adequada às águas tranquilas, mas rotas difíceis podem ser inviáveis em condições normais; a reforçada suporta mais e transporta um companheiro; o barco à vela reduz esforço e desgaste especialmente com vento favorável. Preservar a regra atual da canoa encontrada de exploração local. Clima variável permite esperar condições melhores; sinais visuais e avisos antecedem risco, com opção de recuar. Multiplicadores de encontrada e fabricada estão ativos desde 0.4.1c em mar aberto; os de reforçada estão ativos desde 0.4.2a; os de vela foram implementados na 0.4.2d. A proteção costeira, chuva, trovoada, habilidade, deslocamento e abrasão influenciam o desgaste real.
+
+| Embarcação | Calmo | Aberto | Revolto | Tempestuoso |
+|---|---:|---:|---:|---:|
+| Encontrada | 1× | 2× | 7× | 12× |
+| Fabricada | 0,7× | 1,5× | 5× | 9× |
+| Reforçada | 0,4× | 0,8× | 1,5× | 3× |
+| À vela | 0,2× | 0,4× | 0,7× | 1,5× |
+
+Valores propostos sujeitos a testes (não compromisso definitivo). Capacidade relativa inicial 1×/3×/6× para encontrada/fabricada/reforçada. Receita candidata reforçada: 12 madeiras nobres, 6 comuns, 4 barras de ferro, 6 cordas, bancada e machado de ferro ou superior; opção de aproveitar canoa existente. Planejar casco direcional, embarcação vazia, camadas do remador e poses de gato/cachorro a bordo, máscaras de desgaste e avarias. Gerar arte por rodada, sem refazer sprites de personagens sem necessidade.
+
+Preservar compromissos de IA, famílias, missões, arte, ecologia, geração procedural, saves, mobile e NPCs do cronograma anterior. Biomas novos deverão versionar geração sem substituir regiões já exploradas, ou oferecer migração explícita. A região 200×200 permanece legada.
+
+
+### Proporções e abrigo das embarcações — decisão de projeto anterior à 0.4.2a (11/12/2026)
+
+Preservar uma progressão espacial e funcional clara. A canoa reforçada leva UM companheiro (gato-do-mato OU cachorro-do-mato), além do personagem. O barco à vela leva DOIS companheiros, inclusive os dois simultaneamente, e possui compartimento de carga e pequena cabina acessível. As dimensões são metas de arte, não hitboxes finais; tile do mundo = 32 px. Em perspectiva, os sprites podem ocupar mais área que o casco.
+
+| Embarcação | Casco nominal (comprimento × largura, em px do mundo) | Ocupação |
+|---|---|---|
+| Canoa comum | ~64 × 24 (2 × 0,75 tiles; referência da arte atual, não redimensionar) | 1 jogador; sem pet |
+| Canoa reforçada | ~96 × 34 (3 × 1,06 tiles) | 1 jogador + 1 pet, espaço aberto próprio |
+| Barco à vela com cabina | ~160 × 56 (5 × 1,75 tiles) | 1 jogador + 2 pets; convés, cabina e carga |
+
+A cabina do veleiro terá área nominal de ~64 × 48 px no casco, aproximadamente 2 × 1,5 tiles em planta, com altura visual separada da pegada. É um pequeno abrigo para se sentar/deitar, não uma casa completa. Planejar vela, casco, teto/parede da cabina, ocupantes e carga em camadas independentes; recorte do teto ou visão interna simplificada em vez de gerar outro mapa. Prever acesso pelo menu de ação (Entrar na cabina / Sair para o convés), posição relativa à embarcação e dois pontos de repouso para os companheiros. O barco deve estar ancorado em água segura para descanso estável; em mar aberto continua à deriva e sujeito a ondas, desgaste e naufrágio. Dentro da cabina o jogador deixa o comando direto da embarcação (vela recolhida para descanso, sem piloto automático), recebe proteção contra chuva e vento/frio parcial, mas não fica invulnerável a tempestades. Companheiros permanecem a bordo, podendo se abrigar; proteção não cancela fome, sede, relógio ou risco do casco. Sem fogueira dentro do barco nesta etapa.
+
+0.4.2a: preservar arte comum; gerar reforçada distinta e dimensionar colisão e encaixe proporcional, reservar um ponto para futuro pet. 0.4.2b: embarcar/desembarcar e persistir ocupante único por identidade, sem duplicação. 0.4.2c: veleiro, dois pontos de pet, cabina, carga, comandos de entrada/saída, estado persistente e proteção climática; adaptar ancoragem, colisão, portas de acesso e recordação de posição relativa sem criar uma região adicional. 0.4.2d: validar manobras em costa, canais apertados, tempestades e retorno; ajustar dimensões e autonomia com sprites reais. Nenhuma dessas funcionalidades é executada ainda na 0.4.1c.
+
+
+### Autonomia dos companheiros em abrigos e interiores (11/12/2026)
+
+- Gato e cachorro escolhem livremente entrar e sair de casas acessíveis (incluindo a casa do jogador) e da cabina do veleiro, sem depender de comando ou da presença do personagem. A busca de abrigo integra percepção, memória, necessidades e planejamento já existentes; chuva, trovoada, vento/frio e fadiga aumentam a prioridade de permanecer protegido, com preferências individuais, e clima favorável permite que retomem a exploração.
+- Usar portas/passagens reais, rotas válidas, pontos livres de descanso e permanência mínima variável para evitar entradas/saídas repetitivas. Respeitar portas bloqueadas, capacidade, comandos de espera/chamado e segurança. Na embarcação, circular somente entre convés e cabina enquanto navegando, nunca saltar ao mar; desembarque apenas por ponto seguro. Um pet terá uma única identidade e localização (cena/embarcação e posição), persistida e restaurada, inclusive quando o jogador estiver fora do interior; não duplicar nem exigir que o jogador acompanhe sua passagem.
+- **0.4.2b:** fundação da transição autônoma de companheiros entre ambiente externo e interior de casas/abrigos e persistência. **0.4.2c:** reaproveitar essa lógica para a cabina do veleiro (até dois ocupantes animais), com prioridades climáticas marítimas e proteção sem imunidade a naufrágio. **0.4.2d:** validar autonomia, colisões, ocupação, clima e recuperação de save. Esta é uma especificação futura; nenhuma mudança de código nesta decisão.
+
+## Rodada 0.4.2a — Canoa reforçada (11/12/2026)
+
+- Fabricação na bancada: 12 madeiras nobres, 6 comuns, 4 barras de ferro, 6 cordas e machado de ferro ou platina. Montagem em terra junto à água navegável, com prévia de colisão. A regra anterior de uma embarcação ativa permanece; montar outro kit desmonta a anterior.
+- Melhoria de canoa fabricada, ancorada ou na praia: E perto da bancada, Reforçar casco. Consome 10 madeiras nobres, 2 comuns, 4 barras de ferro e 2 cordas; exige machado de ferro ou platina e espaço de manobra. Duplica capacidade e recupera 25 pontos percentuais de integridade.
+- Casco nominal de 98 × 36 px, atlas de oito rumos e quatro estágios de avaria, ícone próprio e remadas dos quatro personagens preservadas em escala. Colisão aquática central 26 × 20 px de semieixos, maior alcance para lançamento/desembarque; ponto relativo de passageiro reservado para 0.4.2b (ainda sem transporte ativo).
+- Capacidade 6× da encontrada, 2× da fabricada; multiplicadores marítimos 0,4/0,8/1,5/3; deriva, abrasão, arrasto e esforço adicional reduzidos. Sem imunidade à tempestade ou bloqueio por classe de mar.
+- Campo opcional booleano `boat.wear.reinforced`, preservado na travessia e validado; saves anteriores continuam aceitos. Nenhuma mudança no gerador.
+- Próxima: 0.4.2b, companheiros a bordo, desembarque seguro e interiores.
+
+### Ajuste 0.4.2a — bancada náutica
+
+A fabricação de ambas as canoas exige uma bancada já existente, ao ar livre, ao alcance normal de interação (72 px), próxima de água navegável para o tamanho de casco correspondente. A proximidade de mar, rio ou lago é válida desde que exista ponto de lançamento possível; uma bancada na mata ou dentro de casa não satisfaz a condição. A melhoria de casco segue a mesma restrição. O kit continua representando componentes transportáveis e só pode ser montado em terra com lançamento viável. Kits antigos continuam utilizáveis. Para o veleiro (0.4.2c), avaliar um espaço de construção maior junto ao mar.
+
+## Rodada 0.4.2b — Companheiros a bordo e abrigo (11/12/2026)
+
+- Canoa reforçada leva um único companheiro; comum continua sem passageiro. E na canoa abre opções de embarcar sozinho, com um pet disponível ou chamar um que ainda não chegou. O pet precisa estar em terra, calmo, seguindo, próximo (até 60 px), com caminho livre; chamado usa a IA normal, não teleporta.
+- A bordo usa a pose existente em oito direções e o ponto traseiro do casco. Excluído de colisões e IA terrestre; fome e sede avançam, descanso continua. Desembarque conjunto depende de dois pontos de terra livres. Naufrágio/desmaio busca margem segura próxima e deixa pet esperando.
+- Em travessia, só o passageiro muda de região; animais deixados permanecem arquivados. Primeiro transporte atribui ID numérico global derivado da região e ID original, remove o registro da origem e marca a vaga original para não reaparecer. Mantém identidade, vínculo, nome, necessidades e características; limpa memórias espaciais da região antiga. O processo mantém checkpoints e rollback. Saves rejeitam ocupação sem casco adequado, ocupantes acima da capacidade e duplicações de viajantes.
+- Pets próximos podem procurar abrigo de palha ou uma casa pronta por conta própria, especialmente na chuva, e entrar pela porta; acompanham o dono até o interior térreo se próximos, sem cópia no exterior. Procuram ponto interno livre, descansam e voltam a sair quando clima permite ou necessidades exigem; permanência mínima de 12 min de jogo, sem travar a saída por necessidade urgente. Interior térreo é a primeira fundação; escadas dos pets e movimentação livre cômodo a cômodo ficam para refinamento.
+- Campos opcionais `companion.aboard` e `companion.shelter` preservam compatibilidade de leitura dos saves antigos; não há mudança de semente ou fingerprint.
+
+### 0.4.2c — Píer e estaleiro
+
+Decisão aprovada na conversa: usar referência de um píer rústico de tábuas, pilastras parcialmente submersas e acesso direto da terra, sem muralhas ou grades. Novo atlas original preparado em `assets/harbor/pier_atlas.png`, 4 vistas cardinais (N/E/S/O), células 160×160 transparentes, plataforma nominal 64×128 px (2×4 tiles). Gerador em `tools/make_pier_assets.py`. A arte ainda não é uma estrutura jogável na 0.4.2b.
+
+- Píer simples: uma plataforma caminhável, com ancoragem de embarcações e travessia segura para personagem e pets. Propor primeiro tile em terra e 3 sobre água, ajustar à geometria real da costa e às quatro direções. A colisão deve liberar apenas a área de convés (não converter toda a água em terra), manter bloqueio nos apoios laterais e não permitir caminhada para fora do deque. Renderizar antes das entidades.
+- Estaleiro: evolução do píer com bancada e espaço de montagem em terra firme; validação adicional de área e água marítima suficiente para o casco do veleiro, sem bloquear o rio estreito ou uma passagem. Reuso do píer para atracar, reparar, embarcar pets e desembarcar sem nado. Materiais candidatos: madeira comum/nobre, barras de ferro e corda; balancear junto ao veleiro.
+- Sprite/arte futura: pixel art top-down 3/4, escala de tile 32×32, madeira envelhecida em tons quentes, tábuas horizontais, estacas, amarração e ferragens com poucos pixels, sem água ou chão embutidos; quatro rumos, transparência; módulo lateral de trabalho com cavalete e ferramentas. Sem personagens e sem texto.
+
+
+## Rodada 0.4.2c — Portos e veleiro (11/12/2026)
+
+- Fabricar **kit de píer** com 20 madeira, 6 corda e 2 barras de ferro; bancada náutica e machado de ferro/platina. Usar o kit e apontar para a água; a plataforma de 2×4 tiles exige uma fileira terrestre e três aquáticas. E coloca; no toque, ✓. A região guarda o píer em `harbors`; a semente e o terreno original são preservados.
+- No píer, E → **Ampliar para estaleiro** (16 madeira, 6 madeira nobre, 4 ferro, 4 corda). Requer bancada próxima, machado adequado e espaço em água marítima para lançar o veleiro. A ampliação não duplica o píer.
+- Na bancada, cada lona custa 10 fibra e 2 corda. No estaleiro, E → **Construir veleiro** (24 madeira, 16 madeira nobre, 8 ferro, 10 corda, 3 lona). Casco nominal 158×56 px, quatro estágios de avaria e oito direções; 12× orçamento da canoa achada. A frota ainda é de uma embarcação ativa; esvaziar carga antes de substituí-la.
+- Vento favorável acelera, remo auxilia em calmaria/rumo contrário; esforço menor e abrasão reduzida. Cabine acessível por E, recolhe a vela, interrompe propulsão, abriga da chuva e reduz em 60% a perda de resistência noturna, mas não anula deriva/desgaste. Pets embarcam em dupla ou individualmente, com lugares distintos; procuram cabine em chuva ou fadiga e retornam ao convés quando conveniente. Desembarque só quando todos obtêm pontos seguros. Abrigo em terra permanece como em 0.4.2b.
+- Carga: 20 tipos, 50 unidades por tipo, com durabilidade de ferramentas, persistência e travessia; pode perder-se em naufrágio. Embarcação moored não deriva.
+- Reparos (minutos do jogo):
+
+| Local | Madeira | Corda | Tempo | Recuperação | Risco |
+|---|---:|---:|---:|---:|---|
+| Mar | 2 | 1 | 60 | 25% | Pode falhar |
+| Praia | 2 | 1 | 30 | 25% | Nenhum |
+| Píer | 1 | 1 | 15 | 25% | Nenhum |
+| Estaleiro | 1 | 1 | 10 | 50% | Nenhum |
+
+A canoa encontrada mantém recuperação decrescente por reparo. Embarcação fabricada recebe a recuperação integral. Dados novos são opcionais em saves anteriores. Os dados de portos são regionais; embarcação, carga e passageiros atravessam juntos. Teste local: `npm run test:harbor:session`. Próxima 0.4.2d: balanceamento de velocidades, correntes e desgaste, manobras, arte e testes em mar adverso; confirmar mobile e adequação da cabine térmica para biomas futuros.
+
+## Rodada 0.4.2d — Balanceamento marítimo (11/12/2026)
+
+Objetivo: progressão através de condições físicas do mar, não bloqueios artificiais. Mantém terreno, fingerprints, esquema de save, receitas, capacidade de carga e pet, durabilidade-base 1×/3×/6×/12× e regras de travessia (casco ≥25%, energia e hidratação ≥20; canoa encontrada é local).
+
+| Casco | Calmo | Aberto | Revolto | Tempestuoso |
+|---|---:|---:|---:|---:|
+| Encontrado | 1 | 2 | 7 | 12 |
+| Fabricado | 0,7 | 1,5 | 5 | 9 |
+| Reforçado | 0,4 | 0,8 | 1,5 | 3 |
+| Veleiro | 0,2 | 0,4 | 0,7 | 1,5 |
+
+Multiplicadores de desgaste por distância em mar profundo; clima, habilidade, ondas e proteção da costa modulam o resultado. Abrasão-base por segundo nos quatro mares: 0/2/12/28, multiplicada pelo tipo de casco (1/0,85/0,48/0,22). Mesmo à deriva, há risco em mar adverso; embarcação ancorada sem deriva/desgaste. Resistência ao movimento e recuperação de energia dependem do mar e casco, com esforço-base 1/1,30/2,05/3,0 antes dos fatores de clima e habilidade. A cabine conserva proteção contra chuva e perda noturna, mas a recuperação de energia em temporal não é total.
+
+- Veleiro: propulsão pela direção e intensidade do vento, melhor pelo través e pela popa; contra o vento ou em calmaria entra o remo auxiliar. Sem remo, apenas manobra lenta (a corrente pode superá-la); vento muito forte sob chuva aciona redução de vela. Exaustão prejudica remo mais que vela. O sprite mostra vela recolhida em remo, manobra ou repouso e uma vela menor no modo reduzido.
+- HUD: modo de propulsão, vento, deriva, esforço e casco restante, estimativa aproximada do tempo real até quebra **mantidas as condições e o ritmo naquele instante** (não é previsão de rota). Avisos em águas perigosas.
+- Reparos: os custos, prazos e ganhos da 0.4.2c são preservados. Risco-base no mar profundo: 35/43/58/72%, conforme classe; trovoada acrescenta 12 pontos percentuais antes dos fatores de casco e habilidade. O menu mostra a chance atual; o cálculo usa as condições no momento da conclusão. Praia, píer e estaleiro continuam sem falha.
+- Travessia: corredor de sete tiles para veleiro, margem de 80 px, chegada compatível com tamanho do casco e afastada dos píeres arquivados; reposicionamento mínimo de saves antigos na faixa de borda; corredor original para canoas. Verificação das 24 ligações cardinais orientadas com três tamanhos de casco. Origem e chegada seguem transacionais; sem consumo artificial no carregamento.
+
+### Simulação de referência
+
+Percurso uniforme de 12.000 px (375 tiles), capacidade-base de 43.597, vitais padrão cheios, sem consumíveis, sem reparos e habilidade zero. Repouso aos 15 de energia, retomada aos 65. Vento de frente e chuva fortes no cenário adverso; clima constante artificial para comparação, não previsão de uma travessia específica.
+
+| Cenário | Comum fabricada | Reforçada | Veleiro |
+|---|---|---|---|
+| Calmo, tempo aberto | 136 s, 6% desgaste | 146 s, 2% | 164 s, <1% |
+| Revolto, temporal contravento | Falha por casco | 414 s, 20% | 293 s, 4% |
+| Tempestuoso, temporal contravento | Falha por casco | Falha por sede/tempo | 468 s, 10% |
+
+Teste determinístico em `tests/maritimeBalance.test.mjs`. Os resultados não garantem êxito em jogo: vento muda, o percurso varia e é possível reabastecer, reparar, recuar ou esperar. A canoa continua preferível em águas tranquilas e estreitas; a reforçada é intermediária; o veleiro é a opção robusta para expedições.
+
+**Próxima rodada: 0.4.3a, fundação do manguezal.** Distinguir estuário e mangue da navegação oceânica.
+
+
+## Rodada 0.4.3a — Manguezal: fundação (11/12/2026)
+
+- Gerador V4 padrão para mundos novos; códigos V1–V3 continuam disponíveis. A migração de regiões exploradas para o gerador novo não é prioridade na fase experimental, conforme decisão do autor. Não convertemos automaticamente saves antigos.
+- A semente e a região determinam o clima; apenas regiões V4 climaticamente elegíveis e com estuários reais recebem mangue. Central elegível; tamanho 200×200 permanece sem zonas novas.
+- Faixas costeiras de baixa altitude junto à foz recebem lama, bosque e vegetação própria. Lagos isolados não viram estuários; trilhas reservadas, nascentes, aldeias e área de início são protegidas. A hidrologia continua a mesma; a máscara de água salobra impede encher cabaças e a água não hidrata.
+- Três árvores com arte original, raízes aéreas, folhas sobre lama, chão com três variantes e transições. Árvores têm colisores de base e corte por ferramentas existentes. Atlas distingue terra lodosa e águas do estuário, sem revelar áreas desconhecidas.
+- Teste: `npm run test:mangrove` e `npm run test:mangrove:session`; save portátil V4 com duas regiões visitadas e sete cobertas pelas nuvens. A travessia continua incremental.
+- Próxima etapa 0.4.3b: marés, lama dinâmica, colisões e circulação dos companheiros. Fauna e recursos especializados, construções e navegação de canal ficam para as rodadas seguintes. Não há migração automática V3 → V4.
+
+## Expansão planejada — fauna e geografia
+
+- Continentes não exigem mapa único: compor massas terrestres contínuas com regiões de 400×400, bordas coerentes, rios compartilhados e transições a pé, preservando carregamento incremental e neblina. A ilha central continua ponto de referência; regiões podem ter grandes ilhas, arquipélagos ou segmentos continentais. Lagos grandes e vegetação de água doce precedem capivaras, jacarés e sucuris.
+- Jiboia: segmentos que seguem trajetória, emboscada, constrição sem veneno, fome/saciedade; reaproveitar a locomoção na sucuri, semiaquática. As presas respondem naturalmente, sem depender do jogador.
+- Onças são uma espécie, Panthera onca; variante melânica por semente, habitat e ID persistente. Pelagem não altera atributos arbitrariamente; camuflagem contextual. Probabilidades propostas (não prevalência universal): Caatinga 40,7%, Cerrado 17%, Mata Atlântica 14,6% como referência de jogo, Pantanal 0%; bioma frio sem ocorrência. Densidade baixa, território amplo, repouso, emboscada, perseguição curta, natação; caça por fome e saciedade. Sprites em quatro direções, caminhar, correr, furtividade, ataque, nado, repouso. Conquistas Rainha da Mata e Sombra da Mata por observação, sem precisar matar.
+- Catálogo e critérios de conquistas: [CONQUISTAS.md](CONQUISTAS.md). Adicionar eventos conforme funcionalidade e revisar o Diário na 0.4.6c. A migração de mundos antigos segue prioridade reduzida durante testes, sem conversão automática de gerador.
+
+## Rodada 0.4.3b — Marés, lama e circulação
+
+- Maré determinística calculada pelo relógio global e semente raiz: dois ciclos por dia, quatro rótulos (baixa, enchente, alta, vazante), três faixas de alagamento. Não muda terreno-base, fingerprint, atlas ou versão do gerador V4. A água salobra temporária cobre apenas margens baixas com saída geométrica; alagamento não é água potável.
+- Lama de margem 62% da velocidade, bosque 78%; sem corrida, gasto de energia ao caminhar; água na perna/cintura sem nado forçado. Colisores estáticos de árvores preservados. Pets e corredores terrestres evitam área inundada e procuram vizinho seco sem teletransporte; se bloqueados, esperam e tentam novamente.
+- Construção e roça evitam a faixa potencialmente inundável inclusive na baixa; desembarque escolhe terra firme. Barcos não podem entrar em água temporária (canais/encalhe e palafitas na 0.4.3e). Indicador de maré perto do relógio só na área do manguezal.
+- Save continua reproduzível por relógio, sem persistir máscaras. Próxima: 0.4.3c, caranguejo-uçá e tocas.
+
+
+## Rodada 0.4.3c — Caranguejo-uçá
+- Cada vaga do uçá nasce em lama costeira V4, tem ID estável, toca fixa e pequena área de alimentação; nenhuma espécie anterior muda de ID. Até 64 territórios por região conforme área.
+- Animação de passos laterais com carapaça cinza-azulada e patas ferrugem. Percepção por visão, postura, iluminação, chuva, ruído e oclusão. A fuga percorre a distância à toca com colisão; maré alta ou lâmina d’água provoca recolhimento. Reaparece só após silêncio, afastamento do jogador e maré favorável. Tocas submersas não são desenhadas ou selecionadas.
+- Captura de mão livre (H / MÃO; modo automático), rastejando, a até 17 px; fora da água e com visão desobstruída. O alvo é revalidado no instante da ação; não se escava uma toca ocupada. Carne crua prejudica vida; fogueira/fogão transformam em caranguejo assado. Vagas capturadas renovam-se em 4–7 dias de jogo, fora da área visível.
+- Guardião das Tocas: 20 XP de exploração uma única vez ao ver um uçá entrar na toca. O marco global é salvo no Diário.
+- Arte original reproduzível: `python tools/make_uca_assets.py`. Próxima: guaiamum, aratu, ostras, pesca e renovação ecológica (0.4.3d).
+
+## Rodada 0.4.3d — Ecossistema do estuário
+- Guaiamum: pontos de terra alta do mangue, longe da água e fora da faixa de maré. Caminhada lateral com carapaça azul, refúgio em toca própria. A preamar não obriga os que permanecem secos a se esconder. Renovação de vagas capturadas: 6–10 dias.
+- Aratu: ocupa raízes de árvores do mangue em chão acessível. Ágil, foge por caminhada até a raiz e escala 17 px progressivamente; volta descendo quando seguro, sem captura durante a subida/descida. Renovação em 3–6 dias.
+- Cada espécie recebe sprite e carne específicos; alimento assado na fogueira ou fogão. Uçá mantém slots, IDs e comportamento de 0.4.3c.
+- Bancos de ostras em margem intermareal, em baixa expostos. Com adaga, a até 30 px e fora da água, colhem-se 2 ostras maduras; as pequenas permanecem e se renovam em 3–5 dias. O prazo fica no delta daquela região, inclusive após viagem/save. Não se pesca, coleta ou constrói dentro da água temporária nesta rodada.
+- Água salobra permanente: pesca com vara e arpão identifica tainha na baixa/vazante, robalo na enchente/alta; mesma economia de filés já existente. Não altera potabilidade nem tipo de água original. Sem inventar populações infinitas de crustáceos/ostras.
+- Novo marco do Diário: Tesouro do Estuário (25 XP de coleta) na primeira colheita sustentável confirmada. Arte reproduzível por `python tools/make_estuary_assets.py`. Próxima: 0.4.3e, construções adaptadas e navegação de canal.
+
+
+### 0.4.3e — infraestrutura do estuário
+- Kit de passarela (4 madeiras + 1 corda, bancada): 32×32, conectado à terra firme ou plataforma existente. Permite caminhada e passagem dos companheiros mesmo na preamar; não ocupa água funda. A colocação usa direção e prévia, inclusive no toque. Passarela não é píer/estaleiro nem concede desconto náutico.
+- Palafita reutiliza as quatro etapas de arte: admite faixa de maré e água salobra rasa, desde que a porta sul tenha acesso seco ou passarela e a área esteja livre. Outras construções permanecem fora da zona inundável. Marco Casa sobre as Águas (40 XP de construção), somente quando concluída sobre terreno de mangue inundável.
+- Canoa simples pode navegar a faixa intermareal de profundidade 2 na preamar. Na vazante ela encalha (sem movimento; E desembarca se seguro, ou aguarda). Retoma ao voltar a água. Reforçada e veleiro permanecem na água permanente; passarelas e palafitas bloqueiam cascos. Estado derivado da maré, não altera terreno/fingerprint.
+- Canoa construída pode ser guardada em terra seca, pelo menu da embarcação ancorada, se houver área livre e relançamento permanente. Mantém desgaste e tipo; não duplica embarcação. Veleiro permanece atracado devido ao porte.
+- Estruturas regionais no save (harbors; tipo opcional walkway), validação de coordenadas e limites; sem mudança do formato portátil.
+- Próxima 0.4.3f: QA e balanceamento físico, incluindo Android.
+- Diário de Fauna planejado na 0.4.6c ([DIARIO_FAUNA.md](DIARIO_FAUNA.md)); 3 curiosidades curtas por espécie, encontros distintos ao alcance contextual E/AGIR, progresso persistente. 0.5.0a incluirá regiões predominantemente de mangue por semente e comunidades ribeirinhas adaptadas em algumas delas; outras permanecerão selvagens.
+
+
+## Rodada 0.4.3f — Fechamento do manguezal
+- HUD informa próxima fase e tempo estimado em horas do jogo, também nos canais salobros. Cache de bordas de maré por região e revisão, invalidado ao mudar a faixa de inundação.
+- Canoa em água temporária profunda o bastante para navegação: 78% da velocidade de propulsão; água salobra rasa permanente: 90%. Remada exige mais esforço; encalhada não gera marola.
+- Pets usam plataformas como rotas de fuga e não retornam à faixa inundada por engano; estado de fuga é limpo ao chegar a uma plataforma.
+- Plataformas não cobrem tocas, bancos de ostras ou roças; não geram alvos falsos de água/pesca nem permitem plantar em cima. Mantida a integração da palafita com acesso por passarela. Save rejeita plataformas sobrepostas.
+- Pesquisa [DIARIO_FAUNA.md](DIARIO_FAUNA.md) incorporada: 40 espécies/entradas, 114 curiosidades fornecidas, 6 pendentes. Fontes apenas internas. Revisão de comportamento na 0.4.6c e revisão final na 0.5.0h, após novas espécies; naturalidade e diversão acima de realismo estrito.
+- Próxima: 0.4.4a (bioma frio por geração procedural). Android real permanece a validar pelo autor.
+
+
+## Rodada 0.4.4a — Regiões frias (gerador V5)
+- O gerador V5 é o padrão de mundos novos. O V4 permanece congelado: saves, códigos e atribuição climática de regiões V1–V4 não são convertidos. O frio está disponível em mundos V5-E de 400×400 e nas três regiões da faixa fria por semente; a central permanece tropical. Código regional termina em -F quando frio, sem revelar o mapa antes da exploração.
+- O gerador trabalha sobre relevo/hidrologia do V2 para regiões frias. Máscara climática determinística `cold[]` e altitude relativa `coldAltitude[]` (0–255; não são metros) criam costa, campos temperados, geada e cumes nevados. Neve em cerca de 13% da terra interior, não no mar. Água e colisões permanecem; trilhas, minérios, cavernas, lugares e sítios de vilas continuam.
+- Textura de chão 32×32, três variantes por faixa, transições autotile, cores mais frias da costa e do mapa. Geada/neve são cobertura estática inicial; não há nova física de gelo, precipitação de neve ou sistema térmico nesta rodada. Solo firme continua caminhável.
+- Retirada da flora tropical incompatível das regiões frias; árvores comuns temporárias e recursos minerais sobrevivem. Fauna nativa restrita provisoriamente a garças e corujas; companheiros trazidos de outras regiões continuam possíveis. Araucárias, pinhões e fauna nova virão nas próximas versões.
+- Atlas usa quatro cores adicionais (d/e/f/g), mantendo neblina de áreas desconhecidas. O save registra apenas exploração/delta como antes; a assinatura V5 inclui máscaras frias. Carregamento regional sob demanda preservado.
+- Próxima 0.4.4b: vegetação de frio original, recursos, sprites e colheita. 0.4.4c: climatologia, precipitação e sobrevivência térmica. Revisões comportamentais 0.4.6c e 0.5.0h permanecem.

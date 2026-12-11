@@ -1,3 +1,4 @@
+import {crabAction,captureCrab} from './crabCapture.js';
 import { allowsHand, heldItem, handToolItems } from './activeHand.js';
 import { defensiveHoneyAction, collectDefensiveHoney } from './defensiveBees.js';
 import { houseLevel } from './houseIn.js';
@@ -66,6 +67,8 @@ export class GatheringMixin {
     this.toast(`+${n} folha${n > 1 ? 's' : ''} larga${n > 1 ? 's' : ''}  (total ${this.items.folha_larga})`, 2.2); return true;
   }
   actionFor(t) {
+    if(t?.species==='uca')return crabAction(this,t);
+    if(t?.kind==='uca_burrow')return {kind:'catchInfo',label:'Toca de uçá',why:'O caranguejo se protege na toca. Espere a maré baixar e afaste-se.'};
     if (t && t.kind === 'calango_ninho') return this.nestAction(t);
     if (t && t.kind === 'owl_pellet') return { kind: 'pellet', label: 'Desmanchar a bolota (osso)' };
     if (t && t.kind === 'owl_egg') return t.empty ? { kind: 'leafInfo', label: 'Ninho vazio', why: 'O ninho já está vazio.' } : { kind: 'owlEgg', label: t.n > 1 ? `Pegar um ovo (${t.n - (t.taken || 0)} no ninho)` : 'Pegar o ovo' };                                  // L1
@@ -154,6 +157,7 @@ export class GatheringMixin {
     if (a.kind === 'honey') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
       this.toast(`+${n} mel de uruçu (abelhas sem ferrão: não picam)  (total ${this.items.mel})`, 2.5); return true; }
     if (a.kind === 'catch') { if(!this.items.adaga||!allowsHand(this,'adaga'))return true; return this.catchAnimal(t,a); }
+    if (a.kind === 'crabCapture') return captureCrab(this,t);
     if (a.kind === 'birdCapture') return this.captureBird(t);
     if (a.kind === 'melee') return this.melee(t, a);
     if (a.kind === 'shoot') return this.shoot(t);
@@ -209,10 +213,17 @@ export class GatheringMixin {
   // Morreu remando: a correnteza leva a canoa de volta à praia e a trouxa fica ao lado dela.
   //   opts.at: a trouxa vai para esse ponto (canoa partida longe da costa: suas coisas vão parar numa praia); opts.text: mensagem
   die(opts = {}) {   // (opts pode ser trocado: morrer na água manda a trouxa para a praia)
-    const p = this.player, b = this.boat; let x = p.x, y = p.y, where = 'onde você caiu';
+    this.rescueBoatPassenger();const p = this.player, b = this.boat; b.cabin=false; let x = p.x, y = p.y, where = 'onde você caiu';
     this.task = null; this.wreck = null; this.menu.close(); this.activeHand=null; this.torch=null; this.stub=null; p.wading = false;
     if (!opts.at && !b.sailing && this.waterDepthAt && this.waterDepthAt(p.x, p.y) >= 2) { const r = this.shorePath(p.x, p.y); if (r) opts = { ...opts, at: r.land, text: opts.text || 'Sem forças, você afundou. A correnteza levou suas coisas para a praia.' }; }   // S4
     if (opts.at) { x = opts.at.x; y = opts.at.y; where = 'numa praia'; }
+    else if (b.sailing && this.canoeObj && b.isWater(this.canoeObj.x,this.canoeObj.y)) {
+      // Em região visitada, a origem da embarcação pode ser a chegada em mar aberto.
+      // Não materializar a canoa sobre a água como objeto de praia.
+      const shore=this.shorePath(b.x,b.y)?.land||this.world.start,launch=b.launchPoint(shore.x,shore.y,b.reinforced);
+      if(launch){b.x=launch[0];b.y=launch[1];} b.state='moored';b.moving=false;
+      x=shore.x;y=shore.y;where='numa praia';
+    }
     else if (b.sailing) {
       b.state = this.canoeObj ? 'beached' : 'none';
       if (this.canoeObj) { const c = this.canoeObj; b.x = c.x; b.y = c.y; this.showCanoe();
