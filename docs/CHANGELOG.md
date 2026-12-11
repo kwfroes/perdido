@@ -2,6 +2,12 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.3.6b (2026-12-11)
+- Ecossistema, reposição territorial da caça, perfis climáticos por semente e replay agregado regional
+
+## 0.3.6a (2026-12-11)
+- Fundação multirregional e atlas de exploração: nove regiões, névoa persistente, migração de saves e preparação isolada de estados regionais
+
 ## 0.3.5k (2026-12-10)
 - Mundo Vivo: companheiros autônomos (gato-do-mato e cachorro-do-mato), vínculo, exploração, retorno, espera, chamado, nomes, necessidades, travessia segura e atlas de poses.
 

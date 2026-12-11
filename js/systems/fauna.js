@@ -63,6 +63,7 @@ export class Fauna {
   constructor(world, collision, opts = {}) {
     this.world = world; this.collision = collision;
     const placed = placeFauna(world); this.fields = placed.fields;
+    this.spawnById=new Map(placed.animals.map(s=>[s.id,s]));
     this.animals = placed.animals.map((s) => new Animal(s, world, placed.fields, (s.id * 2654435761 + 12345) >>> 0));
     this.props = placed.props.map((p, i) => ({ ...p, id: i, def: FAUNA_PROPS[p.kind], label: FAUNA_PROPS[p.kind].label, text: FAUNA_PROPS[p.kind].text,
       get sortY() { return this.y; }, get collider() { return { x: this.x - 8, y: this.y - 8, w: 16, h: 10 }; } }));

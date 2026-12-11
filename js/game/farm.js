@@ -63,8 +63,8 @@ export class FarmMixin {
       if (!this.ringSet.has(ty * W.W + tx)) continue; if (p.obj) this.removeObjectFromWorld(p.obj); this.farm.plots.delete(p.k); this.farm.tilled.add(p.k); this.touchTile(p.k); this._floodKill = true; }
     if (this._floodKill) { this._floodKill = false; this.toast('A cheia levou a roça da beira do rio.', 3); }
   }
-  farmStep(gameMin) {
-    if (gameMin <= 0) return; this.floodStep(); this.regrowStep(gameMin); if (!this.farm.plots.size) return; const season = this.clock.info.season, now = this.clock.minutes;
+  farmStep(gameMin,{skipFlood=false}={}) {
+    if (gameMin <= 0) return; if(!skipFlood)this.floodStep(); this.regrowStep(gameMin); if (!this.farm.plots.size) return; const season = this.clock.info.season, now = this.clock.minutes;
     const rain = this.weather.raining, storm = this.fires.heavyRain(this.weather.now);
     for (const p of this.farm.plots.values()) {
       if (!p.crop || p.state) continue;

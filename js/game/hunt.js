@@ -1,3 +1,4 @@
+import {scheduleRenewal} from '../systems/ecology.js';
 import { allowsHand, heldItem } from './activeHand.js';
 // 5C.1 — Caça e pesca.
 //   Caça: teiú e aves têm vida; captura furtiva de aves com adaga; lança (de perto: pedra 1, ferro 2) ou facão (1); arco atira flecha na direção do bicho (até ~6 tiles;
@@ -90,7 +91,7 @@ export class HuntMixin {
       a.flight=null;a.alt=0;a.lift=0;
       this.give('pena',bird.feathers);
     }else{
-      this.fauna.animals=this.fauna.animals.filter(x=>x!==a);(this.caught ||= new Set()).add(a.id);
+      this.fauna.animals=this.fauna.animals.filter(x=>x!==a);(this.caught ||= new Set()).add(a.id);scheduleRenewal(this,a);
     }
     if (this.interaction.target === a) this.interaction.target = null;
     this.give(meat,count);this.gain('caca',20);this.mark('caca');

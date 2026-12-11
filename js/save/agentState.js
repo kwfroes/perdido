@@ -39,6 +39,8 @@ export function restoreAgents(g,s){
   const bondedSpecies=new Set();
   for(const q of Array.isArray(s.animals)?s.animals:[]){
     const a=as.get(q?.id);if(!a||q.species!==a.species)continue;
+    // Uma vaga já recuperada deve nascer como nova geração, não herdar a posição ou mente morta.
+    if(!q.companion&&Number.isFinite(q.returnAt)&&q.returnAt<=g.clock.minutes)continue;
     a.mind=restoreMind(q.mind,a.id);
     if(a.def.familiar)a.familiarity=restoreFamiliarity(q.familiarity,g.clock.minutes);
     if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
@@ -52,7 +54,7 @@ export function restoreAgents(g,s){
 // LOD abstrato: necessidades continuam avançando sem buscar caminhos ou
 // executar física fora da área ativa. Produção/consumo simplificados por hora.
 import { advanceMind } from '../systems/agentMind.js';
-export function abstractAgents(g,minutes,{forceNpc=false}={}){
+export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   if(!Number.isFinite(minutes)||minutes<=0)return;
   // Contabilizar só os minutos realmente fora da simulação detalhada.
   // Troca de área pouco antes do tick não concede uma hora inteira de trabalho extra.
@@ -65,7 +67,7 @@ export function abstractAgents(g,minutes,{forceNpc=false}={}){
   if(g._abstractT<60)return;
   const elapsed=Math.min(1440,g._abstractT);g._abstractT=0;
   for(const a of g.fauna.animals){
-    if(g.agentPhysics.bodies.has(a)||a._lastSimulatedAt>=g.clock.minutes-2)continue;
+    if(g.agentPhysics.bodies.has(a)||a._lastSimulatedAt>=g.clock.minutes-2||a._predated||regional&&a.companion)continue;
     const m=a.mind, active=g.fauna.isActive(a.def);
     advanceMind(m,elapsed,{rest:!active});
     // Abstração local: assume forrageamento de recursos do território, sem

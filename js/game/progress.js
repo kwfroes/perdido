@@ -22,7 +22,7 @@ export class ProgressMixin {
   extra(k) { return this.rand() < this.sb(k) ? 1 : 0; }
   // exploração: cada área nova de 16x16 tiles conta
   exploreStep() {
-    if (this.cave) return; const p = this.player, key = `${Math.floor(p.x / 512)},${Math.floor(p.y / 512)}`;
+    if (this.cave) return; const p = this.player; this.regionAtlas?.reveal(p.x,p.y,this.clock.minutes); const prefix=this.regionAtlas?.enabled&&this.regionAtlas.active!=='C'?this.regionAtlas.active+':':'';const key = prefix+`${Math.floor(p.x / 512)},${Math.floor(p.y / 512)}`;
     if (!this.skills.explored.has(key)) { this.skills.explored.add(key); if (this.skills.explored.size > 1) this.gain('exploracao', 3); }
   }
   // dormir: fixa nas qualidades

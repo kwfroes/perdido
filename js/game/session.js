@@ -22,6 +22,9 @@ import { GameClock } from '../core/clock.js';
 import { Weather } from '../systems/weather.js';
 import { WorldDelta, objectId, worldFingerprint } from '../save/worldState.js';
 import { agentsToJSON, restoreAgents, abstractAgents } from '../save/agentState.js';
+import {restoreRenewals,renewalSnapshot,renewWildlife} from '../systems/ecology.js';
+import {replayRegionalAbsence} from '../save/regionCatchup.js';
+import { RegionAtlas } from '../save/regionState.js';
 import { SAVE_VERSION } from '../save/saveData.js';
 import { Seasons } from '../systems/seasons.js';
 import { SEASONS } from '../data/calendar.js';
@@ -108,6 +111,7 @@ export class Session {
     this.caught = new Set(save && Array.isArray(save.caught) ? save.caught : []); this.fauna.animals = this.fauna.animals.filter(a => !this.caught.has(a.id));   // L1: animais pegos não voltam
     // ---- Fase 3: relógio e estações ----
     this.clock = new GameClock(save ? save.clock.minutes : undefined);
+    restoreRenewals(this,save?.ecology);
     this.seasons = new Seasons(this.objects, assets, this.delta);
     this.weather = new Weather(world);
     this.applyCalendar();
@@ -145,7 +149,7 @@ export class Session {
     this.initRiver();                                                          // correnteza dos rios
     this.initVillages(save);
     this.initGps(save);                                                        // Interface 2: destino e GPS
-    this.initNpcs(); initDefensiveBees(this,beeSpecs,save); restoreAgents(this,save?.agents);                                                           // 6B: moradores (posição calculada pela agenda)                                                   // 6A: vilas nas ilhas novas (antes da roça e das ruínas)
+    this.initNpcs(); initDefensiveBees(this,beeSpecs,save?.atlas?.pendingCatchup&&save.atlas.pendingCatchup.to-save.atlas.pendingCatchup.from>=60?{...save,beeColonies:null}:save); restoreAgents(this,save?.agents);                                                           // 6B: moradores (posição calculada pela agenda)                                                   // 6A: vilas nas ilhas novas (antes da roça e das ruínas)
     this.initFarm(save);                                                       // 5C.2: roça                                       // 5A: entradas das cavernas (só 400x400)
     this.lanternOff = !!(save && save.lanternOff);
     this.torch = save && save.torch && save.torch.left > 0 ? { left: save.torch.left } : null; this.stub = save && save.torchStub && save.torchStub.left > 0 ? { left: save.torchStub.left } : null;
@@ -153,7 +157,8 @@ export class Session {
     this.camera = new Camera(WORLD_W, WORLD_H);
     this.interaction = new Interaction();
     this.dialog = new Dialog();
-    this.overview = new Overview(world);
+    this.regionAtlas=new RegionAtlas(world,save,this.clock.minutes);
+    this.overview = new Overview(world,this.regionAtlas);
     this.inventory = new Inventory(); this.help = new ControlsHelp();
     this.terminal = new Terminal(this); this.initDev();                       // tela de comandos (celular) e o código secreto
     this.chars = Object.keys(assets.characters);
@@ -166,6 +171,12 @@ export class Session {
     input.reset();
     if (save && save.scene && Number.isInteger(save.scene.cave) && this.caveList[save.scene.cave]) this.enterCave(save.scene.cave, { x: save.player.x, y: save.player.y });
     else if (save && save.scene && save.scene.house) { const h = this.homes.find(x => x.id === save.scene.house); if (h) { if (save.scene.upper && houseLevel(h.type) >= 3) { this.enterHouse(h); this.useStair('up'); this.player.x = save.player.x; this.player.y = save.player.y; } else this.enterHouse(h, { x: save.player.x, y: save.player.y }); } }
+    const pending=this.regionAtlas.pendingCatchup;
+    if(pending&&!this.cave&&save?.fingerprint===this.fingerprint){
+      this.regionalCatchup=replayRegionalAbsence(this,pending.from,pending.to);
+      if(this.regionalCatchup)this.regionAtlas.pendingCatchup=null;
+    }else if(pending){this.regionAtlas.pendingCatchup=null;this.toast('Histórico regional preservado; simulação antiga não reaplicada devido a mudança de mundo.',5);}
+    if(!this.cave)this.regionAtlas.reveal(this.player.x,this.player.y,this.clock.minutes);
   }
   makeObject(o) {
     const a = this.assets, sp = o.type.split('_')[0];                       // 'banana_4' -> 'banana'; as estações decidem quando há fruta
@@ -200,7 +211,7 @@ export class Session {
       items: { ...this.items }, durability: { ...this.dur }, delta: (this._over ? this._over.delta : this.delta).toJSON(),
       scene: this.cave ? (this.cave.isHouse ? { house: this.cave.home.id, upper: !!this.cave.upper } : { cave: this.cave.id }) : null, caves: this.cavesToJSON(), torch: this.torch && this.torch.left > 0 ? { left: Math.round(this.torch.left) } : null, torchStub: this.stub && this.stub.left > 0 ? { left: Math.round(this.stub.left) } : null,
       activeHand: heldItem(this), lanternOff: !!this.lanternOff, equip: { ...this.equip }, vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
-      agents: agentsToJSON(this), beeColonies: defensiveBeesToJSON(this),
+      agents: agentsToJSON(this), ...(this.world.W===400?{ecology:renewalSnapshot(this)}:{}), beeColonies: defensiveBeesToJSON(this), ...(this.regionAtlas?.enabled?{atlas:this.regionAtlas.toJSON(this.clock.minutes)}:{}),
       bundles: this.bundles.map(b => ({ id: b.id, x: b.x, y: b.y, items: { ...b.items }, durability: { ...b.durability }, xp: { ...(b.xp || {}) }, ...(b.cave !== undefined ? { cave: b.cave } : {}) })),
     };
   }
@@ -438,7 +449,7 @@ export class Session {
     this.overview.canoePos = this.boat.state === 'beached' || this.boat.state === 'none' ? null : { x: this.boat.x, y: this.boat.y };
     this.syncFamiliarity();
     if (!this.cave) { this.fauna.rain = !!this.weather.raining; this.fauna.playerLit=!!(this.lanternOn()||(this.torch&&this.torch.left>0)); this.fauna.minutes=this.clock.minutes; this.fauna.resourceIndex=this.index; if (!locked) { this.fauna.update(dt, player, Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); this.faunaEvents(); this.agentNav.endFrame(); } }
-    if(gameMin>0){abstractAgents(this,gameMin);this.villageSocietyStep();}
+    if(gameMin>0){abstractAgents(this,gameMin);this.villageSocietyStep();if(this.ecologyRenewals?.size&&(this._ecologyCheckAt==null||this.clock.minutes>=this._ecologyCheckAt)){this._ecologyCheckAt=this.clock.minutes+10;renewWildlife(this);}}
     if (this.wreck) this.interaction.target = null;
     else if (this.boat.sailing) {                                                   // remando: desembarcar (perto da terra) ou consertar (canoa gasta)
       this.interaction.target = this.boat.landingPoint((x, y) => this.footFreeOnLand(x, y)) ? { label: 'Desembarcar', text: '', isBoat: true }

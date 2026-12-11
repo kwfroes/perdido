@@ -91,10 +91,10 @@ export function advanceSociety(g,v,now){
   if(day-s.lastReviewDay>=7){s.lastReviewDay=day;if(!s.pending)review(g,v,s);}
   return true;
 }
-export function applySocietyChange(g,v,now){
+export function applySocietyChange(g,v,now,{absent=false}={}){
   const s=societyOf(v,now),p=s.pending;if(!p)return false;
   // Mudanças nunca desaparecem/introduzem uma pessoa diante do jogador.
-  if(g._npcActive?.has(v.isle)||(!g.cave&&g.player&&Math.hypot(g.player.x-v.x,g.player.y-v.y)<45*32))return false;
+  if(!absent&&(g._npcActive?.has(v.isle)||(!g.cave&&g.player&&Math.hypot(g.player.x-v.x,g.player.y-v.y)<45*32)))return false;
   const ns=activeResidents(g,v),n=ns.find(x=>x.id===p.id);
   if(p.kind==='arrival'){
     const home=vacantHome(g,v);if(ns.length>=capacity(v)||home===undefined||s.prosperity<65){s.pending=null;return false;}

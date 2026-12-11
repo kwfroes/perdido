@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+process.env.CODE='V3-E-1808-1997';process.env.W='800';process.env.H='480';
+const {G}=await import('./harness.mjs');
+const {Session}=await import('../../js/game/session.js');
+const {stageRegionSave}=await import('../../js/save/regionState.js');
+const {validateSave}=await import('../../js/save/saveData.js');
+const {SMELT}=await import('../../js/data/items.js');
+const spawn=G.fauna.animals.find(a=>a.species==='teiu');
+assert.ok(spawn);
+G.items.adaga=1;assert.ok(G.hurtAnimal(spawn,100));assert.ok(G.caught.has(spawn.id));assert.ok(G.ecologyRenewals.has(spawn.id));
+const at=G.ecologyRenewals.get(spawn.id);
+const oven=G.furnaces.add(G.player.x+80,G.player.y,);oven.queue=['barra_ferro'];oven.left=SMELT.recipes.barra_ferro.minutes;
+const fire=G.fires.add(G.player.x+100,G.player.y,120);fire.lit=true;
+const crop=[...G.farm.plots.values()].find(p=>p.crop);assert.ok(crop);crop.state=null;crop.grow=0;crop.dry=0;
+const s=G.serialize();s.boat.state='sailing';
+const trip=stageRegionSave(s,'N','north',{x:5000,y:12700});assert.ok(trip);
+trip.save.clock.minutes=at+1;
+const back=stageRegionSave(trip.save,'C',G.fingerprint,{x:G.player.x,y:G.player.y});assert.ok(back);assert.equal(validateSave(back.save).ok,true);
+const data=back.save;data.boat.state='beached'; // construção da sessão simula reentrada, não viagem real
+const reload=new Session({world:G.world,assets:G.assets,renderer:G.renderer,input:G.input,onCopy:async()=>{},save:data});
+assert.ok(reload.regionalCatchup);assert.ok(reload.regionalCatchup.steps<=337);
+assert.equal(reload.clock.minutes,at+1);
+assert.equal(reload.regionAtlas.pendingCatchup,null);
+assert.ok(reload.villages.length>0);
+for(const v of reload.villages){assert.equal(v.society.lastDay,reload.clock.info.day);assert.ok(v.pantry.food>=0&&v.pantry.food<=100);assert.ok(v.pantry.water>=0&&v.pantry.water<=100);}
+assert.equal(reload.caught.has(spawn.id),false);
+assert.equal(reload.fauna.animals.filter(a=>a.id===spawn.id).length,1);
+assert.equal(reload.furnaces.list.find(f=>f.id===oven.id).out.barra_ferro,1);
+assert.equal(reload.fires.list.find(f=>f.id===fire.id).lit,false);
+assert.ok(reload.farm.plots.get(crop.k).grow>0);
+const done=reload.serialize();assert.equal(validateSave(done).ok,true);assert.equal(done.atlas.pendingCatchup,undefined);
+const twice=new Session({world:G.world,assets:G.assets,renderer:G.renderer,input:G.input,onCopy:async()=>{},save:done});
+assert.equal(twice.regionalCatchup,undefined);
+assert.equal(twice.furnaces.list.find(f=>f.id===oven.id).out.barra_ferro,1);
+reload.terminal.dispose();twice.terminal.dispose();
+console.log('OK | Sessão: caça, arquivo regional, tempo ausente, fornos, fogueiras, reposição e recarga sem repetir produção');
