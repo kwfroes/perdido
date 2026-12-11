@@ -1,5 +1,5 @@
-// Interface 2 — minimapa com GPS: marcar um lugar no mapa (F4) e ser apontado até lá.
-//   Marcar: no mapa F4 — clique do mouse, toque, ou setas para mover o cursor + E/Enter; Backspace/Delete limpa.
+// Interface 2 — minimapa com GPS: marcar um lugar no mapa (M) e ser apontado até lá.
+//   Marcar: no mapa M — clique do mouse, toque, ou setas para mover o cursor + E/Enter; Backspace/Delete limpa.
 //   GPS (tecla G, ou o botão no mapa): liga o minimapa no canto (a região em volta, 1 px por tile, com você no centro), a bússola
 //   (direção e distância) e uma seta na borda da tela apontando o destino; perto do destino, um marcador sobre o lugar.
 //   Ao chegar (≤ 3 tiles) o marcador some sozinho. Em caverna e dentro de casa não há sinal (o mapa não vale lá).
@@ -21,7 +21,7 @@ export class GpsMixin {
   gpsDist() { const w = this.gps.wp, p = this.player; return w ? Math.hypot((w.tx * TS + 16) - p.x, (w.ty * TS + 16) - p.y) / TS : null; }
   toggleGps() {
     if (this.cave) { this.toast('Sem sinal aqui dentro.', 1.8); return; }
-    this.gps.on = !this.gps.on; this.toast(this.gps.on ? (this.gps.wp ? 'GPS ligado.' : 'GPS ligado. Marque um destino no mapa (F4).') : 'GPS desligado.', 2);
+    this.gps.on = !this.gps.on; this.toast(this.gps.on ? (this.gps.wp ? 'GPS ligado.' : 'GPS ligado. Marque um destino no mapa (M).') : 'GPS desligado.', 2);
   }
   setWaypoint(tx, ty) {
     const W = this.world; tx = Math.max(0, Math.min(W.W - 1, tx | 0)); ty = Math.max(0, Math.min(W.H - 1, ty | 0));
@@ -30,7 +30,7 @@ export class GpsMixin {
     this.toast(`Destino marcado: ${d} tiles${water ? ' (é água: só de canoa)' : ''}.`, 2.5); return true;
   }
   clearWaypoint() { if (!this.gps.wp) return false; this.gps.wp = null; this.toast('Destino removido.', 1.6); return true; }
-  // ---- mapa F4: cursor, clique, teclas ----
+  // ---- mapa M: cursor, clique, teclas ----
   mapTap(x, y) {
     const ov = this.overview, h = ov.hits; if (!h) { ov.open = false; return true; }
     const inR = (r) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -53,7 +53,8 @@ export class GpsMixin {
   // clique do mouse (coordenadas lógicas): mochila e mapa. No toque, quem trata é o touchControls (não duplica).
   mouseDown(x, y) {
     if (this.touchMode) return false;
-    if (this.inventory.open || this.overview.open || this.cmd.open) return this.tapAt(x, y);
+    if (this.help.open || this.inventory.open || this.overview.open || this.cmd.open || this.menu.open) return this.tapAt(x, y);
+    const r=this.hudHits?.hand; if(r&&x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return this.toggleHandMenu();
     return false;
   }
   mouseMove(x, y) { if (this.cmd.open) { this.cmd.hovCard = x >= (this.cmd.cardX || 1e9); return; } const ov = this.overview; if (this.touchMode || !ov.open) return; const t = ov.tileAt(x, y); if (t) ov.cursor = t; }
@@ -64,8 +65,8 @@ export class GpsMixin {
   // ---- desenho na tela (depois do HUD) ----
   drawGps(ctx, vw, vh, camX, camY) {
     if (!this.gps || !this.gps.on) return;
-    const p = this.player, M = GPS.MINI, R = GPS.RADIUS, W = this.world, touch = this.touchMode, scale = this.renderer.scale || 1,
-      x = vw - M - 7 - (touch ? Math.ceil(56 / scale) : 0), y = touch ? Math.round(((this.hudHits && this.hudHits.clockBottom) || 21) + 5) : 26, t = this.time;   // no toque: abaixo do relógio grande e à esquerda dos botões
+    const p = this.player, M = GPS.MINI, R = GPS.RADIUS, W = this.world, touch = this.touchMode, scale = this.renderer.uiScale || 1,
+      x = vw - M - 7 - (touch ? Math.ceil((globalThis.innerHeight <= 480 ? 104 : 56) / scale) : 0), y = touch ? Math.round(((this.hudHits && this.hudHits.clockBottom) || 21) + 5) : 26, t = this.time;   // no toque: abaixo do relógio grande e à esquerda dos botões
     if (this.cave) { ctx.fillStyle = 'rgba(24,18,12,0.8)'; ctx.fillRect(x, y, M, 14); ctx.font = '8px monospace'; ctx.fillStyle = '#9c8a74'; ctx.fillText('GPS: sem sinal', x + 5, y + 10); return; }
     const ptx = p.x / TS, pty = p.y / TS, sx = ptx - R, sy = pty - R, src = this.overview.canvas;
     // minimapa: recorte de (2R x 2R) tiles em volta do jogador (o que sai do mundo fica escuro)
@@ -83,11 +84,11 @@ export class GpsMixin {
     ctx.fillStyle = '#fff'; ctx.fillRect(x + M / 2 - 2, y + M / 2 - 2, 5, 5); ctx.fillStyle = '#000'; ctx.fillRect(x + M / 2 - 1, y + M / 2 - 1, 3, 3);   // você
     ctx.restore(); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, M - 1, M - 1);
     // bússola: direção e distância
-    ctx.font = 'bold 9px monospace'; const txt = w ? `${bearing(w.tx * TS + 16 - p.x, w.ty * TS + 16 - p.y)}  ${Math.round(this.gpsDist())} tiles` : 'sem destino (F4)';
+    ctx.font = 'bold 9px monospace'; const txt = w ? `${bearing(w.tx * TS + 16 - p.x, w.ty * TS + 16 - p.y)}  ${Math.round(this.gpsDist())} tiles` : 'sem destino (M)';
     ctx.fillStyle = 'rgba(24,18,12,0.85)'; ctx.fillRect(x, y + M + 1, M, 12); ctx.fillStyle = w ? '#ffbe5c' : '#9c8a74'; ctx.fillText(txt, x + 4, y + M + 10);
     // seta na borda da tela e marcador sobre o lugar (só no mundo de fora)
     if (w) {
-      const wx = w.tx * TS + 16 - camX, wy = w.ty * TS + 16 - camY, pad = 14;
+      const [wx,wy] = this.renderer.worldToUi(w.tx * TS + 16, w.ty * TS + 16, camX, camY), pad = 14;
       if (wx > 0 && wx < vw && wy > 0 && wy < vh) { const b = Math.round(Math.sin(t * 4) * 2); ctx.fillStyle = '#1a1410'; ctx.fillRect(Math.round(wx) - 1, Math.round(wy) - 26 + b, 3, 24); ctx.fillStyle = '#ff9a2a'; ctx.fillRect(Math.round(wx), Math.round(wy) - 26 + b, 2, 22); ctx.fillStyle = '#ff9a2a'; ctx.beginPath(); ctx.moveTo(wx + 2, wy - 26 + b); ctx.lineTo(wx + 12, wy - 21 + b); ctx.lineTo(wx + 2, wy - 16 + b); ctx.closePath(); ctx.fill(); }
       else { const cx = vw / 2, cy = vh / 2, dx = wx - cx, dy = wy - cy, m = Math.max(Math.abs(dx) / (vw / 2 - pad), Math.abs(dy) / (vh / 2 - pad)) || 1, ax = cx + dx / m, ay = cy + dy / m, a = Math.atan2(dy, dx);
         ctx.fillStyle = 'rgba(24,18,12,0.85)'; ctx.beginPath(); ctx.arc(ax, ay, 11, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff9a2a'; ctx.lineWidth = 1.5; ctx.stroke();

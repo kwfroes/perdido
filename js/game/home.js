@@ -1,3 +1,4 @@
+import { abstractAgents } from '../save/agentState.js';
 // 5B — casa do jogador (por fora nesta etapa): abrigo de palha, cama de folhas, baú, bancada e a casa em etapas.
 // Tudo fica no save em `homes: [{ id, type, x, y, items? }]` e `bed: { x, y }` (onde você acorda depois de desmaiar).
 //   dormir: à noite (18h–5h) ou com energia < 15%; acorda às 6h (de noite) ou 4 h depois (de dia, exausto);
@@ -125,7 +126,7 @@ export class HomeMixin {
     if (!s.done && s.t >= HOME.SLEEP_FADE) {
       s.done = true; const m0 = this.clock.minutes;
       if (s.night) this.clock.toHour(6); else this.clock.setMinutes(m0 + 240);
-      const mins = this.clock.minutes - m0; this.applyCalendar && this.applyCalendar();
+      const mins = this.clock.minutes - m0; if(this.npcs&&this.agentPhysics){abstractAgents(this,mins,{forceNpc:true});this.villageSocietyStep?.();} this.applyCalendar && this.applyCalendar();
       this.fires.update(mins, this.weather.now); this.furnaces.update(mins); if (this.torch) this.torch.left = Math.max(0, this.torch.left - mins);
       const v = this.vitals; v.rest(mins, s.home); v.energy = 100; v.tired = false; v.res = s.home ? 100 : Math.min(100, v.res + 40); v.hunger = Math.max(0, v.hunger - 15);
       if (s.home && this.skills) for (const q of Object.keys(this.skills.pending)) this.skills.pending[q] *= 1.5;   // em casa: descanso melhor, fixa +50% da XP

@@ -5,16 +5,17 @@ const { step, tap, shot, G, wheel } = await import('./harness.mjs');
 import { ITEMS, RECIPES } from '../../js/data/items.js';
 import { itemCat, recipeCat, ITEM_CATS, RECIPE_CATS } from '../../js/ui/inventory.js';
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
-const inv = G.inventory, ctx = G.renderer.canvas.getContext('2d'), icons = G.assets.itemIcons;
+const inv = G.inventory, ctx = G.renderer.uiCtx, icons = G.assets.itemIcons;
 step(3); for (const k of Object.keys(ITEMS)) G.items[k] = 4; G.ensureDur(); G.touchMode = false;
 const redraw = (vw = 640, vh = 360) => { inv.draw(ctx, vw, vh, G.items, icons, G.dur); };
 // ---- categorias ----
 ok('toda receita e todo item cai numa categoria conhecida', RECIPES.every(r => RECIPE_CATS.includes(recipeCat(r.item))) && Object.keys(ITEMS).every(k => ITEM_CATS.includes(itemCat(k))));
-ok('ferramenta, comida, kit e material nas categorias certas', itemCat('picareta_pedra') === 'Ferramentas' && itemCat('banana') === 'Comida' && itemCat('kit_fogueira') === 'Montar' && itemCat('pedra') === 'Materiais' && recipeCat('lanca_ferro') === 'Caça e pesca' && recipeCat('enxada_pedra') === 'Roça' && recipeCat('corda') === 'Básicos');
+ok('ferramenta, comida, kit e material nas categorias certas', itemCat('picareta_pedra') === 'Ferramentas' && itemCat('banana') === 'Consumíveis' && itemCat('kit_fogueira') === 'Montar' && itemCat('pedra') === 'Materiais' && recipeCat('lanca_ferro') === 'Caça e pesca' && recipeCat('enxada_pedra') === 'Roça' && recipeCat('corda') === 'Básicos');
 inv.open = true; inv.tab = 'items'; inv.cat = 0; inv.sel = 0; redraw();
 ok('4 colunas lógicas: categorias, grade e card', inv.hits.cats.length === ITEM_CATS.length && inv.hits.cells.length > 20 && inv.hits.box.w > 400);
 const all = inv.listFor(G.items).length; inv.setCat(2); const food = inv.listFor(G.items).length; redraw();
-ok(`categoria Comida filtra (${food} de ${all} itens) e só tem comida`, food > 0 && food < all && inv.listFor(G.items).every(([k]) => itemCat(k) === 'Comida'));
+ok('cabaça cheia, remédios e alimentos na categoria Consumíveis; cabaça vazia e água salgada em Materiais', ['cabaca_cheia','cataplasma','unguento','banana'].every(k=>inv.listFor(G.items).some(([x])=>x===k)) && ['cabaca','pote_agua'].every(k=>itemCat(k)==='Materiais'));
+ok(`categoria Consumíveis filtra (${food} de ${all} itens) e só tem consumíveis`, food > 0 && food < all && inv.listFor(G.items).every(([k]) => itemCat(k) === 'Consumíveis'));
 inv.setCat(0);
 // ---- a janela não cresce: tamanho fixo, com ou sem muitos itens ----
 { const few = {}; few.pedra = 1; inv.draw(ctx, 640, 360, few, icons, {}); const h1 = inv.hits.box.h; redraw(); const h2 = inv.hits.box.h;
@@ -51,7 +52,7 @@ inv.setCat(0);
 // ---- usar/comer/colocar respeita a categoria (o item escolhido é o da lista FILTRADA) ----
 { inv.tab = 'items'; inv.open = true; G.items.banana = 4; inv.setCat(2); redraw(); const k = inv.listFor(G.items)[0][0]; inv.sel = 0; const food = ITEMS[k].food;
   G.terminal.run('fome 20'); const h0 = G.vitals.hunger; const c0 = G.items[k]; tap('KeyE'); step(1);
-  ok(`categoria Comida: E come o 1º da lista filtrada (${k}), não o 1º da mochila`, G.items[k] === c0 - 1 && ITEMS[k].food && itemCat(k) === 'Comida', `${k} ${c0}->${G.items[k]}`);
+  ok(`categoria Consumíveis: E come o 1º da lista filtrada (${k}), não o 1º da mochila`, G.items[k] === c0 - 1 && ITEMS[k].food && itemCat(k) === 'Consumíveis', `${k} ${c0}->${G.items[k]}`);
   inv.setCat(0); inv.open = false; step(1); }
 // ---- a janela fica abaixo do HUD (não cobre vida/fome) ----
 inv.open = true; inv.tab = 'items'; redraw(640, 360); ok('a janela começa abaixo dos indicadores do canto (y ≥ 56)', inv.hits.box.y >= 56);

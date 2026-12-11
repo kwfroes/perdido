@@ -38,7 +38,7 @@ inv.sel = 0; inv.ltier = 0; step(1); await shot('lenda_aba'); tap('KeyE'); step(
 ok('Caldo de sapo simples: gastou coxas de sapo + erva + folha e ficou ativo por 1 dia', !G.items.carne_sapo && !G.items.erva && G.legends.active.caldo_sapo && Math.round((G.legends.active.caldo_sapo.until - G.clock.minutes) / 60) === 24);
 ok('efeito: resistência cai 50% mais devagar', Math.abs(V.legend.resLoss - 0.5) < 1e-9);
 // ---- HUD ----
-{ const ctx = G.renderer.canvas.getContext('2d'), orig = ctx.drawImage.bind(ctx); let seen = false;
+{ const ctx = G.renderer.uiCtx, orig = ctx.drawImage.bind(ctx); let seen = false;
   ctx.drawImage = (im, ...a) => { if (im === G.assets.legendIcons.res) seen = true; return orig(im, ...a); }; step(1); ctx.drawImage = orig;
   ok('ícone do sapo aparece ao lado da barra de resistência', seen); await shot('lenda_hud'); }
 // ---- sopa de jabuti curada: +25% vida máx por 3 dias ----

@@ -1,6 +1,6 @@
 // Tela de comandos para o celular (desenvolvimento). Abre com o código secreto de toques (js/ui/secretCode.js).
 // 3 colunas, como a mochila: CATEGORIAS | LISTA de comandos | CARD (o que faz, opções para escolher, Executar e o resultado).
-// Embaixo, uma linha de texto: tocar nela abre o teclado do celular (um campo escondido) para digitar qualquer comando; Enviar executa.
+// Embaixo, uma linha de texto: tocar nela abre o teclado do celular (um campo visível) para digitar qualquer comando; Enviar executa.
 // Tudo vira texto e passa pelo mesmo Terminal.run do computador (as regras ficam num lugar só).
 import { VERSION } from '../version.js';
 import { CMD_CATS, COMMANDS, defaultValues } from '../data/commands.js';
@@ -11,14 +11,14 @@ const inR = (r, x, y) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y +
 export class CommandPanel {
   constructor(session) {
     this.s = session; this.open = false; this.cat = 0; this.sel = 0; this.scroll = 0; this.vals = {}; this.line = ''; this.result = []; this.hits = null;
-    this.el = null; this.focused = false; this.last = ''; this.cardScroll = 0; this.cardMax = 0; this.stick = false; this.cardView = null;
+    this.el = null; this.form = null; this.focused = false; this.last = ''; this.cardScroll = 0; this.cardMax = 0; this.stick = false; this.cardView = null;
   }
   list() { return COMMANDS.filter(c => c.cat === CMD_CATS[this.cat].id); }
   cur() { return this.list()[this.sel] || null; }
   values(cmd) { return { ...defaultValues(cmd), ...(this.vals[cmd.id] || {}) }; }
   show() { this.open = true; this.result = []; this.ensureInput(); }
-  close() { this.open = false; this.focused = false; if (this.el) { try { this.el.blur(); } catch { /* ok */ } this.el.value = ''; } this.line = ''; if (this.s.input && this.s.input.reset) this.s.input.reset(); }
-  dispose() { if (this.el && this.el.parentNode) this.el.parentNode.removeChild(this.el); this.el = null; }
+  close() { this.open = false; this.hideInput(); if (this.el) { try { this.el.blur(); } catch { /* ok */ } this.el.value = ''; } this.line = ''; if (this.s.input && this.s.input.reset) this.s.input.reset(); }
+  dispose() { if (this.form?.parentNode) this.form.parentNode.removeChild(this.form); this.el = null; this.form = null; }
   setCat(i) { if (i < 0 || i >= CMD_CATS.length) return; this.cat = i; this.sel = 0; this.scroll = 0; this.result = []; this.cardScroll = 0; }
   pick(i) { if (i < 0 || i >= this.list().length) return; this.sel = i; this.result = []; this.cardScroll = 0; }
   scrollBy(d) { if (this.cardMax > 0 && d !== 0 && this.hovCard) { this.cardScroll = Math.max(0, Math.min(this.cardMax, (this.cardScroll || 0) + d * 20)); return; }
@@ -32,21 +32,28 @@ export class CommandPanel {
     this.s.toast(this.result[0].slice(0, 60), 2.2); return true;
   }
   exec() { const c = this.cur(); return c ? this.run(c.make(this.values(c))) : false; }
-  submitLine() { const t = this.line.trim(); if (!t) return false; this.line = ''; if (this.el) this.el.value = ''; return this.run(t); }
-  // ---- teclado do celular: campo escondido (o jogo ignora teclas digitadas em INPUT) ----
+  submitLine() { const t = this.line.trim(); if (!t) return false; this.line = ''; if (this.el) this.el.value = ''; this.hideInput(); return this.run(t); }
+  // ---- teclado do celular: formulário visível (o jogo ignora teclas digitadas em INPUT) ----
   ensureInput() {
     const d = globalThis.document; if (this.el || !d || !d.body || typeof d.createElement !== 'function') return;
     try {
       const el = d.createElement('input'); el.type = 'text'; el.autocomplete = 'off'; el.spellcheck = false;
       el.setAttribute('autocapitalize', 'off'); el.setAttribute('autocorrect', 'off'); el.setAttribute('aria-label', 'comando'); el.setAttribute('enterkeyhint', 'send');
-      Object.assign(el.style, { position: 'fixed', left: '0', bottom: '0', width: '2px', height: '2px', opacity: '0', border: '0', padding: '0', fontSize: '16px', zIndex: '5' });
+      el.maxLength = 80; el.placeholder = 'Digite um comando'; el.inputMode = 'text';
+      const form = d.createElement('form'); form.hidden = true; form.className = 'command-entry';
+      const send = d.createElement('button'); send.type = 'submit'; send.textContent = 'Enviar';
+      const close = d.createElement('button'); close.type = 'button'; close.textContent = 'Fechar';
+      close.addEventListener('click', () => this.hideInput());
+      form.addEventListener('submit', e => { e.preventDefault(); this.submitLine(); });
+      form.append(el, send, close);
       el.addEventListener('input', () => { this.line = String(el.value).slice(0, 80); });
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.submitLine(); } else if (e.key === 'Escape') { e.preventDefault(); this.close(); } if (e.stopPropagation) e.stopPropagation(); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.submitLine(); } else if (e.key === 'Escape') { e.preventDefault(); this.hideInput(); } if (e.stopPropagation) e.stopPropagation(); });
       el.addEventListener('focus', () => { this.focused = true; }); el.addEventListener('blur', () => { this.focused = false; });
-      d.body.appendChild(el); this.el = el;
+      d.body.appendChild(form); this.el = el; this.form = form;
     } catch { this.el = null; }
   }
-  focusInput() { this.ensureInput(); if (!this.el) return; this.el.value = this.line; try { this.el.focus(); } catch { /* ok */ } }
+  focusInput() { this.ensureInput(); if (!this.el) return; this.el.value = this.line; this.form.hidden = false; try { this.el.focus(); } catch { /* ok */ } }
+  hideInput() { if (this.el) this.el.blur(); if (this.form) this.form.hidden = true; this.focused = false; }
   // ---- toque / clique ----
   tap(x, y) {
     const h = this.hits; if (!h) return true;

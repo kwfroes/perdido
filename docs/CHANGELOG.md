@@ -2,6 +2,37 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.3.5k (2026-12-10)
+- Mundo Vivo: companheiros autônomos (gato-do-mato e cachorro-do-mato), vínculo, exploração, retorno, espera, chamado, nomes, necessidades, travessia segura e atlas de poses.
+
+## 0.3.5j (2026-12-10)
+- Mundo Vivo: refeições de conviventes, doações e trocas reais, reputação, prosperidade diária e evolução semanal de adultos e ofícios; simulação por hora e saves compatíveis.
+
+## 0.3.5i (2026-12-10)
+- Mundo Vivo: avisos locais de perigo, pedidos de ajuda e abastecimento cooperativo, convites entre amigos, afinidade por entregas e memória de relatos.
+
+## 0.3.5h (2026-12-10)
+- Correção incremental da fuga: animais terrestres corredores buscam saída alcançável nas margens e junto a obstáculos; mantêm o trajeto sem atravessar a água, esperam se encurralados de fato e reavaliam a passagem.
+- Mundo Vivo: trabalho com lotes e estoque individual, entrega física, recursos locais renováveis, ferramentas com desgaste e manutenção, matéria-prima e fabricação; adaptação da rotina à escassez.
+
+## 0.3.5g (2026-12-10)
+- Interface e controles: F4/? guia paginado e pausado, M mapa, F1 livre; roda do mouse só rola listas; Consumíveis e cabaça com água; categorias estreitas e barra móvel compacta.
+
+## 0.3.5f (2026-12-10)
+- Zoom independente: mundo em escala inteira de 1x até pelo menos 3x; HUD, textos, mapa, menus e cliques/toque em plano de interface fixo.
+
+## 0.3.5e (2026-12-10)
+- Correções pré-interface: F3 sem HUD sobreposto; zoom 1x e atalhos por layout; código de toques mais tolerante, clima visível, relógio pressionado e entrada nativa de comandos no celular.
+
+## 0.3.5d (2026-12-10)
+- Mundo Vivo: cachorro-do-mato na fauna, locomoção direcional do cachorro e gato-do-mato, familiarização por oferta de alimento e confiança persistente; aviso de abrigo da chuva com contraste e regressões.
+
+## 0.3.5c (2026-12-10)
+- Refinamento visual da mão ativa: pegada no cabo, orientação nas oito direções, balanço com a passada e correção do quadro da camada traseira (inclusive tocha); fauna e companheiros seguem nas próximas rodadas.
+
+## 0.3.5b (2026-12-10)
+- Mão ativa com seletor paginado, HUD e toque, ferramentas e ações contextuais, iluminação e save; atlas direcional inicial do cachorro-do-mato.
+
 ## 0.3.5a (2026-12-10)
 - Encontros sociais exclusivos entre moradores, vínculos e memória persistentes, diálogo contextual, atlas furtivos completos de Mateus e planejamento dos companheiros com locomoção direcional autônoma.
 

@@ -6,7 +6,7 @@ import { SecretCode, SECRET } from '../../js/ui/secretCode.js';
 import { COMMANDS, CMD_CATS, defaultValues } from '../../js/data/commands.js';
 import { HUD_TOUCH_SCALE } from '../../js/ui/hud.js';
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
-const ctx = G.renderer.canvas.getContext('2d'), vw = G.renderer.width, vh = G.renderer.height;
+const ctx = G.renderer.uiCtx, vw = G.renderer.uiWidth, vh = G.renderer.uiHeight;
 step(3); G.terminal.run('clima aberto'); G.terminal.run('manha');
 // ======== lógica do código ========
 { let T = 0; const sc = new SecretCode(SECRET.SEQ, () => T), seq = SECRET.SEQ, play = (list, dt = 400) => { let done = false; for (const s of list) { T += dt; done = sc.tap(s, T); } return done; };
@@ -14,14 +14,14 @@ step(3); G.terminal.run('clima aberto'); G.terminal.run('manha');
   ok('na ordem certa e rápido: abre', play(seq));
   ok('fora de ordem: não abre', !play(['clock', 'hp', 'weather', 'hp', 'act', 'act', 'act']));
   ok('só os 4 do HUD: não abre', !play(['hp', 'clock', 'weather', 'hp']));
-  ok('uma pausa maior que 1,5 s no meio zera', !(() => { sc.reset(); const a = play(['hp', 'clock', 'weather']); T += 1800; return a || sc.tap('hp', T) || play(['act', 'act', 'act']); })());
-  ok('lento demais (mais de 6 s no total, mesmo com pausas curtas) não abre', !play(seq, 1100));
+  ok('uma pausa maior que 3 s no meio zera', !(() => { sc.reset(); const a = play(['hp', 'clock', 'weather']); T += 3100; return a || sc.tap('hp', T) || play(['act', 'act', 'act']); })());
+  ok('lento demais (mais de 12 s no total, mesmo com pausas curtas) não abre', !play(seq, 2100));
   ok('em 3 s abre (ritmo normal de quem sabe o código)', (() => { sc.reset(); T += 9000; return play(seq, 450); })());
   ok('um toque errado no meio zera, mas pode começar de novo', (() => { sc.reset(); play(['hp', 'clock', 'energy']); return play(seq); })());
   ok('tocar nos indicadores sem querer (qualquer outra ordem) quase nunca completa', (() => { let hits = 0; const keys = ['hp', 'hunger', 'energy', 'res', 'clock', 'weather']; let s = 12345; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     for (let n = 0; n < 4000; n++) { sc.reset(); T += 5000; let ok2 = false; for (let k = 0; k < 7; k++) { T += 300; ok2 = sc.tap(rnd() < 0.15 ? 'act' : keys[Math.floor(rnd() * 6)], T); } if (ok2) hits++; } return hits === 0; })());
   ok('armado só depois dos 4 do HUD (o AGIR é do código, não do jogo)', (() => { sc.reset(); T += 5000; const a0 = sc.armed(T); play(['hp', 'clock', 'weather']); const a1 = sc.armed(T); play(['hp']); return !a0 && !a1 && sc.armed(T); })());
-  ok('o armado vence com a pausa', (() => { sc.reset(); T += 5000; play(['hp', 'clock', 'weather', 'hp']); T += 1700; return sc.armed(T) === false; })()); }
+  ok('o armado vence com a pausa', (() => { sc.reset(); T += 5000; play(['hp', 'clock', 'weather', 'hp']); T += 3100; return sc.armed(T) === false; })()); }
 // ======== HUD maior no celular ========
 G.touchMode = false; G.render(); const hits0 = { ...G.hudHits };
 ok('no computador, o HUD não muda (escala 1) e há alvos de toque', hits0.hp && hits0.clock && Math.abs(hits0.hp.h - 9) < 0.01);
@@ -32,6 +32,9 @@ ok('as 4 barras ficam uma sobre a outra, sem sobrepor', H.hp.y + H.hp.h <= H.hun
 ok('relógio e clima estão no canto direito, o clima à esquerda do relógio', H.clock.x + H.clock.w <= vw + 1 && H.weather.x + H.weather.w <= H.clock.x + 1 && H.clock.x > vw / 2);
 ok('a posição abaixo do relógio é informada (para os botões e o minimapa)', H.clockBottom > 21);
 await shot('cmd_hud_toque');
+// HUD de colisão não mantém áreas invisíveis clicáveis, e volta ao sair.
+G.state.debugLevel = 2; G.render(); ok('F3 colisão oculta status e alvos do HUD', !G.hudHits.hp && !G.hudHits.clock && !G.hudHits.hand);
+G.state.debugLevel = 0; G.render(); ok('F3 normal restaura status e alvos', !!G.hudHits.hp && !!G.hudHits.clock);
 // ======== o código no jogo ========
 const mid = (r) => [r.x + r.w / 2, r.y + r.h / 2];
 const tapHud = (k) => { const [x, y] = mid(G.hudHits[k]); return G.tapAt(x, y); };
@@ -83,5 +86,12 @@ ok('o X fecha e devolve o jogo', (() => { G.cmd.draw(ctx, vw, vh); G.tapAt(...mi
 { G.gps.on = true; G.touchMode = true; G.render(); const y = Math.round(G.hudHits.clockBottom + 5); ok('no celular o minimapa do GPS desce para baixo do relógio', y > 26); G.gps.on = false; }
 // o código não aparece nem no computador
 G.touchMode = false; G.render(); { const [x, y] = mid(G.hudHits.hp); G.secret.reset(); for (const k of ['hp', 'clock', 'weather', 'hp']) G.tapAt(...mid(G.hudHits[k])); ok('no computador o código de toques não faz nada (o terminal é pela tecla)', !G.cmd.open); }
+// Teste curto de renderização da partida em 1x, sem a medição longa do cache.
+{ const r = G.renderer; const a = r.autoScale;
+  for (let n=1;n<a;n++) tap('Minus'); step(2);
+  ok('partida renderiza em 1x e mantém a câmera válida', r.scale === 1 && Number.isFinite(G.camera.x) && G.ground.cache.size<=G.ground.max);
+  for (let n=1;n<a;n++) tap('Equal'); step(2);
+  ok('tecla + retorna à escala automática', r.scale===a);
+}
 console.log(R.map(([c, n, e]) => `${c ? 'OK   ' : 'FALHA'} | ${n}${e && !c ? ' | ' + e : ''}`).join('\n'));
 const fl = R.filter(r => !r[0]).length; console.log(`\n${R.length - fl} de ${R.length} verificações passaram${fl ? ` | ${fl} FALHAS` : ''}.`); process.exit(fl ? 1 : 0);

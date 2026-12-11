@@ -80,7 +80,7 @@ step(40); tap('KeyE'); step(2); ok('beber do mar: −12 de hidratação e aviso 
 ok('frutas dão um pouco de água (pitanga 5, siriguela 6, banana 8)', ITEMS.pitanga.food.water === 5 && ITEMS.siriguela.food.water === 6 && ITEMS.banana.food.water === 8);
 { clear(); V.set('water', 50); V.set('hunger', 50); G.items.siriguela = 1; G.inventory.open = true; G.inventory.tab = 'items'; G.inventory.cat = 0; G.inventory.sel = 0; G.eatSelected(); G.inventory.open = false; ok('comer fruta hidrata', V.water > 55, V.water.toFixed(1)); }
 // cataplasma
-{ const r = RECIPES.find(x => x.item === 'cataplasma'); ok('cataplasma: receita de 2 ervas + 1 argila, no grupo Comida (remédio)', r && r.needs.erva === 2 && r.needs.argila === 1 && ITEMS.cataplasma.use === 'cure');
+{ const r = RECIPES.find(x => x.item === 'cataplasma'); ok('cataplasma: receita de 2 ervas + 1 argila, no grupo Consumíveis (remédio)', r && r.needs.erva === 2 && r.needs.argila === 1 && ITEMS.cataplasma.use === 'cure');
   clear(); G.items.cataplasma = 2; V.poison = 0; ok('cataplasma sem veneno: recusa e não gasta', G.useCureItem('cataplasma') === false && G.items.cataplasma === 2);
   V.poisonBy(60); ok('cataplasma com veneno: aplica por 240 min e gasta 1', G.useCureItem('cataplasma') === true && V.poultice === 240 && G.items.cataplasma === 1);
   ok('cataplasma já ativa: não aplica de novo', G.useCureItem('cataplasma') === false && G.items.cataplasma === 1);

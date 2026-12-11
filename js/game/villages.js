@@ -1,3 +1,4 @@
+import { advanceSociety,applySocietyChange } from '../systems/villageSociety.js';
 // 6A — ilhas de vila (geradas em js/world/generator2.js: world.vilaIsles) e as vilas montadas por código.
 //   Cada ilha tem um lugar de vila reservado. As que começam com vila (ao menos uma) recebem casas do povo dela:
 //     quantas casas = tamanho da ilha (~1 a cada 700 tiles, de 2 a 7); moradores previstos = ~1,7 por casa (até 10; chegam na 6B).
@@ -59,6 +60,7 @@ export class VillagesMixin {
     this.villages.push(vil); if(this.npcs)this.populateVillage(vil); return vil;
   }
   foundVillage(id) { const v = (this.world.vilaIsles || []).find(q => q.id === id); if (!v) return null; this.villageSaved.founded.add(id); return this.buildVillage(v); }
+  villageSocietyStep(){for(const v of this.villages||[]){advanceSociety(this,v,this.clock.minutes);applySocietyChange(this,v,this.clock.minutes);}}
   villageStep() {
     const p = this.player; if (this.cave) return;
     for (const v of this.villages) if (!this.villageSaved.seen.has(v.isle) && Math.hypot(p.x - v.x, p.y - v.y) < 18 * TS) { this.villageSaved.seen.add(v.isle); this.toast(`${v.name}.`, 3); this.gain('exploracao', 20); }

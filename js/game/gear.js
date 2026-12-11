@@ -1,3 +1,4 @@
+import { allowsHand } from './activeHand.js';
 // 0.2.1 — Equipamento (cabeça e corpo), ninho de calango (cavar ovos enterrados) e a caveira de boi.
 //   Cabeça: capacete de caveira (caveira + corda + 2 folhas): o calor da Caatinga pesa metade (+15% de sede em vez de +30%) e a chuva tira 15% menos de resistência.
 //   Corpo: capa de folhas (8 folhas + 2 cordas): a resistência cai 40% mais devagar na chuva e 25% na trovoada.
@@ -30,7 +31,7 @@ export class GearMixin {
   }
   // ---- ninho de calango ----
   nestKey(p) { return `ninho:${Math.round(p.x)}:${Math.round(p.y)}`; }
-  hasSpade() { return this.items.pa_ferro ? 'spade_iron' : this.items.pa_madeira ? 'spade_wood' : null; }
+  hasSpade() { return this.items.pa_ferro&&allowsHand(this,'pa_ferro') ? 'spade_iron' : this.items.pa_madeira&&allowsHand(this,'pa_madeira') ? 'spade_wood' : null; }
   nestAction(p) {
     if (p.dug) return { kind: 'leafInfo', label: 'Ninho vazio', why: 'Já cavei este ninho. O calango só bota de novo no ano que vem.' };
     if (!this.hasSpade()) return { kind: 'leafInfo', label: 'Ninho de calango', why: 'Há ovos enterrados aqui. Cave com uma pá (de madeira ou de ferro).' };

@@ -1,6 +1,6 @@
 import { ITEMS } from '../data/items.js';
 // Lógica dos controles de toque, SEM DOM (testável sem navegador).
-// Converte o analógico em teclas virtuais (WASD + Shift) e os botões em teclas (E, I, F4, F2, Tab, -/=).
+// Converte o analógico em teclas virtuais (WASD + Shift) e os botões em teclas (E, I, M, F4, F2, Tab, -/=).
 // Tudo passa pelo Input, então jogador, canoa, golpe repetido e menus usam as mesmas regras do teclado.
 export const STICK = { DEAD: 0.15, RUN: 0.85 };       // zona morta e "correr" (fração do raio)
 const SECTOR = [['KeyD'], ['KeyS', 'KeyD'], ['KeyS'], ['KeyS', 'KeyA'], ['KeyA'], ['KeyW', 'KeyA'], ['KeyW'], ['KeyW', 'KeyD']];  // E, SE, S, SW, W, NW, N, NE
@@ -43,7 +43,8 @@ export function actLabel(s) {
     const cur = s.inventory.listFor(s.items)[s.inventory.sel]; return cur && ITEMS[cur[0]].place ? 'Colocar' : cur && ITEMS[cur[0]].use ? 'Usar' : cur && ITEMS[cur[0]].food ? 'Comer' : '';
   }
   if (s.overview && s.overview.open) return '';
-  const t = s.interaction && s.interaction.target; if (!t) return '';
+  const t = s.interaction && s.interaction.target;
+  if (!t) { const h=s.handInfo?.().key;return h==='tocha'||h==='lanterna'?(s.lanternOn?.()||s.torch?.left>0?'Apagar':'Acender'):''; }
   if (/embarcar/i.test(t.label || '')) return 'Embarcar';
   const l = String(t.actionLabel || t.label || '').replace(/\s*\(.*\)\s*\d*\/?\d*$/, '').trim();
   return l.length > 14 ? l.slice(0, 13) + '…' : l;

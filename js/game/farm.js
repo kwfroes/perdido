@@ -1,3 +1,4 @@
+import { allowsHand } from './activeHand.js';
 // 5C.2 — Roça.
 //   Enxada (pedra/ferro): de frente para chão de terra ou grama livre, "Capinar" (tira capim/flor/erva do tile; vira terra limpa)
 //     e, na terra limpa, "Abrir cova". Na cova: plantar maniva (mandioca, ~20 dias) ou semente de milho (~12 dias).
@@ -26,7 +27,7 @@ export class FarmMixin {
     for (const p of this.farm.plots.values()) this.attachPlot(p);
   }
   farmToJSON() { return { ...(this.oldFarm ? { old: this.oldFarm } : {}), regrow: Object.fromEntries([...this.farm.regrow].filter(([k, v]) => this.farm.tilled.has(k) && v > 0).map(([k, v]) => [k, Math.round(v)])), tilled: [...this.farm.tilled], plots: [...this.farm.plots.values()].map(p => ({ k: p.k, crop: p.crop, grow: Math.round(p.grow), dry: Math.round(p.dry), water: Math.round(p.water), state: p.state })), seeded: true }; }
-  bestOf(list) { for (const [item, tool] of list) if (this.items[item]) return { item, tool }; return null; }
+  bestOf(list) { for (const [item, tool] of list) if (this.items[item]&&allowsHand(this,item)) return { item, tool }; return null; }
   // ---------- plantas (objetos) ----------
   plotStage(p) { if (!p.crop) return 0; const C = CROPS[p.crop], d = p.grow / 1440; let s = 1; for (let i = 1; i < 5; i++) if (d >= C.stages[i]) s = i; return Math.min(4, Math.max(1, s)); }
   plotType(p) {
@@ -99,6 +100,7 @@ export class FarmMixin {
   }
   farmAct(t) {
     const hoe = this.bestOf(HOES), x0 = t.tx * TS, y0 = t.ty * TS;
+    if (['till','cova'].includes(t.op)&&!hoe)return true;
     if (t.op === 'till') {
       for (const o of this.index.near(x0 - 4, y0 - 4, x0 + TS + 4, y0 + TS + 10, []).slice()) if (LOW.test(o.type) && o.x >= x0 && o.x < x0 + TS && o.y >= y0 && o.y < y0 + TS + 6) { if (o.type === 'plant_grass') this.give('capim', 1); this.takeObject(o); }
       this.farm.tilled.add(t.k); this.touchTile(t.k); this.player.swing = { t: 0, tool: hoe.tool }; this.wearTool(hoe.tool, 1); this.gain('coleta', 1); return true;
@@ -134,7 +136,7 @@ export class FarmMixin {
     if (a.op === 'old') { const got = { semente_milho: 3 + this.extra('coleta'), milho: 1 }; for (const [k, n] of Object.entries(got)) this.give(k, n); return done(got); }
     if (a.op === 'fallen') { const got = { milho: 1, semente_milho: 2 }; for (const [k, n] of Object.entries(got)) this.give(k, n); return done(got); }
     if (a.op === 'harvest') {
-      if (C.tool === 'spade') { const s = this.bestOf(SPADES); this.player.swing = { t: 0, tool: s.tool }; this.wearTool(s.tool, 1); }
+      if (C.tool === 'spade') { const s = this.bestOf(SPADES); if(!s)return true; this.player.swing = { t: 0, tool: s.tool }; this.wearTool(s.tool, 1); }
       const got = {}; for (const [k, r] of Object.entries(C.harvest)) got[k] = roll(r) + (k === C.seed ? 0 : this.extra('coleta'));
       for (const [k, n] of Object.entries(got)) this.give(k, n); return done(got);
     }
@@ -144,6 +146,7 @@ export class FarmMixin {
   stumpActionFor(t) { const s = this.bestOf(SPADES); if (!s) return null; const n = this.delta.hits.get(t.id) || 0, need = FARM.STUMP_HITS[s.tool];
     return { kind: 'stump', spade: s, need, label: `Arrancar toco (pá)${n ? ` ${n}/${need}` : ''}` }; }
   stumpAct(t, a) {
+    if(!a.spade||!this.items[a.spade.item]||!allowsHand(this,a.spade.item))return true;
     const n = (this.delta.hits.get(t.id) || 0) + 1; this.player.swing = { t: 0, tool: a.spade.tool }; this.wearTool(a.spade.tool, 1); t.shake = 0.2;
     if (n < a.need) { this.delta.hits.set(t.id, n); return true; }
     this.delta.hits.delete(t.id); this.changeObject(t, 'buraco_toco'); this.give('madeira', 1); this.gain('corte', 4); this.toast('Arrancou o toco. +1 madeira.', 2); return true;

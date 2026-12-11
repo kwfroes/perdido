@@ -36,7 +36,7 @@ hit(tree, 14); ok('golpe com machado em árvore adulta gasta 3', G.dur.machado_p
   ok('picareta em árvore gastou 3 por golpe (18 em 6 golpes)', G.dur.picareta_pedra === 41 - 18, String(G.dur.picareta_pedra));
   G.items.machado_pedra = 1; G.dur.machado_pedra = saved; }
 // ---- barra e texto ----
-{ G.inventory.open = true; G.inventory.tab = 'items'; const ctx = ctx2d(), orig = ctx.fillRect.bind(ctx); let bars = 0;
+{ G.inventory.open = true; G.inventory.tab = 'items'; const ctx = G.renderer.uiCtx, orig = ctx.fillRect.bind(ctx); let bars = 0;
   ctx.fillRect = (x, y, w, h) => { if (h === 3 && ['#7fd36a', '#e8c84a', '#e05a4a'].includes(ctx.fillStyle)) bars++; return orig(x, y, w, h); }; step(1); ctx.fillRect = orig;
   ok('inventário mostra a barra de durabilidade das 2 ferramentas', bars === 2, String(bars));
   const list = G.inventory.entries(G.items); G.inventory.sel = list.findIndex(([k]) => k === 'picareta_pedra'); await shot('desgaste'); G.inventory.open = false; }

@@ -20,7 +20,7 @@ export const HUMAN_SENSES={vision:140,hearing:145,fov:185,touch:14,nightVision:.
 const PROFILES={
   jabuti:[65,65,210,.45],teiu:[110,115,220,.48],cururu:[65,105,260,.85],
   girino:[32,48,300,.7],sanhaco:[130,110,270,.45],garca:[155,110,280,.45],
-  coruja:[175,180,150,1],morcego:[40,165,300,.9],gato:[165,170,170,.9],
+  coruja:[175,180,150,1],morcego:[40,165,300,.9],gato:[165,170,170,.9],cachorro_do_mato:[145,190,195,.85],
   sarue:[95,140,220,.9],tatu_bola:[65,115,240,.85],calango:[100,95,260,.45],
   cascavel:[75,100,250,.8],escorpiao:[32,80,320,.8]
 };

@@ -7,7 +7,7 @@ const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
 const P = G.player; step(3);
 // HUD
 ok('HUD começa sem estatísticas (F3 mostra)', G.state.debugLevel === 0);
-tap('F1'); step(1); const h1 = G.state.hintTime; tap('F1'); step(1); ok('F1 esconde/mostra a barra de teclas', (h1 > 0) !== (G.state.hintTime > 0));
+tap('F4'); step(1); const h1 = G.help.open; tap('F4'); step(1); ok('F4 abre/fecha a ajuda', h1 && !G.help.open);
 // exploradores: pés abrem e fecham de lado
 for (const id of ['explorer_f', 'explorer_m']) { const w = CHARACTERS[id].walk.right; ok(`${CHARACTERS[id].short}: andando de lado alterna passo aberto e pés juntos`, w.some(x => typeof x === 'object' && x.f === CHARACTERS[id].idle)); }
 // gato
@@ -26,8 +26,8 @@ const tr = G.objects.find(o => ['tree_01', 'tree_mature', 'tree_giant'].includes
 G.terminal.run('clima chuva'); step(30); P.x = tr.x + 10; P.y = tr.y + 12; step(3);
 let env = G.envFor(); ok('embaixo da copa, a chuva não pega (e aparece "abrigado")', !env.rain && G.vitals.sheltered);
 P.x = tr.x + 200; P.y = tr.y + 200; step(2); env = G.envFor(); ok('longe da árvore, a chuva pega', env.rain || !G.weather.raining);
-G.terminal.run('clima trovoada'); step(30); P.x = tr.x + 10; P.y = tr.y + 12; step(2); env = G.envFor(); ok('na trovoada a copa não basta', env.storm);
-G.terminal.run('clima aberto');
+G.terminal.run('clima trovoada'); step(30); P.x = tr.x + 10; P.y = tr.y + 12; step(2); env = G.envFor(); ok('na trovoada a copa não basta', env.storm && !G.vitals.sheltered);
+G.terminal.run('clima aberto');step(3);env=G.envFor();ok('quando para de chover, some o estado de abrigo', !G.vitals.sheltered);
 // teiú nada
 const tei = G.fauna.animals.find(a => a.species === 'teiu'); const W = G.world;
 let wx = null; for (let i = 0; i < W.W * W.H && !wx; i++) if (W.terrain[i] === 3 && (W.waterKind[i] === 2 || W.waterKind[i] === 3)) wx = [(i % W.W) * 32 + 16, ((i / W.W) | 0) * 32 + 16];

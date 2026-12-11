@@ -1,3 +1,7 @@
+import { pantryOf,societySnapshot,restoreSociety } from '../systems/villageSociety.js';
+import {restoreWork, restoreVillageWork, abstractWork, workTask, collectForNeed} from '../systems/npcWork.js';
+import {restoreCompanion} from '../systems/companions.js';
+import { restoreFamiliarity } from '../systems/familiarity.js';
 import { restoreSocial } from '../systems/npcSocial.js';
 import { makeMind, mindSnapshot, restoreMind } from '../systems/agentMind.js';
 import { dayTasks } from '../systems/npcSchedule.js';
@@ -6,39 +10,57 @@ const round=x=>Math.round(x*10)/10;
 export function agentsToJSON(g){
   return {
     fingerprint:g.fingerprint,
-    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,...(n.social?{social:n.social}:{})})),
-    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null})),
-    villages:(g.villages||[]).filter(v=>v.pantry).map(v=>({id:v.isle,food:v.pantry.food,water:v.pantry.water})),
+    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,...(n.social?{social:n.social}:{}),...(n.work?{work:n.work}:{}),...(n._familyMeal?{familyMeal:n._familyMeal}:{})})),
+    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
+    villages:(g.villages||[]).filter(v=>v.pantry||v.society).map(v=>({id:v.isle,food:pantryOf(v).food,water:pantryOf(v).water,work:{materials:v.materials,sites:v.workSites},society:societySnapshot(g,v)})),
     foodCooldown:[...(g.fauna?.foodCooldown||[])].filter(([,t])=>t>g.clock.minutes).slice(0,5000)
   };
 }
 export function restoreAgents(g,s){
   if(!s||s.fingerprint!==g.fingerprint)return;
-  const W=g.world, ns=new Map((g.npcs||[]).map(n=>[n.id,n])), as=new Map((g.fauna?.animals||[]).map(a=>[a.id,a])), vs=new Map((g.villages||[]).map(v=>[v.isle,v]));
+  const W=g.world, as=new Map((g.fauna?.animals||[]).map(a=>[a.id,a])), vs=new Map((g.villages||[]).map(v=>[v.isle,v]));
+  // Recria os migrantes antes de restaurar suas necessidades/relacionamentos.
+  for(const q of Array.isArray(s.villages)?s.villages:[]){
+    const v=vs.get(q?.id);if(v&&Number.isFinite(q.food)&&Number.isFinite(q.water)){v.pantry={food:Math.max(0,Math.min(100,q.food)),water:Math.max(0,Math.min(100,q.water))};restoreVillageWork(v,q.work,g.clock.minutes);restoreSociety(g,v,q.society,g.clock.minutes);}
+  }
+  const ns=new Map((g.npcs||[]).map(n=>[n.id,n]));
   for(const q of Array.isArray(s.npcs)?s.npcs:[]){
     const n=ns.get(q?.id);if(!n)continue;
     n.mind=restoreMind(q.mind,n.seed);
+    n.work=restoreWork(q.work);
+    const fm=typeof q.familyMeal==='string'&&/^(\d+):(lunch|dinner)$/.exec(q.familyMeal);
+    n._familyMeal=fm&&Number(fm[1])>=1&&Number(fm[1])<=Math.floor(g.clock.minutes/1440)+1?q.familyMeal:null;
+    const report=n.mind.memory.reportedThreat, reporter=ns.get(report?.reporter);
+    if(report&&(!reporter||reporter===n||reporter.village!==n.village||!finitePoint(report,W)||report.observedAt<0||report.observedAt>report.at||report.at>g.clock.minutes||report.expires<=g.clock.minutes||report.expires-report.at>16))delete n.mind.memory.reportedThreat;
+    n._help=null;n._invite=null;n._knownStock=null;n._communitySignal=null;
     n.social=restoreSocial(q.social,n,g.npcs||[],g.clock.minutes);
-    if(q.seen&&finitePoint(q,W)&&g.npcTerrain(n,q.x,q.y)){n.x=q.x;n.y=q.y;n.seen=true;n.hidden=!!q.hidden;}
+    if(q.seen&&finitePoint(q,W)&&g.npcTerrain(n,q.x,q.y)){n.x=q.x;n.y=q.y;n.seen=true;n.hidden=!!q.hidden||!!n.departed;}
   }
+  const bondedSpecies=new Set();
   for(const q of Array.isArray(s.animals)?s.animals:[]){
     const a=as.get(q?.id);if(!a||q.species!==a.species)continue;
     a.mind=restoreMind(q.mind,a.id);
+    if(a.def.familiar)a.familiarity=restoreFamiliarity(q.familiarity,g.clock.minutes);
     if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
     if(Number.isFinite(q.hp)&&q.hp>0)a.hp=q.hp;
-    if(q.den){a.sheltered=true;a.state='den';a.alpha=0;}
-    if(Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
-  }
-  for(const q of Array.isArray(s.villages)?s.villages:[]){
-    const v=vs.get(q?.id);if(v&&Number.isFinite(q.food)&&Number.isFinite(q.water))v.pantry={food:Math.max(0,Math.min(100,q.food)),water:Math.max(0,Math.min(100,q.water))};
+    if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
+    if(q.den&&!a.companion){a.sheltered=true;a.state='den';a.alpha=0;}
+    if(!a.companion&&Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
   }
   g.fauna.foodCooldown=new Map((Array.isArray(s.foodCooldown)?s.foodCooldown:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])&&q[1]>g.clock.minutes).slice(0,5000));
 }
 // LOD abstrato: necessidades continuam avançando sem buscar caminhos ou
 // executar física fora da área ativa. Produção/consumo simplificados por hora.
 import { advanceMind } from '../systems/agentMind.js';
-export function abstractAgents(g,minutes){
+export function abstractAgents(g,minutes,{forceNpc=false}={}){
   if(!Number.isFinite(minutes)||minutes<=0)return;
+  // Contabilizar só os minutos realmente fora da simulação detalhada.
+  // Troca de área pouco antes do tick não concede uma hora inteira de trabalho extra.
+  for(const n of g.npcs||[]){
+    if(n.departed)continue;
+    if(!forceNpc&&g._npcActive.has(n.village.isle)&&!g.cave)n._abstractPending=0;
+    else {n._help=null;n._invite=null;n._abstractPending=Math.min(1440,(n._abstractPending||0)+minutes);}
+  }
   g._abstractT=(g._abstractT||0)+minutes;
   if(g._abstractT<60)return;
   const elapsed=Math.min(1440,g._abstractT);g._abstractT=0;
@@ -48,28 +70,40 @@ export function abstractAgents(g,minutes){
     advanceMind(m,elapsed,{rest:!active});
     // Abstração local: assume forrageamento de recursos do território, sem
     // inventar capturas ou remover objetos fora da área detalhada.
+    if(a.companion)continue;
     if(m.needs.hunger>70)m.needs.hunger=Math.max(20,m.needs.hunger-elapsed*0.12);
     if(m.needs.thirst>70)m.needs.thirst=Math.max(20,m.needs.thirst-elapsed*0.16);
   }
-  const day=Math.floor(g.clock.minutes/1440)+1,minute=g.clock.minutes%1440;
+  const timeline=[],processed=[];
   for(const n of g.npcs||[]){
-    if(g._npcActive.has(n.village.isle)&&!g.cave)continue;
-    const m=n.mind ||= makeMind(n.seed),v=n.village;
-    v.pantry ||= {food:Math.max(4,v.residents*2),water:Math.max(4,v.residents*3)};
-    const tasks=dayTasks(n,day,v.places);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
-    advanceMind(m,elapsed,{rest:task.type==='sleep',moving:false});
-    if(task.type==='work'){
-      if(['farm','fishing_spot','hunting_area'].includes(task.place))v.pantry.food=Math.min(100,v.pantry.food+elapsed/60);
-      if(task.place==='water_source')v.pantry.water=Math.min(100,v.pantry.water+elapsed/30);
+    if(n.departed||!forceNpc&&g._npcActive.has(n.village.isle)&&!g.cave)continue;
+    const away=n._abstractPending||0;if(away<60-1e-6)continue;n._abstractPending=0;
+    n.mind ||= makeMind(n.seed);pantryOf(n.village);processed.push({n,away});
+    let cursor=g.clock.minutes-away;
+    while(cursor<g.clock.minutes-1e-6){
+      const slice=Math.min(60,g.clock.minutes-cursor),at=cursor+slice,mid=cursor+slice/2;
+      timeline.push({n,slice,at,mid});cursor=at;
     }
-    for(const [need,res,amount] of [['hunger','food',45],['thirst','water',50]]){
-      if(m.needs[need]>60&&(m.carry[res]||v.pantry[res]>=1)){
-        if(m.carry[res])m.carry[res]=0;else v.pantry[res]--;
-        m.needs[need]=Math.max(0,m.needs[need]-amount);
+  }
+  // Todos os trabalhadores usam os estoques/fontes na ordem temporal,
+  // inclusive ao dormir várias horas. Desempate estável dentro de cada hora.
+  timeline.sort((a,b)=>a.at-b.at||String(a.n.id).localeCompare(String(b.n.id)));
+  for(const {n,slice,at,mid} of timeline){
+      const m=n.mind,v=n.village,d=Math.floor(Math.max(0,mid)/1440)+1,minute=Math.max(0,mid)%1440;
+      const tasks=dayTasks(n,d,v.places);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
+      advanceMind(m,slice,{rest:task.type==='sleep',moving:false});
+      abstractWork(n,workTask(n,task,at),at,slice,!!g.weather?.raining);
+      for(const [need,res,amount] of [['hunger','food',45],['thirst','water',50]]){
+        if(m.needs[need]<=60)continue;
+        if(m.carry[res]){m.carry[res]=0;m.needs[need]=Math.max(0,m.needs[need]-amount);}
+        else if(v.pantry[res]>=1){v.pantry[res]--;m.needs[need]=Math.max(0,m.needs[need]-amount);}
+        else if(m.needs[need]>85&&!g.weather?.raining&&task.type!=='sleep'&&collectForNeed(n,res==='water'?'water_source':n.role==='pescador'?'fishing_spot':'farm',at))m.needs[need]=Math.max(0,m.needs[need]-amount);
       }
-    }
+  }
+  for(const {n,away} of processed){
+    const m=n.mind;
     m.plan=null;m.goal='routine';m.hold=0;
-    n._abstractMinutes=(n._abstractMinutes||0)+elapsed;
+    n._abstractMinutes=(n._abstractMinutes||0)+away;
     // Somente fora da área ativa: a próxima chegada reconstitui a posição
     // aproximada a partir da agenda, mantendo memória e necessidades reais.
     if(n._abstractMinutes>=120){n.seen=false;n._abstractMinutes=0;}

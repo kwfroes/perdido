@@ -97,7 +97,7 @@ ok('alvo de interação perto do arbusto', G.interaction.target === bush, G.inte
 tap('KeyE'); step(2); ok('E abre o diálogo', G.dialog.isOpen);
 { const px = P.x, py = P.y; hold('KeyD', 30); ok('movimento travado com o diálogo aberto', P.x === px && P.y === py); }
 step(200); tap('KeyE'); ok('E fecha o diálogo', !G.dialog.isOpen);
-tap('F4'); step(2); ok('F4 abre o mapa', G.overview.open); await shot('mapa_f4'); tap('Escape'); step(1); ok('Esc fecha o mapa', !G.overview.open);
+tap('KeyM'); step(2); ok('M abre o mapa', G.overview.open); await shot('mapa_f4'); tap('Escape'); step(1); ok('Esc fecha o mapa', !G.overview.open);
 tap('KeyK'); step(3); await new Promise(r => setTimeout(r, 10)); ok('K copia o código do mundo', globalThis.__copied === W.code, globalThis.__copied);
 { const lv = []; for (let i = 0; i < 3; i++) { tap('F3'); lv.push(G.state.debugLevel); step(2); } ok('F3 cicla a depuração sem erro', ['2,0,1', '0,1,2', '1,2,0'].includes(lv.join(',')), lv.join(',')); }
 { const c0 = P.characterId; G.terminal.run(c0 === 'male' ? 'personagem fem' : 'personagem masc'); step(1); ok('terminal troca o personagem', P.characterId !== c0); G.terminal.run(c0 === 'male' ? 'personagem masc' : 'personagem fem'); step(1); }
@@ -105,15 +105,16 @@ tap('KeyK'); step(3); await new Promise(r => setTimeout(r, 10)); ok('K copia o c
 // ---- ZOOM: teclas, roda do mouse, câmera ----
 {
   const r = G.renderer, auto = r.autoScale, min = r.minScale;
-  ok(`zoom: janela ${globalThis.innerWidth}x${globalThis.innerHeight} começa em ${auto}x e vai até ${min}x`, r.scale === auto && min >= 2);
+  ok(`zoom: janela ${globalThis.innerWidth}x${globalThis.innerHeight} começa em ${auto}x e vai até ${min}x`, r.scale === auto && min === 1);
   const v0 = [r.width, r.height]; tap('Minus'); step(2);
   ok('tecla - afasta a câmera: mostra mais mundo', min < auto ? (r.scale === auto - 1 && r.width > v0[0] && r.height > v0[1]) : r.scale === auto, `${r.scale}x ${r.width}x${r.height}`);
   ok('aviso "Zoom Nx" aparece', min < auto ? (G.state.toast && /Zoom/.test(G.state.toast.text)) : true);
   const camBefore = [G.camera.x, G.camera.y]; step(2);
   ok('a câmera acompanha o jogador depois do zoom (centrada)', Math.abs((G.camera.x + r.width / 2) - P.x) < 2 || G.camera.x === 0 || G.camera.x + r.width >= W.W * T);
+  while (r.canZoomOut()) { tap('Minus'); step(1); }
   tap('Minus'); step(2); ok('afastar além do mínimo não faz nada', r.scale >= min);
-  wheel(+100); step(1); ok('roda para baixo = afastar (no limite, nada muda)', r.scale >= min);
-  wheel(-100); wheel(-100); step(2); ok('roda para cima = aproximar até o automático', r.scale === auto, String(r.scale));
+  wheel(+100); wheel(-100); step(1); ok('roda do mouse não altera o zoom', r.scale === min);
+  while (r.scale < auto) { tap('Equal'); step(1); } ok('tecla + aproxima até o automático', r.scale === auto, String(r.scale));
   tap('Minus'); step(1); tap('Equal'); step(1); ok('tecla = aproxima de volta', r.scale === auto);
   tap('NumpadSubtract'); step(1); tap('NumpadAdd'); step(1); ok('teclas do teclado numérico também fazem zoom', r.scale === auto);
   tap('Minus'); step(3); await shot('zoom_afastado'); tap('Equal'); step(2);

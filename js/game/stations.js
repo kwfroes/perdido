@@ -17,7 +17,7 @@ export class StationsMixin {
   envFor() {
     if (this.cave && this.cave.isHouse) { const p = this.player, w = this.fires.litNear(p.x, p.y, 999, this.cave.id); this.vitals.warm = w; this.vitals.sheltered = false;   // casa: protege de tudo; o fogo de dentro esquenta o cômodo todo
       return { night: false, rain: false, storm: false, dry: false, fire: w, home: true }; }
-    if (this.cave) { this.vitals.warm = false; return { night: false, rain: false, storm: false, dry: false, fire: false }; }   // 5A: a caverna abriga do tempo
+    if (this.cave) { this.vitals.warm = false; this.vitals.sheltered = false; return { night: false, rain: false, storm: false, dry: false, fire: false }; }   // 5A: a caverna abriga do tempo
     const w = this.weather.now, heavy = this.fires.heavyRain(w), p = this.player;
     const roof = this.shelterAt(p.x, p.y);                                          // 5B: abrigo e casa seguram chuva e trovoada
     const cover = !!roof || (this.weather.raining && !heavy && this.underCanopy(p.x, p.y));   // A1: copa de árvore grande segura a chuva (a trovoada, não)

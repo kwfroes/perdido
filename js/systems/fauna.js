@@ -1,3 +1,7 @@
+import { findEscapeRoute } from '../engine/escapeRoute.js';
+import { QUADRUPED_WALK,quadrupedDirection,quadrupedWalkFrame,quadrupedPose } from '../data/quadrupedSprites.js';
+import { bonded,companionStep,recordTrail } from './companions.js';
+import { familiarizeStep,frightenFamiliar } from './familiarity.js';
 import { makeMind, advanceMind, choose, remember, recall, needAction, ensurePlan, nextStep, planStep, finishPlan, abandonPlan, blocked, targetBlocked, avoidTarget } from './agentMind.js';
 import { perceive, animalSenses, lineOfSight, sensoryMemory } from '../engine/perception.js';
 import { CONFIG } from '../core/config.js';
@@ -33,6 +37,7 @@ export class Animal {
     this.x = spawn.x; this.y = spawn.y; this.homeX = spawn.x; this.homeY = spawn.y;
     this.lift = spawn.lift || 0; this.perch = spawn.perch || null; this.hang = !!spawn.hang;
     this.alt = 0; this.facing = (spawn.id % 2) ? 1 : -1;
+    if(QUADRUPED_WALK[this.species]){this.walkDir=this.facing>0?'right':'left';this.walkDistance=0;this.walkMoving=false;}
     this.state = 'idle'; this.anim = 'idle'; this.animT = 0; this.timer = 1 + (spawn.id % 5) * 0.4;
     this.target = null; this.flight = null; this.alpha = 1; this.stuck = 0;
     this.rng = mulberry32(rngSeed);
@@ -42,10 +47,11 @@ export class Animal {
   get label() { return this.actionLabel || (this.young ? this.def.young.label : this.def.label); }   // L1: com ação (pegar), o balão mostra a ação
   get sortY() { return this.y; }
   get text() { return this.resting && this.def.restText ? this.def.restText : this.def.text; }
-  get cell() { return ANIMAL_SPRITES[this.sheet].cell; }
+  get cell() { return QUADRUPED_WALK[this.species]?.cell||ANIMAL_SPRITES[this.sheet].cell; }
   // caixa de interação/depuração (em volta dos pés)
   get collider() { const [fw, fh] = this.def.foot; return { x: this.x - fw / 2 - 4, y: this.y - fh - 6 - this.lift, w: fw + 8, h: fh + 8 }; }
   frameIndex() {
+    if(this.def.directionalOnly)return quadrupedWalkFrame(QUADRUPED_WALK[this.species],this.walkDir,this.walkDistance,this.walkMoving).col;
     const a = this.def.anims[this.anim] || this.def.anims.idle, fr = a.frames, n = fr.length;
     const name = fr[Math.floor(this.animT * a.fps) % n];
     const idx = FRAME[this.sheet][name];
@@ -75,7 +81,7 @@ export class Fauna {
   prepareBodies(physics, nav, camX,camY,vw,vh) {
     this.physics=physics;this.nav=nav;
     for(const a of this.animals){
-      if(!this.solid(a)||!this.inRange(a,camX,camY,camX+vw,camY+vh))continue;
+      if(!this.solid(a)||!bonded(a)&&!this.inRange(a,camX,camY,camX+vw,camY+vh))continue;
       const [w,h]=a.def.foot, valid=(x,y)=>this.traversable(a,x,y);
       const at=physics.findFree(a,a.x,a.y,w,h,valid,48);
       if(at){a.x=at.x;a.y=at.y;physics.set(a,w,h,'animal');a._blockedSpawn=false;}
@@ -123,6 +129,45 @@ export class Fauna {
     if (a.def.behavior !== 'swimmer') { const [fw, fh] = a.def.foot; const p = this.collision.moveFoot(a.x, a.y, fw, fh, mx, my, a.def.swims ? (r) => r.owner !== 'water' : null); nx = p.x; ny = p.y; }
     if (!this.tileOk(a, nx, ny)) { if (this.tileOk(a, nx, a.y)) ny = a.y; else if (this.tileOk(a, a.x, ny)) nx = a.x; else return 0; }
     const moved = Math.sqrt((nx - a.x) * (nx - a.x) + (ny - a.y) * (ny - a.y)); if(moved>.02)a._senseFace=[nx-a.x,ny-a.y];a.x = nx; a.y = ny; return moved;
+  }
+  // Para corredores terrestres, planeja uma fuga estável quando a reta
+  // aponta para água/obstáculo; segue os pontos com a física normal.
+  escapeStep(a,threat,speed,dt){
+    if(!this.physics||!this.nav||!this.solid(a)||a.def.behavior!=='walker'){
+      const dx=a.x-threat.x,dy=a.y-threat.y,L=Math.hypot(dx,dy)||1;
+      return this.step(a,a.x+dx/L*80,a.y+dy/L*80,speed,dt);
+    }
+    const [w,h]=a.def.foot,valid=(x,y)=>this.traversable(a,x,y),keep=a.def.swims?r=>r.owner!=='water':null;
+    let e=a._escape;
+    if(!e||dist(e.threat.x,e.threat.y,threat.x,threat.y)>48){
+      a._escape=e={threat:{x:threat.x,y:threat.y},path:[],retry:0,blocked:0};
+      a._nav=null;a._avoid=null;
+    }
+    e.retry=Math.max(0,e.retry-dt);
+    if(!e.path.length){
+      if(e.retry>0){a.anim=a.def.anims.idle?'idle':'rest';return 0;}
+      e.threat={x:threat.x,y:threat.y};
+      const route=findEscapeRoute(this.physics,this.nav,a,threat,w,h,valid,keep);
+      if(!route){e.retry=.5;a.anim=a.def.anims.idle?'idle':'rest';a._senseFace=[threat.x-a.x,threat.y-a.y];return 0;}
+      e.path=route.path;e.blocked=0;
+      if(route.detour&&a.fleeT>0&&!a._escapeExtended){a.fleeT=Math.max(a.fleeT,2.5);a._escapeExtended=true;}
+    }
+    let budget=speed*dt,moved=0;
+    while(e.path.length&&budget>.001){
+      const p=e.path[0],dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
+      if(d<.5){e.path.shift();continue;}
+      const length=Math.min(d,budget),ox=a.x,oy=a.y;
+      const q=this.physics.move(a,a.x,a.y,w,h,dx/d*length,dy/d*length,valid,keep);
+      a.x=q.x;a.y=q.y;this.physics.sync(a);
+      const actual=dist(ox,oy,a.x,a.y);moved+=actual;budget-=length;
+      if(actual>.01){a._senseFace=[a.x-ox,a.y-oy];if(Math.abs(a.x-ox)>.05)a.facing=a.x>ox?1:-1;}
+      if(dist(a.x,a.y,p.x,p.y)<.5)e.path.shift();
+      if(actual<length*.25)break;
+    }
+    if(moved<speed*dt*.2)e.blocked+=dt;else e.blocked=0;
+    if(e.blocked>.25){e.path=[];e.retry=.15;e.blocked=0;}
+    if(moved<.01)a.anim=a.def.anims.idle?'idle':'rest';
+    return moved;
   }
   startIdle(a, t0 = 1.5, t1 = 4) {
     let list = this.night || !a.def.dayIdles ? a.def.idles : a.def.dayIdles;
@@ -198,6 +243,7 @@ export class Fauna {
       ],{now,hold:4+m.traits.patience*4});
     }
     if(m.plan&&m.plan.goal!==m.goal){m.plan=null;a._needStuck=0;}
+    a._escape=null;a._escapeExtended=false;
     if(m.goal==='rest'){ensurePlan(m,'rest',['rest'],now);a.state='rest';a.anim='rest';a.resting=true;if(n.fatigue<25)finishPlan(m,now);return true;}
     if(m.goal!=='forage'&&m.goal!=='drink')return false;
     const food=m.goal==='forage',q=food?a._birdFood:a._birdWater;
@@ -244,8 +290,9 @@ export class Fauna {
       // Só entidades observadas renovam memória. Não mantém ponteiro vivo para presa.
       let threat=null,prey=null;
       const profile=animalSenses(a),radius=profile.vision,env={dark:this.night,rain:this.rain};
-      const dangerous=q=>q?.species==='gato'&&['calango','cururu','teiu'].includes(a.species);
-      const edible=q=>a.species==='gato'&&['calango','cururu'].includes(q?.species);
+      const predator=q=>q?.species==='gato'||q?.species==='cachorro_do_mato';
+      const dangerous=q=>predator(q)&&['calango','cururu','teiu'].includes(a.species);
+      const edible=q=>predator(a)&&['calango','cururu'].includes(q?.species);
       for(const b of this.physics.query({x:a.x-radius,y:a.y-radius,w:radius*2,h:radius*2})){
         const q=b.agent;if(q===a||b.kind!=='animal'||q._predated||q.sheltered||(!dangerous(q)&&!edible(q)))continue;
         const p=perceive(this.collision,a,q,profile,env);
@@ -262,7 +309,7 @@ export class Fauna {
       if(threat)remember(m,'threat',threat,now,12);
       if(prey)remember(m,'prey',prey,now,10);
       if(a._food&&((this.foodCooldown?.get(a._food.id)||0)>now||!this.traversable(a,a._food.x,a._food.y)||(a._food.source&&!this.resourceIndex?.near(a._food.source.x-2,a._food.source.sortY-2,a._food.source.x+2,a._food.source.sortY+2,[]).includes(a._food.source))))a._food=null;
-      if(n.hunger>48&&a.species!=='gato'&&!a._food&&!blocked(m,'forage',now))a._food=this.foodAt(a);
+      if(n.hunger>48&&!['gato','cachorro_do_mato'].includes(a.species)&&!a._food&&!blocked(m,'forage',now))a._food=this.foodAt(a);
       if(a._water&&!this.traversable(a,a._water.x,a._water.y))a._water=null;
       if(n.thirst>48&&a.def.behavior==='walker'&&!a._water&&!blocked(m,'drink',now))a._water=this.waterAt(a);
       const danger=recall(m,'threat',now);
@@ -280,17 +327,17 @@ export class Fauna {
     if(m.goal==='flee'){
       const q=recall(m,'threat',now);if(!q){finishPlan(m,now);return false;}
       ensurePlan(m,'flee',['escape'],now);
-      const dx=a.x-q.x,dy=a.y-q.y,L=Math.hypot(dx,dy)||1;
       a.state='flee';a.anim=a.def.anims.run?'run':a.def.anims.hop?'hop':'walk';
-      this.step(a,a.x+dx/L*80,a.y+dy/L*80,a.def.runSpeed||Math.max(30,a.def.speed*2),dt);return true;
+      this.escapeStep(a,q,a.def.runSpeed||Math.max(30,a.def.speed*2),dt);return true;
     }
+    a._escape=null;a._escapeExtended=false;
     if(m.goal==='rest'){ensurePlan(m,'rest',['rest'],now);a.state='rest';a.anim='rest';a.resting=true;if(n.fatigue<25)finishPlan(m,now);return true;}
     if(m.goal==='forage'||m.goal==='drink'){
       const food=m.goal==='forage',target=food?a._food:a._water;
       if(!target||(food&&(this.foodCooldown?.get(target.id)||0)>now)){abandonPlan(m,now,8,'recurso indisponível');return false;}
       ensurePlan(m,m.goal,['approach','consume'],now,String(food?target.id:target.x+','+target.y));
       if(dist(a.x,a.y,target.x,target.y)<5){
-        a.state=food?'forage':'drink';a.anim=food?(a.def.anims.eat?'eat':a.def.anims.peck?'peck':'idle'):'idle';
+        a.state=food?'forage':'drink';a.anim=food?(a.def.anims.eat?'eat':a.def.anims.peck?'peck':'idle'):(a.companion&&a.def.anims.stalk?'stalk':'idle');
         if(planStep(m)==='approach')nextStep(m,now);
         m.plan.elapsed+=dt;
         if(m.plan.elapsed>=2){
@@ -330,7 +377,7 @@ export class Fauna {
   }
 
   updateAnimal(a, dt, px, py) {
-    const def = a.def, beh = def.behavior, active = this.isActive(def), pd = dist(a.x, a.y, px, py);
+    const def = a.def, beh = def.behavior, active = bonded(a)||this.isActive(def), pd = dist(a.x, a.y, px, py);
     if(this.physics&&Number.isFinite(this.minutes))advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting||a.state==='rest'||a.state==='den',moving:['walk','flee','hop','fly'].includes(a.state)});
     a.animT += dt; a.resting = false;
     if(a._alertT>0)a._alertT=Math.max(0,a._alertT-dt);
@@ -367,12 +414,12 @@ export class Fauna {
         const sight=perceive(this.collision,a,player,{...profile,vision:Math.min(profile.vision,def.fear)},{dark:this.night,rain:this.rain,lit:this.playerLit});
         const heard=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._playerHeard||0,filter:e=>e.source===this._player});
         if(heard)a._playerHeard=heard.event;
-        sensed=sight||heard;
+        sensed=a.def.familiar&&heard&&['tool','bow','impact','run'].includes(heard.kind)?heard:sight||heard;
         if(!sensed&&isBird(a)){
           const alarm=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._birdAlarmHeard||0,filter:e=>e.kind==='bird_alarm'&&e.source?.species===a.species});
           if(alarm){a._birdAlarmHeard=alarm.event;sensed={...alarm,alarm:true};}
         }
-        if(!sensed){
+        if(!sensed||bonded(a)){
           const bee=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._beeAlarmHeard||0,filter:e=>e.kind==='bee_alarm'});
           if(bee){a._beeAlarmHeard=bee.event;sensed={...bee,bee:true};}
         }
@@ -384,11 +431,27 @@ export class Fauna {
         }
       }
     }else if(pd<def.fear&&(pd<=def.fear*.55||this.perceived(a,px,py)))sensed={x:px,y:py,sense:'vision'};
+    if(bonded(a)){
+      // A voz, passos e ferramentas do dono não são predadores; enxames continuam ameaças.
+      if(!sensed?.bee)sensed=null;
+      if(this.offer?.id===a.id&&familiarizeStep(this,a,dt,true,!!sensed))return;
+      if(!sensed&&!(a.fleeT>0)&&companionStep(this,a,dt,this._player||{x:px,y:py},this.companionLand!==false))return;
+    }
+    if(a.def.familiar&&!bonded(a)){
+      const danger=!!(sensed?.bee||['tool','bow','impact','run'].includes(sensed?.kind));
+      if(danger&&sensed?.kind!=='run'&&!sensed?.bee&&(a._fearTrustAt??-Infinity)<=this.minutes-15){
+        frightenFamiliar(a,this.minutes);a._fearTrustAt=this.minutes;
+      }
+      if(familiarizeStep(this,a,dt,active,danger))return;
+      // Um indivíduo tolerante não dispara fuga só de ver o jogador calmo.
+      // Continua reagindo a contato muito próximo, ameaça e sons agressivos.
+      if(!danger&&this.familiarContext?.calm&&(a.familiarity?.trust||0)>=45&&pd>=14)sensed=null;
+    }
     // Dormir não concede conhecimento de quem está atrás de uma parede.
     if(!active){
       a.resting=true;
       if(!this.physics&&!(def.flee==='run'&&pd<def.fear*.6&&beh==='walker'))sensed=null;
-      if(!sensed&&!(a.fleeT>0)){a.state='rest';a.anim='rest';a.alpha=1;return;}
+      if(!sensed&&!(a.fleeT>0)){a._escape=null;a._escapeExtended=false;a.state='rest';a.anim='rest';a.alpha=1;return;}
     }
     if (sensed || a.fleeT > 0) {
       if (sensed) { if(isBird(a)){if(!sensed.alarm&&!sensed.bee&&!(a.fleeT>0))this.sounds?.emit(a,'bird_alarm',a.x,a.y,125);a._birdThinkT=0;} if(a.mind.plan){a.mind.plan=null;a.mind.hold=0;} a._alertT=0; a.fleeT = Math.max(a.fleeT || 0, 1.0); a.lastThreat={x:sensed.x,y:sensed.y}; if(Number.isFinite(this.minutes))remember(a.mind,sensed.bee?'threat':'player',sensoryMemory(sensed),this.minutes,20); }
@@ -409,11 +472,13 @@ export class Fauna {
         if (def.flee === 'hop') { if (a.state !== 'hop'||a.timer<=0) { a.state = 'hop'; a.anim = 'hop'; a.animT = 0; a.timer = 0.5; a.target = { x: tx, y: ty }; } a.timer-=dt;this.step(a,a.target.x,a.target.y,(def.hop||20)/.5,dt);return; }
         else { a.state = 'flee'; a.anim = def.anims.run ? 'run' : 'walk'; const sp = (def.runSpeed || def.speed * 2) * a.speedMul;
           // encurralado (parede de água, tronco): tenta escapar de lado em vez de ficar parado
+          if(beh==='walker'&&this.physics&&this.nav&&this.solid(a)){this.escapeStep(a,a.lastThreat||{x:px,y:py},sp,dt);return;}
           if (this.step(a, tx, ty, sp, dt) < 0.01) { a.stuck += dt; const ang = Math.atan2(ay, ax);
             for (const k of [1, -1, 2, -2]) { const b = ang + k * Math.PI / 3; if (this.step(a, a.x + Math.cos(b) * 80, a.y + Math.sin(b) * 80, sp, dt) > 0.01) { a.stuck = 0; break; } } }
           return; }
       }
     }
+    if(a.mind.goal!=='flee'){a._escape=null;a._escapeExtended=false;}
     if (a.alpha < 1 && a.timer <= 0) a.alpha = Math.min(1, a.alpha + dt);
     // ---- comportamento normal ----
     if(a._alertT>0){a.state='idle';a.anim=def.anims.look?'look':'idle';return;}
@@ -511,19 +576,26 @@ export class Fauna {
 
   update(dt, player, camX, camY, vw, vh) {
     this._t = (this._t || 0) + dt; this._player=player;
+    if(this.animals.some(bonded))recordTrail(this,player,this.companionLand!==false);
     const R = this.radius, x0 = camX - R, y0 = camY - R, x1 = camX + vw + R, y1 = camY + vh + R; let n = 0;
     for (const a of this.animals) {
       if(a._predated&&Number.isFinite(this.minutes)&&this.minutes>=a._returnAt){
-        a._predated=false;a.x=a.homeX;a.y=a.homeY;a.hp=null;a.fleeT=0;a._alertT=0;a.flight=null;a.alt=0;
+        a._predated=false;a._escape=null;a._escapeExtended=false;a.x=a.homeX;a.y=a.homeY;a.hp=null;a.fleeT=0;a._alertT=0;a.flight=null;a.alt=0;
         a.mind.plan=null;a.mind.goal='routine';a.mind.hold=0;a.mind.memory={};a._birdFood=null;a._birdWater=null;a._thinkT=0;a._birdThinkT=0;
         this.startIdle(a);
       }
-      if (a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1) continue;
+      if (!bonded(a)&&(a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1)) continue;
       if (!this.present(a)) continue;
       n++;a._lastSimulatedAt=this.minutes;
       if(this.physics && a._blockedSpawn)continue;
       const ox=a.x,oy=a.y;
       this.updateAnimal(a, dt, player.x, player.y);
+      if(QUADRUPED_WALK[a.species]){
+        const dx=a.x-ox,dy=a.y-oy,d=Math.hypot(dx,dy);
+        a.walkMoving=d>.01&&d<80;
+        if(a.walkMoving){a.walkDir=quadrupedDirection(dx,dy,a.walkDir);a.walkDistance=(a.walkDistance||0)+d;}
+        else if(a._senseFace)a.walkDir=quadrupedDirection(...a._senseFace,a.walkDir);
+      }
       if(this.sounds&&!a.sheltered&&!a._predated){
         if(this.solid(a))this.sounds.moved(a,a.x-ox,a.y-oy,a.state==='flee'||a.state==='hunt'?'run':'step',8,a.state==='flee'?80:45);
         if(a.state==='rattle'||a.anim==='call'){
@@ -574,7 +646,17 @@ export class Fauna {
       if (e.water) ctx.globalAlpha = 0.85;
       ctx.drawImage(img, fi * cw, 0, cw, ch, Math.round(e.x - cw / 2), Math.round(e.y - ch), cw, ch); ctx.globalAlpha = 1; return;
     }
-    const a = e, [cw, ch] = a.cell, fi = a.frameIndex(), img = (a.facing < 0 ? assets.animalsFlipped : assets.animals)[a.sheet];
+    const a=e,spec=QUADRUPED_WALK[a.species],directional=assets.quadrupeds?.[a.species];
+    if(spec&&directional&&(a.def.directionalOnly||a.walkMoving||['idle','walk','run','accepting'].includes(a.anim)||a.state==='curious'||a.state==='accepting')){
+      const [cw,ch]=spec.cell,[ax,ay]=spec.anchor,gx=Math.round(a.x),gy=Math.round(a.y);
+      const {row,col,flip}=quadrupedWalkFrame(spec,a.walkDir,a.walkDistance,a.walkMoving);
+      const pose=quadrupedPose(a),poseAtlas=assets.quadrupedPoses?.[a.species];
+      ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(gx,gy-1,10,3,0,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.globalAlpha=a.alpha;ctx.translate(gx,gy);if(flip)ctx.scale(-1,1);
+      ctx.drawImage(poseAtlas&&pose!==null?poseAtlas:directional,(poseAtlas&&pose!==null?pose:col)*cw,row*ch,cw,ch,-ax,-ay,cw,ch);ctx.restore();return;
+    }
+    if(a.def.directionalOnly)return; // atlas obrigatório na versão completa
+    const [cw,ch]=ANIMAL_SPRITES[a.sheet].cell,fi=a.frameIndex(),img=(a.facing<0?assets.animalsFlipped:assets.animals)[a.sheet];
     const gx = Math.round(a.x), gy = Math.round(a.y);
     if (a.def.behavior !== 'swimmer' && !a.hang) {                   // sombra no chão (mesmo voando)
       const w = Math.max(4, Math.round(cw * (a.alt > 2 ? 0.3 : 0.42)));

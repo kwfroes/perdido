@@ -3,8 +3,8 @@
 // nada ao toque) e os 3 últimos no botão AGIR. Dá certo só na ordem, rápido e sem pausa: errou, zera. Nada na tela entrega que existe.
 export const SECRET = {
   SEQ: ['hp', 'clock', 'weather', 'hp', 'act', 'act', 'act'],
-  MAX_MS: 6000,         // do primeiro ao último toque (7 toques; com no máximo 1,5 s entre eles)
-  GAP_MS: 1500,         // no máximo entre um toque e o seguinte
+  MAX_MS: 12000,        // do primeiro ao último toque (7 toques; com no máximo 3 s entre eles)
+  GAP_MS: 3000,         // no máximo entre um toque e o seguinte
 };
 export class SecretCode {
   constructor(seq = SECRET.SEQ, now = () => (globalThis.performance ? performance.now() : Date.now())) {

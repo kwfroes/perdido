@@ -17,7 +17,7 @@ Baseado no plano `plano_de_implementação_mobile_paisagem_e_touch.md`, com esta
 ## Layout
 - Esquerda embaixo: analógico.
 - Direita embaixo: AGIR, com o rótulo da ação: Bater, Colher, Embarcar, Avançar, Fabricar...
-- Direita em cima, abaixo do relógio: Mochila, Aba (só com a mochila aberta), Mapa, Zoom (só se a escala permitir) e Menu (salva e volta).
+- Direita em cima, abaixo do relógio: Mochila, Aba (só com a mochila aberta), Mapa, Zoom (só se a escala permitir), Ajuda (?) e Menu (salva e volta).
 
 ## Mobile B — toque nas janelas do canvas ✔
 - `Inventory.draw()` grava as áreas (`hits`) e `hitTest(x, y)` diz o que foi tocado; `Session.tapAt(x, y)` aplica.
@@ -28,3 +28,13 @@ Baseado no plano `plano_de_implementação_mobile_paisagem_e_touch.md`, com esta
 ## Pendências para o aparelho real
 - Ajustar tamanho dos botões e do analógico depois do teste no celular.
 - 4d: botões ✓/✕ para colocar objetos no mundo.
+
+### Terminal e zoom (0.3.5e)
+- Para abrir a tela de comandos, segure o relógio por 1,5 s sem arrastar. Também funciona a sequência VIDA → RELÓGIO → CLIMA → VIDA → AGIR ×3 (12 s no total, 3 s por intervalo).
+- Toque na linha de comando para abrir um campo de texto nativo visível com Enviar/Fechar.
+- Zoom de 1x até pelo menos 3x, sem mudar a escala da interface; os botões aparecem quando há outro nível disponível.
+
+### Guia de controles (0.3.5g)
+- Toque no botão ? para abrir a ajuda, que pausa o jogo. Use Anterior/Próximo e X.
+- Barra de atalhos em duas colunas em telas horizontais baixas; categorias da mochila ocupam toda a largura em telas estreitas.
+- Mapa no teclado: M. Ajuda: F4 ou ?. A roda do mouse agora apenas rola listas.

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {CollisionWorld} from '../js/engine/collision.js';
+import {AgentPhysics} from '../js/engine/agentPhysics.js';
+import {makeMind,remember,recall} from '../js/systems/agentMind.js';
+import {stepCommunity,reportedDanger,helperTask,completeHelp} from '../js/systems/npcCommunity.js';
+import {relation,recordAssistance,stepSocial,SOCIAL} from '../js/systems/npcSocial.js';
+import {produce,deliver,cargoCount} from '../js/systems/npcWork.js';
+import {agentsToJSON,restoreAgents} from '../js/save/agentState.js';
+const collision=new CollisionWorld(1000,1000),physics=new AgentPhysics(collision);
+const v={isle:1,residents:10,pantry:{food:20,water:20},places:{houses:[{door:{x:100,y:100}}]}},other={...v,isle:2};
+function npc(id,x,y,role='artesao',village=v){
+ const n={id,name:id,seed:x,role,village,home:0,x,y,seen:true,hidden:false,moving:false,mind:makeMind(x)};
+ Object.assign(n.mind.needs,{hunger:10,thirst:10,fatigue:10,social:30});physics.set(n,16,10,'npc');return n;
+}
+const a=npc('1:a',100,100,'lider'),b=npc('1:b',180,100),c=npc('1:c',270,100),d=npc('2:d',100,135,'lider',other),e=npc('1:e',100,150);
+const frames=[a,b,c,d,e].map(n=>({n,routine:{place:'workbench',type:'work'}}));
+const wall=collision.add({x:90,y:120,w:28,h:3},'wall');
+remember(a.mind,'threat',{x:110,y:95,sense:'vision',confidence:1},100,20);
+stepCommunity(frames,physics,100);assert.equal(b.mind.memory.reportedThreat.reporter,a.id);assert.equal(reportedDanger(b,100).sense,'report');assert(!c.mind.memory.reportedThreat);assert(!d.mind.memory.reportedThreat);assert(!e.mind.memory.reportedThreat);
+stepCommunity(frames,physics,109);assert(!c.mind.memory.reportedThreat,'relato não se retransmite');
+console.log('OK | aviso direto por proximidade e LOS; sem retransmissão, sem outra vila, expiração');
+const game={fingerprint:'community',world:{W:32,H:32,T:32},npcs:[a,b,c,d,e],villages:[v,other],fauna:{animals:[]},clock:{minutes:110},npcTerrain:()=>true};
+const saved=JSON.parse(JSON.stringify(agentsToJSON(game)));delete b.mind.memory.reportedThreat;restoreAgents(game,saved);assert.equal(b.mind.memory.reportedThreat.reporter,a.id);
+const bad=JSON.parse(JSON.stringify(saved));bad.npcs.find(n=>n.id===b.id).mind.memory.reportedThreat.reporter=d.id;restoreAgents(game,bad);assert(!b.mind.memory.reportedThreat);
+assert(!reportedDanger(b,117));console.log('OK | relato salva por ID e recusa emissor de outra vila');
+collision.remove(wall);for(const n of [a,b,c,d,e])n.mind.memory={};
+v.pantry.water=1;
+stepCommunity(frames,physics,200);const helpers=[b,c,e].filter(n=>n._help);assert.equal(helpers.length,1);const h=helpers[0];assert.equal(h._help.from,a.id);assert.equal(helperTask(h).place,'water_source');assert.equal(v.pantry.water,1);
+assert(produce(h,'water_source',200));assert.equal(v.pantry.water,1);assert(!completeHelp(h,frames,200));assert(!relation(h,a));
+assert.equal(deliver(h),1);assert(completeHelp(h,frames,201));assert.equal(v.pantry.water,2);assert.equal(relation(h,a).helped,1);assert.equal(relation(h,a).count,0);assert(!h._help);assert(!completeHelp(h,frames,201));
+console.log('OK | pedido local, um ajudante, coleta e entrega reais, vínculo apenas após entrega');
+v.pantry.water=0;stepCommunity(frames,physics,240);const h2=[b,c,e].find(n=>n._help);assert(h2);h2.mind.needs.thirst=99;stepCommunity(frames,physics,241);assert(!h2._help);assert(!relation(h2,a)||relation(h2,a).helped===1);
+stepCommunity(frames,physics,242,true);assert([b,c,e].every(n=>!n._help));
+console.log('OK | sede urgente e chuva interrompem ajuda sem crédito');
+v.pantry.water=20;for(const n of [a,b,c,d,e]){n.mind.needs.thirst=10;n._help=null;n._invite=null;n._inviteAgain=0;n._socialReady=false;}
+for(let i=0;i<4;i++)recordAssistance(a,b,250+i);
+const leisure=[a,b,c].map(n=>({n,routine:{place:'meeting_area',type:'social'}}));stepCommunity(leisure,physics,400);assert.equal(a._invite.partner,b.id);assert.equal(b._invite.partner,a.id);assert.deepEqual(a._invite.point,b._invite.point);assert(!c._invite);
+b.x=130;b.y=100;physics.sync(b);a._socialReady=b._socialReady=c._socialReady=true;c.x=100;c.y=132;physics.sync(c);
+let pairs=stepSocial([a,b,c],physics,0,401);assert.equal(pairs.length,1);assert.equal(a._socialPartner,b);
+pairs=stepSocial([a,b,c],physics,SOCIAL.duration,409,pairs);assert.equal(relation(a,b).count,1);stepCommunity(leisure,physics,410);assert(!a._invite&&!b._invite);
+console.log('OK | convite recíproco, alvo comum, conversa exclusiva, vínculo e conclusão');

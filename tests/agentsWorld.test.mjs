@@ -1,4 +1,7 @@
 // Integração real do gerador, vilas, NPCs e fauna, sem bibliotecas de Canvas.
+import {remember} from "../js/systems/agentMind.js";
+import {recordAssistance} from "../js/systems/npcSocial.js";
+import {lineOfSight} from "../js/engine/perception.js";
 import assert from 'node:assert/strict';
 import { generateWorld } from '../js/world/index.js';
 import { NpcMixin } from '../js/game/npcs.js';
@@ -139,3 +142,100 @@ for(let i=0;i<600;i++){
   for(let j=0;j<list.length;j++)for(let k=j+1;k<list.length;k++)if(overlaps(list[j].rect,list[k].rect))denseConflicts++;
 }
 assert.equal(denseConflicts,0);console.log('OK | fauna densa:',denseMax,'corpos ativos, 600 quadros, zero sobreposição; custo médio',((performance.now()-denseStart)/600).toFixed(2),'ms (Node, sem desenho)');
+// Trabalho observado: coleta física, transporte e entrega antes de abastecer a despensa.
+const worker=G.npcs.find(n=>n.role==='agricultor'&&n.village===v);
+assert(worker);
+G.weather={raining:false};G.player={x:v.x,y:v.y+80};G._npcActive=new Set([v.isle]);G._npcT=0;
+v.pantry={food:20,water:20};v.workSites={};
+for(const n of G.npcs){n.talking=n===worker?0:1000;n.mind=makeMindForWork(n);n._taskKey=null;n._goal=null;n._nav=null;n.work=undefined;}
+function makeMindForWork(n){const m=n.mind;m.goal='routine';m.hold=0;m.memory={};m.blocked={};m.plan=null;m.carry={food:0,water:0};Object.assign(m.needs,{hunger:0,thirst:0,fatigue:0,social:0});return m;}
+worker._taskDay=Math.floor(G.clock.minutes/1440)+1;worker._tasks=[{t0:0,place:'farm',type:'work'}];
+let gathered=false, carried=false, delivered=false;
+for(let i=0;i<10800&&!delivered;i++){
+  const dt=1/60;G.time+=dt;G.clock.advance(dt);G.sounds.advance(dt);
+  worker._taskDay=Math.floor(G.clock.minutes/1440)+1;
+  G.agentPhysics.clear();G.agentPhysics.set(G.player,fw,fh,'player');G.npcPrepare(dt);
+  G.agentNav.beginFrame();G.npcStep(dt);G.agentNav.endFrame();
+  const work=worker.work;
+  if(work?.cargo.mandioca){gathered=true;assert.equal(v.pantry.food,20);assert(work.tools.enxada_pedra<100);}
+  if(worker.state==='CARRYING'&&worker.mind.goal==='deliver')carried=true;
+  if(work?.delivered){assert(worker.hidden);assert(gathered&&carried);assert.equal(v.pantry.food,20+work.delivered);assert.equal(work.cargo.mandioca,undefined);delivered=true;}
+}
+assert(delivered,'agricultor não completou entrega: '+JSON.stringify({work:worker.work,goal:worker.mind.goal,task:worker.task,state:worker.state,x:worker.x,y:worker.y}));
+console.log('OK | agricultor trabalha, carrega e entrega produção em casa sem crédito antecipado');
+// Uma demanda conhecida da vila é comunicada a quem está por perto:
+// o ajudante interrompe a tarefa, coleta água, entrega e só então ganha vínculo.
+const requester=G.npcs.find(n=>n.role==='lider'&&n.village===v);
+assert(requester);
+G.weather={raining:false};v.pantry={food:20,water:1};v.workSites={};
+G.agentPhysics.clear();
+for(const n of G.npcs){n.talking=n===worker||n===requester?0:1000;n.mind=makeMindForWork(n);n._taskKey=null;n._goal=null;n._nav=null;n._help=null;n._invite=null;n._knownStock=null;n._requestAgain=0;n.work=undefined;n.social=null;}
+const meet=v.places.meeting_area,valid=(n,x,y)=>G.npcTerrain(n,x,y);
+const startA=G.agentPhysics.findFree(requester,meet.x,meet.y,fw,fh,(x,y)=>valid(requester,x,y),80);
+assert(startA);Object.assign(requester,startA,{hidden:false,seen:true});G.agentPhysics.set(requester,fw,fh,'npc');
+const startB=G.agentPhysics.findFree(worker,startA.x+24,startA.y,fw,fh,(x,y)=>valid(worker,x,y),40);
+assert(startB);Object.assign(worker,startB,{hidden:false,seen:true});G.agentPhysics.set(worker,fw,fh,'npc');
+requester._knownStock={at:G.clock.minutes,food:20,water:1};
+worker._tasks=[{t0:0,place:'workbench',type:'work'}];requester._tasks=[{t0:0,place:'meeting_area',type:'social'}];
+let requested=false,helpedMove=false,helpedCargo=false,completedHelp=false;
+for(let i=0;i<5400&&!completedHelp;i++){
+ const dt=1/60;G.time+=dt;G.clock.advance(dt);G.sounds.advance(dt);
+ worker._taskDay=requester._taskDay=Math.floor(G.clock.minutes/1440)+1;
+ G.agentPhysics.clear();G.npcPrepare(dt);G.agentNav.beginFrame();G.npcStep(dt);G.agentNav.endFrame();
+ if(worker._help?.from===requester.id)requested=true;
+ if(worker.mind.goal==='assist'&&worker.moving)helpedMove=true;
+ if(worker.work?.cargo.agua){helpedCargo=true;assert.equal(v.pantry.water,1);}
+ if(worker.social?.relations[requester.id]?.helped){completedHelp=true;assert(requested&&helpedMove&&helpedCargo);assert(worker.hidden);assert.equal(v.pantry.water,2);}
+}
+assert(completedHelp,'ajuda real não completou: '+JSON.stringify({requested,helpedMove,helpedCargo,work:worker.work,goal:worker.mind.goal,task:worker.task,help:worker._help}));
+console.log('OK | pedido entre moradores reais: desvio de tarefa, coleta, entrega e afinidade por ajuda');
+// Amigos escolhem o mesmo ponto observado, em vez de destinos independentes.
+v.pantry={food:20,water:20};
+G.agentPhysics.clear();for(const n of [requester,worker]){
+ n.talking=0;n.mind=makeMindForWork(n);n.mind.needs.social=35;n._taskKey=null;n._goal=null;n._nav=null;n._help=null;n._invite=null;n._inviteAgain=0;n._socialPartner=null;n.hidden=false;
+ n._tasks=[{t0:0,place:'meeting_area',type:'social'}];
+}
+G._socialPairs=[];
+Object.assign(requester,startA);G.agentPhysics.set(requester,fw,fh,'npc');
+let friendStart=null;
+for(const [dx,dy] of [[64,0],[-64,0],[0,64],[0,-64],[50,50],[-50,-50]]){
+ const x=startA.x+dx,y=startA.y+dy;
+ if(G.agentPhysics.free(worker,x,y,fw,fh,(x,y)=>valid(worker,x,y))&&lineOfSight(G.collision,startA.x,startA.y-2,x,y-2)){friendStart={x,y};break;}
+}
+assert(friendStart);Object.assign(worker,friendStart);G.agentPhysics.set(worker,fw,fh,'npc');
+for(let i=0;i<3;i++)recordAssistance(requester,worker,G.clock.minutes-90-i);
+let invited=false,walked=false,met=false;
+for(let i=0;i<2400&&!met;i++){
+ const dt=1/60;G.time+=dt;G.clock.advance(dt);G.sounds.advance(dt);
+ worker._taskDay=requester._taskDay=Math.floor(G.clock.minutes/1440)+1;
+ G.agentPhysics.clear();G.npcPrepare(dt);G.agentNav.beginFrame();G.npcStep(dt);G.agentNav.endFrame();
+ if(worker._invite?.partner===requester.id){invited=true;assert.deepEqual(worker._invite.point,requester._invite.point);}
+ if(worker.mind.goal==='visit_friend'&&worker.moving)walked=true;
+ if(worker.social?.relations[requester.id]?.count>0){assert(invited&&walked);met=true;}
+}
+assert(met,'encontro não completou: '+JSON.stringify({invited,walked,goals:[worker.mind.goal,requester.mind.goal],positions:[worker.x,worker.y,requester.x,requester.y]}));
+console.log('OK | dois conhecidos se convidam, caminham a um ponto comum e concluem encontro');
+// A testemunha compartilha uma percepção real previamente armazenada;
+// o destinatário escolhe segurança sem percepção direta.
+for(const n of [requester,worker]){n._invite=null;n._socialPartner=null;n.mind.memory={};n._warnAgain=0;}
+remember(requester.mind,'threat',{x:requester.x+10,y:requester.y,sense:'vision',confidence:1},G.clock.minutes,20);
+G.agentPhysics.clear();G.npcPrepare(0);G.agentNav.beginFrame();G.npcStep(1/60);G.agentNav.endFrame();
+assert.equal(worker.mind.memory.reportedThreat?.reporter,requester.id);assert.equal(worker.mind.goal,'safety');assert.equal(worker.mind.memory.threat,undefined);
+console.log('OK | destinatário muda para segurança com relato, sem perceber ameaça diretamente');
+// Dois conviventes saem da casa e realmente se encontram para comer.
+const familyA=worker,familyB=G.npcs.find(n=>n!==worker&&n.village===v&&n.home===worker.home);
+assert(familyB,'casa compartilhada esperada');
+G.clock.setMinutes(Math.floor(G.clock.minutes/1440)*1440+760);
+G._socialPairs=[];v.pantry={food:20,water:20};G.agentPhysics.clear();
+for(const n of G.npcs){n.talking=n===familyA||n===familyB?0:1000;n.mind=makeMindForWork(n);n._invite=null;n._help=null;n._knownStock=null;n._familyMeal=null;n._taskKey=null;n._goal=null;n._nav=null;n.social=null;n.work=undefined;}
+const door=v.places.houses[familyA.home].door;
+for(const n of [familyA,familyB]){Object.assign(n,{x:door.x,y:door.y,hidden:true,seen:true});n.mind.needs.hunger=30;n._tasks=[{t0:0,place:'house:'+n.home,type:'eat'}];}
+let shared=false;
+for(let i=0;i<1200&&!shared;i++){
+ const dt=1/60;G.time+=dt;G.clock.advance(dt);G.sounds.advance(dt);
+ familyA._taskDay=familyB._taskDay=Math.floor(G.clock.minutes/1440)+1;
+ G.agentPhysics.clear();G.npcPrepare(dt);G.agentNav.beginFrame();G.npcStep(dt);G.agentNav.endFrame();
+ if(familyA._familyMeal&&familyB._familyMeal){assert(!familyA.hidden&&!familyB.hidden);assert.equal(v.pantry.food,18);shared=true;}
+}
+assert(shared,'refeição familiar não concluída: '+JSON.stringify([familyA,familyB].map(n=>({goal:n.mind.goal,task:n.task,hidden:n.hidden,position:[n.x,n.y],hunger:n.mind.needs.hunger,meal:n._familyMeal}))));
+console.log('OK | conviventes materializam junto à casa, encontram-se e consomem duas porções reais');

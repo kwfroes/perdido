@@ -10,15 +10,16 @@ const LG_KEYS = Object.keys(LEGENDS), LG_TIERS = ['simples', 'curada', 'ritual']
 const CELL = 30, PAD = 6, SB = 5;   // célula da grade, margem, largura da barra de rolagem
 
 // ---------- categorias ----------
-export const ITEM_CATS = ['Tudo', 'Ferramentas', 'Comida', 'Montar', 'Materiais'];
+export const ITEM_CATS = ['Tudo', 'Ferramentas', 'Consumíveis', 'Montar', 'Materiais'];
 export const RECIPE_CATS = ['Tudo', 'Básicos', 'Ferramentas', 'Caça e pesca', 'Roça', 'Montar'];
-const SHORT = { Ferramentas: 'Ferram.', Materiais: 'Mat.', 'Caça e pesca': 'Caça', Básicos: 'Básico', Habilidades: 'Habil.' };   // chips das telas estreitas
+const SHORT = { Ferramentas: 'Ferram.', Consumíveis: 'Consum.', Materiais: 'Mat.', 'Caça e pesca': 'Caça', Básicos: 'Básico', Habilidades: 'Habil.' };   // chips das telas estreitas
 const EQUIP = new Set(['lanterna', 'remo', 'adaga']);
 const HUNT = new Set(['lanca_pedra', 'lanca_ferro', 'arco', 'flecha_osso', 'flecha_ferro', 'vara', 'anzol_osso', 'anzol_ferro', 'arpao', 'pote_agua']);
 const FARM = new Set(['enxada_pedra', 'enxada_ferro', 'pa_madeira', 'pa_ferro', 'cabaca']);
 export function itemCat(k) {
-  const it = ITEMS[k]; if (it.place) return 'Montar'; if (DURABILITY[k] || EQUIP.has(k)) return 'Ferramentas';
-  if (it.use === 'wear') return 'Ferramentas'; if (it.food || it.use === 'heal' || it.use === 'drink' || it.use === 'cure') return 'Comida'; return 'Materiais';
+  const it = ITEMS[k]; if (it.place) return 'Montar';
+  if (it.food || ['heal','drink','cure'].includes(it.use)) return 'Consumíveis';
+  if (DURABILITY[k] || EQUIP.has(k) || it.use === 'wear') return 'Ferramentas'; return 'Materiais';
 }
 export function recipeCat(item) {
   if (ITEMS[item].place) return 'Montar'; if (HUNT.has(item)) return 'Caça e pesca'; if (FARM.has(item)) return 'Roça';
@@ -123,8 +124,8 @@ export class Inventory {
     const bw = Math.min(vw - 8, 600), bh = Math.min(vh - 82, 332),   // 82 = 56 de cima (vida/fome) + 26 de baixo para o aviso (toast) caber abaixo da janela
      x = Math.round((vw - bw) / 2), y = Math.max(56, Math.round((vh - bh) / 2)), wide = bw >= 470;
     const lw = wide ? 86 : 0, rw = wide ? Math.min(190, Math.round(bw * 0.35)) : Math.round(bw * 0.42), chipH = wide ? 0 : 15;
-    const top = y + 24, bot = y + bh - (this.touch ? 4 : 14);
-    return { x, y, bw, bh, wide, lw, rw, chipH, midX: x + lw, midW: bw - lw - rw, rx: x + bw - rw, top, bot, gx: x + lw + PAD, gy: top + chipH + 3, gw: bw - lw - rw - PAD * 2 - SB, gh: bot - (top + chipH + 3) };
+    const top = y + 24 + chipH, bot = y + bh - (this.touch ? 4 : 14);
+    return { x, y, bw, bh, wide, lw, rw, chipH, midX: x + lw, midW: bw - lw - rw, rx: x + bw - rw, top, bot, gx: x + lw + PAD, gy: top + 3, gw: bw - lw - rw - PAD * 2 - SB, gh: bot - (top + 3) };
   }
   draw(ctx, vw, vh, items, icons, dur = {}) {
     this.icons = icons;                                                          // (icons.diary = medalhas do Diário)
@@ -184,9 +185,11 @@ export class Inventory {
         ctx.fillStyle = on ? 'rgba(217,160,102,0.85)' : 'rgba(255,255,255,0.05)'; ctx.fillRect(L.x + 4, cy, L.lw - 9, 18);
         ctx.fillStyle = on ? '#1a1410' : '#c8bfae'; ctx.fillText(nm, L.x + 9, cy + 12); hits.cats.push({ i, x: L.x + 2, y: cy - 1, w: L.lw - 5, h: 20 }); });
     } else {
-      let cx = L.midX + PAD; names.forEach((nm0, i) => { const nm = SHORT[nm0] || nm0, w = ctx.measureText(nm).width + 8, on = i === this.cat; if (cx + w > L.midX + L.midW - 2) return;
-        ctx.fillStyle = on ? 'rgba(217,160,102,0.85)' : 'rgba(255,255,255,0.07)'; ctx.fillRect(cx, L.top + 2, w, 13); ctx.fillStyle = on ? '#1a1410' : '#c8bfae'; ctx.fillText(nm, cx + 4, L.top + 12);
-        hits.cats.push({ i, x: cx - 1, y: L.top, w: w + 2, h: 17 }); cx += w + 3; });
+      const y=L.top-L.chipH, slot=(L.bw-12)/names.length;
+      names.forEach((nm0,i)=>{const nm=SHORT[nm0]||nm0,cx=Math.round(L.x+6+i*slot),w=Math.max(8,Math.floor(slot)-2),on=i===this.cat;
+        ctx.fillStyle=on?'rgba(217,160,102,0.85)':'rgba(255,255,255,0.07)';ctx.fillRect(cx,y+1,w,13);
+        ctx.fillStyle=on?'#1a1410':'#c8bfae';ctx.fillText(nm,cx+3,y+11,w-6);
+        hits.cats.push({i,x:cx,y,w,h:L.chipH});});
     }
   }
   // rolagem em linhas: garante a seleção à vista e desenha a barra (e ▲▼ no toque)
@@ -268,7 +271,7 @@ export class Inventory {
       const list = this.listFor(items), cur = list[this.sel];
       if (!cur) { y += 4; lines(this.chest && this.tab === 'chest' ? 'O baú está vazio. Na aba Mochila, E guarda o item selecionado.' : 'Nada por aqui. Colha frutas, pegue pedras e madeira, bata em rochas e minérios.', '9px monospace', '#8d8272'); return; }
       const k = cur[0], it = ITEMS[k], tag = itemTag(k, this.dur, this.equip); const fd = it.food;
-      btn = this.chest ? { label: this.tab === 'chest' ? 'Pegar' : 'Guardar', can: true, key: 'eat' } : it.place ? { label: 'Colocar', can: true, key: 'eat' } : it.use ? { label: it.use === 'wear' ? (this.equip && this.equip[it.slot] === k ? 'Tirar' : 'Vestir') : 'Usar', can: true, key: 'eat' } : fd ? { label: 'Comer', can: !(this.vitals && this.vitals.hunger >= 98), key: 'eat' } : null;
+      btn = this.chest ? { label: this.tab === 'chest' ? 'Pegar' : 'Guardar', can: true, key: 'eat' } : it.place ? { label: 'Colocar', can: true, key: 'eat' } : it.use ? { label: it.use === 'wear' ? (this.equip && this.equip[it.slot] === k ? 'Tirar' : 'Vestir') : it.use === 'drink' ? 'Beber' : 'Usar', can: true, key: 'eat' } : fd ? { label: 'Comer', can: !(this.vitals && this.vitals.hunger >= 98), key: 'eat' } : null;
       head(k, it.label + (cur[1] > 1 ? `  x${cur[1]}` : ''), tag.text, tag.color); lines(it.text, '8px monospace', '#c8bfae');
       if (DURABILITY[k]) { y += 2; const d = Math.max(0, (this.dur || {})[k] ?? DURABILITY[k]), f = d / DURABILITY[k]; ctx.font = '8px monospace'; ctx.fillStyle = '#8fc3ea'; ctx.fillText(`Durabilidade ${d}/${DURABILITY[k]}`, ix, y); y += 4;
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(ix, y, iw, 4); ctx.fillStyle = f > 0.5 ? '#7fd36a' : f > 0.2 ? '#e8c84a' : '#e05a4a'; ctx.fillRect(ix, y, Math.max(1, Math.round(iw * f)), 4); y += 10; }

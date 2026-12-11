@@ -12,7 +12,11 @@ import { worldFingerprint } from './save/worldState.js';
 import { TouchControls } from './ui/touchControls.js';
 
 const canvas = document.getElementById('game');
-const renderer = new Renderer(canvas);
+let uiCanvas = document.getElementById('game-ui');
+if (!uiCanvas && canvas.parentNode) {
+  uiCanvas = document.createElement('canvas'); uiCanvas.id = 'game-ui'; uiCanvas.setAttribute('aria-hidden', 'true'); canvas.parentNode.appendChild(uiCanvas);
+}
+const renderer = new Renderer(canvas, uiCanvas);
 const input = new Input();
 
 // ---- estado de alto nível: boot | menu | generating | playing ----
@@ -36,18 +40,19 @@ if (globalThis.addEventListener) {
 }
 
 // clique do mouse na mochila e no mapa (no celular, quem trata é o touchControls); coordenadas lógicas = pixel da tela / escala
-const logical = (e) => { const r = canvas.getBoundingClientRect(), k = renderer.scale; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
+const logical = (e) => renderer.uiPoint(e.clientX, e.clientY);
 if (canvas.addEventListener) {
   canvas.addEventListener('pointerdown', (e) => { if (!(app.mode === 'playing' && app.session) || e.pointerType === 'touch') return; const [x, y] = logical(e); if (app.session.mouseDown(x, y)) e.preventDefault(); });
   canvas.addEventListener('pointermove', (e) => { if (!(app.mode === 'playing' && app.session) || e.pointerType === 'touch') return; const [x, y] = logical(e); app.session.mouseMove(x, y); });
 }
-// roda do mouse: afasta/aproxima (só durante a partida)
+// roda do mouse: somente rolagem de janelas; nunca altera o zoom do mundo
 if (canvas.addEventListener) canvas.addEventListener('wheel', (e) => {
-  if (!(app.mode === 'playing' && app.session)) return;
-  e.preventDefault(); const inv = app.session.inventory;
-  if (app.session.cmd && app.session.cmd.open) { app.session.cmd.scrollBy(e.deltaY > 0 ? 1 : -1); return; }
-  if (inv && inv.open) { inv.scrollBy(e.deltaY > 0 ? 1 : -1); return; }         // mochila aberta: a roda rola a grade (não muda o zoom)
-  app.session.zoom(e.deltaY > 0 ? +1 : -1);
+  if (!(app.mode === 'playing' && app.session) || e.ctrlKey || e.metaKey) return;
+  const s=app.session; if(s.help.open)return;
+  const inv = s.inventory;
+  if (app.session.cmd && app.session.cmd.open) { e.preventDefault(); app.session.cmd.scrollBy(e.deltaY > 0 ? 1 : -1); return; }
+  if (inv && inv.open) { e.preventDefault(); inv.scrollBy(e.deltaY > 0 ? 1 : -1); return; }         // mochila aberta: a roda rola a grade (não muda o zoom)
+  // Fora das listas, a roda não tem ação no jogo.
 }, { passive: false });
 
 function update(dt) {
@@ -61,8 +66,8 @@ function update(dt) {
 }
 
 function drawBoot() {
-  const { ctx, width: vw, height: vh } = renderer;
-  renderer.clear('#0e1410');
+  const { uiCtx: ctx, uiWidth: vw, uiHeight: vh } = renderer;
+  renderer.clear('#0e1410'); renderer.clearUi();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#d9a066'; ctx.font = 'bold 22px monospace'; ctx.fillText('PERDIDO', vw / 2, vh / 2 - 34);
   ctx.fillStyle = '#f3e9d8'; ctx.font = '11px monospace'; ctx.fillText(app.status, vw / 2, vh / 2 - 6);

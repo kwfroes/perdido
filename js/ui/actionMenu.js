@@ -4,8 +4,8 @@
 // opções: [{ label, run(), disabled?, hint? }]
 export class ActionMenu {
   constructor() { this.open = false; this.title = ''; this.opts = []; this.sel = 0; this.hits = null; }
-  show(title, opts) { this.title = title; this.opts = opts; this.sel = Math.max(0, opts.findIndex(o => !o.disabled)); this.open = true; }
-  close() { this.open = false; this.opts = []; }
+  show(title, opts) { this.kind = null; this.title = title; this.opts = opts; this.sel = Math.max(0, opts.findIndex(o => !o.disabled)); this.open = true; }
+  close() { this.kind = null; this.open = false; this.opts = []; }
   move(d) { const n = this.opts.length; for (let k = 1; k <= n; k++) { const i = (this.sel + d * k + n * 4) % n; if (!this.opts[i].disabled) { this.sel = i; return; } } }
   choose(i = this.sel) { const o = this.opts[i]; if (!o || o.disabled) return false; this.close(); o.run(); return true; }
   handle(input) {
@@ -24,7 +24,7 @@ export class ActionMenu {
     this.hits = null; if (!this.open) return;
     ctx.font = '9px monospace';
     const RH = touch ? 18 : 13, W = Math.min(vw - 20, Math.max(150, ...this.opts.map(o => ctx.measureText(`${9}. ${o.label}${o.hint ? '  ' + o.hint : ''}`).width + 24)));
-    const H = 18 + this.opts.length * RH + 6, x = Math.round((vw - W) / 2), y = Math.round(vh - H - 46);
+    const H = 18 + this.opts.length * RH + 6, x = Math.round((vw - W) / 2), y = Math.max(2,Math.round(vh - H - 46));
     ctx.fillStyle = 'rgba(24,18,12,0.94)'; ctx.fillRect(x, y, W, H); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
     ctx.font = 'bold 9px monospace'; ctx.fillStyle = '#d9a066'; ctx.fillText(this.title, x + 8, y + 12);
     if (!touch) { ctx.font = '7px monospace'; ctx.fillStyle = '#8d8272'; const t = 'E escolhe · Esc fecha'; ctx.fillText(t, x + W - 8 - ctx.measureText(t).width, y + 12); }

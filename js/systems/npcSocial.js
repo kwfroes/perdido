@@ -12,8 +12,8 @@ export function restoreSocial(data, n, villagers, now) {
     out.player = { count: Math.min(999, p.count), last: p.last };
   const allowed = new Set(villagers.filter(q => q !== n && q.village === n.village).map(q => q.id));
   for (const [id, r] of Object.entries(data?.relations || {}).slice(0, SOCIAL.limit * 4)) {
-    if (!allowed.has(id) || !validTime(r?.last, now) || !Number.isInteger(r.count) || r.count <= 0 || !Number.isFinite(r.affinity)) continue;
-    out.relations[id] = { count: Math.min(999, r.count), last: r.last, affinity: clamp(r.affinity) };
+    if (!allowed.has(id) || !validTime(r?.last, now) || !Number.isInteger(r.count) || r.count < 0 || !(r.count>0||Number.isInteger(r.helped)&&r.helped>0) || !Number.isFinite(r.affinity)) continue;
+    out.relations[id] = { count: Math.min(999, r.count), last: r.last, affinity: clamp(r.affinity), ...(Number.isInteger(r.helped)&&r.helped>0?{helped:Math.min(999,r.helped)}:{}) };
     if (Object.keys(out.relations).length >= SOCIAL.limit) break;
   }
   return out;
@@ -26,9 +26,19 @@ function record(n, other, now) {
     const oldest = Object.keys(rels).sort((a,b) => rels[a].last - rels[b].last || a.localeCompare(b))[0];
     delete rels[oldest];
   }
-  rels[other.id] = { count: Math.min(999, (prev?.count || 0) + 1), last: now, affinity: clamp((prev?.affinity ?? (n.home === other.home ? 20 : 8)) + 5) };
+  rels[other.id] = { count: Math.min(999, (prev?.count || 0) + 1), last: now, affinity: clamp((prev?.affinity ?? (n.home === other.home ? 20 : 8)) + 5), ...(prev?.helped?{helped:prev.helped}:{}) };
   n.mind.needs.social = clamp(n.mind.needs.social - 12);
   trace(n.mind, 'social', 'conversou com ' + other.name, now);
+}
+// A entrega de ajuda gera vínculo, não uma conversa fictícia.
+export function recordAssistance(a,b,now){
+  for(const [n,other] of [[a,b],[b,a]]){
+    const rels=socialOf(n).relations,prev=rels[other.id];
+    if(!prev&&Object.keys(rels).length>=SOCIAL.limit){
+      const oldest=Object.keys(rels).sort((a,b)=>rels[a].last-rels[b].last||a.localeCompare(b))[0];delete rels[oldest];
+    }
+    rels[other.id]={count:prev?.count||0,helped:Math.min(999,(prev?.helped||0)+1),last:now,affinity:clamp((prev?.affinity??(n.home===other.home?20:8))+4)};
+  }
 }
 export function talkWithPlayer(n, now) {
   const p = socialOf(n).player;
@@ -42,7 +52,7 @@ export function talkWithPlayer(n, now) {
 }
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 const ready = (a, physics) => a._socialReady && !a.hidden && !a.moving && !(a.talking > 0) && physics.bodies.has(a);
-const near = (a,b,physics) => a !== b && a.village === b.village && distance(a,b) < SOCIAL.radius &&
+const near = (a,b,physics) => (!(a.task?.type==='family'||b.task?.type==='family')||a.task?.type==='family'&&b.task?.type==='family'&&a.home===b.home)&& (!a._invite||a._invite.partner===b.id)&&(!b._invite||b._invite.partner===a.id)&&a !== b && a.village === b.village && distance(a,b) < SOCIAL.radius &&
   lineOfSight(physics.collision,a.x,a.y-2,b.x,b.y-2);
 const due = (a,b,now) => {
   const t = Math.max(relation(a,b)?.last ?? -Infinity,relation(b,a)?.last ?? -Infinity);

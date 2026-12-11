@@ -17,7 +17,7 @@ const lines = (await import('fs')).readFileSync(new URL('../../js/game/session.j
 ok(`session.js encolheu (${lines} linhas; antes 908)`, lines < 500);
 // aviso com a mochila aberta: abaixo da janela
 G.inventory.open = true; G.toast('Aviso de teste com a mochila aberta', 3); step(1); const b = G.inventory.hits.box;
-const ctx = G.renderer.canvas.getContext('2d'), orig = ctx.fillText.bind(ctx); let ty = null;
+const ctx = G.renderer.uiCtx, orig = ctx.fillText.bind(ctx); let ty = null;
 ctx.fillText = (t, x, y) => { if (t === 'Aviso de teste com a mochila aberta') ty = y; return orig(t, x, y); }; step(1); ctx.fillText = orig;
 ok('mochila aberta: o aviso fica abaixo da janela (não cobre as abas)', ty !== null && ty > b.y + b.h, `${ty} x ${b.y + b.h}`);
 await shot('r1_aviso_mochila'); G.inventory.open = false; step(1);

@@ -1,6 +1,6 @@
 # Perdido (título provisório)
 
-**Mundo Vivo (0.3.5a — experimental):** agentes com física compartilhada, navegação, percepção, memória, prioridades e planos de abastecimento; reservas exclusivas da despensa, memória de alvos e furtividade com atlas próprios para Nawa, Cauã, Helena e Mateus, aves com busca de alimentos, alarme coletivo e caça furtiva/com arco; colônias de abelhas defensivas com alerta, perseguição, dano, fumaça e mel silvestre; prévia dos quatro personagens caminhando em quatro direções; encontros sociais exclusivos entre moradores, afinidade persistente e diálogo contextual. Veja [docs/MUNDO_VIVO.md](docs/MUNDO_VIVO.md). F3 duas vezes exibe colisores e rotas; testes: `npm run test:agents`.
+**Mundo Vivo (0.3.5k — experimental):** agentes com física compartilhada, navegação, percepção, memória, prioridades e planos de abastecimento; reservas exclusivas da despensa, memória de alvos e furtividade com atlas próprios para Nawa, Cauã, Helena e Mateus, aves com busca de alimentos, alarme coletivo e caça furtiva/com arco; colônias de abelhas defensivas com alerta, perseguição, dano, fumaça e mel silvestre; prévia dos quatro personagens caminhando em quatro direções; encontros sociais exclusivos entre moradores, afinidade persistente e diálogo contextual; mão ativa (H ou MÃO no toque), com seleção de ferramentas, itens de luz e alimentos e pegada direcional durante a caminhada; cachorro-do-mato na fauna e locomoção direcional de ambos os quadrúpedes, com familiarização gradual por oferta de alimento. Aviso de abrigo com melhor contraste. Moradores coletam lotes, transportam e entregam, usam ferramentas com desgaste e fabricam corda com fibra armazenada. Comunicam perigos percebidos, pedem ajuda local para falta de recursos e combinam encontros com conhecidos. Conviventes compartilham refeições; o líder oferece doações, trocas e situação da comunidade. A prosperidade é revista diariamente e a população e os ofícios podem mudar semanalmente. Companheiros com vínculo a partir de 80% de confiança, exploração e retorno, espera, chamado e nome pelo menu P/patinha. Não atravessam água ou interiores. Veja [docs/MUNDO_VIVO.md](docs/MUNDO_VIVO.md). F3 duas vezes exibe colisores e rotas; testes: `npm run test:agents`.
 Jogo top-down pixel art (tile 32 px) em HTML/CSS/JS + Canvas 2D. O mundo é uma ilha **gerada por semente**, com relevo,
 rios que realmente descem até o mar, lagos, trilhas e vegetação por bioma.
 
@@ -10,7 +10,7 @@ rios que realmente descem até o mar, lagos, trilhas e vegetação por bioma.
   (1 dia de jogo = 12 min reais); sobrevivência (vida, fome, energia, resistência, morte com trouxa); ferramentas de pedra a platina;
   fogo, forno, sal; canoa; cavernas; casa em 3 estilos e 3 níveis com interior; XP e Diário; lendas; caça, pesca e roça;
   natação e correnteza; **moradores nas vilas** com rotina semanal (6B-A, já com as correções do relatório 6B-A3).
-- **Próxima etapa:** 0.3.5b (mão ativa e atlas direcional do cachorro-do-mato); seguida pela familiarização da fauna, atlas do gato-do-mato e companheiros autônomos. A 6B-B original será integrada nas rodadas de autonomia. Já pronta: mochila em 3 colunas (categorias, grade com rolagem e card do item; tecla **Q** troca a categoria) e o **minimapa com GPS** (tecla **G**; marque o destino no mapa **F4** com o mouse, o toque ou as setas + E). **Comandos de desenvolvedor:** no computador, a tecla `'`; no celular, a sequência secreta de toques (veja `docs/ROADMAP.md`) abre uma tela de comandos em lista.
+- **Próxima etapa:** 0.3.6 (ecossistema e fundação multirregional), depois 0.3.7 (otimização e balanceamento). A 6B-B segue parcialmente integrada. Já pronta: mochila em 3 colunas (categorias, grade com rolagem e card do item; tecla **Q** troca a categoria) e o **minimapa com GPS** (tecla **G**; marque o destino no mapa **M** com o mouse, o toque ou as setas + E). **Comandos de desenvolvedor:** no computador, a tecla `'`; no celular, segure o relógio por 1,5 s ou use a sequência secreta de toques (veja `docs/ROADMAP.md`) para abrir a tela de comandos.
 - **Outros documentos:** `docs/POVOS_E_CASAS.md` (povos, NPCs, casas e prompts de arte), `docs/MISSOES.json` (missões da 6C),
   `docs/FERRAMENTAS_E_TIERS.md`, `docs/MUNDO_VILAS_CAVERNAS.md`, `docs/GERADOR_V2.md`, `docs/MOBILE.md`.
 
@@ -34,10 +34,12 @@ Ao abrir, o menu pede uma semente (texto livre ou o botão Aleatória) e o taman
 
 ## Controles
 - WASD / setas: mover (8 direções: na diagonal o personagem vira o corpo para onde anda) | **Shift: correr** (120 px/s; só em pé e fora da água) | **C: alternar postura** (em pé → agachado → rastejando → em pé; no celular, botão FURTIVO). A postura furtiva reduz velocidade, ruído e alcance visual de detecção; ainda pode ser percebido de perto.
-- **- e + (ou roda do mouse): zoom** afasta/aproxima em passos inteiros (a pixel art continua nítida). Vai até 2 níveis mais longe que o automático e nunca abaixo de 2x; em telas pequenas (escala automática 2x) não há zoom afastado. A escolha fica guardada.
+- **- e + (incluindo teclado numérico): zoom** afasta/aproxima em passos inteiros (a pixel art continua nítida). Vai de 1x até pelo menos 3x (em telas grandes, o máximo acompanha a escala automática). O HUD, as janelas e os textos da interface conservam a escala da janela; somente o mundo muda de zoom. Use +/− sem Ctrl; Ctrl +/− continua sendo o zoom do navegador. A escolha fica guardada. A roda do mouse apenas rola listas; não altera o zoom.
 - **I: inventário** (setas escolhem o item; I ou Esc fecha; o tempo para)
 - E, Espaço ou Enter: interagir / colher / pegar / bater / avançar diálogo; Esc fecha
-- F4: mapa-múndi (rios e lagos em azul mais escuro, vaus em azul-claro; pontos vermelhos = lugares a descobrir) | K: copia o código do mundo | F2: volta ao menu
+- M: mapa-múndi (rios e lagos em azul mais escuro, vaus em azul-claro; pontos vermelhos = lugares a descobrir) | K: copia o código do mundo | F2: volta ao menu
+- **F4 ou ?: guia de controles** (cinco páginas; setas esquerda/direita ou botões navegam; Esc fecha); F1 permanece reservado ao navegador.
+- **H**: mão ativa; **T**: ligar/desligar iluminação; **G**: GPS; **Tab/Q**: aba/categoria da mochila. Consumíveis inclui alimentos, água doce na cabaça e remédios; cabaça vazia e água salgada ficam em Materiais.
 - F3: depuração (0 = nada, 1 = FPS/posição/código, 2 = + colisões e limites dos pedaços do chão)
 
 ## Gerador v2 (resumo; detalhes em docs/GERADOR_V2.md)
@@ -150,7 +152,7 @@ As teclas antigas de depuração (T, L, O, C, N, `.` e `,`) foram retiradas: tud
   **E** no remo pega o remo; **E** na canoa (com o remo) embarca. Remando (WASD, 8 direções, 95 px/s) a canoa anda por mar, lagos, rios e vaus,
   nunca sobre terra; a correnteza dos rios a empurra rio abaixo. **E** perto de terra desembarca e a canoa fica **ancorada** ali (E nela reembarca).
   É assim que se chega às ilhotas. A canoa e o remo são objetos dinâmicos: onde a canoa ficou ancorada entra no save.
-- **Mapa (F4)**: um barquinho marca onde a canoa está. TEMPORÁRIO (`CONFIG.MAP_SHOW_CANOE`): depois, só depois de achá-la ou fabricar uma.
+- **Mapa (M)**: um barquinho marca onde a canoa está. TEMPORÁRIO (`CONFIG.MAP_SHOW_CANOE`): depois, só depois de achá-la ou fabricar uma.
 - Sprites: `python tools/build_island_assets.py PASTA_DAS_FOLHAS` (gera também `js/data/islandSprites.js`).
 
 ## Animais

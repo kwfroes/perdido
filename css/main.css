@@ -1,7 +1,9 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; background: #0e1410; overflow: hidden; font-family: system-ui, "Segoe UI", sans-serif; }
-#game-frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-#game { image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
+#game-frame { position: relative; width: 100%; height: 100%; overflow: hidden; }
+#game, #game-ui { position: absolute; top: 0; left: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
+#game { background: #000; }
+#game-ui { pointer-events: none; background: transparent; }
 
 #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px;
         background: radial-gradient(ellipse at center, rgba(14,24,18,.86), rgba(6,10,8,.96)); z-index: 10; }
@@ -87,8 +89,19 @@ html.touch #menu, html.touch #menu * { touch-action: pan-y; }
 .tc-stance span { font-size:11px; white-space:nowrap; }
 .tc-stance.active { border-color:#8bcf9c; background:rgba(26,55,37,.8); }
 .tc-stance.active b { color:#b2e5bd; }
+.tc-hand { position:absolute; right:calc(120px + env(safe-area-inset-right)); bottom:calc(88px + env(safe-area-inset-bottom)); width:80px; min-height:46px; border-radius:11px; flex-direction:column; pointer-events:auto; gap:2px; padding:3px; }
+.tc-hand b { display:flex; gap:3px; align-items:center; font-size:10px; letter-spacing:.6px; color:#d9a066; }
+.tc-hand img { width:13px; height:13px; object-fit:contain; image-rendering:pixelated; }
+.tc-hand small { font-size:9px; line-height:10px; color:#d9a066; }
+.tc-hand span { font-size:10px; max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tc-hand.active { border-color:#d9a066; background:rgba(77,51,28,.88); }
 .tc-bar { position: absolute; top: 48px; right: calc(8px + env(safe-area-inset-right)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .tc-bar .tc-btn { width: 40px; height: 40px; border-radius: 9px; pointer-events: auto; }
+@media (max-width: 400px) and (orientation: landscape) {
+  .tc-stick { width:90px; height:90px; left:calc(10px + env(safe-area-inset-left)); }
+  .tc-act { width:66px;height:66px;right:calc(12px + env(safe-area-inset-right)); }
+  .tc-stance,.tc-hand { right:calc(88px + env(safe-area-inset-right)); }
+}
 
 
 /* ---------- Escolha de personagem (2º passo do Novo jogo) ---------- */
@@ -190,3 +203,16 @@ html.playing .app-version { display: none; }
 #menu #import-msg.err { border-color: #c4574a; color: #ffb4a8; }
 #menu #import-msg button { width: auto; margin: 4px 6px 0 0; padding: 4px 10px; font-size: 12px; }
 #menu .slot button[data-action=export] { padding: 3px 7px; font-size: 13px; }
+
+/* Entrada de comando nativa: visível, selecionável e acima do canvas/controles.
+   No topo para não ficar atrás do teclado virtual em paisagem. */
+.command-entry { position: fixed; z-index: 40; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(92vw, 520px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; background: #1a1410; border: 1px solid #5fbf6f; border-radius: 6px; }
+.command-entry[hidden] { display: none; }
+.command-entry input { box-sizing: border-box; flex: 1 1 190px; min-width: 0; font: 16px monospace; color: #f3e9d8; background: #0d1510; border: 1px solid #5fbf6f; padding: 8px; user-select: text; -webkit-user-select: text; touch-action: auto; }
+.command-entry button { font: bold 14px monospace; padding: 8px; color: #e6dcc8; background: #273e29; border: 1px solid #5fbf6f; border-radius: 4px; }
+
+/* Barra de atalhos em duas colunas para não invadir o botão AGIR em paisagem baixa. */
+.tc-help b { font: bold 20px monospace; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .tc-bar { display:grid; grid-template-columns:repeat(2,40px); gap:6px; }
+}

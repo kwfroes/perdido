@@ -86,14 +86,14 @@ export function mindSnapshot(m){
   return {needs:{...m.needs},traits:{...m.traits},memory:{...m.memory},goal:m.goal,hold:m.hold,
     carry:{...m.carry},plan:m.plan?{...m.plan,steps:[...m.plan.steps]}:null,blocked:{...m.blocked}};
 }
-const GOALS=['routine','eat','drink','sleep','social','shelter','safety','investigate','flee','hunt','forage','rest'];
+const GOALS=['routine','eat','drink','sleep','social','shelter','safety','investigate','assist','visit_friend','deliver','flee','hunt','forage','rest'];
 export function restoreMind(data,seed){
   const m=makeMind(seed);
   if(!data||typeof data!=='object')return m;
   for(const k of Object.keys(m.needs))if(Number.isFinite(data.needs?.[k]))m.needs[k]=clamp(data.needs[k]);
   for(const k of Object.keys(m.traits))if(Number.isFinite(data.traits?.[k]))m.traits[k]=Math.max(0,Math.min(1,data.traits[k]));
-  if(data.memory&&typeof data.memory==='object')for(const k of ['threat','water','food','player','prey','sound']){
-    const v=data.memory[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.expires)&&Number.isFinite(v.at)){m.memory[k]={x:v.x,y:v.y,at:v.at,expires:v.expires};if(['vision','contact','hearing'].includes(v.sense))m.memory[k].sense=v.sense;if(Number.isFinite(v.confidence))m.memory[k].confidence=Math.max(0,Math.min(1,v.confidence));if(typeof v.kind==='string')m.memory[k].kind=v.kind;if(Number.isFinite(v.id))m.memory[k].id=v.id;}
+  if(data.memory&&typeof data.memory==='object')for(const k of ['threat','reportedThreat','water','food','player','prey','sound']){
+    const v=data.memory[k];if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.expires)&&Number.isFinite(v.at)){m.memory[k]={x:v.x,y:v.y,at:v.at,expires:v.expires};if(['vision','contact','hearing','report'].includes(v.sense))m.memory[k].sense=v.sense;if(Number.isFinite(v.confidence))m.memory[k].confidence=Math.max(0,Math.min(1,v.confidence));if(typeof v.kind==='string')m.memory[k].kind=v.kind;if(Number.isFinite(v.id))m.memory[k].id=v.id;if(k==='reportedThreat'&&typeof v.reporter==='string'&&v.reporter.length<=80&&Number.isFinite(v.observedAt)){m.memory[k].reporter=v.reporter;m.memory[k].observedAt=v.observedAt;}}
   }
   for(const k of ['food','water'])if(data.carry?.[k]===1)m.carry[k]=1;
   for(const k of GOALS)if(Number.isFinite(data.blocked?.[k]))m.blocked[k]=data.blocked[k];

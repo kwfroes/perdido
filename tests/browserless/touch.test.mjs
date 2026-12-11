@@ -29,7 +29,7 @@ ok('empurrar até a borda corre (Shift), sem botão Correr', run > walk * 1.4, `
 T.tap('KeyI'); step(2); ok('Mochila abre o inventário', G.inventory.open);
 T.tap('Tab'); step(2); ok('botão de aba troca para Fabricar', G.inventory.tab === 'craft' && actLabel(G) === 'Fabricar');
 T.tap('KeyI'); step(2); ok('Mochila de novo fecha', !G.inventory.open);
-T.tap('F4'); step(2); ok('Mapa abre e fecha', G.overview.open); T.tap('F4'); step(2);
+T.tap('KeyM'); step(2); ok('Mapa abre e fecha', G.overview.open); T.tap('KeyM'); step(2);
 
 // ---- segurar AGIR repete golpes ----
 G.terminal.run('dar ferramentas');

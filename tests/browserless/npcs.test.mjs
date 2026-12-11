@@ -50,7 +50,7 @@ ok('pontos de atividade em terra da ilha', ['meeting_area', 'farm', 'fishing_spo
 { G.terminal.run('hora 10'); const P = G.player; P.x = V.x; P.y = V.y + 80; for (let i = 0; i < 40; i++) step(1);
   const n = mine.find(x => !x.hidden); P.x = n.x; P.y = n.y + 12; step(2);
   ok('perto de um morador: balão com nome e profissão', G.interaction.target && G.interaction.target.npc === n && /, /.test(G.interaction.target.label), G.interaction.target && G.interaction.target.label);
-  await shot('npcs_conversa'); tap('KeyE'); step(2); ok('E: conversa (nome, vila e uma fala)', G.dialog.isOpen && G.dialog.title.includes(n.name) && G.dialog.title.includes(V.name), G.dialog.title);
+  await shot('npcs_conversa'); tap('KeyE'); step(2); if(G.menu.kind==='village'){G.menu.choose(0);step(1);} ok('E: conversa (nome, vila e uma fala)', G.dialog.isOpen && G.dialog.title.includes(n.name) && G.dialog.title.includes(V.name), G.dialog.title);
   ok('ele para e olha para você', n.talking > 0); G.dialog.close(); step(2); }
 // ---- save ----
 { const d = JSON.parse(JSON.stringify(G.serialize())); const S2 = new Session({ world: G.world, assets: G.assets, renderer: G.renderer, input: G.input, onCopy: async () => {}, save: d });

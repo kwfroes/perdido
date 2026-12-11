@@ -1,8 +1,8 @@
 // Configurações centrais. Ajuste aqui, não espalhe números pelo código.
 export const CONFIG = {
   REF_HEIGHT: 360,      // altura lógica de referência; define a escala inteira automática (zoom padrão)
-  ZOOM_MIN_SCALE: 2,    // zoom afastado nunca desce de 2x (a 1x o texto e o personagem ficariam pequenos demais)
-  ZOOM_MAX_STEPS: 2,    // até 2 níveis mais longe que o automático
+  ZOOM_MIN_SCALE: 1,    // 1x opcional; a escala automática continua sendo o padrão
+  ZOOM_MAX_FLOOR: 3,    // aproximação até pelo menos 3x, mesmo em janelas pequenas
   TILE_SIZE: 32,
   MAX_DELTA: 0.1,       // segundos; evita "teleporte" após troca de aba
   CAMERA_SMOOTH: 10,    // maior = câmera mais "colada" ao jogador
@@ -55,6 +55,6 @@ export const CONFIG = {
   BOAT_SPEED: 95,       // px/s remando
   BOAT_CURRENT: 14,     // px/s que a correnteza do rio empurra a canoa
   BOAT_FPS: 6,          // quadros de remada por segundo
-  MAP_SHOW_CANOE: true, // TEMPORÁRIO: mostra a canoa no mapa (F4). Depois: só depois de achá-la pela 1a vez ou fabricar uma
+  MAP_SHOW_CANOE: true, // TEMPORÁRIO: mostra a canoa no mapa (M). Depois: só depois de achá-la pela 1a vez ou fabricar uma
   DEBUG_LEVEL: 0,       // 0 = nada, 1 = FPS/posição, 2 = + colisões (tecla F3 alterna)
 };

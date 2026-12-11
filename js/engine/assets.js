@@ -1,3 +1,4 @@
+import { QUADRUPED_WALK,QUADRUPED_POSES } from '../data/quadrupedSprites.js';
 import { STEALTH_FILES, validStealthSheet } from '../data/stealthSprites.js';
 import { NPC_SPRITES } from '../data/npcSprites.js';
 import { HUNT_SPRITES } from '../data/huntSprites.js';
@@ -98,6 +99,15 @@ export async function loadAssets() {
     const g = c.getContext('2d');
     for (let i = 0; i < m.frames.length; i++) { g.save(); g.translate((i + 1) * cw, 0); g.scale(-1, 1); g.drawImage(src, i * cw, 0, cw, ch, 0, 0, cw, ch); g.restore(); }
     assets.animals[k] = src; assets.animalsFlipped[k] = c;
+  }
+  assets.quadrupeds={};for(const [k,spec] of Object.entries(QUADRUPED_WALK)){
+    const im=await loadImage(spec.file).catch(()=>null);
+    if(im&&im.width===spec.size[0]&&im.height===spec.size[1])assets.quadrupeds[k]=im;
+    else if(k==='cachorro_do_mato')throw new Error('Atlas direcional inválido: '+spec.file);
+  }
+  assets.quadrupedPoses={};for(const [k,spec] of Object.entries(QUADRUPED_POSES)){
+    const im=await loadImage(spec.file).catch(()=>null);
+    if(im&&im.width===spec.size[0]&&im.height===spec.size[1])assets.quadrupedPoses[k]=im;
   }
   // canoa: tiras de remada (8 direções x 4 quadros) por personagem
   assets.canoeStrips = {}; for (const t of ['f', 'm', 'ef', 'em']) assets.canoeStrips[t] = await loadImage(`assets/boat/canoe_${t}.png`).catch(() => null);

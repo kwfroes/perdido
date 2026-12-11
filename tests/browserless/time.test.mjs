@@ -12,9 +12,9 @@ let h0 = C.hour; step(120); const dh = C.hour - h0, exp = 2 * 24 / CONFIG.CLOCK.
 ok(`2 s de jogo = ${(exp * 60).toFixed(1)} min de relógio`, Math.abs(dh - exp) < 0.01, (dh * 60).toFixed(2));
 const tree = G.objects.find(o => o.collider && o.def.text && o.type.startsWith('tree')); P.x = tree.x; P.y = tree.y + 14; P.facing = 'up'; step(3); tap('KeyE'); step(2);
 h0 = C.hour; step(120); ok('com o diálogo aberto o tempo para', G.dialog.isOpen && Math.abs(C.hour - h0) < 1e-9);
-G.dialog.close(); step(2); tap('F4'); step(1); h0 = C.hour; step(60); ok('com o mapa aberto o tempo para', Math.abs(C.hour - h0) < 1e-9); tap('F4'); step(1);
+G.dialog.close(); step(2); tap('KeyM'); step(1); h0 = C.hour; step(60); ok('com o mapa aberto o tempo para', Math.abs(C.hour - h0) < 1e-9); tap('KeyM'); step(1);
 // ---- relógio na tela ----
-{ const ctx = ctx2d(), orig = ctx.fillText.bind(ctx); let txt = ''; ctx.fillText = (t, ...r) => { if (/Dia \d+/.test(t)) txt = t; return orig(t, ...r); }; step(1); ctx.fillText = orig;
+{ const ctx = G.renderer.uiCtx, orig = ctx.fillText.bind(ctx); let txt = ''; ctx.fillText = (t, ...r) => { if (/Dia \d+/.test(t)) txt = t; return orig(t, ...r); }; step(1); ctx.fillText = orig;
   ok(`relógio na tela: "${txt}"`, /^\d\d:\d\d  Dia 1  Chuvas$/.test(txt)); }
 // ---- noite ----
 const lum = () => { const c = ctx2d(), d = c.getImageData(0, 0, G.renderer.width, G.renderer.height).data; let s = 0; for (let i = 0; i < d.length; i += 64) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; return s / (d.length / 64); };

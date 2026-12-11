@@ -5,7 +5,7 @@ import { CONFIG } from '../core/config.js';
 const CANOE_ICON = ['.ooooooo.', 'olllllllo', 'owwwwwwwo', '.owwwwwo.', '..ooooo..'];
 const ICON_COL = { o: '#1a0f08', w: '#8a5228', l: '#c48a52' };
 
-// Mapa-múndi (tecla F4): visão geral do mundo gerado, com 1 pixel por tile, para avaliar a semente.
+// Mapa-múndi (tecla M): visão geral do mundo gerado, com 1 pixel por tile, para avaliar a semente.
 const COL = { [TR.GRASS]: [78, 138, 66], [TR.DIRT]: [196, 128, 62], [TR.SAND]: [232, 205, 148], [TR.WATER]: [44, 170, 190] };
 const BCOL = { [BI.FOREST]: [44, 110, 52], [BI.ROCKY]: [120, 120, 112], [BI.CAATINGA]: [196, 150, 84] };
 const WCOL = { 1: [44, 170, 190], 2: [38, 120, 215], 3: [28, 92, 225], 4: [150, 225, 235] };   // mar, lago, rio, vau (só no gerador v2)
@@ -29,7 +29,7 @@ export class Overview {
   // tile do mapa sob (x, y) em coordenadas lógicas, ou null se fora do desenho do mapa (usa o layout do último quadro)
   tileAt(x, y) { const L = this.layout; if (!L || x < L.x0 || y < L.y0 || x >= L.x0 + L.w || y >= L.y0 + L.h) return null;
     return { tx: Math.max(0, Math.min(this.world.W - 1, Math.floor((x - L.x0) / L.s))), ty: Math.max(0, Math.min(this.world.H - 1, Math.floor((y - L.y0) / L.s))) }; }
-  draw(ctx, vw, vh, player, camera) {
+  draw(ctx, vw, vh, player, camera, worldViewW = vw, worldViewH = vh) {
     // 0.2.1: faixa de cima (título) e de baixo (botões + 2 linhas de legenda) reservadas: nada sai da tela e o aviso do navegador em tela cheia não cobre o título
     const { W, H } = this.world, TOP = 24, BOT = 58, fit = (vh - TOP - BOT) / H;
     const s = fit >= 1 ? Math.floor(fit * 2) / 2 : fit;                  // mundos grandes encolhem para caber na tela
@@ -39,7 +39,7 @@ export class Overview {
     ctx.imageSmoothingEnabled = s < 1; ctx.drawImage(this.canvas, x0, y0, w, h); ctx.imageSmoothingEnabled = false;
     ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x0 - 0.5, y0 - 0.5, w + 1, h + 1);
     // câmera e jogador
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.strokeRect(Math.round(x0 + camera.x / T * s) + 0.5, Math.round(y0 + camera.y / T * s) + 0.5, vw / T * s, vh / T * s);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.strokeRect(Math.round(x0 + camera.x / T * s) + 0.5, Math.round(y0 + camera.y / T * s) + 0.5, worldViewW / T * s, worldViewH / T * s);
     ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(x0 + player.x / T * s) - 2, Math.round(y0 + player.y / T * s) - 2, 4, 4);
     ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x0 + player.x / T * s) - 1, Math.round(y0 + player.y / T * s) - 1, 2, 2);
     // canoa (TEMPORÁRIO: CONFIG.MAP_SHOW_CANOE; no futuro só depois de achada ou fabricada). Ícone com 2 px por pixel, por cima de tudo.
@@ -72,7 +72,7 @@ export class Overview {
     ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#ffd9a0';
     ctx.fillText(`${this.world.code}  (${W}x${H} tiles)`, x0, y0 - 6);
     ctx.fillStyle = '#c8bfae'; ctx.font = '9px monospace';
-    ctx.fillText(this.touch ? 'Toque no mapa para marcar o destino' : 'Clique, ou setas + E: marcar o destino   F4 / Esc: fechar   K: copiar código', x0, y0 + h + 28);
+    ctx.fillText(this.touch ? 'Toque no mapa para marcar o destino' : 'Clique, ou setas + E: marcar o destino   M / Esc: fechar   K: copiar código', x0, y0 + h + 28);
     ctx.fillText('ponto vermelho: lugar | azul-claro: vau | ocre: Caatinga | barquinho: canoa' + (this.bundles && this.bundles.length ? ' | amarelo: trouxa' : ''), x0, y0 + h + 39);
   }
 }

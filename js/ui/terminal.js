@@ -85,7 +85,7 @@ export class Terminal {
         if (Number.isInteger(n)) { if (!s.caveList[n]) return `não existe a caverna ${n} (0..${s.caveList.length - 1}).`; if (s.cave) s.leaveCave(true); s.enterCave(n); return `dentro da caverna ${n}.`; }
         return s.caveList.map(c => `${c.id}: ${({ P: 'pequena', M: 'média', G: 'grande' })[c.size]} em ${c.tx},${c.ty}${s.caveSaved.visited.has(c.id) ? ' (visitada)' : ''}`).join('\n') + (s.cave ? `\n(você está na ${s.cave.id})` : '');
       }
-      case 'luz': s.give('tocha', 3); s.lightTorch(); return 'tocha acesa (+3 tochas).';
+      case 'luz': s.give('tocha', 3); if(s.activeHand&&s.activeHand!=='tocha')s.selectHand('tocha'); s.lightTorch(); return 'tocha acesa (+3 tochas).';
       case 'bancada': s.cheatBench = !s.cheatBench; return `bancada de bolso: ${s.cheatBench ? 'ligada (fabrica tudo sem bancada perto)' : 'desligada'}.`;
       case 'dormir': { const b = s.homes.find(h => h.type === 'cama'); if (!b) return 'não há cama.'; s.startSleep(b); return 'dormindo...'; }
       case 'casa': s.give('kit_casa', 1); s.give('kit_cama', 1); s.give('kit_bau', 1); s.give('kit_bancada', 1); s.give('kit_abrigo', 1); return '+ kits de casa, cama, baú, bancada e abrigo.';

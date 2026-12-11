@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { readPng } from './lib/png.mjs';
 import { ANIMALS, FAUNA_PROPS } from '../js/data/animals.js';
 const MATA = Object.keys(ANIMALS).filter(k => !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA')));   // os bichos da Caatinga só nascem em mundo V3 com zona (tests/generator3.test.mjs)
+import { QUADRUPED_WALK } from '../js/data/quadrupedSprites.js';
 import { ANIMAL_SPRITES, PROP_SPRITES } from '../js/data/animalSprites.js';
 import { OBJECT_DEFS } from '../js/data/objects.js';
 import { generateWorld } from '../js/world/index.js';
@@ -40,6 +41,15 @@ for (const [name, m] of Object.entries(ANIMAL_SPRITES)) {
   check(`${name}: sem pixels brancos de halo do fundo`, halo === 0, String(halo));
 }
 for (const [name, def] of Object.entries(ANIMALS)) {
+  if(def.directionalOnly){
+    const spec=QUADRUPED_WALK[name],p=readPng(path.join(ROOT,spec.file));
+    check(name+': atlas direcional 5x5',p.width===spec.size[0]&&p.height===spec.size[1]);
+    for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+      let solid=0;for(let y=row*spec.cell[1];y<(row+1)*spec.cell[1];y++)for(let x=col*spec.cell[0];x<(col+1)*spec.cell[0];x++)if(p.at(x,y)[3])solid++;
+      check(name+': célula '+row+','+col+' não vazia',solid>0);
+    }
+    continue;
+  }
   const sheets = [def.sheet, ...(def.young ? [def.young.sheet] : [])];
   for (const sh of sheets) {
     const frames = new Set(ANIMAL_SPRITES[sh].frames), missing = [];

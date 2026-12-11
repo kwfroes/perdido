@@ -76,7 +76,7 @@ export class Player {
     } else this.animTime += dt;
   }
 
-  draw(ctx, sheet, handTorch=false) {
+  draw(ctx, sheet, handTorch=false, beforeBody=null) {
     const im=sheet.stealth?.[this.posture];
     const dedicated=this.posture!=='stand'&&!this.wading&&!handTorch&&validStealthSheet(im);
     if (!this.wading) {
@@ -97,25 +97,28 @@ export class Player {
       const row=STEALTH_ROWS[this.facing],col=this.moving?Math.floor(this.animTime*CONFIG.PLAYER.ANIM_FPS)%4:4;
       const px=Math.round(this.x-ax),py=Math.round(this.y-ay);
       this.lastFrame={stealth:true,row,col,flip:false,px,py};
+      beforeBody?.();
       ctx.drawImage(im,col*cw,row*ch,cw,ch,px,py,cw,ch);return;
     }
+    // Resolve o quadro ANTES de desenhar a camada de trás (mão/tocha).
+    const pose=this.resolvePose(sheet);
+    this.lastFrame=pose;
+    beforeBody?.();
     const k=this.postureProfile.height;
     if(k!==1&&!this.wading){
       ctx.save();ctx.translate(this.x,this.y);ctx.scale(1,k);ctx.translate(-this.x,-this.y);
-      this.drawPose(ctx,sheet);ctx.restore();
-    }else this.drawPose(ctx,sheet);
+      this.drawPose(ctx,sheet,pose);ctx.restore();
+    }else this.drawPose(ctx,sheet,pose);
   }
 
-  drawPose(ctx,sheet) {
-    const d=this.def,[cw,ch]=d.cell,[ax,ay]=d.anchor,{ANIM_FPS}=CONFIG.PLAYER;
+  resolvePose(sheet) {
+    const d=this.def,[ax,ay]=d.anchor,{ANIM_FPS}=CONFIG.PLAYER;
     let frame = d.idle, flip = false, dy = 0;
     // diagonal: folha própria (4 quadros por linha); parado, usa a pose parada de frente/costas
     if (this.isDiag && sheet.diag && this.moving) {
-      const fi = Math.floor(this.animTime * ANIM_FPS) % 4, sxd = fi * cw, syd = DIAG_ROW[this.facing] * ch;
+      const fi = Math.floor(this.animTime * ANIM_FPS) % 4;
       const px = Math.round(this.x - ax), py = Math.round(this.y - ay);
-      this.lastFrame = { diag: true, row: DIAG_ROW[this.facing], col: fi, flip: false, px, py };   // A2: a tocha segue a mão deste quadro
-      if (this.wading) { this.drawWading(ctx, sheet.diag, sxd, syd, cw, ch, px, py, false, ay); return; }
-      ctx.drawImage(sheet.diag, sxd, syd, cw, ch, px, py, cw, ch); return;
+      return { diag: true, row: DIAG_ROW[this.facing], col: fi, flip: false, px, py };
     }
     const face = this.isDiag ? (sheet.diag ? DIAG_IDLE[this.facing] : this.facing.replace(/^(up|down)/, '').toLowerCase()) : this.facing;
     if (this.moving) {
@@ -124,15 +127,21 @@ export class Player {
       if (typeof step === 'number') frame = step;
       else { frame = step.f; flip = !!step.flip; dy = step.dy || 0; }
     }
-    const sx = frame * cw, sy = d.rows[face] * ch;
     const px = Math.round(this.x - ax), py = Math.round(this.y - ay + dy);
-    this.lastFrame = { diag: false, row: d.rows[face], col: frame, flip, px, py };
-    if (this.wading) { this.drawWading(ctx, sheet, sx, sy, cw, ch, px, py, flip, ay); return; }
+    return { diag: false, row: d.rows[face], col: frame, flip, px, py };
+  }
+
+  drawPose(ctx,sheet,pose=this.resolvePose(sheet)) {
+    this.lastFrame=pose;
+    const [cw,ch]=this.def.cell, ay=this.def.anchor[1];
+    const {diag,row,col,flip,px,py}=pose, im=diag?sheet.diag:sheet;
+    const sx=col*cw, sy=row*ch;
+    if (this.wading) { this.drawWading(ctx, im, sx, sy, cw, ch, px, py, flip, ay); return; }
     if (flip) {                                   // espelha em torno do centro da célula
       ctx.save(); ctx.translate(px + cw, py); ctx.scale(-1, 1);
-      ctx.drawImage(sheet, sx, sy, cw, ch, 0, 0, cw, ch);
+      ctx.drawImage(im, sx, sy, cw, ch, 0, 0, cw, ch);
       ctx.restore();
-    } else ctx.drawImage(sheet, sx, sy, cw, ch, px, py, cw, ch);
+    } else ctx.drawImage(im, sx, sy, cw, ch, px, py, cw, ch);
   }
 
   // Dentro de um vau: a metade de baixo do corpo (da cintura para baixo) fica coberta de água azulada, com uma linha

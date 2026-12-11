@@ -57,7 +57,7 @@ ok('anda a pé na ilhota', Math.abs(P.x - x0) < 60 && at(P.x, P.y) !== TR.WATER)
 await shot('boat_islet');
 // 6) mapa mostra a canoa onde ela está
 ok('o mapa marca a canoa ancorada', G.overview.canoePos && Math.hypot(G.overview.canoePos.x - B.x, G.overview.canoePos.y - B.y) < 1);
-tap('F4'); step(2); await shot('boat_map'); tap('F4'); step(1);
+tap('KeyM'); step(2); await shot('boat_map'); tap('KeyM'); step(1);
 // 7) reembarcar
 { const land = B.landingPoint((x, y) => G.footFree(x, y)); if (land) { P.x = land.x; P.y = land.y; } else { P.x = B.x; P.y = B.y + 40; } step(3); }
 ok('perto da canoa ancorada, ela é o alvo', G.interaction.target && G.interaction.target.isBoat);

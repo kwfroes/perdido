@@ -13,7 +13,7 @@ export class PlacementMixin {
   useSelected() {
     const cur = this.inventory.listFor(this.items)[this.inventory.sel]; if (!cur) return false;   // lista da categoria atual
     if (ITEMS[cur[0]].place) return this.startPlacing(cur[0]);
-    if (ITEMS[cur[0]].use === 'light') return this.lightTorch();
+    if (ITEMS[cur[0]].use === 'light') { if(this.activeHand&&this.activeHand!=='tocha')this.selectHand('tocha'); return this.lightTorch(); }
     if (ITEMS[cur[0]].use === 'sharpen') return this.sharpen();
     if (ITEMS[cur[0]].use === 'heal') { const v = this.vitals; if (v.hp >= v.maxHp) { this.toast('Sua vida já está cheia.', 1.8); return false; }
       v.hp = Math.min(v.maxHp, v.hp + ITEMS[cur[0]].heal); this.items[cur[0]]--; if (!this.items[cur[0]]) delete this.items[cur[0]]; this.toast(`Você passou o unguento: +${ITEMS[cur[0]].heal} vida.`, 2.2); return true; }

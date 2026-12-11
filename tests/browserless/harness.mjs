@@ -31,9 +31,11 @@ Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText
 if (process.env.NOAUTO !== '1') globalThis.__autostart = { code: process.env.CODE || 'V2-G-TESTE-0001' };
 const canvasListeners = {};
 const mainCanvas = new skia.Canvas(640, 360); mainCanvas.style = {};
+const uiCanvas = new skia.Canvas(640, 360); uiCanvas.style = {};
+for (const cv of [mainCanvas,uiCanvas]) cv.getBoundingClientRect = () => ({left:0,top:0,width:parseFloat(cv.style.width)||cv.width,height:parseFloat(cv.style.height)||cv.height});
 mainCanvas.addEventListener = (t, f) => (canvasListeners[t] ||= []).push(f);
 globalThis.document = {
-  getElementById: (id) => (globalThis.__dom && globalThis.__dom[id]) || (id === 'slots' || id === 'mismatch' ? null : mainCanvas),
+  getElementById: (id) => (globalThis.__dom && globalThis.__dom[id]) || (id === 'game-ui' ? uiCanvas : id === 'slots' || id === 'mismatch' ? null : mainCanvas),
   querySelectorAll: () => globalThis.__radios || [],
   createElement: () => { const c = new skia.Canvas(1, 1); c.style = {}; return c; },
   addEventListener: () => {}, activeElement: null,
@@ -45,13 +47,15 @@ let now = 0;
 // até ser reiniciado. No navegador o canvas é apresentado e esvaziado a cada quadro. Aqui reiniciamos o canvas principal a cada 60 quadros
 // (o jogo redesenha tudo a cada quadro, então nada se perde) para a memória não crescer sem limite.
 let frameCount = 0;
-const flushMain = () => { if (++frameCount % 60 === 0) { mainCanvas.width = mainCanvas.width; mainCanvas.getContext('2d').imageSmoothingEnabled = false; } };
+const flushMain = () => { if (++frameCount % 60 === 0) { mainCanvas.width = mainCanvas.width; mainCanvas.getContext('2d').imageSmoothingEnabled = false; uiCanvas.width = uiCanvas.width; uiCanvas.getContext('2d').imageSmoothingEnabled = false; } };
 export const step = (n = 1, dtMs = 1000 / 60) => { for (let i = 0; i < n; i++) { now += dtMs; flushMain(); const f = rafQueue.shift(); f(now); } };
 export const hold = (code, frames, dtMs) => { fire('keydown', code); step(frames, dtMs); fire('keyup', code); };
 export const holdKeys = (codes, frames, dtMs) => { codes.forEach(c => fire('keydown', c)); step(frames, dtMs); codes.forEach(c => fire('keyup', c)); };
 export const tap = (code) => { fire('keydown', code); step(1); fire('keyup', code); };
-export const shot = async (name, dir = '/tmp') => { const f = path.join(process.env.SHOTS || dir, name + '.png'); fs.writeFileSync(f, await mainCanvas.toBuffer('png')); return f; };
+export const shot = async (name, dir = '/tmp') => { const f = path.join(process.env.SHOTS || dir, name + '.png'); const cv = new skia.Canvas(globalThis.innerWidth,globalThis.innerHeight), c = cv.getContext('2d'); c.imageSmoothingEnabled = false; for(const layer of [mainCanvas,uiCanvas]) c.drawImage(layer,0,0,parseFloat(layer.style.width),parseFloat(layer.style.height)); fs.writeFileSync(f, await cv.toBuffer('png')); return f; };
 export const ctx2d = () => mainCanvas.getContext('2d');
+export const ui2d = () => uiCanvas.getContext('2d');
+export const pointer = (type,x,y,pointerType='mouse') => (canvasListeners[type] || []).forEach(f => f({clientX:x,clientY:y,pointerType,preventDefault(){}}));
 export const stopPump = () => clearInterval(pump);
 // durante o carregamento o navegador roda os quadros sozinho; aqui um "pump" faz o mesmo
 const pump = setInterval(() => { for (let k = 0; k < 4 && rafQueue.length; k++) { now += 16.7; flushMain(); rafQueue.shift()(now); } }, 1);

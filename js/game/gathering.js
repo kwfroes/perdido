@@ -1,3 +1,4 @@
+import { allowsHand, heldItem, handToolItems } from './activeHand.js';
 import { defensiveHoneyAction, collectDefensiveHoney } from './defensiveBees.js';
 import { houseLevel } from './houseIn.js';
 const STUMP_OF = { tree_young: 'tree_stump_s', tree_tall: 'tree_stump_s', tree_sapling: 'tree_stump_s', tree_bushy: 'tree_stump_m', tree_mature: 'tree_stump_m', siri_4: 'tree_stump_m' };
@@ -27,7 +28,7 @@ export class GatheringMixin {
     this.dur[item] = (this.dur[item] || DURABILITY[item]) - amount;
     this._warned ||= new Set();
     if (this.dur[item] > 0) { if (this.dur[item] <= DURABILITY[item] * 0.2 && !this._warned.has(item) && this._warned.add(item)) this.toast(`${/^picareta/.test(item) ? 'Sua' : 'Seu'} ${ITEMS[item].label.toLowerCase()} está quase quebrando.`, 2.5); return false; }
-    delete this.items[item]; delete this.dur[item]; this._warned.delete(item);
+    delete this.items[item]; if(this.activeHand===item)this.activeHand=null; delete this.dur[item]; this._warned.delete(item);
     this.toast(`${/^picareta/.test(item) ? 'Sua' : 'Seu'} ${ITEMS[item].label.toLowerCase()} quebrou! Faça ${/^picareta/.test(item) ? 'outra' : 'outro'} (I, aba Fabricar).`, 3.5); return true;
   }
   // ação disponível para o alvo atual (ou null): define o rótulo do balão
@@ -69,10 +70,11 @@ export class GatheringMixin {
     if (t && t.kind === 'owl_pellet') return { kind: 'pellet', label: 'Desmanchar a bolota (osso)' };
     if (t && t.kind === 'owl_egg') return t.empty ? { kind: 'leafInfo', label: 'Ninho vazio', why: 'O ninho já está vazio.' } : { kind: 'owlEgg', label: t.n > 1 ? `Pegar um ovo (${t.n - (t.taken || 0)} no ninho)` : 'Pegar o ovo' };                                  // L1
     // AD: abater pede a adaga (a carne serve de comida e de lenda); o ovo se pega com a mão
-    const noBlade = 'Sem uma lâmina de ritual não dá para aproveitar o animal. Faça uma adaga na bancada.';
-    if (t && t.species === 'cururu' && !t.young) return this.items.adaga ? { kind: 'catch', item: 'carne_sapo', label: 'Abater o sapo' } : { kind: 'catchInfo', label: 'Sapo-cururu', why: noBlade };
+    const noBlade = this.items.adaga?'Equipe a adaga (H / Mão).':'Sem uma lâmina de ritual não dá para aproveitar o animal. Faça uma adaga na bancada.';
+    if (t && t.species === 'cururu' && !t.young) return this.items.adaga && allowsHand(this,'adaga') ? { kind: 'catch', item: 'carne_sapo', label: 'Abater o sapo' } : { kind: 'catchInfo', label: 'Sapo-cururu', why: noBlade };
     if (t && t.species === 'jabuti') return t.young ? { kind: 'catchInfo', label: 'Filhote de jabuti', why: 'É só um filhote. Melhor deixar crescer.' }
-      : this.items.adaga ? { kind: 'catch', item: 'carne_jabuti', label: 'Abater o jabuti' } : { kind: 'catchInfo', label: 'Jabuti', why: noBlade };
+      : this.items.adaga && allowsHand(this,'adaga') ? { kind: 'catch', item: 'carne_jabuti', label: 'Abater o jabuti' } : { kind: 'catchInfo', label: 'Jabuti', why: noBlade };
+    if (t?.def?.familiar) return this.familiarAction(t);
     if (t && HUNT.HP[t.species]) return this.huntActionFor(t);                    // 5C.1: lança, facão ou arco
     if (!t || !t.type) return null;
     if (t.type === 'trouxa') return { kind: 'bundle', label: 'Pegar a trouxa' };
@@ -103,15 +105,16 @@ export class GatheringMixin {
     if (t.species === 'banana' && t.fruit !== 'ripe' && t.fruit !== 'green') { const r = this.leafOk(t); return r.ok ? { kind: 'leaves', label: LEAVES.banana.label } : { kind: 'leafInfo', why: r.why, label: 'Bananeira' }; }
     if (t.species === 'coco' && t.fruit === 'ripe' && t.fruitN) return { kind: 'tooHigh', label: 'Coqueiro (cocos lá no alto)' };
     if (t.type === 'rock_s') return { kind: 'pickRock', label: 'Pegar pedra' };
-    if (t.type === 'plant_grass') { const fc = this.items.facao_platina ? 'plat_machete' : this.items.facao_ferro ? 'machete' : null;
+    if (t.type === 'plant_grass') { const tools=handToolItems(this), fc = tools.facao_platina ? 'plat_machete' : tools.facao_ferro ? 'machete' : null;
       return fc ? { kind: 'pick', item: 'capim', n: 2, label: 'Cortar capim (facão)', wear: fc } : { kind: 'pick', item: 'capim', n: 1, label: 'Colher capim' }; }
     if (t.type === 'siri_branch' || t.type === 'siri_branch_root') return { kind: 'pick', item: 'graveto', n: 2, label: 'Pegar gravetos' };
     if (LOG_YIELD[t.type]) return { kind: 'pickLog', label: 'Pegar a tora' };
-    if (RESIN_TREES[t.type] && (this.items.adaga || this.items.facao_ferro || this.items.facao_platina) && !this._chopIntent && !this.delta.hits.get(t.id)) {   // 5C.2: resina sem derrubar
+    if (RESIN_TREES[t.type] && (['adaga','facao_ferro','facao_platina'].some(k=>this.items[k]&&allowsHand(this,k))) && !this._chopIntent && !this.delta.hits.get(t.id)) {   // 5C.2: resina sem derrubar
       const r = this.leafOk(t); if (r && r.ok) return { kind: 'resinMenu', label: 'Árvore alta…' }; }
     const kind = targetKind(t.type); if (!kind) return null;
-    const b0 = bestTool(kind, this.items), best = b0 ? { ...b0, hits: this.skillHits(kind, b0.hits) } : null, verb = kind === 'tree' || kind === 'tree_giant' || kind === 'bush' || kind === 'bigleaf' ? 'Cortar' : 'Bater';
+    const b0 = bestTool(kind, handToolItems(this)), best = b0 ? { ...b0, hits: this.skillHits(kind, b0.hits) } : null, verb = kind === 'tree' || kind === 'tree_giant' || kind === 'bush' || kind === 'bigleaf' ? 'Cortar' : 'Bater';
     if (!best && (kind === 'bigleaf' || t.type === 'bush_leafy')) { const r = this.leafOk(t); return r.ok ? { kind: 'leaves', label: this.leafRule(t).label } : { kind: 'leafInfo', why: r.why, label: null }; }   // L0: à mão
+    if (!best && heldItem(this)) return {kind:'leafInfo',label:'Trocar item na mão',why:'O item na mão não serve para isso. Use H / Mão para escolher uma ferramenta.'};
     if (!best) return { kind: 'hit', target: kind, best: null, label: null };                   // sem ferramenta que sirva: E mostra o texto
     const done = this.delta.hits.get(t.id) || 0;
     return { kind: 'hit', target: kind, best, label: `${verb} (${TOOL_LABEL[best.tool]})${done ? ` ${done}/${best.hits}` : ''}` };
@@ -123,6 +126,9 @@ export class GatheringMixin {
   }
   fieldActionWith(t, a) {
     if (!a) return false;
+    if (a.kind === 'companionBond') return this.companionBond(t);
+    if (a.kind === 'companionMenu') return this.companionMenu(t);
+    if (a.kind === 'familiarOffer') return this.offerFamiliar(t);
     if (a.kind === 'caat') return this.caatAct(t, a);
     if (a.kind === 'nest') return this.digNest(t);
     if (a.kind === 'owlEgg') return this.takeOwlEgg(t);
@@ -147,7 +153,7 @@ export class GatheringMixin {
     if(a.kind==='defensiveHoney')return collectDefensiveHoney(this,t);
     if (a.kind === 'honey') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
       this.toast(`+${n} mel de uruçu (abelhas sem ferrão: não picam)  (total ${this.items.mel})`, 2.5); return true; }
-    if (a.kind === 'catch') return this.catchAnimal(t, a);
+    if (a.kind === 'catch') { if(!this.items.adaga||!allowsHand(this,'adaga'))return true; return this.catchAnimal(t,a); }
     if (a.kind === 'birdCapture') return this.captureBird(t);
     if (a.kind === 'melee') return this.melee(t, a);
     if (a.kind === 'shoot') return this.shoot(t);
@@ -164,7 +170,7 @@ export class GatheringMixin {
     if (a.kind === 'menu' && a.what === 'furnace') { const f = t.furnace; this.menu.show('Forno de argila', this.furnaceOptions(f).map(o => ({ ...o, run: () => this.furnaceAct(f, o) }))); return true; }
     if (a.kind === 'fire') { this.fireAct(t.fire, a); return true; }
     if (a.kind === 'furnace') { this.furnaceAct(t.furnace, a); return true; }
-    if (a.kind === 'clay') { const n = 2 + this.extra('coleta') + (this.items.pa_ferro || this.items.pa_madeira ? 1 : 0); this.gain('coleta', 3); this.delta.removed.add(t.id); this.removeObject(t); this.give('argila', n); this.toast(`+${n} argila  (total ${this.items.argila})`, 2); return true; }
+    if (a.kind === 'clay') { const n = 2 + this.extra('coleta') + (this.hasSpade() ? 1 : 0); this.gain('coleta', 3); this.delta.removed.add(t.id); this.removeObject(t); this.give('argila', n); this.toast(`+${n} argila  (total ${this.items.argila})`, 2); return true; }
     if (a.kind === 'tooHigh') { this.toast('Os cocos estão altos demais. Vai precisar de uma ferramenta para derrubá-los.', 3); return true; }
     if (a.kind === 'pick') { a = { ...a, n: a.n + this.extra('coleta') }; this.gain('coleta', 3); if (a.wear) { this.player.swing = { t: 0, tool: a.wear }; this.wearTool(a.wear, 1); } this.takeObject(t); this.give(a.item, a.n); this.toast(`+${a.n} ${ITEMS[a.item].label.toLowerCase()}  (total ${this.items[a.item]})`, 2); return true; }
     if (a.kind === 'pellet') {
@@ -204,7 +210,7 @@ export class GatheringMixin {
   //   opts.at: a trouxa vai para esse ponto (canoa partida longe da costa: suas coisas vão parar numa praia); opts.text: mensagem
   die(opts = {}) {   // (opts pode ser trocado: morrer na água manda a trouxa para a praia)
     const p = this.player, b = this.boat; let x = p.x, y = p.y, where = 'onde você caiu';
-    this.task = null; this.wreck = null; this.menu.close(); p.wading = false;
+    this.task = null; this.wreck = null; this.menu.close(); this.activeHand=null; this.torch=null; this.stub=null; p.wading = false;
     if (!opts.at && !b.sailing && this.waterDepthAt && this.waterDepthAt(p.x, p.y) >= 2) { const r = this.shorePath(p.x, p.y); if (r) opts = { ...opts, at: r.land, text: opts.text || 'Sem forças, você afundou. A correnteza levou suas coisas para a praia.' }; }   // S4
     if (opts.at) { x = opts.at.x; y = opts.at.y; where = 'numa praia'; }
     else if (b.sailing) {
@@ -246,6 +252,7 @@ export class GatheringMixin {
   }
   // um golpe com a melhor ferramenta; quebra quando completa os golpes
   strike(t, a) {
+    if(!a?.best||!this.items[TOOL_ITEM[a.best.tool]]||!allowsHand(this,TOOL_ITEM[a.best.tool]))return false;
     const { best, target } = a, n = (this.delta.hits.get(t.id) || 0) + 1, wf = wearFor(best.tool, target, t.type);
     this.hitFx = { x: t.x, y: t.y - (target === 'tree' ? 20 : 8), t: 0.25 }; t.shake = 0.25;
     if(!this.cave)this.sounds?.emit(this.player,'tool',t.x,t.y);

@@ -89,7 +89,7 @@ const near = (a, d) => { P.x = a.x + d; P.y = a.y; P.facing = 'left'; snap(); };
   ok('saruê, calango e tatu-bola (quando a zona tem) andam sem travar', [...sar, ...cal, ...tat].length >= 1);
   for (const a of [...sar, ...cal, ...tat].slice(0, 3)) { P.x = a.x + 400; P.y = a.y; snap(); step(2); const x0 = a.x; for (let i = 0; i < 200; i++) step(1); a.x; } ok('rodou 200 quadros ao lado de 3 bichos sem erro', true);
   const tatu = tat[0]; if (tatu) { P.x = tatu.x + 20; P.y = tatu.y; snap(); step(6); ok('tatu-bola assustado vira bola', tatu.state === 'hide' && tatu.anim === 'hide', tatu.state); } }
-{ G.overview.open = true; step(2); G.overview.open = false; ok('mapa (F4) desenha a Caatinga sem erro', true); }
+{ G.overview.open = true; step(2); G.overview.open = false; ok('mapa (M) desenha a Caatinga sem erro', true); }
 { G.terminal.run('estacao chuvas'); step(2); await shot('caatinga_chuva'); G.terminal.run('estacao seca'); step(2); ok('capturou o quadro da Caatinga nas duas estações sem erro', true); }
 { const S2 = fresh({ save: JSON.parse(JSON.stringify(G.serialize())) }); ok('salvar e carregar num mundo V3 funciona (água, veneno, objetos)', S2.world.version === 3 && S2.objects.length === G.objects.length); S2.terminal.dispose(); }
 

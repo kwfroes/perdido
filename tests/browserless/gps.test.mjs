@@ -5,7 +5,7 @@ const { step, tap, G } = await import('./harness.mjs');
 import { Session } from '../../js/game/session.js';
 import { bearing, GPS } from '../../js/game/gps.js';
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
-const P = G.player, T = 32, ctx = G.renderer.canvas.getContext('2d'), vw = G.renderer.width, vh = G.renderer.height;
+const P = G.player, T = 32, ctx = G.renderer.uiCtx, vw = G.renderer.uiWidth, vh = G.renderer.uiHeight;
 step(3); G.terminal.run('clima aberto'); G.terminal.run('manha');
 const spy = (fn) => { const o = { fill: ctx.fillRect.bind(ctx), img: ctx.drawImage.bind(ctx), arcF: ctx.arc.bind(ctx), rect: 0, imgs: 0, arcs: 0, srcs: [] };
   ctx.fillRect = (...a) => { o.rect++; return o.fill(...a); }; ctx.drawImage = (im, ...a) => { o.imgs++; o.srcs.push(im); return o.img(im, ...a); }; ctx.arc = (...a) => { o.arcs++; return o.arcF(...a); };
@@ -17,7 +17,7 @@ ok('começa desligado, sem destino', G.gps.on === false && G.gps.wp === null);
 tap('KeyG'); step(1); ok('G liga o GPS (avisa para marcar o destino no mapa)', G.gps.on === true && /GPS ligado/.test(G.state.toast.text), G.state.toast.text);
 tap('KeyG'); step(1); ok('G de novo desliga', G.gps.on === false);
 // ---- mapa: clique e toque marcam o destino ----
-tap('F4'); step(2); G.overview.draw(ctx, vw, vh, P, G.camera); const L = G.overview.layout; ok('mapa aberto com layout e botões', G.overview.open && !!L && !!G.overview.hits);
+tap('KeyM'); step(2); G.overview.draw(ctx, vw, vh, P, G.camera); const L = G.overview.layout; ok('mapa aberto com layout e botões', G.overview.open && !!L && !!G.overview.hits);
 const px = (tx, ty) => [L.x0 + (tx + 0.5) * L.s, L.y0 + (ty + 0.5) * L.s];
 { const [x, y] = px(300, 120); ok('o pixel do mapa devolve o tile certo', JSON.stringify(G.overview.tileAt(x, y)) === JSON.stringify({ tx: 300, ty: 120 }));
   ok('clique do mouse no mapa marca o destino e liga o GPS', G.mouseDown(x, y) && G.gps.wp && G.gps.wp.tx === 300 && G.gps.wp.ty === 120 && G.gps.on === true && G.overview.open, JSON.stringify(G.gps.wp));
