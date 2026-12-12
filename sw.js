@@ -36,7 +36,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return; // só o que é do próprio site
   const isCode = req.mode === "navigate" || CODE.test(url.pathname);
-  e.respondWith(isCode ? networkFirst(req) : cacheFirst(e, req));
+  const retry = !isCode && url.searchParams.has("__perdido_asset_retry");
+  e.respondWith(isCode ? networkFirst(req) : retry ? recoverAsset(req) : cacheFirst(e, req));
 });
 
 const keyOf = (req) => {
@@ -82,4 +83,19 @@ async function cacheFirst(e, req) {
     return hit;
   }
   return (await update) || new Response("", { status: 504 });
+}
+
+// Uma imagem que falhou deve voltar à rede, sem reutilizar um erro do cache HTTP
+// ou uma cópia inválida guardada. Não altera o cache de código nem a navegação.
+async function recoverAsset(req) {
+  try {
+    const res = await fetch(req, { cache: "reload" });
+    if (res.ok && /^image\//i.test(res.headers.get("Content-Type") || "")) {
+      const cache = await caches.open(VERSION);
+      await cache.put(keyOf(req), res.clone()).catch(() => {});
+    }
+    return res;
+  } catch {
+    return new Response("", { status: 504 });
+  }
 }

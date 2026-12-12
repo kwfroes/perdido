@@ -3,6 +3,8 @@
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
 ## 0.4.4e (2026-12-11)
+- Hotfix Android1: republicação dos atlas náuticos, carregamento de imagens com concorrência limitada, progresso, timeout e recuperação de cache; instruções Digital Asset Links para APK sem barra. Saves e versão mantidos.
+- Revisão artística 0.4.4e-arte1: novas folhas de gralha e veados, geradas com referência da fauna original e convertidas para os mesmos atlas. Nenhuma alteração de gameplay ou save.
 - Veado-campeiro: grupos espaçados, sexos e sprites, pastagem, alarme local e fuga, caça com carne/couro, assados e renovação ecológica.
 
 ## 0.4.4d (2026-12-11)

@@ -14,6 +14,8 @@ Documentos de referência (nesta pasta):
 **Versão atual:** `0.4.4e` (2026-12-11).
 **Etapa ativa:** 0.4.4c (equilíbrio térmico unificado). Próxima: 0.4.4d (gralha-azul e truta). 0.3.6d aplicada pelo autor em 11/12/2026; confirmação em Android real pendente.
 
+**Hotfix Android1 (0.4.4e):** confirmados 404 no sprite náutico e na associação Digital Asset Links. Recursos reapresentados e recuperação de imagens validada em testes; aguarda publicação e confirmação no APK físico. Ver [ANDROID_APK.md](ANDROID_APK.md).
+
 **Cronograma vigente do projeto Mundo Vivo:** ver a sequência detalhada em [MUNDO_VIVO.md](MUNDO_VIVO.md). Decisões de 10/12/2026: 0.3.2b furtividade (agachar e rastejar); 0.3.3 cognição e planejamento; 0.3.4 fauna avançada, captura de aves e abelhas defensivas (uruçu preservada); 0.3.4c prévia dos personagens; 0.3.5a sociedade dos NPCs e sprites furtivos de Mateus; 0.3.5b mão ativa (equipar itens e ações contextuais) + atlas direcional do cachorro-do-mato; 0.3.5c refinamento da mão ativa (pegada e orientação); 0.3.5d cachorro-do-mato e familiarização + atlas direcional do gato-do-mato; 0.3.5e correções técnicas de F3, zoom e comandos móveis; 0.3.5f zoom e interface em planos independentes (1x–3x garantidos); 0.3.5g interface e controles (F4/? ajuda, M mapa, Consumíveis e roda sem zoom); 0.3.5h trabalho e inventários dos moradores; 0.3.5i cooperação e comunicação; 0.3.5j sociedade e economia das vilas; 0.3.5k companheiros autônomos com exploração e retorno livres, comandos, persistência e gestos adicionais; 0.3.6a fundação multirregional e cartografia; 0.3.6b ecossistema, simulação distante e perfis de biomas; 0.3.7 otimização; 0.4.0 expansão em grade 3×3 de regiões 400×400 (original no centro), 0.4.x biomas como manguezal e gelo. A expansão é criada/carregada sob demanda, com progressão e persistência regional; não é um único mapa todo em memória. Arte furtiva em quatro rodadas-alvo (Nawa, Cauã, Helena e Mateus), em paralelo à IA: [PROMPTS_FURTIVIDADE.md](PROMPTS_FURTIVIDADE.md).
 
 **Próxima etapa anterior (referência):** 6B-B (clima nas rotinas, ferramentas e carga nos moradores, casas das vilas por dentro, despensa — especificação em `PERDIDO_Rotinas_NPCs_6B.docx`); a Interface 2 (minimapa com GPS e clique do mouse) já está pronta.
@@ -75,6 +77,9 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.4c | Equilíbrio térmico global, hipotermia, hipertermia, neve, abrigo e aquecimento | ✔ |
 | 0.4.4d | Gralha-azul e truta-arco-íris (introduzida); sprites e interações | ✔ |
 | 0.4.4e | Veado-campeiro, grupos, fuga e caça | ✔ |
+| 0.4.4e-arte1 | Revisão artística de gralha-azul e veado-campeiro (macho/fêmea), preservando atlas, escala e contrato | ✔ |
+| 0.4.4e-arte2 | Revisão de uçá, guaiamum e aratu | Pendente |
+| 0.4.4e-arte3 | Revisão de tainha, robalo e truta | Pendente |
 | 0.4.4f | Graxaim-do-campo, forrageamento e caça | Próxima |
 | 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | Pendente |
 | 0.4.4h | Balanceamento e QA do bioma frio | Pendente |

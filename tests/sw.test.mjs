@@ -1,13 +1,13 @@
 // service worker (sw.js) com navegador simulado: rede ligada e desligada.   node tests/sw.test.mjs
 const R = []; const ok = (n, c) => R.push([c, n]);
-const B = 'https://kwfroes.github.io/perdido/', store = new Map(); let online = true, deleted = [], navInit = null;
+const B = 'https://kwfroes.github.io/perdido/', store = new Map(); let online = true, deleted = [], navInit = null, assetInit = null, assetStatus = 200;
 const keyStr = (r) => (typeof r === 'string' ? r : r.url);
 const cacheObj = { match: async (r) => store.get(keyStr(r)) || null, put: async (r, res) => { store.set(keyStr(r), res); }, addAll: async (l) => { for (const u of l) store.set(new URL(u, B).href, new Res('pre:' + u)); } };
 const CUR = (await import('fs')).readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/const VERSION = ["']([^"']+)["']/)[1];   // nome do cache atual (vem da versão do jogo)
 globalThis.caches = { open: async () => cacheObj, keys: async () => ['perdido-v1', 'cockpit-cache', CUR], delete: async (k) => { deleted.push(k); } };
-class Res { constructor(b, o = {}) { this.body = b; this.status = o.status || 200; this.ok = this.status < 300; this.type = 'basic'; } clone() { return this; } }
+class Res { constructor(b, o = {}) { this.body = b; this.status = o.status || 200; this.ok = this.status < 300; this.type = 'basic'; this.headers = { get: () => o.type || 'image/png' }; } clone() { return this; } }
 globalThis.Response = Res;
-globalThis.fetch = async (r, init) => { if (r.mode === 'navigate') navInit = init; if (!online) throw new Error('offline'); return new Res('rede:' + (r.url || r)); };
+globalThis.fetch = async (r, init) => { if (r.mode === 'navigate') navInit = init; if (!online) throw new Error('offline'); if (r.url?.includes('__perdido_asset_retry')) { assetInit = init; return new Res('recuperado:' + r.url,{status:assetStatus}); } return new Res('rede:' + (r.url || r)); };
 const L = {}; globalThis.self = { addEventListener: (t, f) => L[t] = f, location: { origin: 'https://kwfroes.github.io' }, registration: { scope: B }, skipWaiting() {}, clients: { claim: async () => {} } };
 await import('../sw.js');
 const go = async (url, mode = 'no-cors') => { let p; const wait = []; L.fetch({ request: { url, method: 'GET', mode }, respondWith: (x) => p = x, waitUntil: (x) => wait.push(x) }); const r = await p; await Promise.all(wait); return r; };
@@ -23,6 +23,13 @@ r = await go(B + 'js/main.js'); ok('offline: código sai do cache', r.body === '
 r = await go(B + 'assets/cave/wall.png'); ok('offline: imagem sai do cache', r.body === 'rede:' + B + 'assets/cave/wall.png');
 r = await go(B + 'js/nunca.js'); ok('offline sem cópia: 503 explicando', r.status === 503);
 online = true; store.set(B + 'js/main.js', new Res('velho')); r = await go(B + 'js/main.js'); ok('online: código novo ganha do guardado', r.body.startsWith('rede:'));
+const hull=B+'assets/boat/reinforced_hull.png';
+store.set(hull,new Res('cópia inválida'));
+r=await go(hull+'?__perdido_asset_retry=1');
+ok('recuperação ignora cópia antiga e recarrega da rede', assetInit?.cache==='reload' && r.body.startsWith('recuperado:') && store.get(hull)===r);
+assetStatus=404;
+r=await go(hull+'?__perdido_asset_retry=2');
+ok('404 não substitui imagem válida no cache',r.status===404 && store.get(hull).ok);
 let p = null; L.fetch({ request: { url: 'https://outro.site/x.js', method: 'GET' }, respondWith: (x) => p = x }); ok('outros sites não passam pelo cache', p === null);
 p=null;L.fetch({request:{url:'https://kwfroes.github.io/cockpit/app.js',method:'GET'},respondWith:x=>p=x});ok('outro projeto da mesma origem não é interceptado',p===null);
 await new Promise(res => L.activate({ waitUntil: (x) => x.then(res) })); ok('versão nova apaga o cache antigo', deleted.length===1 && deleted[0] === 'perdido-v1');

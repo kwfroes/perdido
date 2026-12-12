@@ -34,7 +34,7 @@ function boot(){
  return {elements,listeners,window,get reloads(){return reloads;},get cleared(){return cleared;},timeout:()=>tick()};
 }
 {
- const b=boot();b.timeout();assert.match(b.elements['boot-message'].textContent,/demorando/);assert.equal(b.elements['boot-retry'].hidden,false);assert.match(b.elements['boot-detail'].textContent,/Aplicativo instalado/);
+ const b=boot();b.timeout();assert.match(b.elements['boot-message'].textContent,/demorando/);assert.equal(b.elements['boot-retry'].hidden,false);assert.match(b.elements['boot-detail'].textContent,/Modo: standalone/);
  b.elements['boot-retry'].click();assert.equal(b.reloads,1);
  b.window.__perdidoBoot.ready();assert.equal(b.elements['boot-status'].style.display,'none');assert.equal(b.cleared,true);
  b.listeners.error({message:'Late'});

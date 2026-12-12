@@ -1,0 +1,182 @@
+# Histórico de versões — PERDIDO
+
+Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
+
+## 0.4.4e (2026-12-11)
+- Revisão artística 0.4.4e-arte1: novas folhas de gralha e veados, geradas com referência da fauna original e convertidas para os mesmos atlas. Nenhuma alteração de gameplay ou save.
+- Veado-campeiro: grupos espaçados, sexos e sprites, pastagem, alarme local e fuga, caça com carne/couro, assados e renovação ecológica.
+
+## 0.4.4d (2026-12-11)
+- Gralha-azul em bandos perto de araucárias, forrageamento de pinhões, alarme e caça; truta-arco-íris nas águas doces frias, sprites e testes de saves.
+
+## 0.4.4c (2026-12-11)
+- Equilíbrio térmico global contínuo, HUD de cor única, calor/frio, hipotermia/hipertermia, clima local, neve, abrigos e conquista Além do Frio.
+
+## 0.4.4b (2026-12-11)
+- Flora fria determinística: araucárias, geada, campos, colheita anual de pinhões, fogueira e conquista Sementes da Serra. IDs e fingerprint V5 preservados.
+
+## 0.4.4a (2026-12-11)
+- Gerador V5: regiões frias por semente, altitude relativa, campos, litoral, geada e neve, tiles e atlas; preservação do V4.
+
+## 0.4.3f (2026-12-11)
+- Fechamento do manguezal: previsão de maré, canais rasos, proteção ecológica e das passarelas, fuga de pets, validação de estruturas e roadmap da fauna.
+
+## 0.4.3e (2026-12-11)
+- Infraestrutura do mangue: passarelas elevadas, palafitas adaptadas, canoas na preamar, encalhe na vazante, guarda em terra e conquista Casa sobre as Águas. Diário de Fauna e regiões de mangue no cronograma.
+
+## 0.4.3d (2026-12-11)
+- Ecossistema do manguezal: guaiamum, aratu escalador, bancos de ostras renováveis, pesca salobra com tainha e robalo, alimentos e Tesouro do Estuário.
+
+## 0.4.3c (2026-12-11)
+- Manguezal vivo: caranguejo-uçá com tocas determinísticas, percepção, refúgio de maré, captura furtiva, alimento, renovação e Guardião das Tocas.
+
+## 0.4.3b (2026-12-11)
+- Marés determinísticas, lama, circulação e segurança dos pets no mangue; cronograma de fauna/continentes e catálogo de conquistas.
+
+## 0.4.3a (2026-12-11)
+- Gerador V4: manguezais em estuários, lama, água salobra, vegetação e atlas; cronograma 0.4.3a–f.
+
+## 0.4.2d (2026-12-11)
+- Balanceamento marítimo: propulsão por vento, progressão física de cascos, risco de reparo e chegada compatível com embarcações maiores
+
+## 0.4.2c (2026-12-11)
+- Píer e estaleiro, veleiro com cabine, dois companheiros, carga e manutenção portuária
+
+## 0.4.2b (2026-12-11)
+- Canoa reforçada transporta um companheiro; embarque e desembarque seguro, identidade regional única, persistência, recuperação de naufrágio e abrigo autônomo em casas e abrigos. Atlas de píer preparado para estaleiro e veleiro 0.4.2c.
+
+## 0.4.2a (2026-12-11)
+- Canoa reforçada: novo casco direcional, fabricação e melhoria de canoa fabricada, maior capacidade, resistência marítima, colisão proporcional e persistência regional. Ponto reservado para um companheiro na próxima rodada.
+- Revisão: fabricação de canoas comum e reforçada e melhoria de casco exigem bancada externa próxima de água navegável. A interface informa a condição e revalida ao fabricar.
+
+## 0.4.1c (2026-12-11)
+- Física marítima: vento, correntes, deriva, esforço, fadiga, desgaste por deslocamento e ondas, proteção costeira, navegação e HUD; mantém saves e gerador.
+
+## 0.4.1b (2026-12-11)
+- Perfis marítimos visuais por semente: mar calmo, aberto, revolto e tempestuoso, profundidade visual, paletas, ondas, espuma e HUD; terreno e saves preservados. Física marítima prevista para 0.4.1c.
+
+## 0.4.1a (2026-12-11)
+- Rumo no mapa mundial, menu de saídas cardinais, chegada fora da faixa de retorno e cronograma consolidado de expansão marítima.
+
+## 0.4.0 (2026-12-11)
+- Travessia marítima real entre vizinhos cardinais; canoa fabricada com remo, casco mínimo de 25%, energia e água mínimas de 20. Borda marítima, E/AGIR e confirmação.
+- Carregamento progressivo, cancelamento antes do commit, verificação do corredor marítimo e fingerprint, checkpoint de origem e rollback se geração ou persistência falhar.
+- Canoa, inventário, habilidades, relógio e vitais continuam globais; estado da região e pets ficam arquivados e retornam com a exploração. Nenhuma mudança de gerador.
+- Importação exclusiva .perdido; conversor de JSON temporário sem gravar slots. Compatibilidade com partidas anteriores preservada.
+- Validação automatizada: ida/volta real, GPS, pet, inventário, casco, falha simulada de geração/gravação, cancelamento, reabertura e exportação. Android físico pendente.
+
+## 0.3.8d (2026-12-11)
+- Nuvens cartográficas pixel art com volumes, contornos e sombras, máscara opaca e cache por região; sem alterações de exploração ou saves.
+
+## 0.3.8c (2026-12-11)
+- Validação semântica de saves locais e portáteis, regiões arquivadas, conversor legado sem ocupar espaço e comandos de diagnóstico/rollback isolado.
+
+## 0.3.8b (2026-12-11)
+- Exportação .perdido binária: gzip, AES-256-GCM, autenticação de cabeçalho, IV aleatório e limites de tamanho; importação JSON permanece temporariamente para migração.
+
+## 0.3.8a (2026-12-11)
+- Saves transacionais no IndexedDB: migração idempotente dos três espaços, cópia anterior recuperável, F2 aguarda commit; JSON legado temporariamente mantido.
+
+## 0.3.7 (2026-12-11)
+- Otimiza materialização, navegação e caches; reduz custo do atlas e replay; balanceia abastecimento das vilas em três sementes; mantém PWA 0.3.6d
+
+## 0.3.6d (2026-12-11)
+- Aprimora manifesto PWA com capturas reais, categorias e metadados; mantém correção experimental de inicialização Android da 0.3.6c
+
+## 0.3.6c (2026-12-11)
+- Diagnóstico PWA e abertura Android: modo standalone, tela cheia após ação, retomada e cache limitado ao jogo
+
+## 0.3.6b (2026-12-11)
+- Ecossistema, reposição territorial da caça, perfis climáticos por semente e replay agregado regional
+
+## 0.3.6a (2026-12-11)
+- Fundação multirregional e atlas de exploração: nove regiões, névoa persistente, migração de saves e preparação isolada de estados regionais
+
+## 0.3.5k (2026-12-10)
+- Mundo Vivo: companheiros autônomos (gato-do-mato e cachorro-do-mato), vínculo, exploração, retorno, espera, chamado, nomes, necessidades, travessia segura e atlas de poses.
+
+## 0.3.5j (2026-12-10)
+- Mundo Vivo: refeições de conviventes, doações e trocas reais, reputação, prosperidade diária e evolução semanal de adultos e ofícios; simulação por hora e saves compatíveis.
+
+## 0.3.5i (2026-12-10)
+- Mundo Vivo: avisos locais de perigo, pedidos de ajuda e abastecimento cooperativo, convites entre amigos, afinidade por entregas e memória de relatos.
+
+## 0.3.5h (2026-12-10)
+- Correção incremental da fuga: animais terrestres corredores buscam saída alcançável nas margens e junto a obstáculos; mantêm o trajeto sem atravessar a água, esperam se encurralados de fato e reavaliam a passagem.
+- Mundo Vivo: trabalho com lotes e estoque individual, entrega física, recursos locais renováveis, ferramentas com desgaste e manutenção, matéria-prima e fabricação; adaptação da rotina à escassez.
+
+## 0.3.5g (2026-12-10)
+- Interface e controles: F4/? guia paginado e pausado, M mapa, F1 livre; roda do mouse só rola listas; Consumíveis e cabaça com água; categorias estreitas e barra móvel compacta.
+
+## 0.3.5f (2026-12-10)
+- Zoom independente: mundo em escala inteira de 1x até pelo menos 3x; HUD, textos, mapa, menus e cliques/toque em plano de interface fixo.
+
+## 0.3.5e (2026-12-10)
+- Correções pré-interface: F3 sem HUD sobreposto; zoom 1x e atalhos por layout; código de toques mais tolerante, clima visível, relógio pressionado e entrada nativa de comandos no celular.
+
+## 0.3.5d (2026-12-10)
+- Mundo Vivo: cachorro-do-mato na fauna, locomoção direcional do cachorro e gato-do-mato, familiarização por oferta de alimento e confiança persistente; aviso de abrigo da chuva com contraste e regressões.
+
+## 0.3.5c (2026-12-10)
+- Refinamento visual da mão ativa: pegada no cabo, orientação nas oito direções, balanço com a passada e correção do quadro da camada traseira (inclusive tocha); fauna e companheiros seguem nas próximas rodadas.
+
+## 0.3.5b (2026-12-10)
+- Mão ativa com seletor paginado, HUD e toque, ferramentas e ações contextuais, iluminação e save; atlas direcional inicial do cachorro-do-mato.
+
+## 0.3.5a (2026-12-10)
+- Encontros sociais exclusivos entre moradores, vínculos e memória persistentes, diálogo contextual, atlas furtivos completos de Mateus e planejamento dos companheiros com locomoção direcional autônoma.
+
+## 0.3.4c (2026-12-10)
+- Prévia de caminhada frontal, lateral e de costas para os quatro personagens, usando sprites existentes; planejamento de mão ativa, cachorro-do-mato e companheiros no Mundo Vivo.
+
+## 0.3.4b (2026-12-10)
+- Mundo Vivo: colônias de abelhas defensivas com alerta, perseguição limitada, memória e ferroadas; fumaça, equipamento, mel silvestre e preservação de saves/uruçu; sprites furtivos de Helena.
+
+## 0.3.4a (2026-12-10)
+- Mundo Vivo: garça e sanhaço buscam recursos, avisam outras aves e fogem da ameaça; captura furtiva, caça por arco com colisão varrida, carne e penas, retorno persistente e 80 quadros furtivos de Cauã.
+
+## 0.3.3b (2026-12-10)
+- Cognição: reservas exclusivas da despensa, socialização contextual, memória de alvos bloqueados; 80 sprites furtivos de Nawa com paleta original.
+
+## 0.3.3a (2026-12-10)
+- Cognição: prioridades, planos de abastecimento e fauna, persistência de carga, diagnóstico F3; suporte e prompts para sprites furtivos opcionais.
+
+## 0.3.2b (2026-12-10)
+- Mundo Vivo: postura furtiva em dois níveis, controles de teclado/toque, velocidade, visão e ruído integrados à IA; cronograma de enxames e expansão multirregional.
+
+## 0.3.2a (2026-12-10)
+- Mundo Vivo: percepção por espécie, visão geométrica, eventos acústicos com atenuação climática, lembrança de última posição de presas e investigação de ruídos pelos moradores.
+
+## 0.3.1b (2026-12-10)
+- Mundo Vivo: planejamento incremental de trajetos longos, verificação de segmentos, recuo em gargalos, destinos estáveis de moradores e fauna; diagnóstico e testes de navegação.
+
+## 0.3.1a (2026-12-10)
+- Mundo Vivo, rodada experimental: reserva de destinos, sentidos, memória e Utility AI iniciais; necessidades, despensa, predador/presa, persistência e LOD abstrato.
+
+## 0.3.0 (2026-12-10)
+- Mundo Vivo, rodada 1: corpos dinâmicos, desvio local, navegação com folga, moradores seguindo objetivos, depuração F3 e testes de integração.
+
+## 0.2.2 (2026-11-28)
+- T apaga e acende a lanterna também; exportar e importar save pelo menu (F2); lenda Calango ligeiro pede 8 ovos e ninho com 8 é raro; bichos se abrigam nas tocas; ninho de coruja com 1 a 3 ovos
+
+## 0.2.1 (2026-11-28)
+- Mapa e HUD sem sobreposição; equipamento (capacete de caveira, capa de folhas); ninho e ovo de calango, lenda Calango ligeiro; abrigos de bicho (lajedo com toca, pedra com fresta, toca); ovo de coruja no ninho; interior com arte nova; trilha na Caatinga
+
+## 0.2.0 (2026-11-28)
+- Interior da casa com perspectiva (0.1.5), hidratação e veneno (0.1.6), gerador v3 com Caatinga por semente: plantas, chão, bichos, cascavel e escorpião, colheitas que dão água
+
+## 0.1.4 (2026-11-28)
+- Caatinga: arte convertida (5 animais, 29 plantas/rochas/restos com par seca/chuva, chao sem emenda e 5 icones), ainda fora do jogo; tools/build_caatinga_assets.py e caatinga.test.mjs. Corrige a cor de profundidade na borda da cheia (swim.js)
+
+## 0.1.3 (2026-11-28)
+- Cheia como parte do rio: a margem alagada vira agua do proprio rio (chao refeito, sem a faixa de areia entre rio e cheia), corre no sentido do rio e leva o barro recortado pela agua; sobe em 3 s e recua em 5 s. version.py corrigido para CHANGELOG com quebras de linha do Windows
+
+## 0.1.2 (2026-11-28)
+- Abelhas: retiradas as 5 pintadas e paradas do sprite da colmeia; 10 animadas por colmeia (4 de casa e 6 campeiras que vao as flores num raio de 6 tiles)
+
+## 0.1.1 (2026-11-27)
+- Abelhas: 10 por colmeia (4 de casa e 6 campeiras que procuram flores num raio de 6 tiles, pairam e voltam), visíveis (3x2 px, asas e sombra) e só de dia. Restaurados o teste da cheia (flood.test.mjs) e a nota dos cantos internos do rio no ROADMAP.
+
+## 0.1.0 (2026-11-27)
+- Versionamento adotado: uma só fonte (js/version.js), comando tools/version.py, versão visível no menu, no terminal e na tela de comandos. Número inicial provisório: corrigir com  python tools/version.py set X.Y.Z
+

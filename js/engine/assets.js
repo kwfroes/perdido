@@ -55,21 +55,12 @@ for (const k of IRON_SPRITES.fornoFrames) FILES[k] = `assets/environment/${k}.pn
 // animais: uma tira por espécie (assets/animals/<nome>.png), quadros na célula de js/data/animalSprites.js
 for (const k of Object.keys(ANIMAL_SPRITES)) FILES[`animal_${k}`] = `assets/animals/${k}.png`;
 
-function loadImage(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Não foi possível carregar: ${src}`));
-    img.src = src;
-  });
-}
+// Uma falha transitória ou uma resposta antiga do cache não deve interromper a abertura.
+import { loadImage, loadImageEntries } from './imageLoader.js';
 
-// Obrigatórios: falha = erro claro. Personagens: o primeiro é obrigatório; os demais são opcionais
-// (se o arquivo ainda não existir, o personagem simplesmente não fica disponível).
-export async function loadAssets() {
-  const entries = await Promise.all(
-    Object.entries(FILES).map(async ([key, src]) => [key, await loadImage(src)])
-  );
+// Obrigatórios: falha persistente = erro claro. Personagens adicionais são opcionais.
+export async function loadAssets({ onProgress } = {}) {
+  const entries = await loadImageEntries(Object.entries(FILES), { onProgress });
   const assets = Object.fromEntries(entries);
   // variantes espelhadas dos objetos: variedade visual de graça (o colisor é simétrico)
   assets.flipped = {};

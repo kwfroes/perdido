@@ -117,8 +117,8 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeou
 const copyText = (t) => navigator.clipboard.writeText(t);
 
 async function startTravel(request){
-  const origin=app.session,offer=travelOffer(origin);
-  if(app.mode!=='playing'||!offer?.plan||offer.blocked||offer.plan.to!==request.plan.to)return;
+  const origin=app.session,offer=travelOffer(origin,request?.plan?.to);
+  if(app.mode!=='playing'||!offer?.plan||offer.blocked||offer.plan.to!==request?.plan?.to){origin?.toast('Rota indisponível. Aproxime-se da borda marítima.',3);return;}
   if(!app.slot||!app.store){origin.toast('Escolha um espaço salvo para navegar entre regiões.',4);return;}
   const voyage=app.travel={name:offer.name,cancelable:true,cancelled:false};
   app.mode='traveling';app.progress=.03;app.status='Salvando região de origem...';app.error='';input.reset();
@@ -149,14 +149,16 @@ async function startTravel(request){
   candidate.bindControls();candidate.touchMode=touch.enabled;
   app.session=candidate;window.__game=Object.assign(candidate,{app});
   app.lastSave={at:Date.now(),reason:'arrival',ok:true};app.saveTimer=0;app.travel=null;app.progress=1;app.mode='playing';
-  candidate.toast('Chegou à região '+offer.name+'! M abre o mapa.',5);
+  candidate.toast((offer.visited?'Você voltou à região ':'Chegou à região ')+offer.name+'! M abre o mapa.',5);
 }
 
 async function main() {
   new GameLoop(update, render, CONFIG.MAX_DELTA).start();
   let assets;
   globalThis.__perdidoBoot?.stage("Carregando imagens e recursos…");
-  try { assets = await loadAssets(); }
+  try { assets = await loadAssets({ onProgress: (loaded,total) => {
+    globalThis.__perdidoBoot?.stage(`Carregando imagens e recursos… ${loaded}/${total}`);
+  } }); }
   catch (e) { app.error = e.message + ' (rode por um servidor: Live Server ou python -m http.server)'; throw e; }
 
   globalThis.__perdidoBoot?.stage("Abrindo os jogos salvos…");

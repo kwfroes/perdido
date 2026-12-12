@@ -4,8 +4,8 @@
   if(!panel)return;
   const message=doc.getElementById('boot-message'),detail=doc.getElementById('boot-detail'),retry=doc.getElementById('boot-retry');
   let done=false,failed=false,stage='Carregando os arquivos do jogo…';
-  const standalone=()=>['standalone','fullscreen','minimal-ui'].some(m=>g.matchMedia?.('(display-mode: '+m+')').matches)||!!g.navigator?.standalone;
-  const info=()=> (standalone()?'Aplicativo instalado':'Navegador')+' · '+(g.navigator?.onLine===false?'sem internet':'rede disponível');
+  const displayMode=()=>['fullscreen','standalone','minimal-ui','browser'].find(m=>g.matchMedia?.('(display-mode: '+m+')').matches)||(g.navigator?.standalone?'standalone':'browser');
+  const info=()=> ('Modo: '+displayMode())+' · '+(g.navigator?.onLine===false?'sem internet':'rede disponível');
   const setStage=s=>{if(!done&&!failed){stage=s;message.textContent=s;detail.textContent=info();}};
   const fail=reason=>{if(done||failed)return;failed=true;message.textContent='Não foi possível iniciar o Perdido.';detail.textContent=String(reason||stage).slice(0,350)+' · '+info();retry.hidden=false;};
   const timer=g.setTimeout(()=>{if(!done&&!failed){message.textContent='A abertura está demorando…';detail.textContent=stage+' · '+info();retry.hidden=false;}},20000);
