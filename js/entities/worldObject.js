@@ -9,7 +9,7 @@ export class WorldObject {
     this.type = type; this.def = OBJECT_DEFS[type];
     this.x = x; this.y = y; this.img = img; this.flip = flip;
     const c = this.def.collider;                       // null = decorativo (sem colisão nem interação)
-    this.collider = c ? { x: x - c.w / 2, y: y - c.h, w: c.w, h: c.h } : null;
+    this.collider = c ? { x: x + (c.dx||0)*(flip?-1:1) - c.w / 2, y: y + (c.dy||0) - c.h, w: c.w, h: c.h } : null;
     // caixa de INTERAÇÃO: o colisor ou, para objetos que não bloqueiam (remo), def.hit centrado na base
     const hb = this.def.hit; this.hit = this.collider || (hb ? { x: x - hb.w / 2, y: y - hb.h, w: hb.w, h: hb.h } : null);
     this.bounds = { x: x - img.width / 2, y: y - img.height, w: img.width, h: img.height };
@@ -43,6 +43,8 @@ export class WorldObject {
     return out;
   }
   get sortY() { return this.y; }
+  // A referência visual da parede da maloca não inclui o círculo decorativo à frente.
+  get renderSortY() { return this.y+(this.def.collider?.dy||0); }
   get label() { if (this.actionLabel) return this.actionLabel;                    // definido pela partida (colher, pegar, bater)
     return this.viewDef.label + (this.pinhaoN ? " (pinhões no chão)" : "") + (this.fruit && this.fruitN > 0 ? ` (${FRUIT_STATE_LABEL[this.fruit]})` : '') + (this.flowerN ? ' (florida)' : ''); }
   get text() { if (this.textOverride) return this.textOverride; if (this.flowerN) return 'Os galhos ainda estão nus, mas cachinhos de flores rosadas já se abrem. Logo virão os frutos.';

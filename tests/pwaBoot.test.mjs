@@ -68,13 +68,13 @@ function boot(storage=new Map([['perdido.boot.tipNext','0']])){
 {
  // Reaberturas rápidas, com mesmo armazenamento, não repetem o animal.
  const storage=new Map([['perdido.boot.tipNext','0']]),seen=[];
- for(let i=0;i<10;i++){
+ for(let i=0;i<11;i++){
   const b=boot(storage);seen.push(b.elements['boot-animal'].style.backgroundImage);
   b.window.__perdidoBoot.ready();
  }
- assert.equal(new Set(seen).size,10);
+ assert.equal(new Set(seen).size,11);
  assert.ok(seen.some(s=>s.includes('graxaim_do_campo.png')));
- assert.ok(seen.some(s=>s.includes('pinguim_magalhaes.png')));
+ assert.ok(seen.some(s=>s.includes('pinguim_magalhaes.png')));assert.ok(seen.some(s=>s.includes('jiboia.png')));
  assert.equal(boot(storage).elements['boot-animal'].style.backgroundImage,seen[0]);
  // Em sessões longas, a próxima abertura continua depois da última dica.
  const b=boot(storage);b.rotate();const last=b.elements['boot-animal'].style.backgroundImage;

@@ -513,8 +513,11 @@ Amostra crítica = morador/hora com fome ou sede >= 85; 4 de 4.872 depois, contr
 | 0.4.4i | Identidade, habilidades iniciais e talentos naturais dos sobreviventes |
 | 0.4.5 | Progressão por equipamentos de exploração, instrumentos e vestimentas |
 | 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade |
-| 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca, predação, território, percepção e observação |
-| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna, dez lendas e aprendizado com líderes, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração |
+| 0.4.6b | Onça-pintada, onça-preta e suçuarana: IA compartilhada, variantes de Panthera onca, predação, território, percepção e observação |
+| 0.4.6c1 | Identidade persistente dos NPCs: personalidade, vínculos, história, voz e memória |
+| 0.4.6c2 | Integração de falas contextuais e controle de repetição |
+| 0.4.6c3 | Diário de Fauna, conquistas e revisão comportamental |
+| 0.4.6c4 | Lendas, professores, ingredientes, curandeiro e revisão técnica |
 | 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue e comunidades adaptadas e professores de lendas |
 | 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões |
 | 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce |
@@ -819,3 +822,55 @@ Teste determinístico em `tests/maritimeBalance.test.mjs`. Os resultados não ga
 ### 0.4.4i — Identidade dos sobreviventes (concluída)
 
 Antes da 0.4.5, quatro perfis com orçamento igual de qualidades e XP, especialidades iniciais e talentos naturais integrados a furtividade, natação, vínculos e reparos. Seleção de personagens e landing pública apresentam os novos perfis. Saves existentes preservam XP e qualidades. Ver [PERSONAGENS.md](PERSONAGENS.md). QA de balanceamento em partidas prolongadas permanece parte da revisão geral.
+
+
+## 0.4.5 — Equipamentos de exploração regional (concluída)
+- Três espaços independentes (cabeça, corpo, pés), com uso e retirada no inventário. O save guarda a vestimenta, e perder/depositar o item desativa o efeito.
+- Progressão orgânica: chapéu de palha, manto de fibras e sandálias sem bancada; couro curtido, casaco, gorro, botas, bússola e luneta com bancada. Penas, couro cru, sal, resina, ferro, quartzo e madeira nobre ganham usos de exploração.
+- Roupas quentes protegem no frio, mas retêm calor em ambientes quentes; na chuva e na imersão, isolamento diminui. Calçados atenuam lama, jamais tornam água navegável a pé.
+- Bússola atualiza rumo mesmo com o GPS desligado; luneta aumenta o alcance local de revelação diurna com visibilidade, sem descobrir outras regiões. Travessias mantêm seus requisitos existentes; o clima é recomendação, não bloqueio artificial.
+- Nove ícones novos, compatíveis com o inventário nativo. Sobreposição visual de roupas nos sprites animados ainda não implementada; preservar a identidade dos quatro personagens. Reavaliação visual em etapa própria, sem mudar as proporções ou reexportar a landing.
+- Detalhes, receitas e testes: [EQUIPAMENTOS_EXPLORACAO.md](EQUIPAMENTOS_EXPLORACAO.md).
+- Próxima: 0.4.6a (jiboia); revisão geral 0.4.6c e expansão 0.5 preservadas.
+
+### 0.4.5a — Primeira experiência
+- Novas partidas têm metas opcionais, sem bloqueio de exploração: recursos, fabricação, montagem e acendimento da fogueira, primeira ferramenta.
+- Fechar pelo X ou J; reativar no guia F4/? (Dicas). O progresso é global, persistido no save e preservado nas travessias. Partidas anteriores não recebem o tutorial automaticamente.
+- HUD com nomes e percentuais das necessidades, resistência em lilás e hidratação em turquesa. Marcador de temperatura continua indicando equilíbrio, não graus nem uma porcentagem de saúde.
+- Identificação por tipo de objeto, espécie e NPC identificado por região: apenas no primeiro encontro em alcance de interação, por até três segundos. No desktop permanece a ação E; no toque o AGIR mantém a ação contextual. F3 preserva o diagnóstico.
+- A escolha normal é Jogar → personagem → começar; mundo aleatório 400×400, com código, tamanho e conversor JSON nas opções avançadas. Links compartilhados, saves existentes, K e mapa continuam funcionando.
+
+### 0.4.6a — Jiboia
+- Espécie terrestre de regiões quentes, poucos indivíduos solitários; fluxo de semente independente, preservando IDs anteriores.
+- Pausas de emboscada, deslocamento lento, percepção, aproximação, bote com janela de fuga e constrição temporária. Calangos, saruês, teiús e aves terrestres são presas elegíveis; nenhuma ave em voo. Sem captura abstrata fora da região ativa.
+- Refinamento r4: descanso, digestão e emboscada preferem a proximidade de pedras, arbustos, árvores e vegetação alta; usam o índice vivo e pontos livres de colisão. Sem cobertura acessível pode repousar no aberto, sem insistir em um caminho bloqueado. A camuflagem é uma redução de exposição para as presas, não invisibilidade: movimento revela a serpente, contato e obstáculos continuam relevantes. O bote de emboscada é curto e rápido; aproximações oportunistas têm limite de distância e tempo. Não captura presas dentro da água.
+- Saciedade por 36 horas de jogo após a captura, persistida no save. O jogador não é presa: mordida defensiva, sem veneno, com aviso e recuo.
+- Nove poses originais em pixel art; revisão r3: oito direções de locomoção, cinco perspectivas desenhadas individualmente e três espelhadas, quatro fases por direção, navegação diagonal restaurada, animação sincronizada à distância percorrida, conquista Silêncio da Serpente ao observar com E/AGIR e dica na abertura.
+- Inclui correção cumulativa da inicialização com luneta e pílulas de qualidades separadas. Próxima: 0.4.6b; curiosidades e revisão geral permanecem na 0.4.6c.
+
+### 0.4.6a-r5 — Correções de convivência nas vilas
+- Caminhada lateral dos seis conjuntos corrigida sem redesenhar a arte; direção visual com histerese. Passagem de moradores com prioridade estável. Projeção da base das casas completas, incluindo o desnível da maloca do líder, usa o mesmo colisor na navegação e na cena.
+- Jiboia reconhece moradores próximos e se afasta; moradores percebem, avisam e procuram distância segura. Não transfere mordida de NPC ao jogador.
+- [Direção de diálogos](DIRECAO_DIALOGOS_NPCS.md): catálogo de falas condicionais por papel, personalidade, clima, bioma, relação, eventos e lendas. Conteúdo a produzir e integrar nas fases 0.4.6c/0.5.0a/0.5.2, preservando o cronograma de lendas/curandeiro.
+
+
+### 0.4.6b — Grandes felinos
+- Onça-pintada e onça-preta são a mesma espécie (`onca`); melânica é apenas a variante de pelagem, definida pelo habitat e pela semente/ID, registrada no save. Suçuarana (`sucuarana`) é outra espécie. Não existem na região do frio. Até seis vagas de cada espécie por mapa enorme, separadas por pelo menos 650 px ao nascer, longe do início e de áreas reservadas.
+- Ciclo: patrulha do território, busca de água quando necessário, repouso preferencialmente perto de cobertura acessível, percepção de presas, espreita e perseguição limitada a três segundos; bote revalida distância e linha de visão. Presas renovam suas vagas em três dias. Fome baixa impede caça constante. Não caçam moradores, companheiros ou o personagem.
+- Moradores reconhecem os felinos, comunicam perigo e desviam. Felinos evitam humanos percebidos e têm aviso antes de defesa próximo ao jogador; ataque sem veneno, 22 de dano, recuo e intervalo de 14 s. Camuflagem baixa exposição durante espreita ou repouso coberto, especialmente para variante melânica à noite.
+- Natação em água doce, sem travessia marítima. Renderização mostra dorso/cabeça parcialmente submersos; a locomoção usa o atlas de marcha por distância, com velocidade reduzida. Não há ainda um ciclo de nado ou corrida desenhado especificamente.
+- Arte original: seis atlas, 120 células (5 vistas-base + espelhos; quatro fases de marcha, parada, espreita, repouso, bote). A onça-preta compartilha silhueta e rosetas por troca de paleta. Prompts e normalização: [PROMPTS_GRANDES_FELINOS.md](PROMPTS_GRANDES_FELINOS.md).
+- E/AGIR permite observar de uma distância segura, até 74 px durante o dia, 110 px com a luneta em condições favoráveis, 38 px à noite sem iluminação; sempre com linha de visão real. Três marcos: Rainha da Mata, Sombra da Mata (secreto) e Passos silenciosos. O Diário de Fauna completo permanece na 0.4.6c3.
+- Próxima: 0.4.6c1, modelo de identidade dos moradores antes de integrar as falas em lotes. Expansão continental da 0.5 permanece.
+
+### 0.4.6c1 — Identidade persistente de moradores
+- Quatro vozes independentes de gênero, origem e profissão, traços graduais, valores, interesses e duas informações biográficas por perfil. O papel de origem permanece após mudanças de profissão.
+- Memória limitada de encontros, dias distintos, ajuda, negociação, eventos sociais e falas recentes, integrada ao save. Reconhecer alguém não equivale a confiar nessa pessoa.
+- Saudações e retornos diferenciados em execução; segurança e necessidades reais acima da conversa casual.
+- Lotes 01 e 02 recebidos, 120 entradas/128 linhas; armazenados e validados. Integração integral e condições narrativas explícitas na 0.4.6c2. Ver [IDENTIDADE_NPCS.md](IDENTIDADE_NPCS.md).
+
+### 0.4.6c2 — Diálogos contextuais
+- Seis lotes preservados, 928 entradas e 120 pares; 70 histórias pessoais de cinco capítulos são sorteadas com identidade e reveladas em dias diferentes conforme confiança, com progressão persistente.
+- Motor local seleciona por voz/papel, condição real, vínculo e memória recente. Condições ainda não implementadas mantêm as falas reservadas; segurança tem prioridade, sem testemunhos ou acontecimentos inventados.
+- Conversas ambientais entre pares reais próximos do jogador, livres de modais, finalizadas quando o encontro é interrompido ou termina.
+- Próxima: 0.4.6c3 (Diário de Fauna, conquistas e primeira revisão comportamental). Lendas, ingredientes e curandeiro permanecem na c4.

@@ -13,7 +13,8 @@ const CELL = 30, PAD = 6, SB = 5;   // célula da grade, margem, largura da barr
 export const ITEM_CATS = ['Tudo', 'Ferramentas', 'Consumíveis', 'Montar', 'Materiais'];
 export const RECIPE_CATS = ['Tudo', 'Básicos', 'Ferramentas', 'Caça e pesca', 'Roça', 'Montar'];
 const SHORT = { Ferramentas: 'Ferram.', Consumíveis: 'Consum.', Materiais: 'Mat.', 'Caça e pesca': 'Caça', Básicos: 'Básico', Habilidades: 'Habil.' };   // chips das telas estreitas
-const EQUIP = new Set(['lanterna', 'remo', 'adaga']);
+const EQUIP = new Set(['lanterna', 'remo', 'adaga','bussola','luneta']);
+const WEAR_SLOT = {head:'cabeça',body:'corpo',feet:'pés'};
 const HUNT = new Set(['lanca_pedra', 'lanca_ferro', 'arco', 'flecha_osso', 'flecha_ferro', 'vara', 'anzol_osso', 'anzol_ferro', 'arpao', 'pote_agua']);
 const FARM = new Set(['enxada_pedra', 'enxada_ferro', 'pa_madeira', 'pa_ferro', 'cabaca']);
 export function itemCat(k) {
@@ -23,7 +24,7 @@ export function itemCat(k) {
 }
 export function recipeCat(item) {
   if (ITEMS[item].place) return 'Montar'; if (HUNT.has(item)) return 'Caça e pesca'; if (FARM.has(item)) return 'Roça';
-  if (DURABILITY[item] || EQUIP.has(item)) return 'Ferramentas'; return 'Básicos';
+  if (DURABILITY[item] || EQUIP.has(item) || ITEMS[item].use==='wear') return 'Ferramentas'; return 'Básicos';
 }
 
 // quebra o texto em linhas que cabem em maxW (mede com a fonte atual do ctx)
@@ -40,7 +41,8 @@ export function wrapText(ctx, text, maxW) {
 // etiqueta do tipo do item (dica rápida, colorida): o que é e o que faz
 export function itemTag(k, dur = {}, equip = null) {
   const it = ITEMS[k];
-  if (it.use === 'wear') return equip && equip[it.slot] === k ? { text: `VESTIDO (${it.slot === 'head' ? 'cabeça' : 'corpo'})  E: tirar`, color: '#a8e08a' } : { text: `EQUIPAMENTO  (vestir: ${it.slot === 'head' ? 'cabeça' : 'corpo'})`, color: '#8fc3ea' };
+  if (it.use === 'wear') return equip && equip[it.slot] === k ? { text: `VESTIDO (${WEAR_SLOT[it.slot]})  E: tirar`, color: '#a8e08a' } : { text: `EQUIPAMENTO  (vestir: ${WEAR_SLOT[it.slot]})`, color: '#8fc3ea' };
+  if(it.instrument)return {text:'INSTRUMENTO (na mochila)',color:'#8fc3ea'};
   if (DURABILITY[k]) { const d = Math.max(0, dur[k] ?? DURABILITY[k]); return { text: `FERRAMENTA  ${d}/${DURABILITY[k]}`, color: '#8fc3ea' }; }
   if (it.food) return it.food.hp < 0 ? { text: `CRU  faz mal (${it.food.hp} vida); asse na fogueira`, color: '#e08a7a' } : { text: `COMIDA  +${it.food.hunger} fome${it.food.water ? ` +${it.food.water} água` : ''}${it.food.energy ? ` +${it.food.energy} energia` : ''}${it.food.hp ? ` +${it.food.hp} vida` : ''}`, color: '#a8e08a' };
   if (it.place) return { text: 'COLOCÁVEL  (monta no mundo)', color: '#e8c84a' };
@@ -248,8 +250,8 @@ export class Inventory {
     this.fitScroll(L, keys.length, rowsVis, this.sel, RH); const inB = {}; for (const b of this.bundles || []) for (const [k, n] of Object.entries(b.xp || {})) inB[k] = (inB[k] || 0) + n;
     keys.forEach((k, i) => { if (i < this.scroll || i >= this.scroll + rowsVis) return; const ry = L.gy + (i - this.scroll) * RH, w = L.gw; this.hits.cells.push({ i, x: L.gx, y: ry, w, h: RH - 1 });
       ctx.fillStyle = i === this.sel ? 'rgba(217,160,102,0.35)' : 'rgba(255,255,255,0.05)'; ctx.fillRect(L.gx, ry, w, RH - 1);
-      if (diary) { const done = sk.journal.includes(k); this.drawMedal(ctx, this.icons && this.icons.diary && this.icons.diary[k], L.gx + 3, ry + 1, 15, done);
-        ctx.font = '8px monospace'; ctx.fillStyle = done ? '#f3e9d8' : '#8d8272'; let t = MILESTONES[k].text; while (ctx.measureText(t).width > w - 26 && t.length > 6) t = t.slice(0, -2); ctx.fillText(t, L.gx + 22, ry + 12); return; }
+      if (diary) { const done = sk.journal.includes(k); this.drawMedal(ctx, MILESTONES[k].secret&&!done?null:this.icons && this.icons.diary && this.icons.diary[k], L.gx + 3, ry + 1, 15, done);
+        ctx.font = '8px monospace'; ctx.fillStyle = done ? '#f3e9d8' : '#8d8272'; let t = MILESTONES[k].secret&&!done?'Conquista secreta':MILESTONES[k].text; while (ctx.measureText(t).width > w - 26 && t.length > 6) t = t.slice(0, -2); ctx.fillText(t, L.gx + 22, ry + 12); return; }
       const xp = sk.xp[k], lv = sk.level(k), lo = XP_AT[lv], hi = XP_AT[Math.min(10, lv + 1)], f = lv >= 10 ? 1 : (xp - lo) / (hi - lo), bw2 = w - 12;
       ctx.font = 'bold 8px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText(SKILLS[k].label, L.gx + 5, ry + 9); ctx.fillStyle = '#d9a066'; const lvs = `nv ${lv}`; ctx.fillText(lvs, L.gx + w - 6 - ctx.measureText(lvs).width, ry + 9);
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(L.gx + 5, ry + 13, bw2, 5);
@@ -301,9 +303,9 @@ export class Inventory {
       y += 2; lines(this.msg || (c.ok ? 'Pronta para preparar.' : c.why), 'bold 8px monospace', c.ok ? '#a8e08a' : '#e8c84a'); if (!this.touch) lines('E: preparar · ←→ duração', 'bold 8px monospace', '#d9a066');
     } else {
       const sk = this.skills; if (!sk) return;
-      if (this.cat === 1) { const k = MS_KEYS[this.sel], m = MILESTONES[k], done = sk.journal.includes(k); y += 4; this.drawMedal(ctx, this.icons && this.icons.diary && this.icons.diary[k], ix + Math.floor((iw - 44) / 2), y, 44, done); y += 52;
-        ctx.font = 'bold 9px monospace'; ctx.fillStyle = done ? '#a8e08a' : '#c8bfae'; lines(m.text, 'bold 9px monospace', done ? '#a8e08a' : '#c8bfae', 11); y += 3;
-        if(m.hint)lines(m.hint,'8px monospace','#c8bfae'); lines(done ? 'Concluído.' : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
+      if (this.cat === 1) { const k = MS_KEYS[this.sel], m = MILESTONES[k], done = sk.journal.includes(k); y += 4; this.drawMedal(ctx, MILESTONES[k].secret&&!done?null:this.icons && this.icons.diary && this.icons.diary[k], ix + Math.floor((iw - 44) / 2), y, 44, done); y += 52;
+        ctx.font = 'bold 9px monospace'; ctx.fillStyle = done ? '#a8e08a' : '#c8bfae'; lines(m.secret&&!done?'Conquista secreta':m.text, 'bold 9px monospace', done ? '#a8e08a' : '#c8bfae', 11); y += 3;
+        if(m.hint&&(!m.secret||done))lines(m.hint,'8px monospace','#c8bfae'); lines(done ? 'Concluído.' : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); if(!m.secret||done)lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
       const k = SKILL_ORDER[this.sel], Sk = SKILLS[k], xp = sk.xp[k], lv = sk.level(k), lo = XP_AT[lv], hi = XP_AT[Math.min(10, lv + 1)];
       ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText(Sk.label, ix, y + 8); ctx.fillStyle = '#d9a066'; ctx.fillText(`nível ${lv}`, ix + iw - ctx.measureText(`nível ${lv}`).width, y + 8); y += 16;
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(ix, y, iw, 6); ctx.fillStyle = '#d9a066'; ctx.fillRect(ix, y, Math.round(iw * (lv >= 10 ? 1 : (xp - lo) / (hi - lo))), 6); y += 14;

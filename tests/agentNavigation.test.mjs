@@ -55,3 +55,18 @@ const setup=(W=512,H=512)=>{const c=new CollisionWorld(W,H),p=new AgentPhysics(c
   }
   console.log('OK | passagem sem recuo: espera segura, sem atravessar corpos');
 }
+{
+ // Cruzamento em campo aberto: apenas um cede, ambos passam sem piscar
+ // alternando esquerdas/direitas indefinidamente.
+ const {p,nav,put}=setup(420,240),a=put(90,120),b=put(330,120),ga={x:340,y:120},gb={x:80,y:120};
+ let yields=0,reverse=0;
+ for(let i=0;i<1200;i++){
+  const ax=a.x,bx=b.x;
+  nav.beginFrame();nav.move(a,ga,48,1/60,16,10);nav.move(b,gb,48,1/60,16,10);nav.endFrame(128,100);
+  if(a._nav.yield||b._nav.yield)yields++;
+  if(a.x<ax-.05||b.x>bx+.05)reverse++;
+  assert(!overlaps(p.bodies.get(a).rect,p.bodies.get(b).rect));
+ }
+ assert(a.x>337&&b.x<83&&yields>0&&reverse<100,JSON.stringify({ax:a.x,bx:b.x,yields,reverse}));
+ console.log('OK | moradores se cruzam em campo aberto, com cessão estável e sem ciclos de recuo');
+}

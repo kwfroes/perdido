@@ -1,3 +1,4 @@
+import {snapshotIdentity,restoreIdentity,npcMind} from '../systems/npcIdentity.js';
 import {COLD_ACTIVITY,coldActivity} from '../systems/coldActivity.js';
 import {penguinPhase} from '../systems/penguins.js';
 import {clockInfo} from '../data/calendar.js';
@@ -7,15 +8,15 @@ import {transferredId} from './regionState.js';
 import {restoreCompanion} from '../systems/companions.js';
 import { restoreFamiliarity } from '../systems/familiarity.js';
 import { restoreSocial } from '../systems/npcSocial.js';
-import { makeMind, mindSnapshot, restoreMind } from '../systems/agentMind.js';
+import { mindSnapshot, restoreMind } from '../systems/agentMind.js';
 import { dayTasks } from '../systems/npcSchedule.js';
 const finitePoint=(q,w)=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q.y>=0&&q.x<w.W*w.T&&q.y<w.H*w.T;
 const round=x=>Math.round(x*10)/10;
 export function agentsToJSON(g){
   return {
     fingerprint:g.fingerprint,
-    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,...(n.social?{social:n.social}:{}),...(n.work?{work:n.work}:{}),...(n._familyMeal?{familyMeal:n._familyMeal}:{})})),
-    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.species==='aratu'&&!a.sheltered&&['climb','descend'].includes(a.state)?{crabClimb:{phase:a.state,lift:round(a.lift)}}:{}),...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
+    npcs:(g.npcs||[]).filter(n=>n.seen||n.mind||n.narrative).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,identity:snapshotIdentity(n),...(n.social?{social:n.social}:{}),...(n.work?{work:n.work}:{}),...(n._familyMeal?{familyMeal:n._familyMeal}:{})})),
+    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,...(a.species==='onca'?{variant:a.variant||'painted'}:{}),x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.species==='jiboia'&&a.boaDigestUntil>g.clock.minutes?{boaDigestUntil:a.boaDigestUntil}:{}),...(a.species==='aratu'&&!a.sheltered&&['climb','descend'].includes(a.state)?{crabClimb:{phase:a.state,lift:round(a.lift)}}:{}),...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
     villages:(g.villages||[]).filter(v=>v.pantry||v.society).map(v=>({id:v.isle,food:pantryOf(v).food,water:pantryOf(v).water,work:{materials:v.materials,sites:v.workSites},society:societySnapshot(g,v)})),
     foodCooldown:[...(g.fauna?.foodCooldown||[])].filter(([,t])=>t>g.clock.minutes).slice(0,5000)
   };
@@ -31,6 +32,7 @@ export function restoreAgents(g,s){
   for(const q of Array.isArray(s.npcs)?s.npcs:[]){
     const n=ns.get(q?.id);if(!n)continue;
     n.mind=restoreMind(q.mind,n.seed);
+    restoreIdentity(n,q.identity,g.clock.minutes,g.npcs||[]);
     n.work=restoreWork(q.work);
     const fm=typeof q.familyMeal==='string'&&/^(\d+):(lunch|dinner)$/.exec(q.familyMeal);
     n._familyMeal=fm&&Number(fm[1])>=1&&Number(fm[1])<=Math.floor(g.clock.minutes/1440)+1?q.familyMeal:null;
@@ -46,12 +48,14 @@ export function restoreAgents(g,s){
     // Uma vaga já recuperada deve nascer como nova geração, não herdar a posição ou mente morta.
     if(!q.companion&&Number.isFinite(q.returnAt)&&q.returnAt<=g.clock.minutes)continue;
     a.mind=restoreMind(q.mind,a.id);
+    if(a.species==='onca'&&['painted','melanistic'].includes(q.variant))a.variant=q.variant==='melanistic'?'melanistic':null;
     if(a.def.familiar)a.familiarity=restoreFamiliarity(q.familiarity,g.clock.minutes);
     if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y,true)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
     if(Number.isFinite(q.hp)&&q.hp>0)a.hp=q.hp;
     if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);if(a.companion.aboard&&g.boat?.sailing&&g.boat.petCapacity){Object.assign(a,g.boat.petSeat());}for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
     if(q.den&&!a.companion){a.sheltered=true;a.state='den';a.alpha=0;}
     else if(a.species==='aratu'&&q.crabClimb&&['climb','descend'].includes(q.crabClimb.phase)&&Number.isFinite(q.crabClimb.lift)&&Math.hypot(a.x-a.homeX,a.y-a.homeY)<=2.2){a.state=q.crabClimb.phase;a.lift=Math.max(0,Math.min(a.def.crab.climb,q.crabClimb.lift));a.anim='walk';}
+    if(a.species==='jiboia'&&Number.isFinite(q.boaDigestUntil)&&q.boaDigestUntil>g.clock.minutes&&q.boaDigestUntil<=g.clock.minutes+2160){a.boaDigestUntil=q.boaDigestUntil;a.state='rest';a.anim='digest';}
     if(!a.companion&&Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
   }
   g.fauna.foodCooldown=new Map((Array.isArray(s.foodCooldown)?s.foodCooldown:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])&&q[1]>g.clock.minutes).slice(0,5000));
@@ -103,6 +107,7 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
     // Abstração local: assume forrageamento de recursos do território, sem
     // inventar capturas ou remover objetos fora da área detalhada.
     if(a.companion)continue;
+    if(a.species==='jiboia'){if(a.boaDigestUntil>g.clock.minutes)m.needs.hunger=Math.min(15,m.needs.hunger);continue;}
     if(m.needs.hunger>70)m.needs.hunger=Math.max(20,m.needs.hunger-elapsed*0.12);
     if(m.needs.thirst>70)m.needs.thirst=Math.max(20,m.needs.thirst-elapsed*0.16);
   }
@@ -110,7 +115,7 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   for(const n of g.npcs||[]){
     if(n.departed||!forceNpc&&g._npcActive.has(n.village.isle)&&!g.cave)continue;
     const away=n._abstractPending||0;if(away<60-1e-6)continue;n._abstractPending=0;
-    n.mind ||= makeMind(n.seed);pantryOf(n.village);processed.push({n,away});
+    n.mind ||= npcMind(n);pantryOf(n.village);processed.push({n,away});
     let cursor=g.clock.minutes-away;
     while(cursor<g.clock.minutes-1e-6){
       const slice=Math.min(60,g.clock.minutes-cursor),at=cursor+slice,mid=cursor+slice/2;

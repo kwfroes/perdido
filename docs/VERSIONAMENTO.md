@@ -1,13 +1,13 @@
 # Versionamento do PERDIDO
 
-Formato: **MAIOR.MENOR.CORREÇÃO** com letra opcional (`0.1.0`, `0.1.1`, `0.2.0a`). Uma só fonte: `js/version.js`.
+Formato: **MAIOR.MENOR.CORREÇÃO** com letra e subrodada numérica opcionais (`0.1.0`, `0.1.1`, `0.2.0a`, `0.4.6c1`). Uma só fonte: `js/version.js`.
 
 | Quando | Comando | Exemplo |
 |---|---|---|
 | **Qualquer alteração** entregue (correção, ajuste, pequena melhoria) | `python tools/version.py bump patch -m "o que mudou"` | 0.1.0 → 0.1.1 |
 | Uma **etapa do ROADMAP** concluída | `python tools/version.py bump minor -m "..."` | 0.1.3 → 0.2.0 |
 | Marco grande (a 1.0 da Fase 13) | `python tools/version.py bump major -m "..."` | 0.9.2 → 1.0.0 |
-| Pacote de **teste** antes de fechar a etapa | `python tools/version.py bump pre -m "..."` | 0.2.0 → 0.2.0a → 0.2.0b |
+| Pacote de **teste** antes de fechar a etapa | `python tools/version.py bump pre -m "..."` | 0.2.0 → 0.2.0a → 0.2.0b; 0.4.6c1 → 0.4.6c2 |
 | O teste virou versão | `python tools/version.py bump release -m "..."` | 0.2.0b → 0.2.0 |
 | Corrigir a contagem à mão | `python tools/version.py set 0.0.1a -m "..."` | qualquer → o que você digitar |
 | Conferir se tudo concorda | `python tools/version.py show` | |

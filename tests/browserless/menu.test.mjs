@@ -2,7 +2,7 @@
 // Cobre, entre outras coisas, o erro de geração aparecer DENTRO do menu (o menu HTML cobre o canvas).
 process.env.NOAUTO = '1'; process.env.W = '1920'; process.env.H = '1080';
 const mk = (extra = {}) => { const l = {}; return Object.assign({ l, addEventListener: (t, f) => (l[t] || (l[t] = [])).push(f), removeEventListener: (t, f) => { l[t] = (l[t] || []).filter(x => x !== f); }, focus() {}, select() {}, blur() {}, hidden: true, value: '', textContent: '', checked: false }, extra); };
-const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk() };
+const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), 'advanced-options':mk({tagName:'DETAILS',open:true}),'world-choice-note':mk({tagName:'P'}) };
 const radios = ['G', 'E'].map(v => mk({ value: v, checked: v === 'G' }));
 globalThis.__dom = dom; globalThis.__radios = radios;
 const { fire } = await import('./harness.mjs');
@@ -18,11 +18,12 @@ const F2 = async () => { fire('keydown', 'F2'); fire('keyup', 'F2'); return unti
 const SEEDRE = /^[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$/;
 
 ok('o menu aparece ao abrir', await until(menuShown));
+ok('opções avançadas recolhidas inicialmente', dom['advanced-options'].open===false);
 ok('semente inicial aleatória XXXX-XXXX, tamanho E (400x400 é o principal), sem erro nem aviso', SEEDRE.test(input.value) && curSize() === 'E' && err.hidden === true && note.hidden === true, input.value);
 
 // ---- validações do campo ----
 input.value = '   '; click(dom['btn-play']); await sleep(20);
-ok('semente vazia: erro e continua no menu', err.hidden === false && /semente/i.test(err.textContent) && menuShown(), err.textContent);
+ok('semente vazia: erro e continua no menu', err.hidden === false && /semente/i.test(err.textContent) && menuShown()&&dom['advanced-options'].open, err.textContent);
 input.value = 'v9-g-aaaa'; click(dom['btn-play']); await sleep(20);
 ok('versão inexistente: erro claro com as versões disponíveis', /v9/.test(err.textContent) && /v1, v2/.test(err.textContent) && menuShown(), err.textContent);
 input.value = 'v2-p-aaaa'; click(dom['btn-play']); await sleep(20);

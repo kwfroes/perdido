@@ -6,7 +6,7 @@ export const CHART_SIZE=100, CHART_CELL=4, CHART_LENGTH=CHART_SIZE**2;
 export const CHART_ALPHABET='0123456789abcdefg';
 const CHART_RE=/^[0-9a-g]{10000}$/;
 export const REGION_FIELDS=Object.freeze(['fingerprint','delta','caves','fires','homes','harbors','farm','villages','gps','caught','bed','furnaces','agents','beeColonies','bundles','ecology']);
-export const GLOBAL_FIELDS=Object.freeze(['version','savedAt','playTime','clock','items','durability','activeHand','lanternOff','equip','vitals','traits','skills','legends','torch','torchStub','boat']);
+export const GLOBAL_FIELDS=Object.freeze(['version','savedAt','playTime','clock','items','durability','activeHand','lanternOff','equip','onboarding','vitals','traits','skills','legends','torch','torchStub','boat']);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const minute=(x,max)=>Number.isFinite(x)&&x>=0&&x<=max;
 export function validateAtlas(raw,code,now){
@@ -101,12 +101,13 @@ export class RegionAtlas {
    const a=this.charts[this.active],i=y*CHART_SIZE+x;if(a[i])return false;
    a[i]=chartCell(this.world,x,y);this.counts[this.active]++;this.revision++;return true;
  }
- reveal(px,py,now){
+ reveal(px,py,now,radius=3){
    if(!this.enabled||!Number.isFinite(px)||!Number.isFinite(py))return false;
    const x=Math.floor(px/32/CHART_CELL),y=Math.floor(py/32/CHART_CELL);if(x<0||y<0||x>=CHART_SIZE||y>=CHART_SIZE)return false;
    this.regions[this.active].lastSeen=now;
-   const key=x+','+y;if(key===this.lastCell)return false;this.lastCell=key;
-   let changed=false;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(i*i+j*j<=9)changed=this.discover(x+i,y+j)||changed;
+   radius=radius===5?5:3;
+   const key=x+','+y+','+radius;if(key===this.lastCell)return false;this.lastCell=key;
+   let changed=false;for(let j=-radius;j<=radius;j++)for(let i=-radius;i<=radius;i++)if(i*i+j*j<=radius*radius)changed=this.discover(x+i,y+j)||changed;
    return changed;
  }
  discovered(tx,ty,id=this.active){

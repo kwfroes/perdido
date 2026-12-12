@@ -7,6 +7,9 @@ import {stageRegionSave,transferredId} from '../save/regionState.js';
 import {worldFingerprint} from '../save/worldState.js';
 import {validateSave} from '../save/saveData.js';
 import {deck} from './harbor.js';
+import {regionProfile} from '../world/regionProfiles.js';
+import {gearFactors} from '../systems/vitals.js';
+import {validGear} from './gear.js';
 
 const EDGES=[[-1,0],[1,0],[0,-1],[0,1]];
 export const TRAVEL_EDGE_TILES=3.5, ARRIVAL_INSET=4, ARRIVAL_MAX_SHIFT=32;
@@ -18,6 +21,15 @@ function strip(w,dx,dy,p,depth=7,radius=1){
     if(!sea(w,x,y))return false;
   }
   return true;
+}
+// Não revela a geografia de uma região desconhecida; apenas sinais climáticos da rota.
+export function expeditionAdvice(s,id){
+  const a=s.regionAtlas;if(!a?.rootCode)return null;const p=regionProfile(a.rootCode,id,a.profileVersion);
+  if(!p)return null;
+  if(/^V5-/.test(a.rootCode)&&p.dominant==='gelo')
+    return gearFactors(validGear(s.equip,s.items)).insulation>=.35?'Frio: roupa equipada':'Frio: leve roupa térmica';
+  if(p.dominant==='caatinga')return 'Calor: leve água';
+  return null;
 }
 export function travelOffers(s){
   const a=s.regionAtlas,b=s.boat,w=s.world;
@@ -35,7 +47,7 @@ export function travelOffers(s){
   return planned.map(e=>{
     const name=regionById(e.plan.to).label,visited=!!a.charts[e.plan.to];
     const passengers=s.boatPassengers?.()||(s.boatPassenger?.()?[s.boatPassenger()]:[]);const conflict=passengers.some(passenger=>(a.archives[e.plan.to]?.state?.agents?.animals||[]).some(q=>q.companion&&(q.species===passenger.species||transferredId(passenger.id)&&q.id===passenger.id)));
-    return {plan:e.plan,dx:e.dx,dy:e.dy,blocked:blocked||(conflict?'Já há um companheiro dessa espécie no destino':null),label:'Travessia: '+name,name,visited};
+    return {plan:e.plan,dx:e.dx,dy:e.dy,blocked:blocked||(conflict?'Já há um companheiro dessa espécie no destino':null),label:'Travessia: '+name,name,visited,advice:expeditionAdvice(s,e.plan.to)};
   });
 }
 export function travelOffer(s,to=null){

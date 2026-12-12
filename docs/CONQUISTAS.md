@@ -47,9 +47,10 @@ Planejamento aprovado para desenvolvimento incremental (0.4.3b). Não confundir 
 | palafita | Casa sobre as Águas | concluir palafita adaptada ao mangue (implementada na 0.4.3e) | Construção 40 | Prata |
 | pinhao | Sementes da Serra | recolher pinhões sem derrubar a araucária (implementado 0.4.4b) | Coleta 20 | Bronze |
 | frio | Além do Frio | dormir uma noite fria protegido, com equilíbrio térmico (implementado 0.4.4c) | Exploração 35 | Prata |
-| jiboia | Silêncio da Serpente | observar jiboia em seu habitat sem atacá-la (0.4.6a) | Exploração 30 | Prata |
-| onca | Rainha da Mata | observar onça-pintada com percepção/linha de visão reais (0.4.6b) | Exploração 35 | Prata |
-| onca_preta | Sombra da Mata | observar onça melânica em liberdade, sem precisar atacar (0.4.6b, secreta) | Exploração 50 | Ouro |
+| jiboia | Silêncio da Serpente | observar jiboia em seu habitat sem atacá-la (implementada em 0.4.6a) | Exploração 30 | Prata |
+| onca | Rainha da Mata | observar onça-pintada com percepção/linha de visão reais (implementada 0.4.6b) | Exploração 35 | Prata |
+| onca_preta | Sombra da Mata | observar onça melânica em liberdade, sem precisar atacar (implementada 0.4.6b, secreta) | Exploração 50 | Ouro |
+| sucuarana | Passos silenciosos | observar suçuarana em liberdade (implementada 0.4.6b) | Exploração 30 | Prata |
 | continente | Terra sem Fim | primeira travessia terrestre entre regiões (0.5.0b) | Exploração 35 | Prata |
 | capivara | À Beira do Lago | observar grupo de capivaras em repouso (0.5.0d) | Exploração 20 | Bronze |
 | jacare | Olhos sobre a Água | detectar jacaré oculto antes de uma emboscada (0.5.0e) | Exploração 35 | Prata |

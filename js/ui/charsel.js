@@ -46,7 +46,7 @@ export function runCharSelect(initial, info = {}) {
   return new Promise((resolve) => {
     const $ = (id) => document.getElementById(id), root = $('charsel'), list = $('cs-list'), fig = $('cs-fig'), sheet = $('cs-sheet');
     const ids = CHARACTER_ORDER.filter(id => CHARACTERS[id]); let cur = ids.includes(initial) ? initial : ids[0];
-    $('cs-world').textContent = info.seed ? `Semente ${info.seed} · ${info.sizeLabel || ''} · espaço ${info.slot || 1}` : '';
+    $('cs-world').textContent = info.advanced===false?'Nova aventura':info.seed ? `Semente ${info.seed} · ${info.sizeLabel || ''} · espaço ${info.slot || 1}` : '';
     // Breve apresentação de frente, seguida da caminhada nas quatro direções.
     let t0 = performance.now(), raf = 0;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -67,7 +67,7 @@ export function runCharSelect(initial, info = {}) {
       sheet.innerHTML = `<h2>${esc(s.name)}</h2><p class="cs-meta">${esc(s.group)}${s.age ? ` · ${s.age} anos` : ''}${s.origin ? ` · ${esc(s.origin)}` : ''}</p>`
         + `<p class="cs-role">${esc(s.role)}</p><p class="cs-story">${esc(s.story)}</p><h3>Qualidades</h3><div class="cs-traits">`
         + s.traits.map(t => `<div class="cs-tr"><span class="cs-tl">${esc(t.label)}</span><span class="cs-bar"><b style="width:${Math.max(4, Math.min(100, t.value))}%"></b><i></i></span><span class="cs-tv">${t.value}</span><span class="cs-te">${esc(t.effect)}</span></div>`).join('')
-        + `</div><p class="cs-tags">${s.pros ? `<span class="pro">${esc(s.pros)}</span>` : ''}${s.cons ? `<span class="con">${esc(s.cons)}</span>` : ''}</p>` 
+        + `</div><p class="cs-tags">${s.pros ? s.pros.split(/\s+(?=\+)/).map(v=>`<span class="pro">${esc(v.trim())}</span>`).join('') : ''}${s.cons ? `<span class="con">${esc(s.cons)}</span>` : ''}</p>` 
         + `<h3 class="cs-skill-heading">Habilidades iniciais</h3><div class="cs-skills">${s.skills.map(k => `<span>${esc(k.label)} <b>nv ${k.level}</b></span>`).join('')}</div>`
         + `<div class="cs-talent"><h3>Talento natural</h3><strong>${esc(s.talent.name)}</strong><p>${esc(s.talent.description)}</p></div>`;
       sheet.scrollTop = 0;

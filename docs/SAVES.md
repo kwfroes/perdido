@@ -59,3 +59,6 @@ Objetivos: acompanhar adesão à conta, atividade, experiência e qualidade téc
 - Minimizar dados, explicar a coleta e oferecer desativação de telemetria opcional; não registrar senha, e-mail no evento, texto livre, conteúdo do inventário/save, localização real ou fingerprint do dispositivo. Para visitantes, priorizar contagens agregadas de sessões mediante opção de participação, sem tentar identificá-los de forma persistente. Métricas de usuários únicos devem distinguir contas de estimativas de visitantes.
 - Agregação no servidor, acesso administrativo restrito, retenção definida antes da publicação e exclusão de dados vinculados à conta quando solicitada. Eventos do cliente não são prova inviolável (modo dev e saves importados); distinguir testes sempre que possível.
 - Dimensionar armazenamento, volume de eventos e tráfego após testes; medir o tamanho real dos documentos internos, não confundir o tamanho comprimido do .perdido com o tamanho no banco.
+
+#### 0.4.5a: experiência inicial
+Campo opcional global `onboarding` (sem mudança da versão do save): habilitação das dicas, marcos de recursos/fogo/ferramenta e até 4096 identificadores de descobertas. Saves antigos sem este campo não recebem metas por padrão. O campo permanece com o jogador durante as travessias e não é duplicado por região.

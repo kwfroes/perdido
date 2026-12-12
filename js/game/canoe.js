@@ -185,14 +185,14 @@ export class CanoeMixin {
   boatAction() {
     const t = this.interaction.target, b = this.boat;
     if(t?.isHarbor&&this.nearHarbor()){this.openHarbor(this.nearHarbor());return true;}
-    if(b.sailing&&b.sailboat){const opts=[{label:b.cabin?'Sair da cabine':'Entrar na cabine',hint:'Abrigo · vela recolhida na cabine',run:()=>{b.cabin=!b.cabin;b.moving=false;}},{label:'Abrir carga',run:()=>this.inventory.openChest(b.cargo)},{label:'Atracar / desembarcar',disabled:b.cabin||!b.landingPoint((x,y)=>this.footFreeOnLand(x,y)),run:()=>{if(!this.disembarkWithPet())this.toast('Sem espaço seguro para todos.',3);}}];for(const o of travelOffers(this))if(o.plan)opts.push({label:o.label,hint:o.blocked||'',disabled:!!o.blocked,run:()=>{const now=travelOffer(this,o.plan.to);if(now&&!now.blocked)this.travelRequest=now;}});if(this.canRepair())opts.push({label:'Consertar',run:()=>this.openCanoeMenu(true)});this.menu.show('Veleiro · '+Math.round(this.canoeFrac*100)+'% casco',opts);return true;}
+    if(b.sailing&&b.sailboat){const opts=[{label:b.cabin?'Sair da cabine':'Entrar na cabine',hint:'Abrigo · vela recolhida na cabine',run:()=>{b.cabin=!b.cabin;b.moving=false;}},{label:'Abrir carga',run:()=>this.inventory.openChest(b.cargo)},{label:'Atracar / desembarcar',disabled:b.cabin||!b.landingPoint((x,y)=>this.footFreeOnLand(x,y)),run:()=>{if(!this.disembarkWithPet())this.toast('Sem espaço seguro para todos.',3);}}];for(const o of travelOffers(this))if(o.plan)opts.push({label:o.label,hint:o.blocked||o.advice||'',disabled:!!o.blocked,run:()=>{const now=travelOffer(this,o.plan.to);if(now&&!now.blocked)this.travelRequest=now;}});if(this.canRepair())opts.push({label:'Consertar',run:()=>this.openCanoeMenu(true)});this.menu.show('Veleiro · '+Math.round(this.canoeFrac*100)+'% casco',opts);return true;}
     if (b.sailing) {
       if(b.grounded){if(this.disembarkWithPet())this.toast('Você saiu da canoa encalhada.',3);else this.toast('Aguarde a maré alta: não há desembarque seguro.',3);return true;}
       const offers=travelOffers(this);
       if(offers.length){
         const options=[];
         for(const offer of offers){
-          if(offer.plan)options.push({label:(offer.visited?'Voltar: ':'Navegar: ')+offer.name,hint:offer.blocked||(this.boatPassenger()?'A bordo: '+this.boatPassenger().companion.name+(this.companionList().length>1?' · outro fica':''):this.companionList?.().length?'Pets em terra ficam aqui':offer.visited?'Visitada':'Nova região'),disabled:!!offer.blocked,run:()=>{const now=travelOffer(this,offer.plan.to);if(now&&!now.blocked)this.travelRequest=now;else this.toast('Rota indisponível.',3);}});
+          if(offer.plan)options.push({label:(offer.visited?'Voltar: ':'Navegar: ')+offer.name,hint:offer.blocked||(this.boatPassenger()?'A bordo: '+this.boatPassenger().companion.name+(this.companionList().length>1?' · outro fica':''):this.companionList?.().length?'Pets em terra ficam aqui':offer.advice|| (offer.visited?'Visitada':'Nova região')),disabled:!!offer.blocked,run:()=>{const now=travelOffer(this,offer.plan.to);if(now&&!now.blocked)this.travelRequest=now;else this.toast('Rota indisponível.',3);}});
           else options.push({label:'Fim do mundo navegável',disabled:true});
         }
         if(this.canRepair())options.push({label:'Consertar canoa',run:()=>this.openCanoeMenu(true)});

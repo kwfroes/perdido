@@ -1,3 +1,5 @@
+import {EVENT_TYPES,IDENTITY_VERSION,IDENTITY_LIMITS} from '../systems/npcIdentity.js';
+import {ROLES} from '../data/npcRoutines.js';
 // Validação de contrato, antes de aplicar ou gravar um save. Não reproduz o
 // gerador nem altera dados: campos opcionais de versões antigas continuam opcionais.
 import { ITEMS, DURABILITY, CROPS, SMELT } from '../data/items.js';
@@ -50,12 +52,24 @@ function mind(x,p,max) {
 }
 function agents(x,p,max,fp) {
   obj(x,p);opt(x,'fingerprint',p,(v,q)=>{fingerprint(v,q);if(v!==fp)fail(q,'não corresponde ao mundo salvo');});
-  opt(x,'npcs',p,(a,q)=>{arr(a,q,4096); unique(a,q,(n,r)=>{point(n,r,max);opt(n,'mind',r,(v,t)=>mind(v,t,max));opt(n,'seen',r,bool);opt(n,'social',r,obj);opt(n,'work',r,obj);});});
+  opt(x,'npcs',p,(a,q)=>{arr(a,q,4096); unique(a,q,(n,r)=>{point(n,r,max);opt(n,'mind',r,(v,t)=>mind(v,t,max));opt(n,'seen',r,bool);opt(n,'social',r,obj);opt(n,'work',r,obj);opt(n,'identity',r,(v,t)=>{
+    obj(v,t);number(v.version,t+'.version',IDENTITY_VERSION,IDENTITY_VERSION,true);
+    if(!own(ROLES,v.originRole))fail(t+'.originRole','profissão de origem inválida');
+    opt(v,'firstMetAt',t,(a,q)=>number(a,q,0,MAX_CLOCK));
+    opt(v,'daysMet',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.days);for(const d of a)number(d,q,1,Math.floor(MAX_CLOCK/1440)+1,true);});
+    opt(v,'events',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.events);for(const e of a){obj(e,q);if(!EVENT_TYPES.includes(e.kind))fail(q,'evento desconhecido');number(e.at,q+'.at',0,MAX_CLOCK);opt(e,'other',q,(z,r)=>text(z,r,100));}});
+    opt(v,'storyStage',t,(a,q)=>number(a,q,1,5,true));
+    opt(v,'storyDay',t,(a,q)=>number(a,q,1,Math.floor(MAX_CLOCK/1440)+1,true));
+    if((v.storyStage!=null)!==(v.storyDay!=null))fail(t,'progresso biográfico incompleto');
+    opt(v,'recent',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.recent);for(const id of a){text(id,q,100);if(!/^[a-z0-9_:-]+$/i.test(id))fail(q,'ID de fala inválido');}});
+  });});});
   let bonded=0;const species=new Set();
   opt(x,'animals',p,(a,q)=>{arr(a,q,8192);unique(a,q,(n,r)=>{
     point(n,r,max);if(typeof n.species!=='string'||!own(ANIMALS,n.species))fail(r+'.species','espécie desconhecida');
     for(const k of ['homeX','homeY'])opt(n,k,r,(v,t)=>number(v,t,0,max));
     opt(n,'hp',r,(v,t)=>number(v,t,0,10000));opt(n,'mind',r,(v,t)=>mind(v,t,max));
+    opt(n,'variant',r,(v,t)=>{if(n.species!=='onca'||!['painted','melanistic'].includes(v))fail(t,'pelagem incompatível');});
+    opt(n,'boaDigestUntil',r,(v,t)=>{if(n.species!=='jiboia')fail(t,'digestão incompatível');number(v,t,0,Number.MAX_SAFE_INTEGER);});
     opt(n,'crabClimb',r,(v,t)=>{obj(v,t);if(n.species!=='aratu'||!['climb','descend'].includes(v.phase)||n.den)fail(t,'escalada inválida');number(v.lift,t+'.lift',0,17);});
     opt(n,'familiarity',r,(v,t)=>{obj(v,t);number(v.trust,t+'.trust',0,100);opt(v,'feeds',t,(z,u)=>number(z,u,0,100,true));});
     opt(n,'companion',r,(v,t)=>{obj(v,t); if(v.bonded!==true||!ANIMALS[n.species].familiar||(n.familiarity?.trust??0)<80)fail(t,'vínculo incompatível');
@@ -117,7 +131,10 @@ export function validateSemantics(s) {
     opt(s.player,'facing','player',(v,p)=>{if(!['up','down','left','right','up-left','up-right','down-left','down-right','upleft','upright','downleft','downright','upLeft','upRight','downLeft','downRight'].includes(v))fail(p,'direção inválida');});
     opt(s,'items','save',quantities);opt(s,'durability','save',durability);
     opt(s,'activeHand','save',(v,p)=>{if(v!=='auto'&&v!=='empty')item(v,p);});
-    opt(s,'equip','save',(v,p)=>{obj(v,p);for(const k of ['head','body'])opt(v,k,p,item);});
+    opt(s,'equip','save',(v,p)=>{obj(v,p);for(const k of ['head','body','feet'])opt(v,k,p,item);});
+    opt(s,'onboarding','save',(v,p)=>{obj(v,p);for(const k of ['enabled','kit','placed','fire','tool'])opt(v,k,p,bool);
+      opt(v,'counts',p,(z,q)=>{obj(z,q);for(const [k,max] of Object.entries({madeira:2,pedra:5,graveto:3}))opt(z,k,q,(n,r)=>number(n,r,0,max,true));});
+      opt(v,'seen',p,(a,q)=>{arr(a,q,4096);for(const k of a)text(k,q,256);});});
     opt(s,'traits','save',(v,p)=>numericMap(v,p,0,100));
     opt(s,'vitals','save',(v,p)=>{obj(v,p);for(const k of ['hunger','energy','res','water','temperature'])opt(v,k,p,(z,q)=>number(z,q,0,100));opt(v,'wetness',p,(z,q)=>number(z,q,0,1));opt(v,'hp',p,(z,q)=>number(z,q,0,160));opt(v,'poison',p,(z,q)=>number(z,q,0,150));opt(v,'poultice',p,number);});
     opt(s,'skills','save',(v,p)=>{obj(v,p);for(const k of ['xp','pending','gained'])opt(v,k,p,numericMap);for(const k of ['journal','explored'])opt(v,k,p,strings);});

@@ -77,17 +77,27 @@
   <div id="menu" hidden>
     <div class="card">
       <h1>Perdido</h1>
-      <p class="sub">Cada semente gera uma ilha diferente. Use a mesma semente para voltar ao mesmo mundo.</p>
+      <p class="sub">Explore, sobreviva e descubra um mundo vivo. Cada aventura é diferente.</p>
 
       <div id="mismatch" class="mismatch" hidden></div>
       <div class="cols">
       <div class="col-saves"><div id="slots" class="slots"></div>
-        <div class="slot-tools"><button id="btn-import" type="button" title="Trazer um arquivo .perdido para um espaço">⭱ Importar save…</button><button id="btn-convert" type="button" title="Converter save JSON legado sem ocupar um espaço">Converter JSON legado</button><input id="file-import" type="file" accept=".perdido,application/octet-stream" hidden></div>
+        <div class="slot-tools"><button id="btn-import" type="button" title="Trazer um arquivo .perdido para um espaço">⭱ Importar partida…</button><input id="file-import" type="file" accept=".perdido,application/octet-stream" hidden></div>
         <div id="import-msg" class="hint small" aria-live="polite" hidden></div>
-        <p class="hint small">⭳ no espaço salva aquele jogo num arquivo (cópia de segurança, ou para levar ao celular). Importar traz o arquivo de volta.</p></div>
+        <p class="hint small">Use ⭳ para guardar uma cópia da sua partida ou levá-la a outro aparelho.</p></div>
 
       <div class="col-new">
-      <label class="newgame">Novo jogo</label>
+      <label class="newgame">Nova aventura</label>
+      <p class="new-intro">Escolha quem você será e descubra uma ilha desconhecida.</p>
+      <p id="world-choice-note" class="hint small" hidden></p>
+      <p id="seed-error" class="error" hidden></p>
+      <button id="btn-play" type="button" class="primary">Jogar →</button>
+      <div id="new-confirm" class="new-confirm" hidden>
+        <p>O espaço escolhido já tem uma partida. Começar outra substituirá o progresso quando ela for iniciada.</p>
+        <button id="new-confirm-yes" type="button" class="danger">Substituir e continuar</button>
+        <button id="new-confirm-no" type="button">Cancelar</button>
+      </div>
+      <details id="advanced-options"><summary>Opções avançadas</summary>
 
       <label for="seed-input">Semente</label>
       <div class="row">
@@ -104,11 +114,12 @@
 
 
       <p id="seed-note" class="note" hidden></p>
-      <p id="seed-error" class="error" hidden></p>
-      <button id="btn-play" type="button" class="primary">Próximo: escolher personagem →</button>
+      <p class="hint small">Cole um código de mundo compartilhado para recriá-lo. No jogo, K copia o código; M abre o mapa.</p>
+      <button id="btn-convert" type="button">Converter arquivo JSON antigo</button>
+      </details>
       </div>
       </div>
-      <p class="hint">Cole um código completo (ex.: <code>V2-E-K7QM-3XZP</code>) para recriar o mundo de outra pessoa. No jogo, <b>K</b> copia o código e <b>M</b> mostra o mapa.</p>
+
     </div>
   </div>
 

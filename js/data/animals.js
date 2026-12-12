@@ -224,6 +224,28 @@ export const ANIMALS = {
     idles:['idle','look','eat'],text:'Um pinguim-de-magalhães de duas faixas escuras no peito. Visita a costa fria em parte do ano; caminha em grupo e procura peixes no mar.',
     restText:'Um pinguim repousa na costa, perto de outros visitantes sazonais.',
   },
+  jiboia:{
+    label:'Jiboia',sheet:'jiboia',behavior:'serpent',activity:'any',flee:'run',
+    habitat:{on:'land',biomes:['FOREST','CLEARING','MEADOW','CAATINGA']},density:1,group:[1,1],
+    speed:17,runSpeed:39,fear:56,home:300,foot:[12,6],
+    anims:{idle:{frames:['idle'],fps:1},rest:{frames:['idle'],fps:1},
+      walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['walk0','walk1','walk2','walk3'],fps:10},
+      alert:{frames:['alert'],fps:1},strike:{frames:['strike'],fps:1},
+      constrict:{frames:['constrict'],fps:1},digest:{frames:['digest'],fps:1}},
+    idles:['idle'],text:'Uma jiboia de manchas castanhas. Espera pequenas presas e as imobiliza pelo aperto do corpo; não tem peçonha.',
+  },
+  onca:{
+    label:'Onça-pintada',sheet:'onca',behavior:'bigcat',directionalOnly:true,activity:'any',flee:'run',swims:true,
+    habitat:{on:'land',biomes:['FOREST','CLEARING','MEADOW','CAATINGA']},density:0,group:[1,1],
+    speed:32,runSpeed:116,fear:110,home:520,foot:[24,10],anims:{idle:{frames:['idle'],fps:1}},idles:['idle'],
+    text:'Um grande felino de corpo robusto, com rosetas na pelagem. Caça de tocaia e atravessa rios de água doce.'
+  },
+  sucuarana:{
+    label:'Suçuarana',sheet:'sucuarana',behavior:'bigcat',directionalOnly:true,activity:'any',flee:'run',swims:true,
+    habitat:{on:'land',biomes:['FOREST','CLEARING','MEADOW','CAATINGA','ROCKY']},density:0,group:[1,1],
+    speed:35,runSpeed:124,fear:120,home:500,foot:[22,9],anims:{idle:{frames:['idle'],fps:1}},idles:['idle'],
+    text:'Um felino ágil de pelagem parda e cauda longa. Desloca-se silenciosamente e caça pequenas e médias presas.'
+  },
 };
 
 // objetos estáticos que acompanham animais (decorativos, sem colisão): ninho de jabuti, ovos, egagrópilo de coruja, cordão de ovos de sapo

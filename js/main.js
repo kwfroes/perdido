@@ -104,7 +104,7 @@ function drawBoot() {
     const w = 180, x = Math.round(vw / 2 - w / 2), y = Math.round(vh / 2 + 6);
     ctx.fillStyle = '#2a2018'; ctx.fillRect(x, y, w, 8);
     ctx.fillStyle = '#d9a066'; ctx.fillRect(x, y, Math.round(w * app.progress), 8);
-    ctx.fillStyle = '#c8bfae'; ctx.fillText(app.mode==='traveling'?Math.round(app.progress*100)+'% · '+app.travel?.name:`Semente: ${app.code}`,vw/2,y+28);
+    ctx.fillStyle = '#c8bfae'; ctx.fillText(app.mode==='traveling'?Math.round(app.progress*100)+'% · '+app.travel?.name:Math.round(app.progress*100)+'%',vw/2,y+28);
     if(app.travel?.cancelable){ctx.fillStyle='#30271e';ctx.fillRect(vw/2-65,vh/2+51,130,28);ctx.fillStyle='#e8d8bd';ctx.fillText('Cancelar (Esc)',vw/2,vh/2+68);}
   }
   if (app.error) { ctx.fillStyle = '#ffb4a8'; ctx.fillText(app.error, vw / 2, vh / 2 + 70); }
@@ -167,13 +167,15 @@ async function main() {
   else {const panel=document.querySelector?.("#boot-status");if(panel)panel.style.display="none";}
   const auto = globalThis.__autostart;                      // usado pelos testes automatizados
   let choice = auto ? { action: 'new', code: parseCode(auto.code).code, slot: auto.slot || null } : null;
+  let firstMenu=true,retryCode=null;
   for (;;) {
     if (!choice) {
-      { const de = document.documentElement; if (de && de.classList) de.classList.remove('playing'); } app.mode = 'menu'; app.status = 'Escolha uma semente...';
+      { const de = document.documentElement; if (de && de.classList) de.classList.remove('playing'); } app.mode = 'menu'; app.status = 'Escolha sua aventura...';
       let slots = []; try { slots = await app.store.list(); } catch (e) { app.error = 'Não consegui ler os jogos salvos: ' + e.message; }
-      choice = await runMenu({ error: app.error || app.store.error, storageError: app.store.error, slots, onDelete: async (n) => { const r = await app.store.remove(n); return r.ok ? { ok: true, slots: await app.store.list() } : r; },
+      const useHash=firstMenu;firstMenu=false;
+      choice = await runMenu({ useHash,retryCode,error: app.error || app.store.error, storageError: app.store.error, slots, onDelete: async (n) => { const r = await app.store.remove(n); return r.ok ? { ok: true, slots: await app.store.list() } : r; },
       onExport: (n) => app.store.load(n),                                         // 0.2.2: exportar o espaço para um arquivo
-      onImport: async (n, data) => { const r = await app.store.save(n, data); return r.ok ? { ok: true, slots: await app.store.list() } : r; } }); app.error = '';
+      onImport: async (n, data) => { const r = await app.store.save(n, data); return r.ok ? { ok: true, slots: await app.store.list() } : r; } }); app.error = '';retryCode=null;
     }
     let code = choice.code, save = null, recovered = false; const slot = choice.slot, choiceChar = choice.character || (auto && auto.character) || null;
     const loading=globalThis.__perdidoBoot;
@@ -205,7 +207,7 @@ async function main() {
       await nextFrame();
       session = new Session({ world, assets, renderer, input, onCopy: copyText, save, character: choiceChar });
       loading?.loadingProgress?.('Pronto!',1);
-    } catch (e) { console.error(e); app.error = 'Não foi possível criar este mundo: ' + (e && e.message ? e.message : e); app.mode = 'menu'; continue; }
+    } catch (e) { console.error(e); app.error = 'Não foi possível criar este mundo: ' + (e && e.message ? e.message : e); app.mode = 'menu'; retryCode=code; continue; }
     finally { loading?.loadingEnd?.(); }
     { const de = document.documentElement; if (de && de.classList) de.classList.add('playing'); } app.session = session; app.slot = slot; app.saveTimer = 0; session.touchMode = touch.enabled;
     window.__game = Object.assign(app.session, { app });     // acesso para depuração/testes

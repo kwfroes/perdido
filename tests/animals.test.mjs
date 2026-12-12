@@ -137,9 +137,9 @@ for (const w of worlds.slice(0, QUICK ? 1 : 3)) {
         if (a.alt > 0.5 || a.state === 'fly' || a.state === 'circle' || a.def.habitat.on === 'perch') continue;
         const tile = w.at(Math.floor(a.x / T), Math.floor((a.y - 1) / T));
         if (a.def.behavior === 'swimmer') { if (tile !== TR.WATER) { wet++; if (!why) why = `girino fora da água em ${Math.round(a.x)},${Math.round(a.y)}`; } continue; }
-        if (tile === TR.WATER) { wet++; if (!why) why = `${a.species} na água em ${Math.round(a.x)},${Math.round(a.y)} (${a.state})`; }
+        if (tile === TR.WATER && !(a.def.behavior==='bigcat'&&fa.freshAt(Math.floor(a.x/T),Math.floor((a.y-1)/T)))) { wet++; if (!why) why = `${a.species} na água em ${Math.round(a.x)},${Math.round(a.y)} (${a.state})`; }
         if (inCollider(cw, a)) { solid++; if (!why) why = `${a.species} dentro de um colisor (${a.state})`; }
-        if (!habitatOk(w, F, a.def, Math.floor(a.x / T), Math.floor((a.y - 1) / T))) { outHab++; if (!why) why = `${a.species} fora do habitat (${a.state})`; }
+        if (!habitatOk(w, F, a.def, Math.floor(a.x / T), Math.floor((a.y - 1) / T)) && !(a.def.behavior==='bigcat'&&fa.freshAt(Math.floor(a.x/T),Math.floor((a.y-1)/T)))) { outHab++; if (!why) why = `${a.species} fora do habitat (${a.state})`; }
       }
     }
   }

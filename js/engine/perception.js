@@ -22,7 +22,7 @@ const PROFILES={
   girino:[32,48,300,.7],sanhaco:[130,110,270,.45],pinguim_magalhaes:[115,105,260,.55],gralha_azul:[155,135,280,.45],veado_campeiro:[155,175,270,.75],garca:[155,110,280,.45],
   coruja:[175,180,150,1],morcego:[40,165,300,.9],gato:[165,170,170,.9],cachorro_do_mato:[145,190,195,.85],graxaim_do_campo:[150,185,205,.85],
   sarue:[95,140,220,.9],tatu_bola:[65,115,240,.85],calango:[100,95,260,.45],
-  uca:[64,80,360,.60],guaiamum:[72,90,360,.85],aratu:[78,85,360,.60],cascavel:[75,100,250,.8],escorpiao:[32,80,320,.8]
+  uca:[64,80,360,.60],guaiamum:[72,90,360,.85],aratu:[78,85,360,.60],onca:[155,175,230,.94],sucuarana:[160,185,230,.92],jiboia:[112,85,360,.9],cascavel:[75,100,250,.8],escorpiao:[32,80,320,.8]
 };
 export function animalSenses(a){
   const [vision,hearing,fov,nightVision]=PROFILES[a.species]||[90,90,220,.5];

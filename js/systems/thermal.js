@@ -47,7 +47,9 @@ export function evolveThermal(value,wet,minutes,env,act={},gear={},hardiness=50)
  // o calor adicional continua sendo um risco.
  const fire=(env.heat||0)*(env.roof==='interior'?12:35);
  effective+=env.cold?Math.min(fire,Math.max(0,28-effective)):fire;
- if(effective<24)effective+=(24-effective)*(gear.insulation||0);
+ // Roupas molhadas perdem isolamento; nenhuma vestimenta evita a imersão.
+ if(effective<24)effective+=(24-effective)*(gear.insulation||0)*(1-.55*(wet+newWet)/2)*(1-.35*water);
+ else effective+=(gear.heatRetention||0)*clamp01((effective-24)/7);
  const target=clampThermal(50+(effective-24)*2.3);
  const baseRate=env.cold&&target<value&&water<.01&&newWet<.2?.013:.017;
  const rate=baseRate*Math.max(.65,Math.min(1.35,1-(hardiness-50)*.005))*(1+water*.55);

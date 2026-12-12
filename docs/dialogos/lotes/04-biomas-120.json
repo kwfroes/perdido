@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "morador_personal_story_mata_l04_001",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "likes_leaf_sounds"
+    },
+    "text": "Gosto de escutar o movimento das folhas. Nunca soa exatamente igual."
+  },
+  {
+    "id": "cacador_work_mata_l04_002",
+    "role": "cacador",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata",
+      "current_action": "examining_tracks"
+    },
+    "text": "Há marcas no chão, mas ainda não consigo dizer de onde vieram."
+  },
+  {
+    "id": "agricultor_work_mata_l04_003",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "current_action": "working_in_shade"
+    },
+    "text": "A sombra muda o jeito de trabalhar nesta parte da mata."
+  },
+  {
+    "id": "artesao_humor_mata_l04_004",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Passei tanto tempo escolhendo um pedaço de madeira que ele quase escolheu por mim."
+  },
+  {
+    "id": "lider_advice_mata_l04_005",
+    "role": "lider",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Antes de abrir outro caminho, prefiro ouvir quem já passou por aqui."
+  },
+  {
+    "id": "guardiao_work_mata_l04_006",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "current_action": "checking_trail"
+    },
+    "text": "Estou conferindo onde a trilha fica mais estreita."
+  },
+  {
+    "id": "morador_day_off_mata_l04_007",
+    "role": "morador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "npc_state": "resting"
+    },
+    "text": "Hoje quero sentar perto das árvores e deixar a conversa correr."
+  },
+  {
+    "id": "pescador_personal_story_mata_l04_008",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "likes_sound_of_water"
+    },
+    "text": "Gosto dos trechos onde dá para ouvir a água sem precisar vê-la."
+  },
+  {
+    "id": "cacador_humor_mata_l04_009",
+    "role": "cacador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Fiquei tão atento aos galhos que quase tropecei na própria pressa."
+  },
+  {
+    "id": "agricultor_personal_story_mata_l04_010",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "likes_filtered_light"
+    },
+    "text": "Tenho preferência por lugares onde a luz atravessa as folhas aos poucos."
+  },
+  {
+    "id": "artesao_work_mata_l04_011",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "current_action": "checking_fiber"
+    },
+    "text": "Estou conferindo a fibra antes de usar. Não quero que se rompa no meio."
+  },
+  {
+    "id": "lider_return_visit_mata_l04_012",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "known": true,
+      "memory_event": "discussed_forest_route"
+    },
+    "text": "Lembro que conversamos sobre o caminho pela mata. Como foi sua volta?"
+  },
+  {
+    "id": "guardiao_advice_mata_l04_013",
+    "role": "guardiao",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Se eu não reconheço um som, prefiro esperar e observar."
+  },
+  {
+    "id": "morador_humor_mata_l04_014",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mata",
+      "memory_event": "walked_on_leafy_ground"
+    },
+    "text": "O chão estava tão cheio de folhas que perdi a conta dos meus próprios passos."
+  },
+  {
+    "id": "pescador_work_mata_l04_015",
+    "role": "pescador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "current_action": "checking_bank"
+    },
+    "text": "Estou verificando a margem antes de levar o equipamento para perto da água."
+  },
+  {
+    "id": "cacador_personal_story_mata_l04_016",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "values_tracking_pauses"
+    },
+    "text": "Aprendi a gostar das pausas. Às vezes elas dizem mais que os rastros."
+  },
+  {
+    "id": "agricultor_day_off_mata_l04_017",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "playful",
+    "when": {
+      "biome": "mata",
+      "npc_state": "resting"
+    },
+    "text": "Hoje a única coisa que pretendo cultivar é uma boa conversa."
+  },
+  {
+    "id": "artesao_personal_story_mata_l04_018",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "likes_wood_grain"
+    },
+    "text": "Gosto das marcas que o tempo deixa na madeira. Cada peça parece diferente."
+  },
+  {
+    "id": "lider_work_mata_l04_019",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "current_action": "consulting_trail_users"
+    },
+    "text": "Quero ouvir quem usa esta trilha antes de discutir qualquer mudança."
+  },
+  {
+    "id": "guardiao_humor_mata_l04_020",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Uma folha caiu atrás de mim e eu quase dei satisfação a ela."
+  },
+  {
+    "id": "morador_first_meet_mata_l04_021",
+    "role": "morador",
+    "context": "first_meet",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata",
+      "known": false
+    },
+    "text": "Não lembro de ter visto você neste trecho. Está conhecendo a mata?"
+  },
+  {
+    "id": "pescador_advice_mata_l04_022",
+    "role": "pescador",
+    "context": "advice",
+    "voice": "practical",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "Antes de sair pela margem, olho se consigo voltar pelo mesmo lugar."
+  },
+  {
+    "id": "cacador_day_off_mata_l04_023",
+    "role": "cacador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "npc_state": "resting"
+    },
+    "text": "Hoje não quero seguir rastro nenhum. Prefiro ouvir histórias."
+  },
+  {
+    "id": "agricultor_humor_mata_l04_024",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mata"
+    },
+    "text": "A sombra se mudou enquanto eu trabalhava. Não deixou aviso."
+  },
+  {
+    "id": "artesao_return_visit_mata_l04_025",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "known": true,
+      "memory_event": "discussed_fiber"
+    },
+    "text": "Você comentou sobre aquela fibra. Ainda estou avaliando se serve."
+  },
+  {
+    "id": "lider_personal_story_mata_l04_026",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "avoids_deciding_about_unknown_places"
+    },
+    "text": "Nunca gostei de decidir sobre um lugar que mal conheço."
+  },
+  {
+    "id": "guardiao_busy_mata_l04_027",
+    "role": "guardiao",
+    "context": "busy",
+    "voice": "practical",
+    "when": {
+      "biome": "mata",
+      "npc_state": "busy",
+      "current_action": "checking_trail"
+    },
+    "text": "Preciso terminar a verificação da trilha antes de conversar."
+  },
+  {
+    "id": "morador_personal_story_mata_l04_028",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biome": "mata",
+      "biography_fact": "notices_leaf_shapes"
+    },
+    "text": "Eu me distraio com as formas das folhas. Cada uma parece inventar um desenho."
+  },
+  {
+    "id": "pescador_day_off_mata_l04_029",
+    "role": "pescador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "mata",
+      "npc_state": "resting"
+    },
+    "text": "É bom caminhar longe do equipamento por um tempo."
+  },
+  {
+    "id": "any_rain_mata_l04_030",
+    "role": "any",
+    "context": "rain",
+    "voice": "any",
+    "when": {
+      "biome": "mata",
+      "weather": "rain"
+    },
+    "text": "A chuva deixou as folhas pesadas e o caminho escorregadio. Vamos com calma."
+  },
+  {
+    "id": "agricultor_work_caatinga_l04_001",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "current_action": "observing_soil"
+    },
+    "text": "Estou observando a terra antes de decidir o que fazer hoje."
+  },
+  {
+    "id": "morador_personal_story_caatinga_l04_002",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "likes_evening_light"
+    },
+    "text": "Gosto de como a paisagem muda de cor quando a luz fica mais baixa."
+  },
+  {
+    "id": "cacador_advice_caatinga_l04_003",
+    "role": "cacador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga"
+    },
+    "text": "Aqui eu presto atenção ao chão e ao que se move perto dele."
+  },
+  {
+    "id": "lider_work_caatinga_l04_004",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "current_action": "checking_water_stock"
+    },
+    "text": "Precisamos conferir a água disponível antes de organizar as tarefas."
+  },
+  {
+    "id": "artesao_humor_caatinga_l04_005",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga",
+      "weather": "hot"
+    },
+    "text": "Se eu pudesse pedir ao calor uma pausa, pediria duas."
+  },
+  {
+    "id": "guardiao_work_caatinga_l04_006",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga",
+      "current_action": "watching_passage"
+    },
+    "text": "Estou observando a passagem sem tirar os olhos do terreno."
+  },
+  {
+    "id": "pescador_personal_story_caatinga_l04_007",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "notices_wind"
+    },
+    "text": "Mesmo longe da água, continuo reparando no vento."
+  },
+  {
+    "id": "agricultor_humor_caatinga_l04_008",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "tired"
+    },
+    "text": "Planejei uma pausa curta. Meu corpo votou por uma maior."
+  },
+  {
+    "id": "morador_day_off_caatinga_l04_009",
+    "role": "morador",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "resting"
+    },
+    "text": "Hoje quero aproveitar a sombra sem precisar justificar o descanso."
+  },
+  {
+    "id": "cacador_work_caatinga_l04_010",
+    "role": "cacador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "current_action": "examining_tracks"
+    },
+    "text": "Ainda não sei se estas marcas são recentes. Vou observar melhor."
+  },
+  {
+    "id": "lider_personal_story_caatinga_l04_011",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "values_water_conversations"
+    },
+    "text": "Aprendi que perguntar sobre a água é também perguntar sobre o dia de cada pessoa."
+  },
+  {
+    "id": "artesao_work_caatinga_l04_012",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "current_action": "protecting_material",
+      "weather": "hot"
+    },
+    "text": "Estou protegendo o material do sol enquanto termino o reparo."
+  },
+  {
+    "id": "guardiao_humor_caatinga_l04_013",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga",
+      "weather": "sunny"
+    },
+    "text": "Hoje minha sombra parece mais disposta a caminhar do que eu."
+  },
+  {
+    "id": "pescador_advice_caatinga_l04_014",
+    "role": "pescador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga"
+    },
+    "text": "O vento muda muito a sensação do lugar. Eu reparo nisso sem pressa."
+  },
+  {
+    "id": "agricultor_personal_story_caatinga_l04_015",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "observes_soil_first"
+    },
+    "text": "Sempre preferi observar a terra antes de falar sobre a colheita."
+  },
+  {
+    "id": "morador_first_meet_caatinga_l04_016",
+    "role": "morador",
+    "context": "first_meet",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "known": false
+    },
+    "text": "Oi! Você acabou de chegar? Pode descansar um pouco antes de conversar."
+  },
+  {
+    "id": "cacador_day_off_caatinga_l04_017",
+    "role": "cacador",
+    "context": "day_off",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "resting"
+    },
+    "text": "Hoje vou deixar os rastros em paz. Eles merecem folga de mim."
+  },
+  {
+    "id": "lider_return_visit_caatinga_l04_018",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "known": true,
+      "memory_event": "player_asked_about_water",
+      "current_action": "checking_water_stock"
+    },
+    "text": "Você perguntou sobre a água na outra visita. Ainda estamos conferindo os estoques."
+  },
+  {
+    "id": "artesao_personal_story_caatinga_l04_019",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "likes_ordered_workspace"
+    },
+    "text": "Gosto de trabalhar onde consigo organizar minhas peças sem pressa."
+  },
+  {
+    "id": "guardiao_advice_caatinga_l04_020",
+    "role": "guardiao",
+    "context": "advice",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga"
+    },
+    "text": "Se alguém relata um risco, primeiro verifico quando e onde foi visto."
+  },
+  {
+    "id": "pescador_humor_caatinga_l04_021",
+    "role": "pescador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga"
+    },
+    "text": "O vento passou por mim como se tivesse compromisso. Eu não tinha nenhum."
+  },
+  {
+    "id": "agricultor_day_off_caatinga_l04_022",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "resting"
+    },
+    "text": "Um descanso à sombra também faz parte do meu dia."
+  },
+  {
+    "id": "morador_humor_caatinga_l04_023",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "caatinga",
+      "weather": "sunny"
+    },
+    "text": "Passei um tempão escolhendo onde sentar. No fim, a sombra decidiu."
+  },
+  {
+    "id": "cacador_personal_story_caatinga_l04_024",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "biography_fact": "likes_quiet_landscape"
+    },
+    "text": "Tenho carinho pelos momentos em que a paisagem fica silenciosa."
+  },
+  {
+    "id": "lider_advice_caatinga_l04_025",
+    "role": "lider",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga"
+    },
+    "text": "Não confundo falta de informação com falta de problema."
+  },
+  {
+    "id": "artesao_return_visit_caatinga_l04_026",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "caatinga",
+      "known": true,
+      "memory_event": "player_asked_about_repair"
+    },
+    "text": "Lembro da sua pergunta sobre o reparo. Ainda estou escolhendo o material."
+  },
+  {
+    "id": "guardiao_busy_caatinga_l04_027",
+    "role": "guardiao",
+    "context": "busy",
+    "voice": "practical",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "busy",
+      "current_action": "patrolling",
+      "weather": "hot"
+    },
+    "text": "Estou terminando a ronda antes que o calor aumente."
+  },
+  {
+    "id": "pescador_day_off_caatinga_l04_028",
+    "role": "pescador",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "biome": "caatinga",
+      "npc_state": "resting"
+    },
+    "text": "Hoje vou ouvir o vento sem pensar em correnteza."
+  },
+  {
+    "id": "any_drought_caatinga_l04_029",
+    "role": "any",
+    "context": "drought",
+    "voice": "any",
+    "when": {
+      "biome": "caatinga",
+      "weather": "drought"
+    },
+    "text": "A estiagem continua. É melhor conferir a água que temos antes de gastar."
+  },
+  {
+    "id": "any_post_rain_caatinga_l04_030",
+    "role": "any",
+    "context": "post_rain",
+    "voice": "any",
+    "when": {
+      "biome": "caatinga",
+      "weather": "post_rain"
+    },
+    "text": "Depois da chuva, o cheiro da terra mudou. Dá vontade de ficar mais um pouco."
+  },
+  {
+    "id": "pescador_work_mangue_l04_001",
+    "role": "pescador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "current_action": "checking_bank",
+      "tide": "low"
+    },
+    "text": "Estou esperando a maré dar espaço para conferir a margem."
+  },
+  {
+    "id": "morador_personal_story_mangue_l04_002",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "likes_water_among_roots"
+    },
+    "text": "Gosto do som da água entre as raízes. Parece uma conversa baixa."
+  },
+  {
+    "id": "cacador_advice_mangue_l04_003",
+    "role": "cacador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue"
+    },
+    "text": "Antes de pisar, olho se o chão aguenta."
+  },
+  {
+    "id": "agricultor_work_mangue_l04_004",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "current_action": "carrying_harvest",
+      "ground": "muddy"
+    },
+    "text": "A lama está dificultando o transporte do que colhemos."
+  },
+  {
+    "id": "artesao_humor_mangue_l04_005",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "memory_event": "footwear_stuck_in_mud"
+    },
+    "text": "Minha sandália quis ficar na lama. Tivemos uma longa negociação."
+  },
+  {
+    "id": "lider_work_mangue_l04_006",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "current_action": "checking_routes",
+      "tide": "high"
+    },
+    "text": "Quero saber quais passagens continuam acessíveis com esta maré."
+  },
+  {
+    "id": "guardiao_work_mangue_l04_007",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue",
+      "current_action": "patrolling_bank"
+    },
+    "text": "Estou observando o acesso pela margem. Ainda não terminei a ronda."
+  },
+  {
+    "id": "pescador_personal_story_mangue_l04_008",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "patient_with_tides"
+    },
+    "text": "Aprendi a esperar a água mudar sem ficar brigando com o relógio."
+  },
+  {
+    "id": "morador_day_off_mangue_l04_009",
+    "role": "morador",
+    "context": "day_off",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "npc_state": "resting"
+    },
+    "text": "Hoje vou admirar a lama de longe. Ela já me conhece bem."
+  },
+  {
+    "id": "cacador_work_mangue_l04_010",
+    "role": "cacador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "current_action": "examining_tracks",
+      "ground": "muddy"
+    },
+    "text": "Encontrei marcas na lama, mas ainda não sei quem passou."
+  },
+  {
+    "id": "agricultor_humor_mangue_l04_011",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "memory_event": "foot_stuck_in_mud"
+    },
+    "text": "A lama segurou meu pé como se quisesse conversar mais um pouco."
+  },
+  {
+    "id": "artesao_work_mangue_l04_012",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "current_action": "cleaning_material",
+      "weather": "humid"
+    },
+    "text": "Estou limpando o material antes de guardar. A umidade exige atenção."
+  },
+  {
+    "id": "lider_personal_story_mangue_l04_013",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "checks_routes_with_locals"
+    },
+    "text": "Prefiro perguntar a quem usa a passagem antes de dizer que ela está livre."
+  },
+  {
+    "id": "guardiao_advice_mangue_l04_014",
+    "role": "guardiao",
+    "context": "advice",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "tide": "low"
+    },
+    "text": "Um trecho seguro na maré baixa pode não estar igual depois."
+  },
+  {
+    "id": "pescador_return_visit_mangue_l04_015",
+    "role": "pescador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "known": true,
+      "memory_event": "player_asked_about_tide",
+      "current_action": "observing_tide"
+    },
+    "text": "Você perguntou sobre a maré na outra visita. Hoje estou observando de novo."
+  },
+  {
+    "id": "morador_first_meet_mangue_l04_016",
+    "role": "morador",
+    "context": "first_meet",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue",
+      "known": false
+    },
+    "text": "Oi. É a primeira vez que você passa por este lado do mangue?"
+  },
+  {
+    "id": "cacador_day_off_mangue_l04_017",
+    "role": "cacador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "npc_state": "resting"
+    },
+    "text": "Hoje prefiro ficar sentado, ouvindo a água chegar e sair."
+  },
+  {
+    "id": "agricultor_personal_story_mangue_l04_018",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "notices_route_choices"
+    },
+    "text": "Gosto de ver como as pessoas encontram caminhos diferentes pelo mesmo lugar."
+  },
+  {
+    "id": "artesao_personal_story_mangue_l04_019",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "learned_patience_with_humidity"
+    },
+    "text": "A umidade me ensinou a ter paciência com o material."
+  },
+  {
+    "id": "lider_humor_mangue_l04_020",
+    "role": "lider",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "social_event": "route_meeting_during_tide"
+    },
+    "text": "Organizei uma conversa para falar da passagem. A maré resolveu participar."
+  },
+  {
+    "id": "guardiao_humor_mangue_l04_021",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "memory_event": "mud_slowed_patrol"
+    },
+    "text": "Hoje a lama tentou me impedir de terminar a ronda. Não conseguiu."
+  },
+  {
+    "id": "pescador_advice_mangue_l04_022",
+    "role": "pescador",
+    "context": "advice",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "tide": "changing"
+    },
+    "text": "Quando a água muda, confiro o caminho antes de mover o equipamento."
+  },
+  {
+    "id": "morador_humor_mangue_l04_023",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "mangue",
+      "memory_event": "footwear_stuck_in_mud"
+    },
+    "text": "Se eu perder outra vez a sandália na lama, vou começar a chamá-la de moradora."
+  },
+  {
+    "id": "cacador_personal_story_mangue_l04_024",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "mangue",
+      "biography_fact": "avoids_eroded_tracks"
+    },
+    "text": "Não gosto de tirar conclusões de uma marca que a água já apagou."
+  },
+  {
+    "id": "agricultor_day_off_mangue_l04_025",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "npc_state": "resting"
+    },
+    "text": "Hoje quero um lugar firme para sentar e conversar."
+  },
+  {
+    "id": "artesao_return_visit_mangue_l04_026",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "known": true,
+      "memory_event": "discussed_damp_piece",
+      "item_state": "damp"
+    },
+    "text": "Aquela peça ficou úmida de novo. Vou esperar secar antes de testar."
+  },
+  {
+    "id": "lider_return_visit_mangue_l04_027",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "mangue",
+      "known": true,
+      "memory_event": "discussed_bank_route"
+    },
+    "text": "Você comentou sobre a passagem pela margem. Ainda lembro da conversa."
+  },
+  {
+    "id": "guardiao_busy_mangue_l04_028",
+    "role": "guardiao",
+    "context": "busy",
+    "voice": "practical",
+    "when": {
+      "biome": "mangue",
+      "npc_state": "busy",
+      "current_action": "checking_routes",
+      "tide": "changing"
+    },
+    "text": "Preciso verificar o acesso antes que a maré mude."
+  },
+  {
+    "id": "any_high_tide_mangue_l04_029",
+    "role": "any",
+    "context": "high_tide",
+    "voice": "any",
+    "when": {
+      "biome": "mangue",
+      "tide": "high",
+      "route_state": "flooded"
+    },
+    "text": "A maré subiu e cobriu parte da passagem. Vamos esperar ou procurar outro trecho."
+  },
+  {
+    "id": "any_post_rain_mangue_l04_030",
+    "role": "any",
+    "context": "post_rain",
+    "voice": "any",
+    "when": {
+      "biome": "mangue",
+      "weather": "post_rain",
+      "ground": "muddy"
+    },
+    "text": "A chuva passou, mas a lama continua funda neste trecho."
+  },
+  {
+    "id": "morador_personal_story_frio_l04_001",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "likes_sheltered_conversations"
+    },
+    "text": "Gosto de ouvir as conversas quando todo mundo procura um lugar menos exposto ao vento."
+  },
+  {
+    "id": "cacador_work_frio_l04_002",
+    "role": "cacador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "current_action": "observing_tracks",
+      "weather": "windy"
+    },
+    "text": "O vento está atrapalhando a observação. Vou esperar um pouco."
+  },
+  {
+    "id": "agricultor_work_frio_l04_003",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "current_action": "checking_crops",
+      "weather": "cold"
+    },
+    "text": "Estou verificando como as plantas ficaram depois da noite fria."
+  },
+  {
+    "id": "artesao_humor_frio_l04_004",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "weather": "cold"
+    },
+    "text": "Minhas mãos pediram uma pausa antes que eu terminasse de contar as ferramentas."
+  },
+  {
+    "id": "lider_advice_frio_l04_005",
+    "role": "lider",
+    "context": "advice",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "weather": "cold"
+    },
+    "text": "Com frio, prefiro organizar as tarefas sem exigir pressa de ninguém."
+  },
+  {
+    "id": "guardiao_work_frio_l04_006",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "current_action": "patrolling",
+      "weather": "windy"
+    },
+    "text": "Vou terminar a ronda e procurar abrigo do vento."
+  },
+  {
+    "id": "pescador_personal_story_frio_l04_007",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "likes_calm_after_wind"
+    },
+    "text": "Gosto do silêncio que aparece quando o vento diminui."
+  },
+  {
+    "id": "morador_day_off_frio_l04_008",
+    "role": "morador",
+    "context": "day_off",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "npc_state": "resting",
+      "weather": "windy"
+    },
+    "text": "Hoje minha maior ambição é achar um canto onde o vento não dê palpite."
+  },
+  {
+    "id": "cacador_personal_story_frio_l04_009",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "notices_fatigue"
+    },
+    "text": "Aprendi a notar quando o corpo pede uma pausa. Não discuto com isso."
+  },
+  {
+    "id": "agricultor_humor_frio_l04_010",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "weather": "cold"
+    },
+    "text": "Planejei começar cedo. O frio pediu para rever o horário."
+  },
+  {
+    "id": "artesao_work_frio_l04_011",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "current_action": "checking_rope",
+      "weather": "cold"
+    },
+    "text": "Vou conferir se a corda continua flexível antes de usar."
+  },
+  {
+    "id": "lider_personal_story_frio_l04_012",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "likes_talk_after_windy_day"
+    },
+    "text": "Sempre gostei de conversas tranquilas depois de um dia de vento."
+  },
+  {
+    "id": "guardiao_advice_frio_l04_013",
+    "role": "guardiao",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "visibility": "low"
+    },
+    "text": "Se a visibilidade cai, eu diminuo o passo antes de continuar."
+  },
+  {
+    "id": "pescador_work_frio_l04_014",
+    "role": "pescador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "current_action": "checking_wind"
+    },
+    "text": "Estou verificando o vento antes de levar o equipamento para a água."
+  },
+  {
+    "id": "morador_first_meet_frio_l04_015",
+    "role": "morador",
+    "context": "first_meet",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "known": false,
+      "weather": "windy"
+    },
+    "text": "Olá. Chegou agora? Podemos conversar num lugar menos exposto."
+  },
+  {
+    "id": "cacador_humor_frio_l04_016",
+    "role": "cacador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "weather": "windy"
+    },
+    "text": "Tentei ficar imóvel. O vento pareceu achar isso uma provocação."
+  },
+  {
+    "id": "agricultor_day_off_frio_l04_017",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "npc_state": "resting"
+    },
+    "text": "Hoje vou descansar as mãos e deixar a terra em paz."
+  },
+  {
+    "id": "artesao_personal_story_frio_l04_018",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "works_slowly_in_cold",
+      "weather": "cold"
+    },
+    "text": "Prefiro trabalhar devagar quando meus dedos estão frios."
+  },
+  {
+    "id": "lider_work_frio_l04_019",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "current_action": "checking_task_completion",
+      "time": "dusk"
+    },
+    "text": "Estou conferindo se todos conseguiram encerrar as tarefas antes de escurecer."
+  },
+  {
+    "id": "guardiao_humor_frio_l04_020",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "weather": "windy"
+    },
+    "text": "Se o vento continuar me acompanhando, vou acabar dando nome a ele."
+  },
+  {
+    "id": "pescador_return_visit_frio_l04_021",
+    "role": "pescador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "known": true,
+      "memory_event": "discussed_wind",
+      "weather": "windy"
+    },
+    "text": "Lembro da nossa conversa sobre o vento. Hoje ele voltou a chamar atenção."
+  },
+  {
+    "id": "morador_humor_frio_l04_022",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "biome": "frio",
+      "memory_event": "found_sheltered_spot"
+    },
+    "text": "Encontrei um canto protegido do vento. Não vou revelar tão cedo."
+  },
+  {
+    "id": "cacador_day_off_frio_l04_023",
+    "role": "cacador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "npc_state": "resting"
+    },
+    "text": "Hoje quero descansar e escutar outras pessoas contando seus caminhos."
+  },
+  {
+    "id": "agricultor_personal_story_frio_l04_024",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "biography_fact": "prefers_work_after_sunrise"
+    },
+    "text": "Tenho preferência pelo trabalho que começa depois que o sol aparece."
+  },
+  {
+    "id": "artesao_return_visit_frio_l04_025",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "known": true,
+      "memory_event": "player_asked_about_rope",
+      "current_action": "checking_rope"
+    },
+    "text": "Você perguntou daquela corda. Ainda estou conferindo se aguenta o uso."
+  },
+  {
+    "id": "lider_return_visit_frio_l04_026",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "biome": "frio",
+      "known": true,
+      "memory_event": "player_discussed_cold"
+    },
+    "text": "Da outra vez você comentou sobre o frio. Espero que a caminhada tenha sido tranquila."
+  },
+  {
+    "id": "guardiao_busy_frio_l04_027",
+    "role": "guardiao",
+    "context": "busy",
+    "voice": "practical",
+    "when": {
+      "biome": "frio",
+      "npc_state": "busy",
+      "current_action": "checking_passage"
+    },
+    "text": "Preciso terminar a verificação desta passagem antes de descansar."
+  },
+  {
+    "id": "pescador_day_off_frio_l04_028",
+    "role": "pescador",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "biome": "frio",
+      "npc_state": "resting"
+    },
+    "text": "Hoje prefiro ouvir o vento de longe, sem preparar saída alguma."
+  },
+  {
+    "id": "any_cold_frio_l04_029",
+    "role": "any",
+    "context": "cold",
+    "voice": "any",
+    "when": {
+      "biome": "frio",
+      "weather": "cold"
+    },
+    "text": "O frio apertou por aqui. Vou procurar um lugar menos exposto."
+  },
+  {
+    "id": "any_wind_frio_l04_030",
+    "role": "any",
+    "context": "wind",
+    "voice": "any",
+    "when": {
+      "biome": "frio",
+      "weather": "windy"
+    },
+    "text": "O vento ficou forte neste trecho. Melhor não deixar nada solto."
+  }
+]

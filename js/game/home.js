@@ -134,7 +134,7 @@ export class HomeMixin {
     if (toChest && k in this.dur && !to[k]) c.dur = { ...(c.dur || {}), [k]: this.dur[k] };          // ferramenta guardada leva a durabilidade
     if (!toChest && c.dur && k in c.dur && !this.items[k]) { this.dur[k] = c.dur[k]; delete c.dur[k]; }
     from[k] -= n; if (!from[k]) { delete from[k]; if (toChest) delete this.dur[k]; }
-    to[k] = (to[k] || 0) + n; this.ensureDur();
+    to[k] = (to[k] || 0) + n; this.ensureDur(); this.gearSync();
     this.toast(`${toChest ? 'Guardou' : 'Pegou'} ${n} ${ITEMS[k].label.toLowerCase()}.`, 1.6); return true;
   }
   // ---- dormir ----

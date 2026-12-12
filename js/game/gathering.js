@@ -1,9 +1,11 @@
+import {isBigCat,canObserveCat} from '../systems/bigCats.js';
 import {oysterAction,harvestOysters} from './estuary.js';
 import {crabAction,captureCrab} from './crabCapture.js';
 import { allowsHand, heldItem, handToolItems } from './activeHand.js';
 import { defensiveHoneyAction, collectDefensiveHoney } from './defensiveBees.js';
 import { houseLevel } from './houseIn.js';
 const STUMP_OF = { tree_araucaria:"tree_stump_m",tree_araucaria_snow:"tree_stump_m",tree_araucaria_young:"tree_stump_s", tree_young: 'tree_stump_s', tree_tall: 'tree_stump_s', tree_sapling: 'tree_stump_s', tree_bushy: 'tree_stump_m', tree_mature: 'tree_stump_m', siri_4: 'tree_stump_m' };
+import {lineOfSight} from '../engine/perception.js';
 import { ROAST, HUNT } from '../data/items.js';
 // R1 — Coleta: colher, pegar, cortar, minerar, desgaste das ferramentas, golpe; comer, morrer e trouxas (S1).
 // Métodos da partida (Session) separados por assunto. São instalados no protótipo da Session por js/game/session.js
@@ -68,6 +70,8 @@ export class GatheringMixin {
     this.toast(`+${n} folha${n > 1 ? 's' : ''} larga${n > 1 ? 's' : ''}  (total ${this.items.folha_larga})`, 2.2); return true;
   }
   actionFor(t) {
+    if(isBigCat(t))return canObserveCat(this,t)?{kind:'observeCat',label:'Observar '+(t.variant==='melanistic'?'onça-preta':t.def.label.toLowerCase())}:null;
+    if(t?.species==='jiboia')return {kind:'observeBoa',label:'Observar'};
     if(t?.def?.behavior==='crab')return crabAction(this,t);
     if(t?.kind==='oyster_bed')return oysterAction(this,t);
     if(['uca_burrow','guaiamum_burrow'].includes(t?.kind))return {kind:'catchInfo',label:t.def.label,why:'O caranguejo se protege na toca. Afaste-se e aguarde.'};
@@ -132,6 +136,18 @@ export class GatheringMixin {
   }
   fieldActionWith(t, a) {
     if (!a) return false;
+    if(a.kind==='observeCat'){
+      if(canObserveCat(this,t)){
+        this.mark(t.species==='onca'?(t.variant==='melanistic'?'onca_preta':'onca'):'sucuarana');
+        this.dialog.show(t.variant==='melanistic'?'Onça-preta':t.def.label,t.text);
+      }return true;
+    }
+    if(a.kind==='observeBoa'){
+      if(t?.species==='jiboia'&&this.fauna.animals.includes(t)&&this.fauna.present(t)&&!t._blockedSpawn&&Math.hypot(t.x-this.player.x,t.y-this.player.y)<=22&&lineOfSight(this.fauna.collision,this.player.x,this.player.y-2,t.x,t.y-2)){
+        this.mark('jiboia');this.dialog.show('Jiboia',t.text);
+      }
+      return true;
+    }
     if (a.kind === 'companionBond') return this.companionBond(t);
     if (a.kind === 'companionMenu') return this.companionMenu(t);
     if (a.kind === 'familiarOffer') return this.offerFamiliar(t);

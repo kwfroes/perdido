@@ -8,15 +8,29 @@ import { allowsHand } from './activeHand.js';
 import { ITEMS } from '../data/items.js';
 import { gearFactors } from '../systems/vitals.js';
 
-const SLOT_LABEL = { head: 'cabeça', body: 'corpo' };
+export const SLOT_LABEL = { head: 'cabeça', body: 'corpo', feet: 'pés' };
+export function validGear(equip,items) {
+  const e={}; for(const slot of ['head','body','feet']){const k=equip?.[slot];e[slot]=k&&items?.[k]>0&&ITEMS[k]?.use==='wear'&&ITEMS[k].slot===slot?k:null;}return e;
+}
+// Carta local: luneta funciona apenas com luz e visibilidade, fora de interiores e da cabine.
+export function surveyRadius(items,{hour=0,rain=0,snow=false,indoors=false,swimming=false}={}) {
+  return items?.luneta>0&&hour>=6&&hour<18&&rain<.3&&!snow&&!indoors&&!swimming?5:3;
+}
 export class GearMixin {
   // valida o que está vestido (o item pode ter ido embora) e atualiza os fatores dos status
   gearSync() {
-    const e = this.equip; for (const s of ['head', 'body']) if (e[s] && !(this.items[e[s]] > 0)) e[s] = null;
-    this.vitals.gear = gearFactors(e);
+    Object.assign(this.equip,validGear(this.equip,this.items));
+    this.vitals.gear = gearFactors(this.equip);
+  }
+  surveyRadius() {
+    // A primeira revelação usa o mesmo clima das próximas atualizações.
+    if(!this.weather.now){this.weather.update(this.clock.minutes,0);this.weather.setSnow(this.climateLocal?.().snow);}
+    const w=this.weather.now;
+    return surveyRadius(this.items,{hour:this.clock.info.hour,rain:w?.rain,snow:w?.snow,indoors:!!(this.cave||this.boat.cabin),swimming:!!this.player.swimming});
   }
   useWearItem(k) {
-    const slot = ITEMS[k].slot, e = this.equip;
+    const slot = ITEMS[k]?.slot, e = this.equip;
+    if(!SLOT_LABEL[slot]||ITEMS[k]?.use!=='wear'||!(this.items[k]>0))return false;
     if (e[slot] === k) { e[slot] = null; this.gearSync(); this.toast(`Você tirou: ${ITEMS[k].label.toLowerCase()}.`, 2); return true; }
     e[slot] = k; this.gearSync();
     this.toast(`Você vestiu: ${ITEMS[k].label.toLowerCase()} (${SLOT_LABEL[slot]}).`, 2.4); return true;

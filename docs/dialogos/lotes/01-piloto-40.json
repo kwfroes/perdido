@@ -1,0 +1,341 @@
+[
+  {
+    "id": "lider_first_meet_001",
+    "role": "lider",
+    "context": "first_meet",
+    "voice": "warm",
+    "when": {},
+    "text": "Pode chegar. Ainda estou resolvendo umas coisas daqui, mas tenho um momento para conversar."
+  },
+  {
+    "id": "lider_work_002",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Antes de decidir qualquer coisa, preciso saber o que temos guardado e o que está faltando."
+  },
+  {
+    "id": "lider_personal_story_003",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {},
+    "text": "Já tomei uma decisão apressada por aqui. Desde então, escuto mais antes de responder."
+  },
+  {
+    "id": "lider_humor_004",
+    "role": "lider",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Todo mundo tem uma solução até chegar a hora de carregar os sacos."
+  },
+  {
+    "id": "lider_return_visit_005",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true
+    },
+    "text": "Bom ver você por aqui outra vez. Como foi o caminho?"
+  },
+  {
+    "id": "agricultor_work_001",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Estou separando as sementes. Misturar tudo agora dá trabalho dobrado depois."
+  },
+  {
+    "id": "agricultor_advice_002",
+    "role": "agricultor",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {},
+    "text": "Olhe a terra antes de mexer nela. Nem sempre o que parece seco está pronto para receber água."
+  },
+  {
+    "id": "agricultor_humor_003",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Passei a manhã arrancando mato. Se ele pagasse aluguel, a roça estava rica."
+  },
+  {
+    "id": "agricultor_busy_004",
+    "role": "agricultor",
+    "context": "busy",
+    "voice": "practical",
+    "when": {},
+    "text": "Preciso terminar esta fileira antes de parar. Se quiser conversar, volto já."
+  },
+  {
+    "id": "agricultor_day_off_005",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {},
+    "text": "Hoje deixei as ferramentas quietas. Até quem gosta da roça precisa sentar um pouco."
+  },
+  {
+    "id": "pescador_first_meet_001",
+    "role": "pescador",
+    "context": "first_meet",
+    "voice": "reserved",
+    "when": {},
+    "text": "Não conheço seu rosto. Se veio pela travessia, é bom conversar antes de sair."
+  },
+  {
+    "id": "pescador_work_002",
+    "role": "pescador",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Estou conferindo os nós da rede. Um fio solto no começo vira problema na água."
+  },
+  {
+    "id": "pescador_personal_story_003",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {},
+    "text": "Quando comecei, voltava com mais histórias que peixe. Ainda acontece de vez em quando."
+  },
+  {
+    "id": "pescador_humor_004",
+    "role": "pescador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Minha rede conhece todos os galhos daqui. Peixe mesmo, conhece poucos."
+  },
+  {
+    "id": "pescador_advice_005",
+    "role": "pescador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {},
+    "text": "Se a corrente estiver forte, espere. Voltar inteiro vale mais que chegar cedo."
+  },
+  {
+    "id": "cacador_first_meet_001",
+    "role": "cacador",
+    "context": "first_meet",
+    "voice": "reserved",
+    "when": {},
+    "text": "Oi. Estou prestando atenção nos rastros, então talvez fale pouco agora."
+  },
+  {
+    "id": "cacador_work_002",
+    "role": "cacador",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Encontrei marcas no chão, mas ainda não sei de que animal são. Vou observar antes de seguir."
+  },
+  {
+    "id": "cacador_personal_story_003",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {},
+    "text": "Demorei para aprender que voltar sem nada também pode ser uma boa decisão."
+  },
+  {
+    "id": "cacador_humor_004",
+    "role": "cacador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Hoje fiz tanto silêncio que quase pedi licença para uma folha cair."
+  },
+  {
+    "id": "cacador_advice_005",
+    "role": "cacador",
+    "context": "advice",
+    "voice": "practical",
+    "when": {},
+    "text": "Não siga um rastro só porque ele parece recente. Primeiro veja por onde você vai voltar."
+  },
+  {
+    "id": "artesao_first_meet_001",
+    "role": "artesao",
+    "context": "first_meet",
+    "voice": "warm",
+    "when": {},
+    "text": "Entre, mas cuidado com as lascas no chão. Estou terminando um reparo."
+  },
+  {
+    "id": "artesao_work_002",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Esta corda ainda aguenta, mas o nó precisa ser refeito antes de usar."
+  },
+  {
+    "id": "artesao_personal_story_003",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {},
+    "text": "Guardei minha primeira peça torta. Ela me lembra de medir duas vezes."
+  },
+  {
+    "id": "artesao_humor_004",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "A madeira não discute comigo. Só empena para mostrar que estava certa."
+  },
+  {
+    "id": "artesao_busy_005",
+    "role": "artesao",
+    "context": "busy",
+    "voice": "practical",
+    "when": {},
+    "text": "Preciso firmar esta peça antes que solte. Conversamos quando eu guardar a ferramenta."
+  },
+  {
+    "id": "guardiao_first_meet_001",
+    "role": "guardiao",
+    "context": "first_meet",
+    "voice": "practical",
+    "when": {},
+    "text": "Não lembro de ter visto você por aqui. Pode dizer o que procura?"
+  },
+  {
+    "id": "guardiao_work_002",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "reserved",
+    "when": {},
+    "text": "Estou verificando o caminho de volta. Patrulha boa também pensa em como retornar."
+  },
+  {
+    "id": "guardiao_personal_story_003",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {},
+    "text": "No começo eu achava que vigiar era só olhar longe. Hoje presto atenção até no silêncio da praça."
+  },
+  {
+    "id": "guardiao_humor_004",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Se eu ganhar uma moeda por cada barulho suspeito que era um galho, compro outra bota."
+  },
+  {
+    "id": "guardiao_day_off_005",
+    "role": "guardiao",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {},
+    "text": "Hoje outra pessoa cuida da ronda. Vou aproveitar para ficar um pouco sem contar passos."
+  },
+  {
+    "id": "morador_first_meet_001",
+    "role": "morador",
+    "context": "first_meet",
+    "voice": "warm",
+    "when": {},
+    "text": "Oi! Não sei se já nos vimos. Está conhecendo a comunidade?"
+  },
+  {
+    "id": "morador_work_002",
+    "role": "morador",
+    "context": "work",
+    "voice": "practical",
+    "when": {},
+    "text": "Estou organizando o que ficou espalhado. Depois fica mais fácil achar as coisas."
+  },
+  {
+    "id": "morador_personal_story_003",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {},
+    "text": "Gosto da hora em que o movimento diminui. Dá para ouvir melhor os sons daqui."
+  },
+  {
+    "id": "morador_humor_004",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Passei tanto tempo procurando uma caneca que esqueci por que queria beber."
+  },
+  {
+    "id": "morador_return_visit_005",
+    "role": "morador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true
+    },
+    "text": "Você voltou! Se tiver um tempinho, me conte o que viu pelo caminho."
+  },
+  {
+    "id": "any_danger_jiboia_001",
+    "role": "any",
+    "context": "danger",
+    "voice": "any",
+    "when": {
+      "threat": "jiboia",
+      "known": true
+    },
+    "text": "Tem uma jiboia perto do caminho. Vamos manter distância e deixar espaço para ela."
+  },
+  {
+    "id": "any_danger_cascavel_002",
+    "role": "any",
+    "context": "danger",
+    "voice": "any",
+    "when": {
+      "threat": "cascavel",
+      "known": true
+    },
+    "text": "Vi uma cascavel junto às pedras. Não se aproxime; é melhor contornar."
+  },
+  {
+    "id": "any_danger_escorpiao_003",
+    "role": "any",
+    "context": "danger",
+    "voice": "any",
+    "when": {
+      "threat": "escorpiao",
+      "known": true
+    },
+    "text": "Avisaram que encontraram um escorpião perto das ferramentas. Olhe onde põe as mãos."
+  },
+  {
+    "id": "any_danger_abelhas_004",
+    "role": "any",
+    "context": "danger",
+    "voice": "any",
+    "when": {
+      "threat": "abelhas",
+      "known": true
+    },
+    "text": "Ouvi de outro morador que há abelhas agitadas adiante. Melhor evitar aquele trecho por enquanto."
+  },
+  {
+    "id": "any_danger_generic_005",
+    "role": "any",
+    "context": "danger",
+    "voice": "any",
+    "when": {
+      "threat": "generic",
+      "known": true
+    },
+    "text": "Há um perigo no caminho, mas ainda não consegui identificar o que é. Vamos com cautela."
+  }
+]

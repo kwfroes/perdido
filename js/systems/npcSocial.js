@@ -1,3 +1,4 @@
+import {recordIdentityEvent} from './npcIdentity.js';
 // Encontros sociais: o vínculo é durável; a conversa corrente é efêmera.
 // Somente pares presentes, disponíveis e com linha de visão podem conversar.
 import { lineOfSight } from '../engine/perception.js';
@@ -28,11 +29,13 @@ function record(n, other, now) {
   }
   rels[other.id] = { count: Math.min(999, (prev?.count || 0) + 1), last: now, affinity: clamp((prev?.affinity ?? (n.home === other.home ? 20 : 8)) + 5), ...(prev?.helped?{helped:prev.helped}:{}) };
   n.mind.needs.social = clamp(n.mind.needs.social - 12);
+  recordIdentityEvent(n,'npc_encounter',now,other.id);
   trace(n.mind, 'social', 'conversou com ' + other.name, now);
 }
 // A entrega de ajuda gera vínculo, não uma conversa fictícia.
 export function recordAssistance(a,b,now){
   for(const [n,other] of [[a,b],[b,a]]){
+    recordIdentityEvent(n,n===a?'help_given':'help_received',now,other.id);
     const rels=socialOf(n).relations,prev=rels[other.id];
     if(!prev&&Object.keys(rels).length>=SOCIAL.limit){
       const oldest=Object.keys(rels).sort((a,b)=>rels[a].last-rels[b].last||a.localeCompare(b))[0];delete rels[oldest];

@@ -18,6 +18,10 @@ export const XP_AT = [0, 30, 80, 150, 240, 360, 510, 700, 930, 1200, 1520];   //
 export const XP_RULES = { PER_LEVEL: 0.025, DEATH_LOSS: 0.10, QUAL_XP: 120, QUAL_MAX_GAIN: 15, QUAL_CAP: 90 };
 // marcos do Diário: a primeira vez dá XP extra
 export const MILESTONES = {
+  onca:{text:'Rainha da Mata',hint:'Observe uma onça-pintada em liberdade.',skill:'exploracao',xp:35},
+  onca_preta:{text:'Sombra da Mata',hint:'Observe uma onça melânica em liberdade.',skill:'exploracao',xp:50,secret:true},
+  sucuarana:{text:'Passos silenciosos',hint:'Observe uma suçuarana em liberdade.',skill:'exploracao',xp:30},
+  jiboia:{text:'Silêncio da Serpente',hint:'Observe uma jiboia em seu habitat.',skill:'exploracao',xp:30},
   frio:{text:'Além do Frio',hint:'Durma uma noite fria protegida e mantenha o equilíbrio térmico.',skill:'exploracao',xp:35},
   pinhao:{text:'Sementes da Serra',hint:'Recolha pinhões sem derrubar uma araucária.',skill:'coleta',xp:20},
   fogueira:  { text: 'A primeira fogueira acesa',       skill: 'fogo',       xp: 20 },

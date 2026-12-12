@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Versão do jogo (MAIOR.MENOR.CORREÇÃO, com letra opcional: 0.1.0, 0.1.1, 0.2.0a).  Uma só fonte: js/version.js.
+Versão do jogo (MAIOR.MENOR.CORREÇÃO, com letra e subrodada opcional: 0.1.0, 0.1.1, 0.2.0a).  Uma só fonte: js/version.js.
 Uso:
   python tools/version.py show                          mostra a versão e confere se todos os arquivos concordam
   python tools/version.py bump patch  -m "texto"        0.1.0 -> 0.1.1   (qualquer alteração: correção, ajuste, pequena melhoria)
@@ -15,7 +15,7 @@ docs/ROADMAP.md ("Versão atual") e docs/CHANGELOG.md (uma linha nova no topo). 
 import argparse, datetime, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
-RX = re.compile(r'^(\d+)\.(\d+)\.(\d+)([a-z]?)$')
+RX = re.compile(r'^(\d+)\.(\d+)\.(\d+)([a-z](?:[1-9]\d*)?|)$')
 SW = re.compile(r"""const VERSION = (['"])perdido-([^'"]*)\1;""")
 
 def read(path): return open(path, encoding='utf-8', newline='').read()
@@ -24,7 +24,7 @@ def current():
     m = re.search(r"VERSION = '([^']+)'", read(P('js', 'version.js'))); return m.group(1)
 def parse(v):
     m = RX.match(v)
-    if not m: sys.exit(f'versão inválida: {v!r} (use 0.1.0, 0.1.1 ou 0.2.0a)')
+    if not m: sys.exit(f'versão inválida: {v!r} (use 0.1.0, 0.1.1 0.2.0a ou 0.4.6c1)')
     return int(m[1]), int(m[2]), int(m[3]), m[4]
 def fmt(a, b, c, l=''): return f'{a}.{b}.{c}{l}'
 
@@ -48,7 +48,7 @@ def apply(v, msg):
     write(P('package.json'), json.dumps(new, indent=2, ensure_ascii=False) + '\n')
     sw = read(P('sw.js')); write(P('sw.js'), SW.sub(lambda m: f'const VERSION = {m.group(1)}perdido-{v}{m.group(1)};', sw, count=1))
     rm = read(P('docs', 'ROADMAP.md')); write(P('docs', 'ROADMAP.md'), re.sub(r"\*\*Versão atual:\*\*[^\n]*", f"**Versão atual:** `{v}` ({today}).", rm, count=1))
-    cl = P('docs', 'CHANGELOG.md'); head = '# Histórico de versões — PERDIDO\n\nFormato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).\n\n'
+    cl = P('docs', 'CHANGELOG.md'); head = '# Histórico de versões — PERDIDO\n\nFormato: MAIOR.MENOR.CORREÇÃO[letra[subrodada]]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).\n\n'
     raw = read(cl) if os.path.exists(cl) else ''; nl = '\r\n' if '\r\n' in raw else '\n'; txt = raw.replace('\r\n', '\n')   # arquivo com quebras do Windows (CRLF): o corte por linha em branco falhava (IndexError)
     parts = txt.split('\n\n', 2); body = parts[2] if txt.startswith('# Histórico') and len(parts) > 2 else txt[len(head):] if txt.startswith(head) else ''
     write(cl, (head + f'## {v} ({today})\n- {msg or "(sem descrição)"}\n\n' + body.lstrip('\n')).replace('\n', nl))
@@ -64,7 +64,7 @@ def main():
         if k == 'patch': new = fmt(x, y, z + 1)
         elif k == 'minor': new = fmt(x, y + 1, 0)
         elif k == 'major': new = fmt(x + 1, 0, 0)
-        elif k == 'pre': new = fmt(x, y, z, 'a' if not l else chr(ord(l) + 1))
+        elif k == 'pre': new = fmt(x, y, z, 'a' if not l else l[0] + str(int(l[1:]) + 1) if len(l) > 1 else chr(ord(l) + 1))
         elif k == 'release': new = fmt(x, y, z)
         else: sys.exit('use: bump patch|minor|major|pre|release')
     apply(new, a.msg); print(f'{v} -> {new}'); [print(f"  {'OK ' if c else 'DIFERENTE'} {n}") for n, c in checks(new)]; print(f'zip sugerido: perdido_{new}.zip')

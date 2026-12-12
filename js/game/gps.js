@@ -35,7 +35,7 @@ export class GpsMixin {
     const ov = this.overview, h = ov.hits; if (!h) return true;
     const inR = (r) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
     if(inR(h.world)||inR(h.local)){ov.toggleMode();return true;}
-    if(ov.mode==='world'){if(inR(h.close))ov.open=false;else{const r=h.regions?.find(inR);if(r)ov.worldView.selected=r.id;}return true;}
+    if(ov.mode==='world'){if(inR(h.close))ov.open=false;else if(inR(h.route)){ov.worldView.toggleRoute();}else{const r=h.regions?.find(inR);if(r)ov.worldView.selected=r.id;}return true;}
     if (inR(h.gps)) { this.toggleGps(); return true; }
     if (inR(h.clear)) { this.clearWaypoint(); return true; }
     if (inR(h.close)) { ov.open = false; return true; }
@@ -50,6 +50,8 @@ export class GpsMixin {
       if(input.wasPressed('ArrowRight')||input.wasPressed('KeyD'))ov.worldView.move(1,0);
       if(input.wasPressed('ArrowUp')||input.wasPressed('KeyW'))ov.worldView.move(0,-1);
       if(input.wasPressed('ArrowDown')||input.wasPressed('KeyS'))ov.worldView.move(0,1);
+      if(input.wasPressed('KeyE')||input.wasPressed('Enter')||input.wasPressed('Space'))ov.worldView.toggleRoute();
+      if(input.wasPressed('KeyX')||input.wasPressed('Delete')||input.wasPressed('Backspace'))ov.worldView.route=null;
       return;
     }
     if (!ov.cursor) { const p = this.player; ov.cursor = { tx: Math.floor(p.x / TS), ty: Math.floor(p.y / TS) }; }
@@ -65,6 +67,7 @@ export class GpsMixin {
   mouseDown(x, y) {
     if (this.touchMode) return false;
     if (this.help.open || this.inventory.open || this.overview.open || this.cmd.open || this.menu.open) return this.tapAt(x, y);
+    if(this.onboardingTap(x,y))return true;
     const r=this.hudHits?.hand; if(r&&x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return this.toggleHandMenu();
     return false;
   }
@@ -74,10 +77,23 @@ export class GpsMixin {
     if (this.gpsDist() <= GPS.ARRIVE) { this.gps.wp = null; this.toast('Você chegou ao destino.', 2.5); }
   }
   // ---- desenho na tela (depois do HUD) ----
+  compassHeading() {
+    if(this.cave||!(this.items?.bussola>0))return null;
+    if(this.boat.sailing)return ['N','NE','L','SE','S','SO','O','NO'][this.boat.dir]||null;
+    const vec=this.player.facingVec;return vec?bearing(...vec):null;
+  }
   drawGps(ctx, vw, vh, camX, camY) {
-    if (!this.gps || !this.gps.on) return;
+    const heading=this.compassHeading();
+    if (!this.gps || (!this.gps.on&&!heading)) return;
     const p = this.player, M = GPS.MINI, R = GPS.RADIUS, W = this.world, touch = this.touchMode, scale = this.renderer.uiScale || 1,
       x = vw - M - 7 - (touch ? Math.ceil((globalThis.innerHeight <= 480 ? 104 : 56) / scale) : 0), y = touch ? Math.round(((this.hudHits && this.hudHits.clockBottom) || 21) + 5) : 26, t = this.time;   // no toque: abaixo do relógio grande e à esquerda dos botões
+    const compassRow=yy=>{
+      ctx.fillStyle='rgba(24,18,12,0.85)';ctx.fillRect(x,yy,M,13);
+      const icon=this.assets.itemIcons?.bussola;if(icon)ctx.drawImage(icon,x+2,yy+1,11,11);
+      ctx.font='bold 8px monospace';ctx.fillStyle='#e8c68f';
+      ctx.fillText('Rumo: '+heading,x+16,yy+9);
+    };
+    if(!this.gps.on){if(heading)compassRow(y);return;}
     if (this.cave) { ctx.fillStyle = 'rgba(24,18,12,0.8)'; ctx.fillRect(x, y, M, 14); ctx.font = '8px monospace'; ctx.fillStyle = '#9c8a74'; ctx.fillText('GPS: sem sinal', x + 5, y + 10); return; }
     this.overview.refreshChart?.();
     const ptx = p.x / TS, pty = p.y / TS, sx = ptx - R, sy = pty - R, src = this.overview.canvas;
@@ -98,6 +114,7 @@ export class GpsMixin {
     // bússola: direção e distância
     ctx.font = 'bold 9px monospace'; const txt = w ? `${bearing(w.tx * TS + 16 - p.x, w.ty * TS + 16 - p.y)}  ${Math.round(this.gpsDist())} tiles` : 'sem destino (M)';
     ctx.fillStyle = 'rgba(24,18,12,0.85)'; ctx.fillRect(x, y + M + 1, M, 12); ctx.fillStyle = w ? '#ffbe5c' : '#9c8a74'; ctx.fillText(txt, x + 4, y + M + 10);
+    if(heading)compassRow(y+M+14);
     // seta na borda da tela e marcador sobre o lugar (só no mundo de fora)
     if (w) {
       const [wx,wy] = this.renderer.worldToUi(w.tx * TS + 16, w.ty * TS + 16, camX, camY), pad = 14;

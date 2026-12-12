@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 6B — folhas dos NPCs por povo (corpo + roupa juntos), na mesma escala e formato do jogador.   Uso: python tools/build_npc_sheets.py PASTA
-  "caminhada <povo> <fem|mas>.png"  3 linhas (frente, costas, direita) x 5 (4 passos + parado)
+  "caminhada <povo> <fem|mas>.png"  3 linhas (frente, costas, esquerda) x 5 (4 passos + parado)
   "work <povo> <fem|mas>.png"       6 linhas (agricultor, pescador, caçador, artesão, morador, guardião) x 3 quadros, de lado (direita)
-Saída: assets/npcs/<povo>_<f|m>_walk.png (células 48x64, 4 linhas: frente, costas, direita, esquerda espelhada; colunas 0-3 passo, 4 parado)
+Saída: assets/npcs/<povo>_<f|m>_walk.png (células 48x64, 4 linhas: frente, costas, esquerda, direita espelhada; colunas 0-3 passo, 4 parado)
        assets/npcs/<povo>_<f|m>_work.png (células 48x64, 6 linhas x 3) e js/data/npcSprites.js
 Escala: a altura do quadro PARADO de frente vira 62 px (o jogador tem 64 na célula); todos os quadros da folha usam a mesma escala.
 """
@@ -43,14 +43,14 @@ def main():
         rgb, fg, g = grid(os.path.join(U, f))
         if kind == 'caminhada':
             r0, r1, c0, c1 = g[0][4]; s = H_IDLE / (np.where(fg[r0:r1, c0:c1].any(1))[0].ptp() + 1)
-            c = cells(rgb, fg, g, s); c.append([x[:, ::-1].copy() for x in c[2]])   # esquerda = direita espelhada
+            c = cells(rgb, fg, g, s); c.append([x[:, ::-1].copy() for x in c[2]])   # direita = esquerda espelhada
             sheet = np.concatenate([np.concatenate(row, axis=1) for row in c], axis=0); name = f'{POVOS[povo]}_{SEX[sexo]}_walk'
         else:
             r0, r1, c0, c1 = g[4][0]; s = H_IDLE / (np.where(fg[r0:r1, c0:c1].any(1))[0].ptp() + 1)          # morador de pé = altura de referência
             c = cells(rgb, fg, g, s); sheet = np.concatenate([np.concatenate(row, axis=1) for row in c], axis=0); name = f'{POVOS[povo]}_{SEX[sexo]}_work'
         Image.fromarray(sheet, 'RGBA').save(os.path.join(OUT, name + '.png')); meta[name] = [sheet.shape[1] // CW, sheet.shape[0] // CH]
     open(os.path.join(ROOT, 'js', 'data', 'npcSprites.js'), 'w').write('// GERADO por tools/build_npc_sheets.py: não edite à mão.\n'
-        f'export const NPC_SPRITES = {json.dumps({"cell": [CW, CH], "anchor": [24, 63], "walk": {"rows": {"down": 0, "up": 1, "right": 2, "left": 3}, "idle": 4, "steps": [0, 1, 2, 3]}, "work": WORK, "sheets": meta})};\n')
+        f'export const NPC_SPRITES = {json.dumps({"cell": [CW, CH], "anchor": [24, 63], "walk": {"rows": {"down": 0, "up": 1, "right": 3, "left": 2}, "idle": 4, "steps": [0, 1, 2, 3]}, "work": WORK, "sheets": meta})};\n')
     print(json.dumps(meta))
 
 if __name__ == '__main__': main()

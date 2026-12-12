@@ -1,0 +1,3952 @@
+[
+  {
+    "id": "lider_personal_story_escuta_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "story_stage": 1
+    },
+    "text": "Aprendi a ouvir antes de decidir, embora nem sempre tenha sido assim."
+  },
+  {
+    "id": "lider_personal_story_escuta_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "story_stage": 2
+    },
+    "text": "No começo eu confundia uma resposta rápida com uma resposta boa."
+  },
+  {
+    "id": "lider_personal_story_escuta_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "story_stage": 3
+    },
+    "text": "Hoje deixo as pessoas terminarem a ideia antes de apresentar a minha."
+  },
+  {
+    "id": "lider_personal_story_escuta_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "story_stage": 4
+    },
+    "text": "Às vezes o silêncio de uma reunião me ensina mais que a fala mais longa."
+  },
+  {
+    "id": "lider_personal_story_escuta_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "story_stage": 5
+    },
+    "text": "Se pareço demorar para responder, talvez esteja tentando não repetir um erro antigo."
+  },
+  {
+    "id": "lider_personal_story_duvida_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "story_stage": 1
+    },
+    "text": "Já precisei voltar atrás numa decisão. Não foi fácil admitir."
+  },
+  {
+    "id": "lider_personal_story_duvida_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "story_stage": 2
+    },
+    "text": "Uma pessoa apontou algo que eu não tinha considerado."
+  },
+  {
+    "id": "lider_personal_story_duvida_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "story_stage": 3
+    },
+    "text": "Foi melhor corrigir o rumo do que fingir que nada tinha acontecido."
+  },
+  {
+    "id": "lider_personal_story_duvida_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "story_stage": 4
+    },
+    "text": "Desde então, escuto críticas sem tratar cada uma como ataque."
+  },
+  {
+    "id": "lider_personal_story_duvida_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "story_stage": 5
+    },
+    "text": "Ainda erro, claro. Só tento perceber antes que o erro cresça."
+  },
+  {
+    "id": "lider_personal_story_estoques_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "story_stage": 1
+    },
+    "text": "Gosto de conferir os estoques pessoalmente quando posso."
+  },
+  {
+    "id": "lider_personal_story_estoques_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "story_stage": 2
+    },
+    "text": "Uma vez me atrapalhei por confiar numa contagem incompleta."
+  },
+  {
+    "id": "lider_personal_story_estoques_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "story_stage": 3
+    },
+    "text": "Agora prefiro perguntar o que foi contado e o que ficou de fora."
+  },
+  {
+    "id": "lider_personal_story_estoques_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "story_stage": 4
+    },
+    "text": "A parte cansativa não é contar; é explicar por que vale a pena."
+  },
+  {
+    "id": "lider_personal_story_estoques_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "story_stage": 5
+    },
+    "text": "Números ajudam, mas também preciso ouvir quem usa os recursos."
+  },
+  {
+    "id": "lider_personal_story_pausas_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "story_stage": 1
+    },
+    "text": "Já tentei marcar uma conversa curta e acabei passando a tarde inteira nela."
+  },
+  {
+    "id": "lider_personal_story_pausas_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "story_stage": 2
+    },
+    "text": "O assunto começou com uma ferramenta e terminou com o tempo."
+  },
+  {
+    "id": "lider_personal_story_pausas_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "story_stage": 3
+    },
+    "text": "Aprendi a deixar espaço para desvios, desde que ninguém fique sem ser ouvido."
+  },
+  {
+    "id": "lider_personal_story_pausas_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "story_stage": 4
+    },
+    "text": "Se alguém disser que tem só uma pergunta, preparo uma cadeira imaginária."
+  },
+  {
+    "id": "lider_personal_story_pausas_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "story_stage": 5
+    },
+    "text": "Ainda gosto dessas conversas que encontram o próprio caminho."
+  },
+  {
+    "id": "lider_personal_story_conflito_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "story_stage": 1
+    },
+    "text": "Não gosto de ver duas pessoas saírem sem se escutar."
+  },
+  {
+    "id": "lider_personal_story_conflito_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "story_stage": 2
+    },
+    "text": "Já presenciei um desacordo pequeno virar um silêncio comprido."
+  },
+  {
+    "id": "lider_personal_story_conflito_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "story_stage": 3
+    },
+    "text": "Não pude resolver tudo, mas consegui reunir as perguntas certas."
+  },
+  {
+    "id": "lider_personal_story_conflito_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "story_stage": 4
+    },
+    "text": "Hoje procuro entender o que cada lado realmente queria dizer."
+  },
+  {
+    "id": "lider_personal_story_conflito_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "story_stage": 5
+    },
+    "text": "Nem toda reconciliação é imediata, e aprendi a respeitar isso."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "story_stage": 1
+    },
+    "text": "Antes eu tentava acompanhar todas as tarefas ao mesmo tempo."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "story_stage": 2
+    },
+    "text": "Terminava o dia sabendo um pouco de tudo e pouco de cada problema."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "story_stage": 3
+    },
+    "text": "Passei a organizar o trabalho por prioridades mais claras."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "story_stage": 4
+    },
+    "text": "Ainda preciso perguntar aos outros se minha ordem faz sentido."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "story_stage": 5
+    },
+    "text": "Organizar não é fazer tudo sozinho. Demorei a aprender isso."
+  },
+  {
+    "id": "lider_personal_story_companhia_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "story_stage": 1
+    },
+    "text": "Gosto de conversar com quem não veio pedir nada."
+  },
+  {
+    "id": "lider_personal_story_companhia_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "story_stage": 2
+    },
+    "text": "Essas visitas me lembram que a comunidade não é só uma lista de tarefas."
+  },
+  {
+    "id": "lider_personal_story_companhia_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "story_stage": 3
+    },
+    "text": "Às vezes escuto histórias pequenas que não caberiam numa reunião."
+  },
+  {
+    "id": "lider_personal_story_companhia_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "story_stage": 4
+    },
+    "text": "Guardo algumas dessas conversas como bons momentos do dia."
+  },
+  {
+    "id": "lider_personal_story_companhia_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "story_stage": 5
+    },
+    "text": "Se tiver tempo, podemos falar de algo que não precise de solução."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "story_stage": 1
+    },
+    "text": "Tenho o hábito de responder uma pergunta com outra."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "story_stage": 2
+    },
+    "text": "Nem sempre faço de propósito. Às vezes é o jeito que encontro de pensar."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "story_stage": 3
+    },
+    "text": "Já me disseram que pareço estar montando um quebra-cabeça sem peças."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "story_stage": 4
+    },
+    "text": "Quando percebo que exagerei, tento oferecer uma resposta de verdade."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "story_stage": 5
+    },
+    "text": "Prometo tentar não fazer três perguntas antes da primeira resposta."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "story_stage": 1
+    },
+    "text": "Nunca me senti à vontade decidindo sobre um caminho que não percorri."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "story_stage": 2
+    },
+    "text": "Já ouvi relatos diferentes sobre o mesmo trecho."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "story_stage": 3
+    },
+    "text": "Aprendi a perguntar quando cada pessoa esteve lá."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "story_stage": 4
+    },
+    "text": "Um caminho conhecido ontem pode estar diferente hoje."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "story_stage": 5
+    },
+    "text": "Prefiro admitir que não sei a dar segurança com palavras vazias."
+  },
+  {
+    "id": "lider_personal_story_descanso_l06_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "story_stage": 1
+    },
+    "text": "Demorei a entender que descansar não era abandonar os outros."
+  },
+  {
+    "id": "lider_personal_story_descanso_l06_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "story_stage": 2
+    },
+    "text": "Por um tempo, qualquer pausa me parecia uma tarefa deixada de lado."
+  },
+  {
+    "id": "lider_personal_story_descanso_l06_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "story_stage": 3
+    },
+    "text": "Foi bom descobrir que outras pessoas também sabem cuidar das coisas."
+  },
+  {
+    "id": "lider_personal_story_descanso_l06_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "story_stage": 4
+    },
+    "text": "Hoje tento aproveitar os momentos tranquilos sem contar pendências."
+  },
+  {
+    "id": "lider_personal_story_descanso_l06_05",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "story_stage": 5
+    },
+    "text": "Se me vir sentado sem fazer nada, talvez eu esteja praticando isso."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "story_stage": 1
+    },
+    "text": "Quando comecei, eu confundia sementes que pareciam iguais."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "story_stage": 2
+    },
+    "text": "Passei a observá-las com mais cuidado antes de guardar."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "story_stage": 3
+    },
+    "text": "Algumas diferenças só percebi depois de errar."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "story_stage": 4
+    },
+    "text": "Não tenho vergonha dessas tentativas; elas me ensinaram atenção."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "story_stage": 5
+    },
+    "text": "Hoje ainda olho duas vezes antes de separar o que vou plantar."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "story_stage": 1
+    },
+    "text": "Gosto do cheiro da terra depois de uma chuva."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "story_stage": 2
+    },
+    "text": "É um daqueles detalhes que me fazem parar no meio do trabalho."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "story_stage": 3
+    },
+    "text": "Nem toda chuva ajuda do jeito que a gente espera."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "story_stage": 4
+    },
+    "text": "Mesmo assim, tenho carinho por esse instante de mudança."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "story_stage": 5
+    },
+    "text": "Se eu ficar quieto olhando o chão molhado, já sabe por quê."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "story_stage": 1
+    },
+    "text": "Já passei um dia inteiro limpando um trecho da roça."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "story_stage": 2
+    },
+    "text": "No dia seguinte, encontrei trabalho novo esperando por mim."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "story_stage": 3
+    },
+    "text": "Fiquei pensando se o mato tinha combinado de me provocar."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "story_stage": 4
+    },
+    "text": "Depois ri de mim mesmo e voltei às ferramentas."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "story_stage": 5
+    },
+    "text": "A roça nunca prometeu facilitar meu serviço."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "story_stage": 1
+    },
+    "text": "Uma colheita me ensinou que contar também é trabalhar."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "story_stage": 2
+    },
+    "text": "Eu achava que bastava separar tudo em montes."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "story_stage": 3
+    },
+    "text": "Depois percebi quanto se perdia quando ninguém conferia direito."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "story_stage": 4
+    },
+    "text": "Hoje reservo tempo para olhar o que foi aproveitado."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "story_stage": 5
+    },
+    "text": "O que não sabemos medir também pode acabar desperdiçado."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "story_stage": 1
+    },
+    "text": "Tenho um lugar preferido para fazer pausas à sombra."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "story_stage": 2
+    },
+    "text": "Não é especial para todo mundo, mas para mim funciona."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "story_stage": 3
+    },
+    "text": "Gosto de sentar ali depois de um trabalho demorado."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "story_stage": 4
+    },
+    "text": "Às vezes fico observando a luz mudar sem falar nada."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "story_stage": 5
+    },
+    "text": "Se eu não estiver na roça, talvez esteja descansando naquele canto."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "story_stage": 1
+    },
+    "text": "Já estraguei uma tarefa por querer terminá-la antes da hora."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "story_stage": 2
+    },
+    "text": "Achei que economizaria tempo pulando uma verificação."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "story_stage": 3
+    },
+    "text": "Acabei precisando refazer o trabalho com mais cuidado."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "story_stage": 4
+    },
+    "text": "Desde então, desconfio das soluções que parecem rápidas demais."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "story_stage": 5
+    },
+    "text": "Não é lentidão; é uma tentativa de não trabalhar duas vezes."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "story_stage": 1
+    },
+    "text": "Aprendi a guardar cada ferramenta depois de usar."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "story_stage": 2
+    },
+    "text": "Antes eu perdia tempo procurando o que tinha deixado por perto."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "story_stage": 3
+    },
+    "text": "Um dia passei mais tempo buscando do que trabalhando."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "story_stage": 4
+    },
+    "text": "Organizar o espaço virou parte do meu jeito de começar."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "story_stage": 5
+    },
+    "text": "Se encontrar tudo em ordem, é porque aprendi pela dificuldade."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "story_stage": 1
+    },
+    "text": "Gosto de conversar enquanto separo sementes."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "story_stage": 2
+    },
+    "text": "O trabalho segue e as histórias encontram tempo para aparecer."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "story_stage": 3
+    },
+    "text": "Já ouvi lembranças que me fizeram esquecer o cansaço."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "story_stage": 4
+    },
+    "text": "Também sei quando preciso de silêncio para não me distrair."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "story_stage": 5
+    },
+    "text": "Uma boa companhia respeita os dois momentos."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "story_stage": 1
+    },
+    "text": "Já tentei adivinhar o tempo olhando uma nuvem."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "story_stage": 2
+    },
+    "text": "A nuvem seguiu viagem sem me dar resposta nenhuma."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "story_stage": 3
+    },
+    "text": "Meu plano para o dia mudou antes de eu terminar de explicá-lo."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "story_stage": 4
+    },
+    "text": "Desde então, faço planos deixando espaço para o inesperado."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "story_stage": 5
+    },
+    "text": "Se o céu aceitar sugestões algum dia, tenho várias guardadas."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l06_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "story_stage": 1
+    },
+    "text": "Ainda encontro coisas novas na terra que cuido há tanto tempo."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l06_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "story_stage": 2
+    },
+    "text": "Alguns dias confirmam o que eu sabia; outros me fazem perguntar."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l06_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "story_stage": 3
+    },
+    "text": "Aprendi a não tratar uma boa colheita como garantia da próxima."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l06_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "story_stage": 4
+    },
+    "text": "Observar me dá mais segurança que repetir uma certeza antiga."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l06_05",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "story_stage": 5
+    },
+    "text": "É por isso que continuo olhando com atenção até o que parece comum."
+  },
+  {
+    "id": "pescador_personal_story_rede_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "story_stage": 1
+    },
+    "text": "Minha primeira rede bem arrumada durou pouco tempo assim."
+  },
+  {
+    "id": "pescador_personal_story_rede_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "story_stage": 2
+    },
+    "text": "Bastou uma saída para eu voltar com nós onde não queria."
+  },
+  {
+    "id": "pescador_personal_story_rede_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "story_stage": 3
+    },
+    "text": "Passei a tarde desembaraçando tudo e reclamando sozinho."
+  },
+  {
+    "id": "pescador_personal_story_rede_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "story_stage": 4
+    },
+    "text": "Hoje ainda acontece, mas pelo menos reconheço os nós mais depressa."
+  },
+  {
+    "id": "pescador_personal_story_rede_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "story_stage": 5
+    },
+    "text": "Se a rede pudesse rir, teria histórias minhas para contar."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "story_stage": 1
+    },
+    "text": "Aprendi a respeitar a corrente antes de confiar na minha vontade."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "story_stage": 2
+    },
+    "text": "Houve um dia em que precisei esperar mais do que planejava."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "story_stage": 3
+    },
+    "text": "A demora me incomodou, mas voltar em segurança valeu a pena."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "story_stage": 4
+    },
+    "text": "Desde então, olho a água sem tratar a espera como derrota."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "story_stage": 5
+    },
+    "text": "Nem toda boa decisão parece interessante quando a tomamos."
+  },
+  {
+    "id": "pescador_personal_story_margem_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "story_stage": 1
+    },
+    "text": "Tenho carinho por um trecho tranquilo da margem."
+  },
+  {
+    "id": "pescador_personal_story_margem_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "story_stage": 2
+    },
+    "text": "Gosto de chegar ali antes de começar qualquer tarefa."
+  },
+  {
+    "id": "pescador_personal_story_margem_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "story_stage": 3
+    },
+    "text": "Às vezes só observo a água e escuto os sons ao redor."
+  },
+  {
+    "id": "pescador_personal_story_margem_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "story_stage": 4
+    },
+    "text": "Não preciso voltar com peixe para gostar daquele lugar."
+  },
+  {
+    "id": "pescador_personal_story_margem_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "story_stage": 5
+    },
+    "text": "Se eu disser que vou pensar um pouco, talvez seja lá que eu vá."
+  },
+  {
+    "id": "pescador_personal_story_vento_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "story_stage": 1
+    },
+    "text": "Aprendi a conferir o vento antes de preparar a saída."
+  },
+  {
+    "id": "pescador_personal_story_vento_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "story_stage": 2
+    },
+    "text": "Já precisei mudar um plano porque ele mudou primeiro."
+  },
+  {
+    "id": "pescador_personal_story_vento_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "story_stage": 3
+    },
+    "text": "Fiquei contrariado, mas o equipamento continuou inteiro."
+  },
+  {
+    "id": "pescador_personal_story_vento_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "story_stage": 4
+    },
+    "text": "Hoje deixo a decisão para depois de observar melhor."
+  },
+  {
+    "id": "pescador_personal_story_vento_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "story_stage": 5
+    },
+    "text": "O vento não me deve explicações; eu é que preciso prestar atenção."
+  },
+  {
+    "id": "pescador_personal_story_historias_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "story_stage": 1
+    },
+    "text": "Gosto de contar histórias enquanto cuido da rede."
+  },
+  {
+    "id": "pescador_personal_story_historias_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "story_stage": 2
+    },
+    "text": "Uma vez me empolguei tanto que perdi a conta dos nós."
+  },
+  {
+    "id": "pescador_personal_story_historias_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "story_stage": 3
+    },
+    "text": "Tive de começar aquela parte do trabalho outra vez."
+  },
+  {
+    "id": "pescador_personal_story_historias_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "story_stage": 4
+    },
+    "text": "Agora tento separar a melhor parte da história da parte mais delicada do serviço."
+  },
+  {
+    "id": "pescador_personal_story_historias_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "story_stage": 5
+    },
+    "text": "Se eu parar de falar de repente, provavelmente encontrei um nó difícil."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "story_stage": 1
+    },
+    "text": "Sempre penso na volta antes de pensar na distância."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "story_stage": 2
+    },
+    "text": "Aprendi isso depois de um retorno mais demorado que o esperado."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "story_stage": 3
+    },
+    "text": "Não aconteceu nada extraordinário; só fiquei cansado de improvisar."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "story_stage": 4
+    },
+    "text": "Hoje prefiro saber quando é hora de encerrar a saída."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "story_stage": 5
+    },
+    "text": "Voltar tranquilo também faz parte do trabalho."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "story_stage": 1
+    },
+    "text": "Gosto do silêncio que existe entre um som de água e outro."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "story_stage": 2
+    },
+    "text": "Não é um silêncio completo, mas me ajuda a organizar as ideias."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "story_stage": 3
+    },
+    "text": "Às vezes fico ali sem sentir necessidade de conversar."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "story_stage": 4
+    },
+    "text": "Depois volto disposto a ouvir o que aconteceu na comunidade."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "story_stage": 5
+    },
+    "text": "O melhor descanso nem sempre exige sair do lugar."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "story_stage": 1
+    },
+    "text": "Já deixei um reparo pequeno para depois e me arrependi."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "story_stage": 2
+    },
+    "text": "O desgaste não desapareceu enquanto eu esperava."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "story_stage": 3
+    },
+    "text": "Acabei precisando de mais tempo para resolver o problema."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "story_stage": 4
+    },
+    "text": "Agora confiro as partes mais usadas antes de guardar."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "story_stage": 5
+    },
+    "text": "Uma verificação curta pode evitar um trabalho comprido."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "story_stage": 1
+    },
+    "text": "Demorei a aprender que uma saída sem peixe não é sempre um fracasso."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "story_stage": 2
+    },
+    "text": "Às vezes a água não oferece condições para continuar."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "story_stage": 3
+    },
+    "text": "Passei a valorizar o que observo mesmo quando volto de mãos vazias."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "story_stage": 4
+    },
+    "text": "Isso não elimina a frustração, mas me ajuda a decidir melhor."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "story_stage": 5
+    },
+    "text": "A paciência não veio pronta; fui aprendendo aos poucos."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l06_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "story_stage": 1
+    },
+    "text": "Gosto de ouvir as novidades quando retorno à comunidade."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l06_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "story_stage": 2
+    },
+    "text": "Enquanto estou fora, outras pessoas continuam suas vidas."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l06_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "story_stage": 3
+    },
+    "text": "Às vezes uma história simples me interessa mais que a pescaria."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l06_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "story_stage": 4
+    },
+    "text": "Aprendi a perguntar antes de começar a contar as minhas aventuras."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l06_05",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "story_stage": 5
+    },
+    "text": "Uma boa conversa tem espaço para quem ficou e para quem saiu."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "story_stage": 1
+    },
+    "text": "No começo eu achava que toda marca tinha uma resposta simples."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "story_stage": 2
+    },
+    "text": "Depois encontrei sinais que não consegui reconhecer."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "story_stage": 3
+    },
+    "text": "Aprendi a dizer que não sabia, em vez de inventar um animal."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "story_stage": 4
+    },
+    "text": "Ainda volto a observar quando a dúvida permanece."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "story_stage": 5
+    },
+    "text": "Um rastro é uma pista, não uma história inteira."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "story_stage": 1
+    },
+    "text": "Aprendi a gostar de caminhar sem conversar o tempo todo."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "story_stage": 2
+    },
+    "text": "No começo eu preenchia cada pausa com alguma pergunta."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "story_stage": 3
+    },
+    "text": "Depois percebi quantos sons deixava passar."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "story_stage": 4
+    },
+    "text": "Hoje ainda gosto de companhia, desde que ela aceite alguns silêncios."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "story_stage": 5
+    },
+    "text": "Podemos caminhar juntos sem precisar falar a cada passo."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "story_stage": 1
+    },
+    "text": "Uma vez segui um caminho sem reparar bem na volta."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "story_stage": 2
+    },
+    "text": "Precisei parar e observar antes de escolher a direção."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "story_stage": 3
+    },
+    "text": "Consegui retornar, mas não gostei de depender da sorte."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "story_stage": 4
+    },
+    "text": "Desde então, presto atenção aos pontos por onde passo."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "story_stage": 5
+    },
+    "text": "O melhor caminho também precisa ter um jeito seguro de voltar."
+  },
+  {
+    "id": "cacador_personal_story_passos_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "story_stage": 1
+    },
+    "text": "Tentei andar tão devagar que comecei a ouvir meu próprio estômago."
+  },
+  {
+    "id": "cacador_personal_story_passos_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "story_stage": 2
+    },
+    "text": "Fiquei esperando o barulho passar, como se fosse outro animal."
+  },
+  {
+    "id": "cacador_personal_story_passos_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "story_stage": 3
+    },
+    "text": "Depois percebi que o problema estava bem perto de mim."
+  },
+  {
+    "id": "cacador_personal_story_passos_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "story_stage": 4
+    },
+    "text": "Agora levo minhas pausas para comer mais a sério."
+  },
+  {
+    "id": "cacador_personal_story_passos_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "story_stage": 5
+    },
+    "text": "Se eu disser que ouvi algo estranho, primeiro vou conferir se estou com fome."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "story_stage": 1
+    },
+    "text": "Gosto de olhar um lugar por algum tempo antes de atravessá-lo."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "story_stage": 2
+    },
+    "text": "Já percebi movimentos que teriam passado despercebidos numa caminhada apressada."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "story_stage": 3
+    },
+    "text": "Nem sempre descubro de onde vieram."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "story_stage": 4
+    },
+    "text": "Aprendi a aceitar uma observação sem conclusão."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "story_stage": 5
+    },
+    "text": "Não preciso dar nome a tudo que vejo."
+  },
+  {
+    "id": "cacador_personal_story_limites_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "story_stage": 1
+    },
+    "text": "Já voltei de uma saída antes do que eu queria."
+  },
+  {
+    "id": "cacador_personal_story_limites_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "story_stage": 2
+    },
+    "text": "Na hora fiquei frustrado por interromper o trabalho."
+  },
+  {
+    "id": "cacador_personal_story_limites_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "story_stage": 3
+    },
+    "text": "Depois entendi que meu cansaço merecia atenção."
+  },
+  {
+    "id": "cacador_personal_story_limites_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "story_stage": 4
+    },
+    "text": "Hoje tento reconhecer meus limites sem fazer disso um drama."
+  },
+  {
+    "id": "cacador_personal_story_limites_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "story_stage": 5
+    },
+    "text": "Há sempre outro dia para observar com mais cuidado."
+  },
+  {
+    "id": "cacador_personal_story_vento_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "story_stage": 1
+    },
+    "text": "O vento já mudou a maneira como eu ouvia uma trilha."
+  },
+  {
+    "id": "cacador_personal_story_vento_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "story_stage": 2
+    },
+    "text": "Um som parecia vir de um lado e depois de outro."
+  },
+  {
+    "id": "cacador_personal_story_vento_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "story_stage": 3
+    },
+    "text": "Preferi parar até conseguir observar melhor."
+  },
+  {
+    "id": "cacador_personal_story_vento_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "story_stage": 4
+    },
+    "text": "Desde então, não confio apenas na primeira impressão."
+  },
+  {
+    "id": "cacador_personal_story_vento_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "story_stage": 5
+    },
+    "text": "Ouvir também exige entender o lugar onde estamos."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "story_stage": 1
+    },
+    "text": "Uma folha caiu bem quando eu tentava ficar imóvel."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "story_stage": 2
+    },
+    "text": "Meu susto foi maior que o barulho."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "story_stage": 3
+    },
+    "text": "Passei um tempo olhando para cima, desconfiado das árvores."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "story_stage": 4
+    },
+    "text": "Depois ri da minha própria reação."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "story_stage": 5
+    },
+    "text": "Se uma folha quiser me surpreender de novo, pelo menos que avise."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "story_stage": 1
+    },
+    "text": "Gosto quando alguém pergunta como reconheço um sinal."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "story_stage": 2
+    },
+    "text": "Nem sempre tenho uma explicação rápida para oferecer."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "story_stage": 3
+    },
+    "text": "Às vezes precisamos olhar juntos e aceitar a dúvida."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "story_stage": 4
+    },
+    "text": "Aprendi bastante com perguntas que pareciam simples."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "story_stage": 5
+    },
+    "text": "Não tenho problema em aprender com quem está começando."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l06_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "story_stage": 1
+    },
+    "text": "Nunca gostei de transformar um ruído desconhecido em história assustadora."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l06_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "story_stage": 2
+    },
+    "text": "Já vi gente se preocupar por uma informação contada pela metade."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l06_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "story_stage": 3
+    },
+    "text": "Prefiro dizer exatamente o que ouvi e onde estava."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l06_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "story_stage": 4
+    },
+    "text": "Se descobrir mais alguma coisa, posso completar o relato."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l06_05",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "story_stage": 5
+    },
+    "text": "Uma dúvida honesta é melhor que uma certeza inventada."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "story_stage": 1
+    },
+    "text": "Guardo lembrança da primeira peça que consegui terminar."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "story_stage": 2
+    },
+    "text": "Ela ficou desigual, mas cumpriu o que precisava fazer."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "story_stage": 3
+    },
+    "text": "Passei muito tempo olhando para os erros que tinham ficado nela."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "story_stage": 4
+    },
+    "text": "Depois comecei a perceber também o que havia aprendido."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "story_stage": 5
+    },
+    "text": "Hoje gosto de lembrar daquele começo sem fingir que foi perfeito."
+  },
+  {
+    "id": "artesao_personal_story_medida_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "story_stage": 1
+    },
+    "text": "Já cortei uma peça antes de conferir a medida outra vez."
+  },
+  {
+    "id": "artesao_personal_story_medida_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "story_stage": 2
+    },
+    "text": "O encaixe não funcionou como eu tinha imaginado."
+  },
+  {
+    "id": "artesao_personal_story_medida_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "story_stage": 3
+    },
+    "text": "Precisei adaptar o plano e aproveitar o que ainda servia."
+  },
+  {
+    "id": "artesao_personal_story_medida_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "story_stage": 4
+    },
+    "text": "Desde então, confiro com calma antes de começar a cortar."
+  },
+  {
+    "id": "artesao_personal_story_medida_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "story_stage": 5
+    },
+    "text": "Uma pausa para medir costuma ser menor que um reparo inteiro."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "story_stage": 1
+    },
+    "text": "Gosto de observar os veios da madeira antes de trabalhar."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "story_stage": 2
+    },
+    "text": "Algumas peças parecem semelhantes até que olho mais de perto."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "story_stage": 3
+    },
+    "text": "Aprendi a não forçar uma forma que o material não aceita bem."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "story_stage": 4
+    },
+    "text": "Às vezes mudo o plano depois dessa observação."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "story_stage": 5
+    },
+    "text": "Trabalhar com cuidado também é escutar o que a peça permite."
+  },
+  {
+    "id": "artesao_personal_story_corda_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "story_stage": 1
+    },
+    "text": "Já passei uma manhã inteira discutindo com um nó."
+  },
+  {
+    "id": "artesao_personal_story_corda_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "story_stage": 2
+    },
+    "text": "Eu puxava de um lado e ele parecia escolher outro."
+  },
+  {
+    "id": "artesao_personal_story_corda_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "story_stage": 3
+    },
+    "text": "Quando finalmente soltou, não havia ninguém para comemorar comigo."
+  },
+  {
+    "id": "artesao_personal_story_corda_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "story_stage": 4
+    },
+    "text": "Guardei a história porque ainda acho que ele ganhou metade da disputa."
+  },
+  {
+    "id": "artesao_personal_story_corda_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "story_stage": 5
+    },
+    "text": "Hoje desconfio de qualquer corda que pareça fácil demais."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "story_stage": 1
+    },
+    "text": "Aprendi a guardar minhas ferramentas sempre no mesmo lugar."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "story_stage": 2
+    },
+    "text": "Antes eu perdia tempo procurando o que acabara de usar."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "story_stage": 3
+    },
+    "text": "Um reparo simples virou uma busca longa pela ferramenta certa."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "story_stage": 4
+    },
+    "text": "Organizar a bancada passou a ser parte do serviço."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "story_stage": 5
+    },
+    "text": "Se algo não está onde deveria, prefiro procurar antes de improvisar."
+  },
+  {
+    "id": "artesao_personal_story_erro_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "story_stage": 1
+    },
+    "text": "Já mostrei uma peça inacabada a alguém e ouvi uma boa pergunta."
+  },
+  {
+    "id": "artesao_personal_story_erro_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "story_stage": 2
+    },
+    "text": "Eu estava tão preso ao meu plano que não via outra possibilidade."
+  },
+  {
+    "id": "artesao_personal_story_erro_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "story_stage": 3
+    },
+    "text": "A conversa me ajudou a mudar o encaixe."
+  },
+  {
+    "id": "artesao_personal_story_erro_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "story_stage": 4
+    },
+    "text": "Desde então, gosto de ouvir opiniões sem entregar o trabalho à pressa."
+  },
+  {
+    "id": "artesao_personal_story_erro_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "story_stage": 5
+    },
+    "text": "Uma pergunta cuidadosa pode valer mais que muitos palpites."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "story_stage": 1
+    },
+    "text": "Demorei a perceber como fibras parecidas podem reagir de formas diferentes."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "story_stage": 2
+    },
+    "text": "Algumas aguentavam bem um teste e falhavam em outro."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "story_stage": 3
+    },
+    "text": "Passei a observar o desgaste antes de escolher."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "story_stage": 4
+    },
+    "text": "Ainda prefiro testar a confiar apenas na aparência."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "story_stage": 5
+    },
+    "text": "O material não precisa parecer bonito para ser adequado."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "story_stage": 1
+    },
+    "text": "Já prometi a mim mesmo terminar um reparo antes de descansar."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "story_stage": 2
+    },
+    "text": "A peça decidiu apresentar mais um problema bem no final."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "story_stage": 3
+    },
+    "text": "Fiquei olhando para ela como se esperasse uma explicação."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "story_stage": 4
+    },
+    "text": "Acabei fazendo a pausa antes de continuar."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "story_stage": 5
+    },
+    "text": "Aprendi que uma ferramenta não respeita promessas feitas em silêncio."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "story_stage": 1
+    },
+    "text": "Gosto quando alguém pede para observar meu trabalho."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "story_stage": 2
+    },
+    "text": "Nem sempre consigo explicar tudo enquanto estou concentrado."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "story_stage": 3
+    },
+    "text": "Prefiro mostrar uma etapa de cada vez, sem fingir facilidade."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "story_stage": 4
+    },
+    "text": "Também aprendo quando alguém pergunta por que faço algo."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "story_stage": 5
+    },
+    "text": "A curiosidade de outra pessoa pode melhorar meu próprio cuidado."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l06_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "story_stage": 1
+    },
+    "text": "Antes eu me preocupava demais em deixar uma peça bonita."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l06_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "story_stage": 2
+    },
+    "text": "Um dia percebi que o acabamento escondia uma junção fraca."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l06_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "story_stage": 3
+    },
+    "text": "Voltei ao trabalho e corrigi o que precisava ser corrigido."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l06_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "story_stage": 4
+    },
+    "text": "Hoje prefiro uma peça honesta a uma aparência enganosa."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l06_05",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "story_stage": 5
+    },
+    "text": "O que sustenta o uso importa mais que a primeira impressão."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "story_stage": 1
+    },
+    "text": "Na primeira ronda, eu tentava prestar atenção em tudo ao mesmo tempo."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "story_stage": 2
+    },
+    "text": "Terminei cansado e sem lembrar direito de alguns trechos."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "story_stage": 3
+    },
+    "text": "Aprendi a observar cada passagem com mais método."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "story_stage": 4
+    },
+    "text": "Hoje ainda confiro se não deixei algum ponto sem atenção."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "story_stage": 5
+    },
+    "text": "Vigiar não é olhar para todos os lados sem parar."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "story_stage": 1
+    },
+    "text": "Já fui conferir um barulho que parecia muito importante."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "story_stage": 2
+    },
+    "text": "Encontrei apenas um galho se movendo com o vento."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "story_stage": 3
+    },
+    "text": "Voltei rindo de como minha imaginação tinha trabalhado."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "story_stage": 4
+    },
+    "text": "Mesmo assim, não me arrependo de ter verificado."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "story_stage": 5
+    },
+    "text": "O galho nunca explicou por que fez tanto suspense."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "story_stage": 1
+    },
+    "text": "Aprendi a separar o que vi do que alguém me contou."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "story_stage": 2
+    },
+    "text": "Uma vez recebi dois relatos diferentes sobre a mesma passagem."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "story_stage": 3
+    },
+    "text": "Só consegui entender melhor depois de perguntar onde cada pessoa estava."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "story_stage": 4
+    },
+    "text": "Hoje faço questão de dizer quando uma informação ainda é indireta."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "story_stage": 5
+    },
+    "text": "Um aviso útil precisa deixar clara a origem do que sabemos."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "story_stage": 1
+    },
+    "text": "Gosto de saber que alguém conseguiu voltar bem."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "story_stage": 2
+    },
+    "text": "No começo eu só pensava na passagem de ida."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "story_stage": 3
+    },
+    "text": "Depois percebi quantas pessoas se preocupavam com o retorno."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "story_stage": 4
+    },
+    "text": "Hoje presto atenção ao caminho inteiro, não apenas ao ponto de chegada."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "story_stage": 5
+    },
+    "text": "É bom quando uma ronda termina sem ninguém precisar de ajuda."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "story_stage": 1
+    },
+    "text": "Já tentei terminar uma ronda ignorando o próprio cansaço."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "story_stage": 2
+    },
+    "text": "Percebi que minha atenção estava ficando pior."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "story_stage": 3
+    },
+    "text": "Preferi fazer uma pausa antes de continuar."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "story_stage": 4
+    },
+    "text": "Desde então, não trato descanso como falta de responsabilidade."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "story_stage": 5
+    },
+    "text": "Cuidar da atenção também faz parte de cuidar do caminho."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "story_stage": 1
+    },
+    "text": "Gosto de ouvir as pessoas que passam pela comunidade."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "story_stage": 2
+    },
+    "text": "Nem toda conversa traz um aviso ou um problema."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "story_stage": 3
+    },
+    "text": "Às vezes descubro apenas como foi o dia de alguém."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "story_stage": 4
+    },
+    "text": "Esses encontros tornam as rondas menos repetitivas."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "story_stage": 5
+    },
+    "text": "É bom reconhecer uma pessoa pela conversa, não só pelo caminho que faz."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "story_stage": 1
+    },
+    "text": "Sempre reparei em pequenas mudanças nos lugares."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "story_stage": 2
+    },
+    "text": "Uma marca diferente no chão já me fez parar para observar."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "story_stage": 3
+    },
+    "text": "Nem sempre havia algo importante por trás dela."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "story_stage": 4
+    },
+    "text": "Aprendi a conferir antes de espalhar preocupação."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "story_stage": 5
+    },
+    "text": "Prestar atenção não é o mesmo que esperar perigo a cada instante."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "story_stage": 1
+    },
+    "text": "Já contei meus passos numa ronda para passar o tempo."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "story_stage": 2
+    },
+    "text": "Perdi a conta quando alguém me cumprimentou."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "story_stage": 3
+    },
+    "text": "Tentei recomeçar, mas o caminho já estava quase no fim."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "story_stage": 4
+    },
+    "text": "Desisti da contagem e aproveitei a conversa."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "story_stage": 5
+    },
+    "text": "Se me ouvir contando baixinho, pode me interromper sem culpa."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "story_stage": 1
+    },
+    "text": "Já precisei dizer que não sabia se uma passagem estava livre."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "story_stage": 2
+    },
+    "text": "A informação que eu tinha era antiga demais para garantir."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "story_stage": 3
+    },
+    "text": "Preferi verificar em vez de dar uma resposta confortável."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "story_stage": 4
+    },
+    "text": "Desde então, presto atenção à hora de cada relato."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "story_stage": 5
+    },
+    "text": "Uma confirmação de ontem não substitui uma observação de hoje."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l06_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "story_stage": 1
+    },
+    "text": "Demorei a me acostumar com os dias em que não faço ronda."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l06_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "story_stage": 2
+    },
+    "text": "Mesmo descansando, eu continuava observando cada movimento."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l06_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "story_stage": 3
+    },
+    "text": "Aos poucos aprendi a conversar sem procurar problema em tudo."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l06_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "story_stage": 4
+    },
+    "text": "Hoje tento aproveitar as pausas como qualquer outro morador."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l06_05",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "story_stage": 5
+    },
+    "text": "Se eu estiver olhando as nuvens, talvez seja só porque são bonitas."
+  },
+  {
+    "id": "morador_personal_story_caneca_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "story_stage": 1
+    },
+    "text": "Já procurei uma caneca por quase toda parte."
+  },
+  {
+    "id": "morador_personal_story_caneca_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "story_stage": 2
+    },
+    "text": "Ela estava onde eu a tinha deixado, bem na minha frente."
+  },
+  {
+    "id": "morador_personal_story_caneca_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "story_stage": 3
+    },
+    "text": "Passei um bom tempo fingindo que procurava outra coisa."
+  },
+  {
+    "id": "morador_personal_story_caneca_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "story_stage": 4
+    },
+    "text": "Depois contei a história porque era melhor rir de mim mesmo."
+  },
+  {
+    "id": "morador_personal_story_caneca_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "story_stage": 5
+    },
+    "text": "Se me vir procurando algo, pode começar pelo lugar mais óbvio."
+  },
+  {
+    "id": "morador_personal_story_manha_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "story_stage": 1
+    },
+    "text": "Gosto de começar a manhã com poucos ruídos."
+  },
+  {
+    "id": "morador_personal_story_manha_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "story_stage": 2
+    },
+    "text": "É quando consigo pensar no que quero fazer sem me apressar."
+  },
+  {
+    "id": "morador_personal_story_manha_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "story_stage": 3
+    },
+    "text": "Nem sempre a comunidade está tranquila nesse horário."
+  },
+  {
+    "id": "morador_personal_story_manha_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "story_stage": 4
+    },
+    "text": "Aprendi a encontrar pequenas pausas mesmo nos dias movimentados."
+  },
+  {
+    "id": "morador_personal_story_manha_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "story_stage": 5
+    },
+    "text": "Se eu falar pouco cedo, não é falta de vontade de conversar."
+  },
+  {
+    "id": "morador_personal_story_conversa_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "story_stage": 1
+    },
+    "text": "Gosto de ouvir as histórias que as pessoas trazem do trabalho."
+  },
+  {
+    "id": "morador_personal_story_conversa_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "story_stage": 2
+    },
+    "text": "Algumas são engraçadas; outras são só detalhes do dia."
+  },
+  {
+    "id": "morador_personal_story_conversa_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "story_stage": 3
+    },
+    "text": "Tenho carinho por esses momentos sem grande importância aparente."
+  },
+  {
+    "id": "morador_personal_story_conversa_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "story_stage": 4
+    },
+    "text": "Às vezes lembro de uma frase muito depois da conversa acabar."
+  },
+  {
+    "id": "morador_personal_story_conversa_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "story_stage": 5
+    },
+    "text": "Nem toda boa lembrança precisa vir de um acontecimento extraordinário."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "story_stage": 1
+    },
+    "text": "Já perdi uma tarefa por misturar tudo o que precisava fazer."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "story_stage": 2
+    },
+    "text": "No fim do dia, eu não sabia por onde tinha começado."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "story_stage": 3
+    },
+    "text": "Passei a resolver uma coisa de cada vez."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "story_stage": 4
+    },
+    "text": "Ainda me distraio, mas agora consigo retomar com mais facilidade."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "story_stage": 5
+    },
+    "text": "Uma ordem simples me ajuda mais que uma lista enorme."
+  },
+  {
+    "id": "morador_personal_story_silencio_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "story_stage": 1
+    },
+    "text": "Gosto de fazer companhia sem precisar falar o tempo todo."
+  },
+  {
+    "id": "morador_personal_story_silencio_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "story_stage": 2
+    },
+    "text": "Algumas pessoas estranham quando fico quieto numa conversa."
+  },
+  {
+    "id": "morador_personal_story_silencio_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "story_stage": 3
+    },
+    "text": "Não significa que eu esteja desinteressado."
+  },
+  {
+    "id": "morador_personal_story_silencio_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "story_stage": 4
+    },
+    "text": "Às vezes estou apenas prestando atenção ao que foi dito."
+  },
+  {
+    "id": "morador_personal_story_silencio_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "story_stage": 5
+    },
+    "text": "Se houver uma pausa, não precisamos preenchê-la imediatamente."
+  },
+  {
+    "id": "morador_personal_story_historia_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "story_stage": 1
+    },
+    "text": "Uma vez comecei a contar uma história pelo final."
+  },
+  {
+    "id": "morador_personal_story_historia_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "story_stage": 2
+    },
+    "text": "Quando percebi, ninguém sabia quem tinha feito o quê."
+  },
+  {
+    "id": "morador_personal_story_historia_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "story_stage": 3
+    },
+    "text": "Tentei voltar ao começo e me perdi outra vez."
+  },
+  {
+    "id": "morador_personal_story_historia_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "story_stage": 4
+    },
+    "text": "Acabamos rindo mais da confusão que da história."
+  },
+  {
+    "id": "morador_personal_story_historia_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "story_stage": 5
+    },
+    "text": "Hoje tento lembrar da primeira frase antes de começar."
+  },
+  {
+    "id": "morador_personal_story_descanso_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "story_stage": 1
+    },
+    "text": "Tenho um lugar onde gosto de descansar depois das tarefas."
+  },
+  {
+    "id": "morador_personal_story_descanso_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "story_stage": 2
+    },
+    "text": "Não é grande nem especial, mas me deixa à vontade."
+  },
+  {
+    "id": "morador_personal_story_descanso_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "story_stage": 3
+    },
+    "text": "Às vezes fico ali só ouvindo o movimento da comunidade."
+  },
+  {
+    "id": "morador_personal_story_descanso_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "story_stage": 4
+    },
+    "text": "É bom saber que o dia continua sem exigir minha participação o tempo todo."
+  },
+  {
+    "id": "morador_personal_story_descanso_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "story_stage": 5
+    },
+    "text": "Se eu estiver quieto naquele canto, provavelmente estou aproveitando."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "story_stage": 1
+    },
+    "text": "Aprendi a pedir ajuda antes de uma tarefa ficar grande demais."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "story_stage": 2
+    },
+    "text": "Antes eu insistia em terminar tudo sem chamar ninguém."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "story_stage": 3
+    },
+    "text": "Um dia precisei parar porque não conseguia organizar o trabalho."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "story_stage": 4
+    },
+    "text": "Depois disso, passei a explicar melhor o que precisava."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "story_stage": 5
+    },
+    "text": "Pedir companhia para uma tarefa não diminui o esforço de ninguém."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "story_stage": 1
+    },
+    "text": "Gosto de dias em que posso mudar de assunto sem pressa."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "story_stage": 2
+    },
+    "text": "Depois de uma tarefa longa, prefiro falar de coisas pequenas."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "story_stage": 3
+    },
+    "text": "Uma história sobre uma ferramenta perdida já me faz rir."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "story_stage": 4
+    },
+    "text": "Não preciso de uma novidade importante para gostar da conversa."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "story_stage": 5
+    },
+    "text": "Se quiser contar algo simples, pode começar por aí."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l06_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "story_stage": 1
+    },
+    "text": "Já entrei num lugar e esqueci o que tinha ido buscar."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l06_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "story_stage": 2
+    },
+    "text": "Fiquei parado tentando reconstruir o caminho do pensamento."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l06_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "story_stage": 3
+    },
+    "text": "Só lembrei quando voltei ao ponto de partida."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l06_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "story_stage": 4
+    },
+    "text": "Agora acho graça quando isso acontece, depois de me irritar um pouco."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l06_05",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "story_stage": 5
+    },
+    "text": "Minha memória às vezes prefere dar uma volta antes de responder."
+  },
+  {
+    "id": "any_personal_story_l06_001",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "remembers_places_by_sound"
+    },
+    "text": "Gosto de lembrar de um lugar pelo som que fazia, não pelo nome."
+  },
+  {
+    "id": "any_personal_story_l06_002",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "values_short_conversations"
+    },
+    "text": "Algumas conversas curtas ficam comigo por muito mais tempo do que espero."
+  },
+  {
+    "id": "any_personal_story_l06_003",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "prefers_sequential_tasks"
+    },
+    "text": "Aprendi a terminar uma tarefa antes de começar a próxima, quando posso."
+  },
+  {
+    "id": "any_personal_story_l06_004",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "jokes_about_memories"
+    },
+    "text": "Já tentei organizar minhas lembranças. Elas não aceitaram a ordem proposta."
+  },
+  {
+    "id": "any_personal_story_l06_005",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "slow_to_disclose"
+    },
+    "text": "Não conto tudo sobre mim no primeiro encontro. Prefiro conhecer a pessoa."
+  },
+  {
+    "id": "any_personal_story_l06_006",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "enjoys_common_ground"
+    },
+    "text": "Gosto de descobrir o que as pessoas têm em comum sem apressar a conversa."
+  },
+  {
+    "id": "any_personal_story_l06_007",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "careful_with_recollections"
+    },
+    "text": "Quando uma lembrança fica confusa, prefiro dizer o que sei com certeza."
+  },
+  {
+    "id": "any_personal_story_l06_008",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "likes_storytelling_humor"
+    },
+    "text": "Tenho histórias que melhoram toda vez que tento contá-las, pelo menos na minha cabeça."
+  },
+  {
+    "id": "any_personal_story_l06_009",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "private_about_past"
+    },
+    "text": "Há lembranças que prefiro guardar só para mim, e está tudo bem."
+  },
+  {
+    "id": "any_personal_story_l06_010",
+    "role": "any",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "appreciates_remembered_details"
+    },
+    "text": "É bom quando alguém se lembra de um detalhe que eu contei com carinho."
+  }
+]

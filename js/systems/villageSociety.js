@@ -1,9 +1,10 @@
+import {identityOf,npcMind,recordIdentityEvent} from './npcIdentity.js';
 // Estado de longo prazo da vila. As identidades originais continuam por
 // semente; migração de adultos e mudança de ofício são deltas opcionais.
 import {FIRST,ROLES} from '../data/npcRoutines.js';
 import {mulberry32} from '../world/noise.js';
 import {streamSeed} from '../world/seed.js';
-import {makeMind,clamp,trace} from './agentMind.js';
+import {clamp,trace} from './agentMind.js';
 import {cargoCount} from './npcWork.js';
 const dayOf=now=>Math.floor(Math.max(0,now)/1440)+1;
 const int=(x,min,max,def=min)=>Number.isFinite(x)?Math.max(min,Math.min(max,Math.floor(x))):def;
@@ -27,7 +28,8 @@ function makeMigrant(g,v,serial,role,home,name=null,sex=null){
   const offset=Math.floor(rng()*list.length),rot=[...list.slice(offset),...list.slice(0,offset)];
   name=name||rot.find(k=>!used.has(k))||rot[0]+' '+serial;
   const p=v.places.houses[home].door;
-  return {id:v.isle+':m'+serial,migrantSerial:serial,village:v,role,sex,name,home,seed,weekShift:serial%7,slot:10+serial,sheet:v.povo+'_'+sex,x:p.x,y:p.y,hidden:true,seen:false,state:'IDLE',face:[0,1],animT:0,mind:makeMind(seed)};
+  const n={id:v.isle+':m'+serial,migrantSerial:serial,village:v,role,sex,name,home,seed,weekShift:serial%7,slot:10+serial,sheet:v.povo+'_'+sex,x:p.x,y:p.y,hidden:true,seen:false,state:'IDLE',face:[0,1],animT:0};
+  identityOf(n);n.mind=npcMind(n);return n;
 }
 export function societySnapshot(g,v){
   const s=societyOf(v,g.clock.minutes);
@@ -99,7 +101,7 @@ export function applySocietyChange(g,v,now,{absent=false}={}){
   if(p.kind==='arrival'){
     const home=vacantHome(g,v);if(ns.length>=capacity(v)||home===undefined||s.prosperity<65){s.pending=null;return false;}
     const role=pantryOf(v).water<pantryOf(v).food?'morador':'agricultor',a=makeMigrant(g,v,s.nextSerial++,role,home);
-    g.npcs.push(a);s.lastEvent=a.name+' chegou à comunidade.';
+    recordIdentityEvent(a,'arrived',now);g.npcs.push(a);s.lastEvent=a.name+' chegou à comunidade.';
   }else if(p.kind==='departure'){
     if(!n||PROTECTED.has(n.role)||ns.length<=Math.min(3,capacity(v))||s.prosperity>40){s.pending=null;return false;}
     // A carga permanece na comunidade; se não há espaço, espera.
@@ -108,7 +110,7 @@ export function applySocietyChange(g,v,now,{absent=false}={}){
     s.lastEvent=n.name+' deixou a comunidade.';
   }else if(p.kind==='role'){
     if(!n||PROTECTED.has(n.role)||!validRole(p.role)||!s.scarcity){s.pending=null;return false;}
-    if(cargoCount(n))return false;n.role=p.role;n._taskDay=null;n._tasks=null;n._taskKey=null;n._goal=null;n._nav=null;n._help=null;n._invite=null;n.seen=false;s.lastEvent=n.name+' passou a trabalhar como '+ROLES[n.role].label+'.';
+    if(cargoCount(n))return false;identityOf(n);n.role=p.role;recordIdentityEvent(n,'role_changed',now,p.role);n._taskDay=null;n._tasks=null;n._taskKey=null;n._goal=null;n._nav=null;n._help=null;n._invite=null;n.seen=false;s.lastEvent=n.name+' passou a trabalhar como '+ROLES[n.role].label+'.';
   }else {s.pending=null;return false;}
   v.residents=activeResidents(g,v).length;s.pending=null;return true;
 }

@@ -70,6 +70,10 @@ export class HydrationMixin {
   faunaEvents() {
     for (const ev of this.fauna.drainEvents()) {
       const A = ev.a.def.ambush, safe = this.boat.sailing || this.player.swimming || this.wreck || this.sleeping;
+      if(ev.kind==='catWarn'){if(!safe)this.toast('O felino está acuado. Afaste-se devagar!',3);continue;}
+      if(ev.kind==='catStrike'){if(!safe){this.vitals.hp=Math.max(0,this.vitals.hp-22);if(this.vitals.dead)this.vitals.cause='felino';this.hitFx={x:this.player.x,y:this.player.y-12,t:.25};this.toast('O felino atacou para se defender!',3);}continue;}
+      if(ev.kind==='boaWarn'){if(!safe)this.toast('A jiboia ergueu a cabeça. Afaste-se com cuidado.',3);continue;}
+      if(ev.kind==='boaBite'){if(!safe){this.vitals.hp=Math.max(0,this.vitals.hp-8);if(this.vitals.dead)this.vitals.cause='jiboia';this.hitFx={x:this.player.x,y:this.player.y-12,t:.25};this.toast('A jiboia mordeu para se defender. Não há veneno.',3);}continue;}
       if(ev.kind==='ucaRetreat'){if(!safe)this.mark('uca');continue;}
       if (ev.kind === 'warn') { if (!safe) this.toast(A.warnText, 3); }
       else if (ev.kind === 'bite' && !safe) { this.envenenar(A.dose, A.biteText); this.hitFx = { x: this.player.x, y: this.player.y - 12, t: 0.25 }; }
@@ -86,5 +90,5 @@ export class HydrationMixin {
     if (v.cured) { v.cured = false; this.toast('O veneno passou.', 3); }
     const hi = v.poison >= 90; if (hi && !this._warnP) this.toast('O veneno está forte! Pare de se esforçar: só andar, descanse e coma.', 4); this._warnP = hi;
   }
-  deathCause() { const c = this.vitals.cause; return c === 'hipotermia' ? 'O frio extremo derrubou você.' : c === 'hipertermia' ? 'O calor extremo derrubou você.' : c === 'abelhas' ? 'As ferroadas do enxame derrubaram você.' : c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
+  deathCause() { const c = this.vitals.cause; return c === 'felino' ? 'Um grande felino derrubou você.' : c === 'jiboia' ? 'A mordida da jiboia derrubou você.' : c === 'hipotermia' ? 'O frio extremo derrubou você.' : c === 'hipertermia' ? 'O calor extremo derrubou você.' : c === 'abelhas' ? 'As ferroadas do enxame derrubaram você.' : c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
 }

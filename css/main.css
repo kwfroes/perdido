@@ -242,3 +242,13 @@ html.playing .app-version { display: none; }
   .cs-foot { padding:8px 12px; gap:6px; }
   .cs-foot button.primary { padding:8px 12px; }
 }
+
+/* 0.4.5a — caminho normal curto, opções de geração recolhidas. */
+#menu .new-intro{font-size:14px;line-height:1.5;color:#e4dfcc;margin:9px 0;}
+#menu #advanced-options{margin-top:18px;border-top:1px solid #574635;padding-top:12px;}
+#menu #advanced-options summary{color:#bdad95;font-size:13px;cursor:pointer;padding:4px 0;}
+#menu #advanced-options[open] summary{color:#d9a066;}
+#menu #advanced-options #btn-convert{font-size:12px;margin-top:10px;}
+#menu .new-confirm{padding:10px;border:1px solid #91604c;border-radius:6px;margin-top:10px;color:#f6c3a6;font-size:13px;line-height:1.5;}
+#menu .new-confirm p{margin:0 0 8px;}
+#menu .new-confirm button{font-size:12px;margin:2px 4px 2px 0;}

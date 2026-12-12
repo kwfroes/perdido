@@ -13,7 +13,7 @@ for(const url of links){
 }
 for(const src of attrs('src'))assert.ok(fs.existsSync(src),src);
 const faunaHD=attrs('src').filter(s=>s.startsWith('assets/landing/fauna_hd/'));
-assert.equal(faunaHD.length,14);
+assert.equal(faunaHD.length,15);
 for(const src of faunaHD){
  const b=fs.readFileSync(src);
  assert.equal(b.toString('ascii',0,4),'RIFF');

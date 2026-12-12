@@ -94,16 +94,16 @@ export class AgentNavigation {
     for(const b of this.physics.bodies.values()){const n=b.agent._nav;if(n?.pending&&!pending.has(n)){n.pending=false;if(!n.path)n.status='waiting';}}
     this.stats={queued:this.jobs.length,units,ms:performance.now()-start,escapeSearches:this.escapeSearches};this.inFrame=false;
   }
-  blocker(agent,target,w,h){
+  blocker(agent,target,w,h,limit=18){
     const d=distance(agent,target);if(d<1)return null;
-    for(let k=2;k<=Math.min(d,18);k+=2){
+    for(let k=2;k<=Math.min(d,limit);k+=2){
       const r={x:agent.x+(target.x-agent.x)*k/d-w/2,y:agent.y+(target.y-agent.y)*k/d-h,w,h};
       for(const b of this.physics.query(r))if(b.agent!==agent&&r.x<b.rect.x+b.rect.w&&r.x+r.w>b.rect.x&&r.y<b.rect.y+b.rect.h&&r.y+r.h>b.rect.y)return b;
     }return null;
   }
   // Em passagem estreita, um cede espaço a quem segue na direção oposta.
-  tryYield(agent,n,p,w,h,valid,keep){
-    const other=this.blocker(agent,p,w,h),on=other?.agent._nav;
+  tryYield(agent,n,p,w,h,valid,keep,blocker=null){
+    const other=blocker||this.blocker(agent,p,w,h),on=other?.agent._nav;
     if(!on||on.yield||n.yield||this.order.get(agent)<this.order.get(other.agent))return false;
     if(this.inFrame&&on.requested<this.frame-1)return false;
     const d=distance(agent,p),q=on.path?.[0]||on.goal,od=distance(other.agent,q);if(d<1||od<1)return false;
@@ -152,6 +152,27 @@ export class AgentNavigation {
     while(n.path.length>1&&distance(agent,n.path[0])<0.8)n.path.shift();
     let p=n.path[0];
     if(n.path.length===1&&distance(p,target)>0.5&&distance(agent,p)<1){n.path=null;n.retry=0;return 0;}
+    // Dois moradores que se cruzam não devem ambos improvisar uma
+    // esquiva a cada quadro. Prioridade estável; apenas um cede passagem.
+    if(this.physics.bodies.get(agent)?.kind==='npc'){
+      const b=this.blocker(agent,p,w,h,36),other=b?.agent,on=other?._nav;
+      if(b?.kind==='npc'&&on){
+        if(on.yield?.other===agent&&on.yield.path.length){
+          agent._avoid=null;n.stuck=0;n.status='yield';return 0;
+        }
+        const q=on.path?.[0]||on.goal,d=distance(agent,p),od=distance(other,q);
+        const opposing=d>1&&od>1&&((p.x-agent.x)*(q.x-other.x)+(p.y-agent.y)*(q.y-other.y))/(d*od)<-.5;
+        if(opposing&&this.order.has(other)&&!on.yield){
+          if(this.tryYield(agent,n,p,w,h,valid,keep,b)){n.stuck=0;return this.yieldMove(agent,n,speed,dt,w,h,valid,keep);}
+          // O agente com prioridade espera a cessão somente quando o
+          // outro está em movimento e realmente pode negociar passagem.
+          if(this.order.get(agent)<this.order.get(other)&&this.inFrame&&on.requested>=this.frame-1){
+            agent._avoid=null;n.stuck+=dt;n.status='yield';
+            if(n.stuck<1.2)return 0;
+          }
+        }
+      }
+    }
     const before=distance(agent,p);n.status='moving';
     const moved=this.physics.steer(agent,p,speed,dt,w,h,valid,keep);
     if(agent._avoid){agent._avoid.t=(agent._avoid.t||0)+dt;if(agent._avoid.t>3)agent._avoid=null;}

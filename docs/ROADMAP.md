@@ -11,8 +11,10 @@ Documentos de referência (nesta pasta):
 
 ## Estado atual (12/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.4i` (2026-12-12).
-**Etapa ativa:** 0.4.4i (identidade, talentos naturais e balanceamento dos personagens) concluída. Próxima: 0.4.5 (equipamentos de exploração regional).
+**Versão atual:** `0.4.6c2` (2026-12-12).
+**Etapa ativa:** 0.4.6c2 (diálogos contextuais) concluída. Próxima: 0.4.6c3 (diário, conquistas e fauna).
+
+**Narrativa:** briefing [DIRECAO_DIALOGOS_NPCS.md](DIRECAO_DIALOGOS_NPCS.md), produção em lotes; integração contextual na revisão 0.4.6c e missões/curandeiro nas fases já previstas.
 
 **Padrão artístico permanente:** usar sprites originais aprovados do Perdido como referência para novas folhas de fauna/flora, estruturas, terrenos e ícones. Validar no tamanho nativo, transparência, perspectiva, âncoras e contratos de animação antes de integrar. Scripts de protótipo não devem substituir arte aprovada.
 
@@ -22,7 +24,7 @@ Documentos de referência (nesta pasta):
 
 **Landing pública (0.4.4h):** concluída a modernização para apresentar o jogo ao público do Instagram, com imagens reais, biomas, fauna, personagens, acesso direto e distinção entre o conteúdo atual e futuro. Manter a página atualizada conforme as próximas etapas; validação visual em navegador e celular físico pendente. Sem alterar o cronograma.
 
-**Perfis dos personagens (0.4.4i):** [PERSONAGENS.md](PERSONAGENS.md). Novos jogos usam os perfis aprovados; saves existentes preservam atributos e experiência. A 0.4.5 permanece a próxima rodada.
+**Perfis dos personagens (0.4.4i):** [PERSONAGENS.md](PERSONAGENS.md). Novos jogos usam os perfis aprovados; saves existentes preservam atributos e experiência. A 0.4.5 implementa os equipamentos; ver [EQUIPAMENTOS_EXPLORACAO.md](EQUIPAMENTOS_EXPLORACAO.md).
 
 **Cronograma vigente do projeto Mundo Vivo:** ver a sequência detalhada em [MUNDO_VIVO.md](MUNDO_VIVO.md). Decisões de 10/12/2026: 0.3.2b furtividade (agachar e rastejar); 0.3.3 cognição e planejamento; 0.3.4 fauna avançada, captura de aves e abelhas defensivas (uruçu preservada); 0.3.4c prévia dos personagens; 0.3.5a sociedade dos NPCs e sprites furtivos de Mateus; 0.3.5b mão ativa (equipar itens e ações contextuais) + atlas direcional do cachorro-do-mato; 0.3.5c refinamento da mão ativa (pegada e orientação); 0.3.5d cachorro-do-mato e familiarização + atlas direcional do gato-do-mato; 0.3.5e correções técnicas de F3, zoom e comandos móveis; 0.3.5f zoom e interface em planos independentes (1x–3x garantidos); 0.3.5g interface e controles (F4/? ajuda, M mapa, Consumíveis e roda sem zoom); 0.3.5h trabalho e inventários dos moradores; 0.3.5i cooperação e comunicação; 0.3.5j sociedade e economia das vilas; 0.3.5k companheiros autônomos com exploração e retorno livres, comandos, persistência e gestos adicionais; 0.3.6a fundação multirregional e cartografia; 0.3.6b ecossistema, simulação distante e perfis de biomas; 0.3.7 otimização; 0.4.0 expansão em grade 3×3 de regiões 400×400 (original no centro), 0.4.x biomas como manguezal e gelo. A expansão é criada/carregada sob demanda, com progressão e persistência regional; não é um único mapa todo em memória. Arte furtiva em quatro rodadas-alvo (Nawa, Cauã, Helena e Mateus), em paralelo à IA: [PROMPTS_FURTIVIDADE.md](PROMPTS_FURTIVIDADE.md).
 
@@ -96,10 +98,14 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | ✔ |
 | 0.4.4h | Balanceamento e QA do bioma frio: temperatura, ecologia, períodos de atividade, movimento independente e telemetria de comportamento | ✔ |
 | 0.4.4i | Identidade dos personagens: qualidades balanceadas, três habilidades iniciais, quatro talentos naturais, seleção e landing pública | ✔ |
-| 0.4.5 | Progressão por equipamentos e exploração regional, proteção térmica e instrumentos | Pendente |
-| 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade | Pendente |
-| 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca e suçuarana (Puma concolor), IA compartilhada de grandes felinos, predação, território, percepção e observação | Pendente |
-| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna (3 curiosidades por espécie em encontros distintos), primeira revisão comportamental guiada pela pesquisa, dez lendas e aprendizado com líderes, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração | Pendente |
+| 0.4.5 | Progressão por equipamentos e exploração regional, proteção térmica e instrumentos | Concluída |
+| 0.4.5a | Experiência inicial: HUD identificada, primeiras metas opcionais, menu simplificado, código do mundo discreto e identificação de entidades sem repetição | Concluída |
+| 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade | Concluída |
+| 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca e suçuarana (Puma concolor), IA compartilhada de grandes felinos, predação, território, percepção e observação | Concluída |
+| 0.4.6c1 | Modelo de identidade dos NPCs: personalidade, voz, vínculos, história, memória e identidade determinística/persistente | Concluída |
+| 0.4.6c2 | Diálogos contextuais, integração dos lotes de falas por perfil, relação e situação; continuidade e prevenção de repetição | Concluída |
+| 0.4.6c3 | Diário de Fauna: três curiosidades por espécie em encontros distintos; conquistas e primeira revisão comportamental guiada pela pesquisa | Próxima |
+| 0.4.6c4 | Dez lendas, aprendizado com líderes, trocas de ingredientes e curandeiro; revisão de balanceamento, desempenho, Android/PWA, memória, quota e migração | Pendente |
 | 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas e distribuição de professores de lendas | Pendente |
 | 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Pendente |
 | 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce | Pendente |

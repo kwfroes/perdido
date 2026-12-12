@@ -1,0 +1,942 @@
+[
+  {
+    "id": "lider_personal_story_l03_001",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "used_to_answer_quickly"
+    },
+    "text": "Eu costumava responder depressa. Aprender a esperar mudou muita coisa."
+  },
+  {
+    "id": "lider_personal_story_l03_002",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "values_changed_mind"
+    },
+    "text": "Guardo com carinho as conversas em que alguém mudou minha opinião."
+  },
+  {
+    "id": "lider_return_visit_l03_003",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "memory_event": "discussed_stocks"
+    },
+    "text": "Da última vez falamos sobre os estoques. Houve alguma mudança desde então?"
+  },
+  {
+    "id": "lider_return_visit_l03_004",
+    "role": "lider",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_listened_to_concerns"
+    },
+    "text": "Você ouviu minhas preocupações naquele dia. Não esqueci disso."
+  },
+  {
+    "id": "lider_work_l03_005",
+    "role": "lider",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "social_event": "community_meeting_finished",
+      "current_action": "organizing_tasks"
+    },
+    "text": "As prioridades mudaram depois da reunião. Vou reorganizar o trabalho."
+  },
+  {
+    "id": "lider_humor_l03_006",
+    "role": "lider",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Quando todos concordam depressa demais, começo a procurar a pergunta esquecida."
+  },
+  {
+    "id": "lider_advice_l03_007",
+    "role": "lider",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "dislikes_rushed_decisions"
+    },
+    "text": "Não gosto de decidir pela pressa dos outros."
+  },
+  {
+    "id": "lider_day_off_l03_008",
+    "role": "lider",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Queria passar um dia inteiro sem contar o que falta. Hoje vou tentar."
+  },
+  {
+    "id": "agricultor_personal_story_l03_009",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "learned_patience_farming"
+    },
+    "text": "Aprendi a cuidar da terra com calma. A pressa nunca me ajudou muito."
+  },
+  {
+    "id": "agricultor_personal_story_l03_010",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "mistook_seeds_in_youth",
+      "age_group": [
+        "adult",
+        "elder"
+      ]
+    },
+    "text": "Quando era mais jovem, achava que reconhecia toda semente. Errei bastante."
+  },
+  {
+    "id": "agricultor_return_visit_l03_011",
+    "role": "agricultor",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_asked_about_harvest"
+    },
+    "text": "Lembro que você perguntou sobre a colheita. Obrigado pelo interesse."
+  },
+  {
+    "id": "agricultor_return_visit_l03_012",
+    "role": "agricultor",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "memory_event": "player_helped_sort_harvest"
+    },
+    "text": "Depois da sua ajuda, conseguimos organizar melhor o que foi colhido."
+  },
+  {
+    "id": "agricultor_work_l03_013",
+    "role": "agricultor",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "current_action": "observing_crops"
+    },
+    "text": "Hoje estou observando o que cresceu, sem mexer em nada ainda."
+  },
+  {
+    "id": "agricultor_humor_l03_014",
+    "role": "agricultor",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "A roça não lê meus planos. Continua crescendo no ritmo dela."
+  },
+  {
+    "id": "agricultor_advice_l03_015",
+    "role": "agricultor",
+    "context": "advice",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "likes_tidy_workspace"
+    },
+    "text": "Gosto de deixar um canto arrumado para começar bem o dia."
+  },
+  {
+    "id": "agricultor_day_off_l03_016",
+    "role": "agricultor",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Hoje prefiro escutar o vento e deixar o serviço para depois."
+  },
+  {
+    "id": "pescador_personal_story_l03_017",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "has_favorite_shore_spot"
+    },
+    "text": "Tenho carinho por um lugar tranquilo na margem. Volto lá quando posso."
+  },
+  {
+    "id": "pescador_personal_story_l03_018",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "observes_water_before_departure"
+    },
+    "text": "Nunca gostei de sair sem olhar a água por um tempo."
+  },
+  {
+    "id": "pescador_return_visit_l03_019",
+    "role": "pescador",
+    "context": "return_visit",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "memory_event": "player_saw_tangled_net"
+    },
+    "text": "Você viu minha rede toda embaraçada. Prometo não repetir o espetáculo."
+  },
+  {
+    "id": "pescador_return_visit_l03_020",
+    "role": "pescador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_helped_fishing_gear"
+    },
+    "text": "Lembro que você me ajudou com o equipamento. Aquilo poupou um bom trabalho."
+  },
+  {
+    "id": "pescador_work_l03_021",
+    "role": "pescador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "current_action": "sorting_gear"
+    },
+    "text": "Estou separando o que precisa de reparo antes da próxima saída."
+  },
+  {
+    "id": "pescador_humor_l03_022",
+    "role": "pescador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Se o vento aceitasse pedidos, eu faria uma lista bem curta."
+  },
+  {
+    "id": "pescador_advice_l03_023",
+    "role": "pescador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "prioritizes_safe_return"
+    },
+    "text": "Prefiro voltar cedo a precisar que alguém saia à minha procura."
+  },
+  {
+    "id": "pescador_day_off_l03_024",
+    "role": "pescador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Hoje a conversa pode durar mais que a pescaria. Não tenho pressa."
+  },
+  {
+    "id": "cacador_personal_story_l03_025",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "listens_before_tracking"
+    },
+    "text": "Gosto de reconhecer os sons antes de seguir qualquer movimento."
+  },
+  {
+    "id": "cacador_personal_story_l03_026",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "briefly_lost_once"
+    },
+    "text": "Uma vez me perdi por pouco tempo. Desde então presto mais atenção ao retorno."
+  },
+  {
+    "id": "cacador_return_visit_l03_027",
+    "role": "cacador",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "memory_event": "player_reported_tracks"
+    },
+    "text": "Você comentou sobre marcas perto da trilha. Conseguiu descobrir algo?"
+  },
+  {
+    "id": "cacador_return_visit_l03_028",
+    "role": "cacador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_helped_on_trail"
+    },
+    "text": "Sua ajuda naquele caminho fez diferença. Eu me lembro."
+  },
+  {
+    "id": "cacador_work_l03_029",
+    "role": "cacador",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "current_action": "examining_tracks"
+    },
+    "text": "Há sinais diferentes por aqui. Ainda estou tentando separá-los."
+  },
+  {
+    "id": "cacador_humor_l03_030",
+    "role": "cacador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "memory_event": "stood_still_on_trail"
+    },
+    "text": "Fiquei tanto tempo parado que uma folha quase me tomou por pedra."
+  },
+  {
+    "id": "cacador_advice_l03_031",
+    "role": "cacador",
+    "context": "advice",
+    "voice": "practical",
+    "when": {},
+    "text": "Um rastro antigo não conta a história inteira."
+  },
+  {
+    "id": "cacador_day_off_l03_032",
+    "role": "cacador",
+    "context": "day_off",
+    "voice": "reserved",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Hoje quero ouvir conversa em vez de procurar sinais na mata."
+  },
+  {
+    "id": "artesao_personal_story_l03_033",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "first_useful_piece_crooked"
+    },
+    "text": "Minha primeira peça útil ficou torta, mas funcionou. Ainda gosto de lembrar."
+  },
+  {
+    "id": "artesao_personal_story_l03_034",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "prefers_careful_practice"
+    },
+    "text": "Prefiro aprender tentando com cuidado, mesmo que demore."
+  },
+  {
+    "id": "artesao_return_visit_l03_035",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "memory_event": "player_saw_failed_fit",
+      "social_event": "repair_completed"
+    },
+    "text": "Você viu quando a peça não encaixava. Pois ela finalmente colaborou."
+  },
+  {
+    "id": "artesao_return_visit_l03_036",
+    "role": "artesao",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_held_piece"
+    },
+    "text": "Obrigado por segurar a peça durante o reparo. Foi uma boa ajuda."
+  },
+  {
+    "id": "artesao_work_l03_037",
+    "role": "artesao",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "current_action": "selecting_fiber"
+    },
+    "text": "Estou escolhendo uma fibra que aguente o uso previsto."
+  },
+  {
+    "id": "artesao_humor_l03_038",
+    "role": "artesao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Se cada tentativa torta virasse uma cadeira, não sobrava espaço para sentar."
+  },
+  {
+    "id": "artesao_advice_l03_039",
+    "role": "artesao",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "values_honest_repairs"
+    },
+    "text": "Não gosto de esconder uma falha com um acabamento bonito."
+  },
+  {
+    "id": "artesao_day_off_l03_040",
+    "role": "artesao",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "npc_state": "resting",
+      "time": "afternoon"
+    },
+    "text": "Quero passar a tarde sem medir nada. Já é um plano ambicioso."
+  },
+  {
+    "id": "guardiao_personal_story_l03_041",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "notices_footsteps"
+    },
+    "text": "Sempre fui de reparar em passos e pausas. Nem sei quando isso começou."
+  },
+  {
+    "id": "guardiao_personal_story_l03_042",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "asked_many_questions_as_novice"
+    },
+    "text": "Quando comecei nas rondas, eu perguntava muito. Ainda pergunto quando preciso."
+  },
+  {
+    "id": "guardiao_return_visit_l03_043",
+    "role": "guardiao",
+    "context": "return_visit",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "memory_event": "player_reported_trail_danger"
+    },
+    "text": "Você avisou sobre um risco na trilha. O alerta foi registrado."
+  },
+  {
+    "id": "guardiao_return_visit_l03_044",
+    "role": "guardiao",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_waited_for_patrol"
+    },
+    "text": "Obrigado por esperar enquanto eu verificava o caminho naquele dia."
+  },
+  {
+    "id": "guardiao_work_l03_045",
+    "role": "guardiao",
+    "context": "work",
+    "voice": "reserved",
+    "when": {
+      "current_action": "checking_passage"
+    },
+    "text": "Ainda não terminei de verificar esta passagem."
+  },
+  {
+    "id": "guardiao_humor_l03_046",
+    "role": "guardiao",
+    "context": "humor",
+    "voice": "playful",
+    "when": {},
+    "text": "Se eu olhar mais uma vez para a mesma pedra, ela vai me reconhecer."
+  },
+  {
+    "id": "guardiao_advice_l03_047",
+    "role": "guardiao",
+    "context": "advice",
+    "voice": "practical",
+    "when": {},
+    "text": "Uma informação incompleta precisa ser tratada como incompleta."
+  },
+  {
+    "id": "guardiao_day_off_l03_048",
+    "role": "guardiao",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Hoje posso ouvir uma história sem ficar olhando por cima do ombro."
+  },
+  {
+    "id": "morador_personal_story_l03_049",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "values_time_for_talk"
+    },
+    "text": "Gosto de deixar um tempo livre para conversar. Nem sempre consigo."
+  },
+  {
+    "id": "morador_personal_story_l03_050",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "prefers_calm_mornings"
+    },
+    "text": "Prefiro manhãs sem muita agitação. Assim começo melhor o dia."
+  },
+  {
+    "id": "morador_return_visit_l03_051",
+    "role": "morador",
+    "context": "return_visit",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_asked_wellbeing"
+    },
+    "text": "Você se lembrou de perguntar como eu estava. Isso foi gentil."
+  },
+  {
+    "id": "morador_return_visit_l03_052",
+    "role": "morador",
+    "context": "return_visit",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "memory_event": "conversation_interrupted"
+    },
+    "text": "Lembra da conversa que interrompemos? Ainda não encontrei um final melhor."
+  },
+  {
+    "id": "morador_work_l03_053",
+    "role": "morador",
+    "context": "work",
+    "voice": "practical",
+    "when": {
+      "current_action": "checking_supplies"
+    },
+    "text": "Estou conferindo o que falta organizar antes de guardar tudo."
+  },
+  {
+    "id": "morador_humor_l03_054",
+    "role": "morador",
+    "context": "humor",
+    "voice": "playful",
+    "when": {
+      "memory_event": "forgot_task_order"
+    },
+    "text": "Meu talento de hoje foi começar três coisas e esquecer qual era a primeira."
+  },
+  {
+    "id": "morador_advice_l03_055",
+    "role": "morador",
+    "context": "advice",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "comfortable_with_silence"
+    },
+    "text": "Às vezes é bom ficar quieto junto, sem obrigação de conversar."
+  },
+  {
+    "id": "morador_day_off_l03_056",
+    "role": "morador",
+    "context": "day_off",
+    "voice": "warm",
+    "when": {
+      "npc_state": "resting"
+    },
+    "text": "Se ninguém precisar de mim agora, vou aproveitar para descansar."
+  },
+  {
+    "id": "lider_social_exchange_l03_057",
+    "role": "lider",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "agricultor",
+      "social_event": "harvest_tasks_organized"
+    },
+    "text": "Como ficou a organização da colheita?",
+    "reply": "Melhor depois que separamos as tarefas."
+  },
+  {
+    "id": "agricultor_social_exchange_l03_058",
+    "role": "agricultor",
+    "context": "social_exchange",
+    "voice": "playful",
+    "when": {
+      "role_other": "morador",
+      "social_event": "npc_encounter"
+    },
+    "text": "Achei que terminaria cedo hoje. A terra tinha outra opinião.",
+    "reply": "Pelo menos ela não precisou explicar duas vezes."
+  },
+  {
+    "id": "pescador_social_exchange_l03_059",
+    "role": "pescador",
+    "context": "social_exchange",
+    "voice": "practical",
+    "when": {
+      "role_other": "guardiao",
+      "social_event": "npc_encounter"
+    },
+    "text": "A passagem pela margem está livre?",
+    "reply": "Na última verificação, sim. Pode ter mudado."
+  },
+  {
+    "id": "artesao_social_exchange_l03_060",
+    "role": "artesao",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "pescador",
+      "social_event": "repair_completed",
+      "memory_event": "gear_tested_ok"
+    },
+    "text": "O reparo que fizemos continua firme?",
+    "reply": "Continua. Vim agradecer pessoalmente."
+  },
+  {
+    "id": "cacador_social_exchange_l03_061",
+    "role": "cacador",
+    "context": "social_exchange",
+    "voice": "reserved",
+    "when": {
+      "role_other": "morador",
+      "social_event": "unidentified_sound_reported"
+    },
+    "text": "Ouvi um som diferente na trilha. Ainda não sei o que foi.",
+    "reply": "Então é melhor não inventar explicação."
+  },
+  {
+    "id": "guardiao_social_exchange_l03_062",
+    "role": "guardiao",
+    "context": "social_exchange",
+    "voice": "playful",
+    "when": {
+      "role_other": "artesao",
+      "social_event": "noisy_door_observed"
+    },
+    "text": "A porta faz barulho toda vez que passo.",
+    "reply": "Ela só quer garantir que você está trabalhando."
+  },
+  {
+    "id": "morador_social_exchange_l03_063",
+    "role": "morador",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "lider",
+      "social_event": "community_conversation_held"
+    },
+    "text": "Hoje a conversa na praça foi boa.",
+    "reply": "Foi mesmo. Muita gente conseguiu se ouvir."
+  },
+  {
+    "id": "pescador_social_exchange_l03_064",
+    "role": "pescador",
+    "context": "social_exchange",
+    "voice": "reserved",
+    "when": {
+      "role_other": "agricultor",
+      "social_event": "npc_encounter",
+      "weather": "rain"
+    },
+    "text": "A chuva mudou seus planos?",
+    "reply": "Mudou o trabalho de hoje, não o de amanhã."
+  },
+  {
+    "id": "cacador_social_exchange_l03_065",
+    "role": "cacador",
+    "context": "social_exchange",
+    "voice": "practical",
+    "when": {
+      "role_other": "guardiao",
+      "social_event": "unknown_tracks_reported"
+    },
+    "text": "Encontrei marcas, mas não identifiquei o animal.",
+    "reply": "Vou tratar isso como informação incompleta."
+  },
+  {
+    "id": "artesao_social_exchange_l03_066",
+    "role": "artesao",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "morador",
+      "social_event": "requested_piece_completed"
+    },
+    "text": "A peça que você pediu ficou pronta.",
+    "reply": "Obrigado. Vou conferir com calma."
+  },
+  {
+    "id": "agricultor_social_exchange_l03_067",
+    "role": "agricultor",
+    "context": "social_exchange",
+    "voice": "reserved",
+    "when": {
+      "role_other": "lider",
+      "social_event": "harvest_count_pending"
+    },
+    "text": "Ainda não sei quanto vamos aproveitar da colheita.",
+    "reply": "Então vamos esperar a contagem."
+  },
+  {
+    "id": "guardiao_social_exchange_l03_068",
+    "role": "guardiao",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "pescador",
+      "social_event": "fishing_return_completed",
+      "time": "night"
+    },
+    "text": "Conseguiu voltar antes de escurecer?",
+    "reply": "Consegui. Hoje deu tudo certo na volta."
+  },
+  {
+    "id": "morador_social_exchange_l03_069",
+    "role": "morador",
+    "context": "social_exchange",
+    "voice": "playful",
+    "when": {
+      "role_other": "cacador",
+      "social_event": "npc_encounter",
+      "social_bond": "friendly"
+    },
+    "text": "Você consegue ficar quieto por muito tempo?",
+    "reply": "Consigo, até alguém fazer uma pergunta boa."
+  },
+  {
+    "id": "lider_social_exchange_l03_070",
+    "role": "lider",
+    "context": "social_exchange",
+    "voice": "practical",
+    "when": {
+      "role_other": "guardiao",
+      "social_event": "route_warning_pending"
+    },
+    "text": "O aviso sobre o caminho chegou a todos?",
+    "reply": "Ainda não confirmei. Vou verificar."
+  },
+  {
+    "id": "pescador_social_exchange_l03_071",
+    "role": "pescador",
+    "context": "social_exchange",
+    "voice": "warm",
+    "when": {
+      "role_other": "morador",
+      "social_event": "npc_encounter",
+      "memory_event": "story_interrupted"
+    },
+    "text": "Você ficou com minha história pela metade.",
+    "reply": "Fiquei. Agora quero ouvir o resto."
+  },
+  {
+    "id": "artesao_social_exchange_l03_072",
+    "role": "artesao",
+    "context": "social_exchange",
+    "voice": "playful",
+    "when": {
+      "role_other": "agricultor",
+      "social_event": "tool_check_requested"
+    },
+    "text": "Trouxe a ferramenta para conferir o cabo?",
+    "reply": "Trouxe. Ela trabalhou mais que nós dois."
+  },
+  {
+    "id": "any_favor_remembered_l03_073",
+    "role": "any",
+    "context": "favor_remembered",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "player_helped_task"
+    },
+    "text": "Você me ajudou quando eu precisava terminar uma tarefa. Guardei isso."
+  },
+  {
+    "id": "any_favor_returned_l03_074",
+    "role": "any",
+    "context": "favor_returned",
+    "voice": "practical",
+    "when": {
+      "memory_event": "favor_returned"
+    },
+    "text": "Consegui retribuir a ajuda que recebi. Agora estamos em dia."
+  },
+  {
+    "id": "any_meeting_remembered_l03_075",
+    "role": "any",
+    "context": "meeting_remembered",
+    "voice": "reserved",
+    "when": {
+      "known": true,
+      "memory_event": "brief_conversation"
+    },
+    "text": "Nossa conversa anterior foi curta. Ainda lembro do assunto."
+  },
+  {
+    "id": "any_disagreement_resolved_l03_076",
+    "role": "any",
+    "context": "disagreement_resolved",
+    "voice": "warm",
+    "when": {
+      "memory_event": "disagreement_resolved"
+    },
+    "text": "Foi bom esclarecer aquele desentendimento. Podemos seguir em frente."
+  },
+  {
+    "id": "any_disagreement_open_l03_077",
+    "role": "any",
+    "context": "disagreement_open",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "disagreement_unresolved"
+    },
+    "text": "Ainda não resolvemos nossa diferença. Prefiro falar disso com calma."
+  },
+  {
+    "id": "any_shared_task_l03_078",
+    "role": "any",
+    "context": "shared_task",
+    "voice": "practical",
+    "when": {
+      "memory_event": "shared_task_completed"
+    },
+    "text": "Terminamos aquela tarefa juntos. Ficou mais fácil dividir o esforço."
+  },
+  {
+    "id": "any_promise_pending_l03_079",
+    "role": "any",
+    "context": "promise_pending",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "conversation_promised",
+      "meeting_status": "pending"
+    },
+    "text": "Ficou uma conversa pendente entre nós. Podemos retomá-la depois."
+  },
+  {
+    "id": "any_reunion_l03_080",
+    "role": "any",
+    "context": "reunion",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "memory_event": "long_absence"
+    },
+    "text": "Já fazia algum tempo desde nosso último encontro. Bom ver você."
+  },
+  {
+    "id": "any_visitor_unknown_l03_081",
+    "role": "any",
+    "context": "visitor_unknown",
+    "voice": "any",
+    "when": {
+      "known": false
+    },
+    "text": "Não nos conhecemos, mas posso avisar se houver perigo por aqui."
+  },
+  {
+    "id": "any_danger_reported_l03_082",
+    "role": "any",
+    "context": "danger_reported",
+    "voice": "any",
+    "when": {
+      "threat": "jiboia",
+      "threat_source": "reported",
+      "threat_active": true
+    },
+    "text": "Outro morador relatou uma jiboia na trilha. Não vi o animal; tenha cuidado."
+  },
+  {
+    "id": "any_danger_witnessed_l03_083",
+    "role": "any",
+    "context": "danger_witnessed",
+    "voice": "any",
+    "when": {
+      "threat": "escorpiao",
+      "threat_source": "witnessed",
+      "threat_active": true
+    },
+    "text": "Vi um escorpião perto das ferramentas. Não toque ali sem verificar."
+  },
+  {
+    "id": "any_danger_reported_l03_084",
+    "role": "any",
+    "context": "danger_reported",
+    "voice": "any",
+    "when": {
+      "threat": "abelhas",
+      "threat_source": "reported",
+      "threat_active": true
+    },
+    "text": "Disseram que há abelhas agitadas adiante. Não confirmei, então evite se aproximar."
+  },
+  {
+    "id": "any_danger_witnessed_l03_085",
+    "role": "any",
+    "context": "danger_witnessed",
+    "voice": "any",
+    "when": {
+      "threat": "cascavel",
+      "threat_source": "witnessed",
+      "threat_active": true
+    },
+    "text": "Vi uma cascavel perto das pedras. Afaste-se e deixe passagem para ela."
+  },
+  {
+    "id": "any_danger_reported_l03_086",
+    "role": "any",
+    "context": "danger_reported",
+    "voice": "any",
+    "when": {
+      "threat": "generic",
+      "threat_source": "reported",
+      "threat_active": true
+    },
+    "text": "Recebi um aviso de perigo no caminho, mas não sei qual animal está envolvido."
+  },
+  {
+    "id": "any_danger_passed_l03_087",
+    "role": "any",
+    "context": "danger_passed",
+    "voice": "any",
+    "when": {
+      "threat_active": false,
+      "memory_event": "route_cleared_confirmed"
+    },
+    "text": "Confirmaram que o trecho voltou a ficar livre. O alerta anterior foi encerrado."
+  },
+  {
+    "id": "any_social_memory_l03_088",
+    "role": "any",
+    "context": "social_memory",
+    "voice": "warm",
+    "when": {
+      "social_event": "observed_mutual_help",
+      "memory_event": "observed_mutual_help"
+    },
+    "text": "Vi que vocês se ajudaram naquela tarefa. Foi bom acompanhar isso."
+  }
+]

@@ -23,6 +23,7 @@ export const HELP_PAGES = [
     ['Setas / W A S D','Selecionar item ou mover cursor do mapa'],
     ['M','Abrir / fechar mapa'],
     ['Tab (no mapa 400×400)','Alternar mapa local e mundial'],
+    ['E / X (mapa mundial)','Marcar / limpar rumo para região vizinha'],
     ['E / AGIR (borda do mar)','Travessia com canoa fabricada'],
     ['G','Ligar / desligar GPS'],
     ['Clique / E / Enter','Marcar destino no mapa; X / Delete limpa']
@@ -32,6 +33,7 @@ export const HELP_PAGES = [
     ['F2','Salvar e voltar ao menu'],
     ['F3','Alternar HUD normal, diagnóstico e colisões'],
     ['K','Copiar código do mundo'],
+    ['J','Mostrar / ocultar primeiros passos'],
     ['Roda do mouse','Rolar listas, sem alterar o zoom'],
     ['F1','Reservado ao navegador']
   ]},
@@ -59,6 +61,7 @@ export class ControlsHelp {
   tap(x,y) {
     const h=this.hits;if(!h)return true;
     if(inside(h.close,x,y))this.close();
+    else if(inside(h.guide,x,y))this.guideToggle?.();
     else if(inside(h.prev,x,y))this.move(-1);
     else if(inside(h.next,x,y))this.move(1);
     return true;
@@ -71,7 +74,7 @@ export class ControlsHelp {
     ctx.font='bold 13px monospace';ctx.fillStyle='#d9a066';ctx.fillText('Controles e atalhos',x+10,y+17,w-50);
     const button=(r,label)=>{ctx.fillStyle='#3e3023';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle='#9b7045';ctx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);ctx.font='bold 10px monospace';ctx.fillStyle='#f3e9d8';ctx.fillText(label,r.x+5,r.y+Math.floor(r.h/2)+4,r.w-10);return r;};
     const close=button({x:x+w-41,y:y+4,w:34,h:24},'X');
-    ctx.font='bold 10px monospace';ctx.fillStyle='#f3e9d8';ctx.fillText(p.title,x+10,y+32,w-20);
+    ctx.font='bold 10px monospace';ctx.fillStyle='#f3e9d8';ctx.fillText(p.title+' · '+(this.page+1)+'/'+HELP_PAGES.length,x+10,y+32,w-20);
     const rowH=Math.max(12,Math.min(28,Math.floor((h-72)/p.rows.length))), keyW=Math.min(155,Math.floor((w-24)*.39));
     p.rows.forEach(([key,label],i)=>{
       const ry=y+39+i*rowH;
@@ -80,7 +83,8 @@ export class ControlsHelp {
       ctx.font='9px monospace';ctx.fillStyle='#eee1cb';ctx.fillText(label,x+12+keyW,ry+Math.floor(rowH/2)+3,w-keyW-25);
     });
     const fy=y+h-29,prev=button({x:x+8,y:fy,w:78,h:24},'◀ Anterior'),next=button({x:x+w-86,y:fy,w:78,h:24},'Próximo ▶');
-    ctx.font='9px monospace';ctx.textAlign='center';ctx.fillStyle='#c7b7a0';ctx.fillText(`${this.page+1}/${HELP_PAGES.length} · ${touch?'Toque em X':'← → páginas · Esc fecha'}`,x+w/2,fy+16,Math.max(10,w-184));ctx.textAlign='left';
-    this.hits={close,prev,next};
+    ctx.font='9px monospace';ctx.textAlign='center';ctx.fillStyle='#c7b7a0';if(!this.guideToggle||w<270)ctx.fillText(`${this.page+1}/${HELP_PAGES.length} · ${touch?'Toque em X':'← → páginas · Esc fecha'}`,x+w/2,fy+16,Math.max(10,w-184));ctx.textAlign='left';
+    const guide=this.guideToggle&&w>=270?button({x:Math.round(x+w/2-48),y:fy,w:96,h:24},'Dicas: '+(this.guideEnabled?.()?'sim':'não')):null;
+    this.hits={close,prev,next,guide};
   }
 }

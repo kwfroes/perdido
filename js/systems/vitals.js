@@ -26,7 +26,16 @@ export const VITALS = {
   // S2 — resistência: pontos por HORA de jogo (negativo = cai)
   RES: { NIGHT: -4, RAIN: -10, STORM: -20, DRY: -3, CALM: 3, FIRE: 40, LOW: 25, COLD_EFFORT: 1.5 },
   // equipamento (0.2.1): fatores sobre o calor da Caatinga (só o EXCESSO de 30%) e sobre a perda de resistência na chuva e na trovoada
-  EQUIP: { capacete_caveira: { heat: 0.5, rain: 0.85, storm: 0.9 }, capa_folhas: { rain: 0.6, storm: 0.75, insulation: .14 } },
+  EQUIP: {
+    capacete_caveira: { heat: 0.5, rain: 0.85, storm: 0.9 },
+    capa_folhas: { rain: 0.6, storm: 0.75, insulation: .14 },
+    chapeu_palha: {heat:.40},
+    manto_fibra: {insulation:.40,rain:.85,storm:.90,heatRetention:1.5},
+    casaco_couro: {insulation:.60,rain:.68,storm:.78,heatRetention:3.5},
+    gorro_couro: {insulation:.18,rain:.90,heatRetention:1},
+    botas_couro: {insulation:.10,mud:.50,heatRetention:.5},
+    sandalias_trancadas: {mud:.75},
+  },
   // hidratação (por minuto de jogo / por segundo real de esforço)
   WATER_DAYS: 1.5,                     // hidratação cheia -> zero em 1,5 dia de jogo, parado
   WATER_MULT: { DRY: 1.35, HEAT: 1.3, NIGHT: 0.8, RAIN: 0.6, REST: 0.5 },   // Seca, calor, noite, chuva, dormindo
@@ -41,9 +50,13 @@ export const VITALS = {
 };
 // fatores do equipamento vestido: { head, body } com o nome do item (ou null) -> { heat, rain, storm } (1 = sem efeito)
 export function gearFactors(equip) {
-  const g = { heat: 1, rain: 1, storm: 1 };
-  for (const k of [equip && equip.head, equip && equip.body]) { const e = k && VITALS.EQUIP[k]; if (e) for (const f of Object.keys(g)) if (e[f] !== undefined) g[f] *= e[f]; }
-  g.insulation=VITALS.EQUIP[equip?.body]?.insulation||0; return g;
+  const g = { heat: 1, rain: 1, storm: 1, mud: 1, insulation: 0, heatRetention: 0 };
+  for (const k of [equip?.head,equip?.body,equip?.feet]) {
+    const e=k&&VITALS.EQUIP[k]; if(!e)continue;
+    for(const f of ['heat','rain','storm','mud']) g[f]*=e[f]??1;
+    g.insulation+=e.insulation||0;g.heatRetention+=e.heatRetention||0;
+  }
+  g.insulation=Math.min(.84,g.insulation);return g;
 }
 export const TRAIT_KEYS = ['vigor', 'metabolism', 'lung', 'hardiness'];
 export const TRAIT_LABEL = { vigor: 'Vigor', metabolism: 'Metabolismo', lung: 'Fôlego', hardiness: 'Resistência' };
@@ -64,7 +77,7 @@ export class Vitals {
     this.wetness = clamp(Number.isFinite(s.wetness)?s.wetness:0,0,1);
     this.poison = clamp(Number.isFinite(s.poison) ? s.poison : 0, 0, VITALS.POISON.MAX);
     this.poultice = Number.isFinite(s.poultice) ? Math.max(0, s.poultice) : 0;            // minutos de jogo restantes da cataplasma
-    this.gear = { heat: 1, rain: 1, storm: 1 };                                           // 0.2.1: a partida preenche com gearFactors(equip)
+    this.gear = gearFactors({});                                           // 0.2.1: a partida preenche com gearFactors(equip)
     this.cured = false; this.poisoned = false; this.cause = null;                         // avisos para a partida (um quadro só)
     this.tired = this.energy < VITALS.TIRED;
   }

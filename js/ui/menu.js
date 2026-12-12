@@ -35,10 +35,10 @@ function renderSlots(el, slots, selected, pendingDelete) {
       const m = s.summary, del = pendingDelete === s.slot
         ? `<button type="button" data-action="delete-confirm" data-slot="${s.slot}" class="danger">Apagar mesmo</button><button type="button" data-action="delete-cancel" data-slot="${s.slot}">Não</button>`
         : `<button type="button" data-action="delete" data-slot="${s.slot}" title="Apagar">✕</button>`;
-      return `<div class="slot${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info"><b>${esc(m.code)}</b><span class="d">${CHARACTERS[m.character] ? esc(CHARACTERS[m.character].short) + ' · ' : ''}Dia ${esc(m.day)} · ${esc(m.season)} · ${fmtTime(m.playTime)}${s.recovered ? ' · Cópia anterior recuperada' : ''}</span></span>`
+      return `<div class="slot${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info"><b>${CHARACTERS[m.character] ? esc(CHARACTERS[m.character].short) : 'Partida ' + s.slot}</b><span class="d">Dia ${esc(m.day)} · ${esc(m.season)} · ${fmtTime(m.playTime)}${s.recovered ? ' · Cópia anterior recuperada' : ''}</span></span>`
         + `<button type="button" data-action="continue" data-slot="${s.slot}" class="primary small">Continuar</button><button type="button" data-action="export" data-slot="${s.slot}" title="Exportar este jogo para um arquivo" aria-label="Exportar o espaço ${s.slot} para um arquivo">⭳</button>${del}</div>`;
     }
-    if (s.broken) return `<div class="slot broken${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Save com problema: ${esc(s.error)}</span>${pendingDelete === s.slot ? `<button type="button" data-action="delete-confirm" data-slot="${s.slot}" class="danger">Apagar mesmo</button><button type="button" data-action="delete-cancel" data-slot="${s.slot}">Não</button>` : `<button type="button" data-action="delete" data-slot="${s.slot}">✕</button>`}</div>`;
+    if (s.broken) return `<div class="slot broken${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Partida com problema: ${esc(s.error)}</span>${pendingDelete === s.slot ? `<button type="button" data-action="delete-confirm" data-slot="${s.slot}" class="danger">Apagar mesmo</button><button type="button" data-action="delete-cancel" data-slot="${s.slot}">Não</button>` : `<button type="button" data-action="delete" data-slot="${s.slot}">✕</button>`}</div>`;
     return `<div class="slot empty${sel}" data-action="select" data-slot="${s.slot}"><span class="n">${s.slot}</span><span class="info">Vazio</span></div>`;
   }).join('') + `<p class="hint small">O novo jogo vai para o espaço ${selected}${slots.find(s => s.slot === selected && !s.empty) ? ' (substitui o que está lá)' : ''}.</p>`;
 }
@@ -71,7 +71,7 @@ export function runMenu(opts = {}) {
       say('Preparando arquivo .perdido…');
       const r = await opts.onExport(n); if (!r || !r.ok) { say('Não consegui ler o espaço ' + n + ': ' + esc((r && r.error) || 'erro'), 'err'); return; }
       const f = await makePortableExport(r.data, { slot: n, gameVersion: VERSION });
-      if (downloadSave(f.name, f.bytes, PORTABLE_MIME)) say(`Exportei o espaço ${n}: <b>${esc(f.name)}</b>. Guarde o arquivo; para voltar, use "Importar save".`, 'ok');
+      if (downloadSave(f.name, f.bytes, PORTABLE_MIME)) say(`Exportei o espaço ${n}: <b>${esc(f.name)}</b>. Guarde o arquivo; para voltar, use "Importar partida".`, 'ok');
       else say('O navegador não deixou baixar o arquivo.', 'err');
     });
     const targetSlot = () => { const cur = slots.find(s => s.slot === selected); if (cur && cur.empty) return selected; const free = slots.find(s => s.empty); return free ? free.slot : selected; };
@@ -130,16 +130,23 @@ export function runMenu(opts = {}) {
         else say(esc(r?.error || 'Não foi possível apagar.'), 'err');
       }); }
       else if (a === 'select') selected = n;
+      closeConfirm();
       redraw();
     };
     const ver = document.getElementById('app-version'); if (ver) ver.textContent = `v${VERSION} · ${BUILD_DATE}`;   // versão visível no menu inicial
     const menu = $('menu'), input = $('seed-input'), err = $('seed-error'), note = $('seed-note');
+    const advEl=$('advanced-options'),adv=advEl?.tagName==='DETAILS'?advEl:null;
+    const choiceNote=$('world-choice-note'),confirmEl=$('new-confirm'),confirm=confirmEl?.tagName==='DIV'?confirmEl:null;
+    const yes=confirm?$('new-confirm-yes'):null,no=confirm?$('new-confirm-no'):null;
+    if(adv)adv.open=false;
+    const closeConfirm=()=>{if(confirm)confirm.hidden=true;};closeConfirm();
+    const sharedNote=t=>{if(choiceNote?.tagName==='P'){choiceNote.textContent=t;choiceNote.hidden=!t;}};
     const radios = [...document.querySelectorAll('input[name=size]')];
     let character = loadChar() || CONFIG.PLAYER.DEFAULT;                 // último escolhido (a escolha é na tela seguinte)
     const getSize = () => (radios.find(r => r.checked) || {}).value || MENU_DEFAULT_SIZE;
     let afterSize = () => {};
     const setSize = (v) => { radios.forEach(r => { r.checked = r.value === v; }); afterSize(); };   // v inexistente = nenhum marcado
-    const sizeNote = document.getElementById('size-note'), E_TEXT = sizeNote ? sizeNote.textContent : '';
+    const sizeNote = document.getElementById('size-note'), E_TEXT = 'O Enorme leva alguns segundos para gerar. Tem cavernas, ilhas de vila, roça abandonada e ruínas.';
     const updateSizeNote = () => { if (!sizeNote) return; const g = getSize() === 'G';
       sizeNote.textContent = g ? 'Atenção: o 200×200 não está sendo atualizado por enquanto. Ele não tem cavernas, ilhas de vila, roça abandonada nem ruínas. Para a versão completa do jogo, escolha o Enorme.' : E_TEXT;
       if (sizeNote.classList) sizeNote.classList.toggle('warn', g); };
@@ -154,19 +161,22 @@ export function runMenu(opts = {}) {
       else { input.value = formatCode(code); setSize(null); showNote(`Código do gerador v${code.version}: o mundo exato será recriado. Para usar o gerador atual, escolha um tamanho abaixo.`); }
     };
 
-    // valor inicial: link (#seed=...) > último usado > aleatório
-    const fromHash = readHashCode(), last = loadLast();
+    // valor inicial: tentativa anterior (em caso de erro) > link compartilhado > mundo novo aleatório
+    const fromHash = opts.useHash===false?null:readHashCode(), last = loadLast();
     const hashParsed = fromHash ? parseCode(fromHash) : null;
-    if (hashParsed && hashParsed.ok) showCode(hashParsed.code);
-    else if (last && last.seed && last.size && CURRENT_SIZES[last.size]) { input.value = last.seed; setSize(last.size); showNote(''); }
+    sharedNote('');
+    if(opts.retryCode){showCode(opts.retryCode);if(adv)adv.open=true;}
+    else if (hashParsed && hashParsed.ok) {showCode(hashParsed.code);sharedNote('Você vai explorar um mundo compartilhado.');}
+    else if (initialError && last && last.seed && last.size && CURRENT_SIZES[last.size]) { input.value = last.seed; setSize(last.size); showNote(''); }
     else { input.value = randomSeedText(); setSize(MENU_DEFAULT_SIZE); showNote(''); }
 
     updateSizeNote();
-    const play = () => {
+    const startPlay = () => {
+      closeConfirm();
       if (busy) return;
       if (opts.storageError) { showError(opts.storageError); return; }
       const r = parseCode(input.value, getSize());
-      if (!r.ok) { showError(r.error); input.focus(); return; }
+      if (!r.ok) { showError(r.error); if(adv)adv.open=true; input.focus(); return; }
       showError('');
       if (r.code.version === GENERATOR_VERSION) saveLast({ seed: r.code.seed, size: r.code.size });
       const go = (ch) => {
@@ -178,11 +188,16 @@ export function runMenu(opts = {}) {
       // 2º passo: escolher o personagem numa tela própria; "Voltar" devolve ao formulário
       menu.hidden = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       const sizeLabel = r.code.version === GENERATOR_VERSION ? ({ G: 'Grande 200×200', E: 'Enorme 400×400' })[r.code.size] || r.code.size : `código ${formatCode(r.code)}`;
-      runCharSelect(character, { seed: r.code.version === GENERATOR_VERSION ? r.code.seed : formatCode(r.code), sizeLabel, slot: selected }).then((ch) => {
-        if (ch) go(ch); else { menu.hidden = false; input.focus(); }
+      runCharSelect(character, { seed: r.code.version === GENERATOR_VERSION ? r.code.seed : formatCode(r.code), sizeLabel, slot: selected, advanced: adv?adv.open:false }).then((ch) => {
+        if (ch) go(ch); else { menu.hidden = false; if(adv?.open) input.focus(); else $('btn-play').focus(); }
       });
     };
-    const random = () => { input.value = randomSeedText(); setSize(getSize() in CURRENT_SIZES ? getSize() : MENU_DEFAULT_SIZE); showNote(''); showError(''); };
+    const play = () => {
+      if(busy)return;
+      if(confirm&&slots.some(s=>s.slot===selected&&!s.empty)){confirm.hidden=false;yes?.focus();return;}
+      startPlay();
+    };
+    const random = () => { sharedNote(''); input.value = randomSeedText(); setSize(getSize() in CURRENT_SIZES ? getSize() : MENU_DEFAULT_SIZE); showNote(''); showError(''); };
     const onKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); play(); } };
     // Ao colar (ou sair do campo) com um código completo: ajusta os controles. Não mexe enquanto o jogador digita.
     const normalize = () => {
@@ -191,7 +206,7 @@ export function runMenu(opts = {}) {
       if (r.ok) { showCode(r.code); showError(''); } else showError(r.error);
     };
     const onPaste = () => setTimeout(normalize, 0);
-    const onSize = () => {                                           // escolher um tamanho a mão = usar o gerador atual
+    const onSize = () => { sharedNote('');                                           // escolher um tamanho a mão = usar o gerador atual
       const m = FULL_CODE_RE.test(String(input.value).trim().toUpperCase()) ? parseCode(input.value) : null;
       if (m && m.ok) input.value = m.code.seed;
       showNote(''); showError('');
@@ -199,16 +214,18 @@ export function runMenu(opts = {}) {
     const cleanup = () => {
       $('btn-play').removeEventListener('click', play); $('btn-random').removeEventListener('click', random);
       input.removeEventListener('keydown', onKey); input.removeEventListener('paste', onPaste); input.removeEventListener('blur', normalize);
-      radios.forEach(r => r.removeEventListener('change', onSize));
+      radios.forEach(r => {r.removeEventListener('change', onSize);r.removeEventListener('change',updateSizeNote);});
+      yes?.removeEventListener('click',startPlay);no?.removeEventListener('click',closeConfirm);
       if (slotsEl) slotsEl.removeEventListener('click', onSlots);
       const off = (el, t, f) => { if (el && el.removeEventListener) el.removeEventListener(t, f); }; off(impBtn, 'click', onImpClick); off(convertBtn,'click',onConvertClick); off(impFile, 'change', onFile); off(impMsg, 'click', onImpMsg); say('');
     };
+    yes?.addEventListener('click',startPlay);no?.addEventListener('click',closeConfirm);
     $('btn-play').addEventListener('click', play); $('btn-random').addEventListener('click', random);
     input.addEventListener('keydown', onKey); input.addEventListener('paste', onPaste); input.addEventListener('blur', normalize);
     radios.forEach(r => r.addEventListener('change', onSize));
     if (slotsEl) { slotsEl.addEventListener('click', onSlots); redraw(); }
     showError(initialError);
-    menu.hidden = false; input.focus(); input.select();
+    menu.hidden = false; if(adv?.open){input.focus();input.select();}else $('btn-play').focus();
   });
 }
 // O gerador mudou desde o save: pergunta o que fazer. Devolve (Promise) 'load' | 'new'.

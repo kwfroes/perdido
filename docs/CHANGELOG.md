@@ -1,6 +1,28 @@
 # Histórico de versões — PERDIDO
 
-Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
+Formato: MAIOR.MENOR.CORREÇÃO[letra[subrodada]]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
+
+## 0.4.6c2 (2026-12-12)
+- Motor de diálogos contextuais com 928 entradas catalogadas, 120 pares e 70 histórias em cinco etapas; seleção por identidade e fatos reais, conversas ambientes e progresso biográfico persistente.
+
+## 0.4.6c1 (2026-12-12)
+- Identidade persistente dos NPCs: quatro vozes, traços, biografia, memória de encontros e vínculos; lotes 01/02 validados e arquivados para integração contextual.
+
+## 0.4.6b (2026-12-12)
+- Grandes felinos: onça-pintada, variante melânica e suçuarana; patrulha, caça, defesa, observação e novos marcos.
+
+## 0.4.6a (2026-12-12)
+- Revisão r5 (moradores): direção lateral correta nas seis folhas, orientação com histerese, preferência de passagem estável, projeção de chão das casas completas corrigida, percepção mútua e recuo diante da jiboia. Briefing de falas e missões em DIRECAO_DIALOGOS_NPCS.md.
+- Revisão r4: jiboias preferem repousar, emboscar e digerir junto a rochas e vegetação real; buscam cobertura pelo motor de navegação, sem teleporte. Camuflagem por postura, bote curto de emboscada, aproximações limitadas e presas protegidas quando entram na água. Mantém os sprites direcionais e os saves.
+- Revisão r3: folha direcional original (5 vistas × 4 fases, espelhos para 8 direções), retorno das diagonais e da navegação do motor; sem rotação do sprite e sem desenho segmentado.
+- Revisão r2: movimentação cardinal, desvio lateral de obstáculos, ondulação dos sprites originais sincronizada à distância, sem reconstrução segmentada do corpo.
+- Jiboia com emboscada, constrição, saciedade persistente, locomoção serpentina, defesa sem veneno e conquista. Inclui correções cumulativas de luneta e pílulas das qualidades.
+
+## 0.4.5a (2026-12-12)
+- Experiência inicial: HUD rotulada, menu simples, primeiros passos opcionais e identificação sem repetição.
+
+## 0.4.5 (2026-12-12)
+- Progressão de exploração: 9 itens/receitas, cabeça/corpo/pés, vestimentas térmicas com umidade e retenção de calor, calçados na lama, bússola, luneta, avisos de preparação, save e landing.
 
 ## 0.4.4i (2026-12-12)
 - Landing: revisão dos retratos HD dos sobreviventes, aproximando as proporções compactas, cabeças estilizadas, contornos e agrupamentos de pixels dos sprites originais. Arte exclusiva da vitrine; sprites jogáveis preservados.

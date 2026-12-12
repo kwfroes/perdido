@@ -6,6 +6,7 @@ import { streamSeed } from './seed.js';
 import { OBJECT_DEFS } from '../data/objects.js';
 import {TideField} from './tides.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
+import {melanismChance} from '../systems/bigCats.js';
 import {objectId} from '../save/worldState.js';
 
 const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING, CAATINGA: BI.CAATINGA, MANGUE:BI.MANGUE };
@@ -74,6 +75,37 @@ export function placeFauna(world) {
     if(def.habitat.cold&&!world.coldInfo?.land)continue;
     const hb = def.habitat;
     const centers = [];
+    if(def.behavior==='bigcat'){
+      const cr=mulberry32(streamSeed(world.key||world.code,name+'-v1')),cells=[];
+      for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);
+      const want=Math.min(W>=400?6:3,Math.round(cells.length/5500));
+      const villages=world.objects.filter(o=>/^(house_|hut_|oca_|casa_|village_)/.test(o.type));
+      for(let k=0;k<Math.min(1800,cells.length*2)&&centers.length<want;k++){
+        const i=cells[Math.floor(cr()*cells.length)],x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(Math.hypot(x-sx,y-sy)<420||villages.some(o=>Math.hypot(x-o.x,y-o.y)<300)||
+          animals.some(q=>Math.hypot(x-q.x,y-q.y)<(ANIMALS[q.species]?.behavior==='bigcat'?650:35))||!free(x,y,...def.foot))continue;
+        const biome=Object.keys(BIOME_OF).find(k=>BIOME_OF[k]===world.biome[i]);
+        const variant=name==='onca'&&cr()<melanismChance(biome)?'melanistic':null;
+        animals.push({id:id++,species:name,x,y,variant});centers.push({x,y});
+      }
+      continue;
+    }
+    if(name==='jiboia'){
+      const cr=mulberry32(streamSeed(world.key||world.code,'jiboia-v1')),cells=[];
+      for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);
+      const want=Math.min(W>=400?12:6,Math.max(2,Math.round(cells.length/1500)));
+      const prey=animals.filter(q=>['calango','sarue','sanhaco','teiu'].includes(q.species)&&!q.lift);
+      for(let k=0;k<Math.min(2400,cells.length*2)&&centers.length<want;k++){
+        const anchor=prey.length&&k<1200?prey[Math.floor(cr()*prey.length)]:null;
+        const i=anchor?Math.floor(anchor.x/T+(cr()-.5)*10)+W*Math.floor(anchor.y/T+(cr()-.5)*10):cells[Math.floor(cr()*cells.length)];
+        const x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(!habitatOk(world,F,def,i%W,Math.floor(i/W))||world.reserved?.[i])continue;
+        if(Math.hypot(x-sx,y-sy)<220||centers.some(q=>Math.hypot(x-q.x,y-q.y)<300)||
+          animals.some(q=>Math.hypot(x-q.x,y-q.y)<30)||!free(x,y,...def.foot))continue;
+        animals.push({id:id++,species:name,x,y});centers.push({x,y});
+      }
+      continue;
+    }
     if(name==='pinguim_magalhaes'){
       // Colônias de visita: centros de costa junto a água MARINHA, sem
       // tocar no fluxo ou IDs da fauna anterior (última espécie do catálogo).

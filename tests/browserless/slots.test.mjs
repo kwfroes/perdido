@@ -2,7 +2,7 @@
 // jogo novo no espaço 1 -> joga -> F2 salva -> menu mostra o resumo -> Continuar recupera tudo; espaço 2 independente; apagar; save quebrado; mundo mudado.
 process.env.NOAUTO = '1'; process.env.W = '1920'; process.env.H = '1080';
 const mk = (extra = {}) => { const l = {}; return Object.assign({ l, addEventListener: (t, f) => (l[t] || (l[t] = [])).push(f), removeEventListener: (t, f) => { l[t] = (l[t] || []).filter(x => x !== f); }, focus() {}, select() {}, blur() {}, hidden: true, value: '', textContent: '', innerHTML: '', checked: false, classList: { add() {}, remove() {} } }, extra); };
-const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), slots: mk(), mismatch: mk() };
+const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), slots: mk(), mismatch: mk(), 'new-confirm':mk({tagName:'DIV'}),'new-confirm-yes':mk(),'new-confirm-no':mk() };
 const radios = ['G', 'E'].map(v => mk({ value: v, checked: v === 'G' }));
 globalThis.__dom = dom; globalThis.__radios = radios;
 const loading={visible:false,events:[]};
@@ -33,7 +33,7 @@ fire('keydown', 'F2'); fire('keyup', 'F2');
 ok('F2 com falha de gravação não volta ao menu', await until(() => A().lastSave?.reason === 'menu' && !A().lastSave.ok && !A().savingMenu) && !menuShown() && G() === g1 && A().mode === 'playing');
 A().store.save = realSave;
 ok('F2 salva e volta ao menu', await F2() && A().lastSave && A().lastSave.ok && A().lastSave.reason === 'menu');
-ok('menu mostra o resumo do espaço 1 (código, dia 4, Chuvas) e os outros dois vazios', /ESPACO UM/.test(dom.slots.innerHTML) && /Dia 4/.test(dom.slots.innerHTML) && (dom.slots.innerHTML.match(/class="slot empty/g) || []).length === 2, dom.slots.innerHTML.slice(0, 200));
+ok('menu mostra personagem, dia 4 e Chuvas; semente discreta, dois espaços vazios', /Nawa/.test(dom.slots.innerHTML) && !/ESPACO UM/.test(dom.slots.innerHTML) && /Dia 4/.test(dom.slots.innerHTML) && (dom.slots.innerHTML.match(/class="slot empty/g) || []).length === 2, dom.slots.innerHTML.slice(0, 200));
 // ---- continuar ----
 const before = JSON.stringify((({ savedAt, playTime, ...r }) => r)(JSON.parse(store['perdido.save.1'])));   // o que foi de fato salvo pelo F2
 loading.events.length=0;slotClick('continue', 1);
@@ -57,15 +57,18 @@ G().clock.paused = false;
 await F2(); slotClick('select', 2); dom['seed-input'].value = 'ESPACO DOIS'; pickG(); click(dom['btn-play']);
 ok('jogo novo no espaço 2', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO DOIS') && await until(() => !!store['perdido.save.2']));
 await F2();
-ok('espaço 1 continua intacto e o 2 aparece no menu', /ESPACO UM/.test(dom.slots.innerHTML) && /ESPACO DOIS/.test(dom.slots.innerHTML) && JSON.parse(store['perdido.save.1']).items.pitanga === 7);
-// ---- apagar (com confirmação) ----
+ok('espaço 1 continua intacto e o 2 aparece no menu', (dom.slots.innerHTML.match(/data-action="continue"/g)||[]).length===2 && JSON.parse(store['perdido.save.1']).items.pitanga === 7 && JSON.parse(store['perdido.save.2']).code==='V5-G-ESPACO DOIS');
+// ---- substituição exige confirmação; cancelar conserva a partida ----
+slotClick('select',1);click(dom['btn-play']);ok('novo jogo em espaço ocupado pede confirmação',!dom['new-confirm'].hidden&&menuShown());
+click(dom['new-confirm-no']);ok('cancelar preserva o espaço',dom['new-confirm'].hidden&&JSON.parse(store['perdido.save.1']).items.pitanga===7);
+ // ---- apagar (com confirmação) ----
 slotClick('delete', 2); ok('apagar pede confirmação (nada apagado ainda)', /Apagar mesmo/.test(dom.slots.innerHTML) && !!store['perdido.save.2']);
 slotClick('delete-cancel', 2); ok('"Não" cancela', !/Apagar mesmo/.test(dom.slots.innerHTML) && !!store['perdido.save.2']);
 slotClick('delete', 2); slotClick('delete-confirm', 2); await sleep(30);
-ok('"Apagar mesmo" apaga o espaço 2; o 1 fica', !store['perdido.save.2'] && !!store['perdido.save.1'] && !/ESPACO DOIS/.test(dom.slots.innerHTML));
+ok('"Apagar mesmo" apaga o espaço 2; o 1 fica', !store['perdido.save.2'] && !!store['perdido.save.1'] && !(dom.slots.innerHTML.includes('data-action="continue" data-slot="2"')));
 // ---- save quebrado ----
 store['perdido.save.3'] = '{isso não é json'; slotClick('select', 3); await sleep(10);
-click(dom['btn-random']); dom['seed-input'].value = 'TEMP'; pickG(); click(dom['btn-play']); await until(() => G() && G().world && G().world.code === 'V5-G-TEMP'); await F2();
+click(dom['btn-random']); dom['seed-input'].value = 'TEMP'; pickG(); click(dom['btn-play']); click(dom['new-confirm-yes']); await until(() => G() && G().world && G().world.code === 'V5-G-TEMP'); await F2();
 store['perdido.save.3'] = '{isso não é json'; slotClick('select', 1); slotClick('delete-cancel', 1); await sleep(20);
 dom.menu.hidden = true; slotClick('continue', 3);
 ok('Continuar num save quebrado volta ao menu com mensagem clara (sem travar)', await until(() => menuShown() && /Espaço 3/.test(dom['seed-error'].textContent)), dom['seed-error'].textContent);

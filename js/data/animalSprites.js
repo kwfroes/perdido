@@ -172,3 +172,5 @@ Object.assign(ANIMAL_SPRITES, CAATINGA_ANIMALS,{veado_campeiro:deer,veado_campei
 ANIMAL_SPRITES.graxaim_do_campo={cell:[46,28],frames:['idle','look','walk0','walk1','walk2','walk3','run0','run1','run2','run3','eat','rest']};
 
 ANIMAL_SPRITES.pinguim_magalhaes={cell:[38,34],frames:['idle','look','walk0','walk1','walk2','walk3','rest','preen','swim0','swim1','swim2','swim3']};
+
+ANIMAL_SPRITES.jiboia={cell:[64,34],frames:['walk0','walk1','walk2','walk3','idle','alert','strike','constrict','digest']};

@@ -1,3 +1,4 @@
+import {canObserveCat} from '../systems/bigCats.js';
 import {marineForces,marinePhase,maritimeWear,compassDirection} from '../systems/marinePhysics.js';
 import {createMarineProfile,marineAt} from '../world/marine.js';
 import {travelOffers,travelOffer} from './regionTravel.js';
@@ -35,6 +36,7 @@ import { SEASONS } from '../data/calendar.js';
 import { Dialog } from '../ui/dialog.js';
 import { Overview } from '../ui/overview.js';
 import { drawPrompt, drawHud } from '../ui/hud.js';
+import { Onboarding, actionPresentation } from './onboarding.js';
 import { ControlsHelp } from '../ui/controlsHelp.js';
 import { Inventory } from '../ui/inventory.js';
 import { Terminal } from '../ui/terminal.js';
@@ -137,8 +139,8 @@ export class Session {
     // S1/P1: qualidades vêm do save; saves antigos (sem traits) usam o perfil do personagem. Status: do save ou cheios.
     const cdef = CHARACTERS[this.player.characterId] || {};
     this.vitals = new Vitals(save ? (save.traits || cdef.legacyTraits || cdef.traits) : cdef.traits, save && save.vitals);
-    this.equip = { head: null, body: null, ...((save && save.equip) || {}) };           // 0.2.1: equipamento vestido (nome do item)
-    this.gearSync = this.gearSync.bind(this);
+    this.equip = { head: null, body: null, feet: null, ...((save && save.equip) || {}) };           // 0.2.1: equipamento vestido (nome do item)
+    this.gearSync = this.gearSync.bind(this); this.gearSync();
     this.bundles = (save && Array.isArray(save.bundles) ? save.bundles : []).filter(b => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.items);
     for (const b of this.bundles) if (b.cave === undefined) b.obj = this.addObject({ type: 'trouxa', x: b.x, y: b.y }, `trouxa:${b.id}`);   // as da caverna entram com ela
     // 4d.1: fogueiras (dados no save como `fires`; o objeto do mundo só desenha e colide)
@@ -170,11 +172,13 @@ export class Session {
     this.ground.marine=this.marine;this.water.setMarine(this.marine);
     this.overview = new Overview(world,this.regionAtlas);
     this.inventory = new Inventory(); this.help = new ControlsHelp();
+    this.onboarding=new Onboarding(save);this.onboarding.scan(this);
+    this.help.guideToggle=()=>this.toggleOnboarding();this.help.guideEnabled=()=>this.onboarding.enabled;
     this.terminal = new Terminal(this, {attach: false}); this.initDev();                       // tela de comandos (celular) e o código secreto
     this.chars = Object.keys(assets.characters);
     this.state = { debugLevel: CONFIG.DEBUG_LEVEL, hintTime: 9, fps: 0, frames: 0, fpsTimer: 0, toast: null };
     this.syncBoatPassenger(0);
-    this.toast(this.restoreNotes.length ? this.restoreNotes.join(' ') : save ? `Jogo carregado · Dia ${this.clock.info.day}` : `Mundo ${world.code}`, 5);
+    this.toast(this.restoreNotes.length ? this.restoreNotes.join(' ') : save ? `Jogo carregado · Dia ${this.clock.info.day}` : 'Você chegou à ilha. Explore no seu ritmo.', 5);
     this.camera.snapTo(...this.camTarget(), renderer.width, renderer.height);
     this._vis = [];
     if (save && save.scene && Number.isInteger(save.scene.cave) && this.caveList[save.scene.cave]) this.enterCave(save.scene.cave, { x: save.player.x, y: save.player.y });
@@ -184,7 +188,7 @@ export class Session {
       this.regionalCatchup=replayRegionalAbsence(this,pending.from,pending.to);
       if(this.regionalCatchup)this.regionAtlas.pendingCatchup=null;
     }else if(pending){this.regionAtlas.pendingCatchup=null;this.toast('Histórico regional preservado; simulação antiga não reaplicada devido a mudança de mundo.',5);}
-    if(!this.cave)this.regionAtlas.reveal(this.player.x,this.player.y,this.clock.minutes);
+    if(!this.cave)this.regionAtlas.reveal(this.player.x,this.player.y,this.clock.minutes,(typeof this.surveyRadius==='function'?this.surveyRadius():3));
     if(!deferBindings)this.bindControls();
   }
   bindControls() {
@@ -216,6 +220,7 @@ export class Session {
 
   // ---- salvar e carregar ----
   serialize() {
+    this.gearSync();this.onboarding.scan(this);
     const c = this.clock.info, b = this.boat, p = this.player;
     return {
       version: SAVE_VERSION, code: this.world.code, fingerprint: this.fingerprint, savedAt: Date.now(), playTime: Math.round(this.playTime),
@@ -225,7 +230,7 @@ export class Session {
         cabin:!!b.cabin, cargo:{items:{...b.cargo.items},dur:{...b.cargo.dur}}, wear: { max: this.canoe.max, dur: Math.round(this.canoe.dur), built: this.canoe.built, repairs: this.canoe.repairs, broken: this.canoe.broken, ...(this.canoe.reinforced?{reinforced:true}:{}),...(this.canoe.sailboat?{sailboat:true}:{}) } },
       items: { ...this.items }, durability: { ...this.dur }, delta: (this._over ? this._over.delta : this.delta).toJSON(),
       scene: this.cave ? (this.cave.isHouse ? { house: this.cave.home.id, upper: !!this.cave.upper } : { cave: this.cave.id }) : null, caves: this.cavesToJSON(), torch: this.torch && this.torch.left > 0 ? { left: Math.round(this.torch.left) } : null, torchStub: this.stub && this.stub.left > 0 ? { left: Math.round(this.stub.left) } : null,
-      activeHand: heldItem(this), lanternOff: !!this.lanternOff, equip: { ...this.equip }, vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
+      onboarding:this.onboarding.toJSON(), activeHand: heldItem(this), lanternOff: !!this.lanternOff, equip: { ...this.equip }, vitals: this.vitals.toJSON(), traits: { ...this.vitals.traits }, fires: this.fires.toJSON(), homes: this.homesToJSON(), farm: this.farmToJSON(), gps: this.gpsToJSON(), villages: this.villagesToJSON(), skills: this.skills.toJSON(), legends: this.legends.toJSON(), caught: [...(this.caught || [])], bed: this.bed ? { x: Math.round(this.bed.x), y: Math.round(this.bed.y), ...(this.bed.house ? { house: this.bed.house, upper: !!this.bed.upper } : {}) } : null, furnaces: this.furnaces.toJSON(),
       harbors:this.harbors.map(h=>({...h})), agents: agentsToJSON(this), ...(this.world.W===400?{ecology:renewalSnapshot(this)}:{}), beeColonies: defensiveBeesToJSON(this), ...(this.regionAtlas?.enabled?{atlas:this.regionAtlas.toJSON(this.clock.minutes)}:{}),
       bundles: this.bundles.map(b => ({ id: b.id, x: b.x, y: b.y, items: { ...b.items }, durability: { ...b.durability }, xp: { ...(b.xp || {}) }, ...(b.cave !== undefined ? { cave: b.cave } : {}) })),
     };
@@ -292,6 +297,8 @@ export class Session {
   get touchMode() { return this._touch || false; }
   set touchMode(v) { this._touch = !!v; this.inventory.touch = this._touch; this.dialog.touch = this._touch; this.overview.touch = this._touch; }
   syncCraftStations() { const inv=this.inventory;inv.nearBench=this.nearBench();inv.nearSea=this.nearSea();inv.boatBench={common:this.nearBoatBench(false),reinforced:this.nearBoatBench(true)}; }
+  toggleOnboarding(){this.onboarding.enabled=!this.onboarding.enabled;return this.onboarding.enabled;}
+  onboardingTap(x,y){const r=this.hudHits?.onboarding;if(r&&x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){this.toggleOnboarding();return true;}return false;}
   craftSelected() { this.syncCraftStations();const it = this.inventory.craft(this.items); if (it) { this.ensureDur(); this.gain('construcao', 2); this.toast(`Você fez: ${ITEMS[it].label}!`, 2.5); } return it; }
   // toque direto no canvas (x, y lógicos). Devolve true se alguma janela usou o toque.
   tapAt(x, y) {
@@ -319,7 +326,7 @@ export class Session {
     }
     if (this.overview.open) return this.mapTap(x, y);                                // Interface 2: toque/clique no mapa marca o destino
     if (this.dialog.isOpen) { this.dialog.advance(); return true; }
-    return this.hudTap(x, y);
+    return this.onboardingTap(x,y)||this.hudTap(x, y);
   }
   update(dt) {
     const { input, state, player, dialog, overview, renderer } = this;
@@ -343,6 +350,7 @@ export class Session {
     if (this.cmd.open) { if (input.wasPressed('Escape')) this.cmd.close(); input.pressed.clear(); }
     else if (this.terminal.open) input.pressed.clear();
     else if (input.wasPressed('Backquote')) { if(this.menu.kind==='hand')this.menu.close(); this.terminal.show(); input.pressed.clear(); }
+    if (input.wasPressed('KeyJ')&&!this.inventory.open&&!overview.open&&!dialog.isOpen&&!this.menu.open&&!this.terminal.open&&!this.cmd.open)this.toggleOnboarding();
     if (input.wasPressed('F3')) state.debugLevel = (state.debugLevel + 1) % 3;
     if (input.wasPressed('KeyM') && !dialog.isOpen && (!this.menu.open || this.menu.kind==='hand')) { if(this.menu.kind==='hand')this.menu.close(); if (this.cave) this.toast(this.cave.isHouse ? 'Você está em casa. A porta fica embaixo.' : 'Sem mapa aqui dentro. A saída fica na parede de cima.', 2); else { this.inventory.open=false; overview.toggle(); } }
     if (input.wasPressed('KeyG') && !overview.open && !this.terminal.open && !this.inventory.open && !dialog.isOpen && !this.menu.open) this.toggleGps();   // G: liga/desliga o GPS
@@ -491,7 +499,7 @@ export class Session {
     this.overview.canoePos = this.boat.state === 'beached' || this.boat.state === 'none' ? null : { x: this.boat.x, y: this.boat.y };
     this.syncFamiliarity();
     if(!locked){this.syncBoatPassenger(gameMin);if(this.cave?.isHouse)this.agentNav.beginFrame();this.syncPetShelters(dt,gameMin);if(this.cave?.isHouse)this.agentNav.endFrame(64,2);}
-    if (!this.cave) { this.fauna.rain = !!this.weather.raining; this.fauna.playerLit=!!(this.lanternOn()||(this.torch&&this.torch.left>0)); this.fauna.minutes=this.clock.minutes; this.fauna.resourceIndex=this.index; if (!locked) { this.fauna.update(dt, player, Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); this.faunaEvents(); this.agentNav.endFrame(128,this.touchMode?2:3); } }
+    if (!this.cave) { this.fauna.rain = !!this.weather.raining; this.fauna.playerLit=!!(this.lanternOn()||(this.torch&&this.torch.left>0)); this.fauna.minutes=this.clock.minutes; this.fauna.playerSafe=!!(this.boat.sailing||this.player.swimming||this.wreck||this.sleeping); this.fauna.resourceIndex=this.index; if (!locked) { this.fauna.update(dt, player, Math.round(this.camera.x), Math.round(this.camera.y), renderer.width, renderer.height); this.faunaEvents(); this.agentNav.endFrame(128,this.touchMode?2:3); } }
     if(gameMin>0){abstractAgents(this,gameMin);this.villageSocietyStep();if(this.ecologyRenewals?.size&&(this._ecologyCheckAt==null||this.clock.minutes>=this._ecologyCheckAt)){this._ecologyCheckAt=this.clock.minutes+10;renewWildlife(this);}}
     if (this.wreck) this.interaction.target = null;
     else if (this.boat.sailing) {                                                   // remando: desembarcar (perto da terra) ou consertar (canoa gasta)
@@ -512,13 +520,16 @@ export class Session {
       { const nn = this.npcNear(player.x, player.y - 10, 34); if (nn) this.interaction.target = { npc: nn.target, label: this.npcLabel(nn.target), text: '', x: nn.target.x, y: nn.target.y }; }   // 6B: morador perto
       // 5C.1: minhoca e sombra de peixe (perto); bicho no alcance do arco; água à frente (vara) — só se não houver alvo melhor
       const ps = this.pseudoTarget(); if (ps) this.interaction.target = ps;
-      else if (!this.interaction.target) { const b = this.bowTarget(); if (b) this.interaction.target = b; else { const ft = this.waterTarget() || this.fillTarget() || this.fishTarget() || this.farmTarget(); if (ft) this.interaction.target = ft; } } }
+      else if (!this.interaction.target) { const feline=this.fauna.animals.filter(a=>canObserveCat(this,a)).sort((a,b)=>Math.hypot(player.x-a.x,player.y-a.y)-Math.hypot(player.x-b.x,player.y-b.y))[0]; if(feline)this.interaction.target=feline; const b = !feline&&this.bowTarget(); if (b) this.interaction.target = b; else if(!feline) { const ft = this.waterTarget() || this.fillTarget() || this.fishTarget() || this.farmTarget(); if (ft) this.interaction.target = ft; } } }
     if (player.swimming && !this.boat.sailing) { const t = this.interaction.target; if (!(t && t.isBoat)) this.interaction.target = null; }   // S4: nadando só sobe na canoa
     { // rótulo da ação no balão (colher, pegar, bater); some quando o alvo muda
       const t = this.interaction.target; if (this._labeled && this._labeled !== t) { this._labeled.actionLabel = null; this._labeled = null; }
       if (t && t.type) { const a = this.actionFor(t); t.actionLabel = a && a.label || null; this._labeled = t; }
       else if (t && (t.kind === 'owl_pellet' || t.kind === 'owl_egg' || t.kind === 'calango_ninho' || t.kind === 'oyster_bed' || t.kind === 'guaiamum_burrow' || t.kind === 'uca_burrow')) t.label = this.actionFor(t).label;
       else if (t && t.species) { const a = this.actionFor(t); t.actionLabel = a && a.kind !== 'catchInfo' ? a.label : null; this._labeled = t; } }
+    this.onboarding.scan(this);
+    if(!locked&&!this.menu.open&&!this.help.open&&!this.sleeping&&!this.placing&&!this.task&&!this.fishing)this.onboarding.observe(this.interaction.target,this.regionAtlas.active||'C',this.time);
+    else this.onboarding.focus=null;
     if (this.hitFx) { this.hitFx.t -= dt; if (this.hitFx.t <= 0) this.hitFx = null; }
     for (const o of this._vis || []) if (o.shake > 0) o.shake = Math.max(0, o.shake - dt);
     if (player.swing) { player.swing.t += dt; if (player.swing.t > 0.32) player.swing = null; }
@@ -554,9 +565,11 @@ export class Session {
     const moored = this.boat.state === 'moored' ? this.boat : null; let mooredDrawn = !moored;
     const drawMooredUpTo = (y) => { if (!mooredDrawn && moored.sortY <= y) { moored.draw(ctx, assets, player.characterId); mooredDrawn = true; } };
     const drawAnimalsUpTo = (y) => { while (j < fv.length && fv[j].sortY <= y) { const e = fv[j++]; if (e.npc) this.drawNpc(ctx, e.npc); else if (e.alt > 2) air.push(e); else this.fauna.drawEntity(ctx, e, assets); } };
-    for (const o of vis) {
-      drawAnimalsUpTo(o.sortY - 0.001); drawMooredUpTo(o.sortY - 0.001);
-      if (!drawn && player.sortY < o.sortY) { drawAnimalsUpTo(player.sortY - 0.001); drawPlayer(); drawn = true; }
+    const renderObjects=vis.some(o=>o.renderSortY!=null&&o.renderSortY!==o.sortY)?[...vis].sort((a,b)=>(a.renderSortY??a.sortY)-(b.renderSortY??b.sortY)):vis;
+    for (const o of renderObjects) {
+      const depth=o.renderSortY??o.sortY;
+      drawAnimalsUpTo(depth - 0.001); drawMooredUpTo(depth - 0.001);
+      if (!drawn && player.sortY < depth) { drawAnimalsUpTo(player.sortY - 0.001); drawPlayer(); drawn = true; }
       o.draw(ctx);
       if (o.fire && (o.fire.saltLeft > 0 || o.fire.salt > 0) && assets.pote_fogo) { const im = assets.pote_fogo; ctx.drawImage(im, Math.round(o.x - im.width / 2), Math.round(o.y - im.height - 4)); }   // pote de sal
       if (o.type === 'trouxa' && assets.trouxa_glow) { ctx.globalAlpha = 0.45 + 0.45 * Math.sin(this.time * 3); ctx.drawImage(assets.trouxa_glow, Math.round(o.x - assets.trouxa_glow.width / 2), Math.round(o.y - assets.trouxa_glow.height)); ctx.globalAlpha = 1; }
@@ -568,6 +581,7 @@ export class Session {
     this.drawBees(ctx, camX, camY, vw, vh); drawDefensiveBees(this,ctx,camX,camY,vw,vh); this.drawShots(ctx); this.drawFishing(ctx);
     this.drawNight(ctx, camX, camY, vw, vh);                                     // luz do dia (com a luz das fogueiras)
     this.drawPlacing(ctx);
+    this.drawNpcConversation(ctx,camX,camY,vw,vh);
     const debugLabels = [];
     if (state.debugLevel >= 2) this.drawDebug(ctx, camX, camY, vw, vh, debugLabels);
 
@@ -582,15 +596,15 @@ export class Session {
       const [x,y] = this.renderer.worldToUi(label.x,label.y,camX,camY);
       ui.font = "9px monospace"; ui.fillStyle = label.color; ui.fillText(label.text,Math.round(x),Math.round(y));
     }
-    if (!this.dialog.isOpen && !this.overview.open && !this.menu.open && !this.task && !this.fishing) {
+    if (!this.dialog.isOpen && !this.overview.open && !this.menu.open && !this.task && !this.fishing&&!this.inventory.open&&!this.help.open&&!this.cmd.open&&!this.terminal.open&&!this.placing) {
       const p = this.boat.sailing ? { x: this.boat.x, y: this.boat.y + 30 } : player;
       const [x,y] = this.renderer.worldToUi(p.x,p.y,camX,camY);
-      drawPrompt(ui, { x,y,postureProfile:p.postureProfile }, this.interaction.target, this.touchMode, scale/uiScale);
+      drawPrompt(ui, { x,y,postureProfile:p.postureProfile }, actionPresentation(this.interaction.target,this.onboarding,this.regionAtlas.active||'C',this.time,this.touchMode,state.debugLevel), this.touchMode, scale/uiScale);
     }
     if(state.debugLevel>=2&&!this.cave&&!this.inventory.open&&!this.overview.open&&!this.dialog.isOpen&&!this.cmd.open&&!this.menu.open&&!this.terminal.open)this.drawAgentPanel(ui,uw,uh);                     // nuvens, chuva, respingos e relâmpago (na tela)
     this.dialog.draw(ui, uw, uh);
     this.inventory.vitals = this.vitals; this.inventory.equip = this.equip; this.inventory.skills = this.skills; this.inventory.game = this; this.inventory.bundles = this.bundles; this.inventory.draw(ui, uw, uh, this.items, this.assets.itemIcons, this.dur);
-    drawHud(ui, { quiet: this.inventory.open || this.cmd.open || this.help.open, ...state, debugRoutes: !this.cave ? "Rotas: "+this.agentNav.stats.queued+" | IA: "+this.agentNav.stats.units+"/128 | "+this.agentNav.stats.ms.toFixed(1)+"ms | buscas: "+this.agentPhysics.materializationStats.searches+"/8 | fuga: "+this.agentNav.stats.escapeSearches+"/1" : null, hintTime: this.inventory.open ? 0 : state.hintTime, touch: this.touchMode, hand:this.handInfo(), handIcon:this.assets.itemIcons?.[heldItem(this)], posture:player.posture, postureLabel:player.postureProfile.label, hudHits: this.hudHits, vitals: this.vitals, legends: this.legends.hud(this.clock.minutes), legendIcons: this.assets.legendIcons, light: this.lanternOn() ? 'lanterna' : this.torch && this.torch.left > 0 ? `tocha ~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h` : null, invBox: this.inventory.open && this.inventory.hits ? this.inventory.hits.box : null, canoe: this.boat.sailing || (this.task && this.task.kind === 'repair') ? { frac: this.canoeFrac, built: this.canoe.built, reinforced:this.canoe.reinforced, sailboat:this.canoe.sailboat } : null, time: this.time, clock: this.clock.info, tide: this.tideHud(),coldZone:!this.cave?this.world.cold?.[Math.floor((player.y-1)/TS)*this.world.W+Math.floor(player.x/TS)]:0, weather: this.weather.now, items: this.items, vw:uw, vh:uh, worldWidth:vw, worldHeight:vh, scale: this.renderer.scale, px: player.x, py: player.y, code: this.world.code, chunks: this.cave ? `caverna ${this.cave.id}` : `${this.ground.cache.size}/${this.ground.max}` });
+    drawHud(ui, { quiet: this.inventory.open || this.cmd.open || this.help.open, ...state, uiScale, objective:!this.boat.sailing&&!this.cave&&!this.overview.open&&!this.dialog.isOpen&&!this.menu.open&&!this.task&&!this.fishing&&!this.placing&&!this.terminal.open&&!this.sleeping&&!this.wreck?this.onboarding.objective(this.items,this.touchMode):null, debugRoutes: !this.cave ? "Rotas: "+this.agentNav.stats.queued+" | IA: "+this.agentNav.stats.units+"/128 | "+this.agentNav.stats.ms.toFixed(1)+"ms | buscas: "+this.agentPhysics.materializationStats.searches+"/8 | fuga: "+this.agentNav.stats.escapeSearches+"/1" : null, hintTime: this.inventory.open ? 0 : state.hintTime, touch: this.touchMode, hand:this.handInfo(), handIcon:this.assets.itemIcons?.[heldItem(this)], posture:player.posture, postureLabel:player.postureProfile.label, hudHits: this.hudHits, vitals: this.vitals, legends: this.legends.hud(this.clock.minutes), legendIcons: this.assets.legendIcons, light: this.lanternOn() ? 'lanterna' : this.torch && this.torch.left > 0 ? `tocha ~${(this.torch.left / 60).toFixed(1).replace('.', ',')} h` : null, invBox: this.inventory.open && this.inventory.hits ? this.inventory.hits.box : null, canoe: this.boat.sailing || (this.task && this.task.kind === 'repair') ? { frac: this.canoeFrac, built: this.canoe.built, reinforced:this.canoe.reinforced, sailboat:this.canoe.sailboat } : null, time: this.time, clock: this.clock.info, tide: this.tideHud(),coldZone:!this.cave?this.world.cold?.[Math.floor((player.y-1)/TS)*this.world.W+Math.floor(player.x/TS)]:0, weather: this.weather.now, items: this.items, vw:uw, vh:uh, worldWidth:vw, worldHeight:vh, scale: this.renderer.scale, px: player.x, py: player.y, code: this.world.code, chunks: this.cave ? `caverna ${this.cave.id}` : `${this.ground.cache.size}/${this.ground.max}` });
     if(this.boat.sailing&&!this.cave&&state.debugLevel===0&&!this.inventory.open&&!this.overview.open&&!this.dialog.isOpen&&!this.menu.open&&!this.cmd.open&&!this.help.open&&!this.terminal.open){
       const view=this.overview.worldView,guide=view?.guide(player);
       if(guide){

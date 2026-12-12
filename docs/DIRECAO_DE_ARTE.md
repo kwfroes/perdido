@@ -99,3 +99,7 @@ Retratos de corpo inteiro da Nawa, Cauã, Helena e Mateus em `assets/landing/per
 ### Revisão de proporções — retratos v2
 
 A revisão HD aproxima os retratos das proporções estilizadas dos sprites originais: cabeça maior em relação ao corpo, tronco e pernas mais compactos, contornos escuros definidos e agrupamentos de pixels mais visíveis. Preservar os traços faciais, silhuetas, vestimentas, paleta e expressão da primeira versão. Referências de geração: a folha de retratos HD como identidade e detalhes; os quatro sprites frontais originais como autoridade de proporção e linguagem visual. Evitar anatomia semirrealista alongada e microtexturas fotográficas. Manter corpos inteiros, fundo transparente, sem sombras ou novos acessórios. Atlas gerado com ferramenta de imagem integrada e recortado pelo script `tools/build_landing_personagens_hd_v2.py`. A landing aponta para `assets/landing/personagens_hd_v2/` para evitar cache dos retratos anteriores; os sprites operacionais permanecem intactos.
+
+
+## 0.4.5 — Ícones de equipamentos de exploração
+Nove ícones originais para o inventário, em PNG RGBA 32×32, com silhueta ocupando até 28×28, contornos escuros quentes, iluminação superior esquerda, clusters de pixels e paleta terrosa. Metal discreto, couro marrom, fibras palha/oliva. Couro curtido mais escuro que o cru para distinguir em grade. Importação por `tools/import_exploration_art.py`; as ilustrações são sprites de inventário, não camadas sobre o personagem.

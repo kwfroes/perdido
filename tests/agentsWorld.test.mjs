@@ -239,3 +239,25 @@ for(let i=0;i<1200&&!shared;i++){
 }
 assert(shared,'refeição familiar não concluída: '+JSON.stringify([familyA,familyB].map(n=>({goal:n.mind.goal,task:n.task,hidden:n.hidden,position:[n.x,n.y],hunger:n.mind.needs.hunger,meal:n._familyMeal}))));
 console.log('OK | conviventes materializam junto à casa, encontram-se e consomem duas porções reais');
+// A percepção de jiboia é bilateral e não depende da presença do jogador.
+{
+ const {boaStep}=await import('../js/systems/serpents.js');
+ const observer=familyA;
+ G.player={x:v.x+250,y:v.y+250};G.weather={raining:false};
+ for(const n of G.npcs){n.talking=n===observer?0:1000;n.hidden=n!==observer;n._blockedSpawn=false;n._senseT=0;n._taskKey=null;n._nav=null;n._goal=null;n._dangerEscape=null;n._warnAgain=0;n.mind=makeMindForWork(n);}
+ Object.assign(observer,{x:startA.x,y:startA.y,seen:true,hidden:false,face:[0,1]});
+ let qpos;
+ G.agentPhysics.clear();
+ for(const [dx,dy] of [[22,0],[-22,0],[0,22],[0,-22]]){
+  const x=observer.x+dx,y=observer.y+dy;
+  if(G.agentPhysics.free(observer,x,y,12,6,(x,y)=>G.npcTerrain(observer,x,y))&&lineOfSight(G.collision,observer.x,observer.y-2,x,y-2)){qpos={x,y};break;}
+ }
+ assert(qpos,'local de teste para cobra');
+ const snake=new Animal({id:999999,species:'jiboia',...qpos},W,fa.fields,2);snake.mind.needs.hunger=90;
+ G.agentPhysics.set(snake,12,6,'animal');G.agentPhysics.set(observer,fw,fh,'npc');
+ G.agentNav.beginFrame();G.npcStep(1/60);G.agentNav.endFrame();
+ assert.equal(observer.mind.goal,'safety');assert.equal(observer.mind.memory.threat.kind,'jiboia');
+ const f={physics:G.agentPhysics,collision:G.collision,_player:G.player,playerSafe:true,minutes:G.clock.minutes,events:[],step:()=>.5,pickTarget:()=>null};
+ boaStep(f,snake,.05,G.player.x,G.player.y);assert.equal(snake._boa.phase,'retreat');assert.equal(f.events.length,0);
+ console.log('OK | NPC reconhece jiboia e prioriza segurança; serpente recua de morador sem ferir jogador');
+}

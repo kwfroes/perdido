@@ -18,7 +18,8 @@
     ['Navegação','Mares revoltos desgastam embarcações e exigem mais esforço. Use o píer ou estaleiro para manutenção.','jabuti',32,19,8,0,4,2.7],
     ['Mundo vivo','Descubra novas regiões de barco. O mapa mantém a neblina sobre as áreas que você ainda não explorou.','sanhaco',18,13,9,2,2,4.0],
     ['Campos frios','O graxaim procura frutos, insetos e pequenas presas. Gralhas alertas podem escapar pelo ar.','graxaim_do_campo',46,28,12,2,4,2.2],
-    ['Migração','Pinguins visitam as costas frias durante parte do ano. Observe os grupos que nadam à procura de peixes.','pinguim_magalhaes',38,34,12,2,4,2.3]
+    ['Migração','Pinguins visitam as costas frias durante parte do ano. Observe os grupos que nadam à procura de peixes.','pinguim_magalhaes',38,34,12,2,4,2.3],
+    ['Emboscada','Jiboias esperam presas no chão. Não são peçonhentas, mas podem morder quando ameaçadas.','jiboia',64,34,9,0,4,1.7]
   ];
   // Lembra somente a próxima dica, sem tocar nos saves. Assim uma abertura
   // rápida (< 6,5 s) também apresenta variedade. Sem storage, começa ao acaso.
