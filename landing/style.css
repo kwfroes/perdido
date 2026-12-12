@@ -268,3 +268,12 @@ h1 em,h2 em { font-style: normal; color: var(--accent); }
   .animal img { width:100%; height:99px; }
   .pet-pair img { width:100%; height:94px; }
 }
+
+/* Retratos de personagem em alta definição, exclusivos da apresentação pública. */
+.char-art { min-height:226px; padding:12px; overflow:hidden; }
+.char-art img { height:200px; width:100%; max-width:170px; object-fit:contain; image-rendering:auto; }
+@media(max-width:540px) {
+  .char { display:flex; flex-direction:column; gap:12px; }
+  .char-art { min-height:196px; width:100%; margin:0; }
+  .char-art img { height:170px; max-width:136px; width:100%; }
+}

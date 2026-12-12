@@ -3,6 +3,7 @@
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
 ## 0.4.4i (2026-12-12)
+- Landing: retratos dos quatro sobreviventes em pixel art de maior definição, preservando suas identidades, paletas e vestimentas; imagens maiores e responsivas na vitrine, sem mudar sprites jogáveis.
 - Landing: 14 ilustrações de fauna e companheiros em pixel art de maior definição, exclusivas da vitrine, com miniaturas maiores e carregamento sob demanda. Os sprites, animações e recursos do jogo continuam intactos.
 - Perfis equilibrados dos quatro personagens, habilidades iniciais e talentos naturais integrados ao jogo; seleção e landing atualizadas. Progresso dos saves preservado.
 
