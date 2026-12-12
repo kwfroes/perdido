@@ -136,7 +136,7 @@ export class Session {
     }
     // S1/P1: qualidades vêm do save; saves antigos (sem traits) usam o perfil do personagem. Status: do save ou cheios.
     const cdef = CHARACTERS[this.player.characterId] || {};
-    this.vitals = new Vitals(save && save.traits || cdef.traits, save && save.vitals);
+    this.vitals = new Vitals(save ? (save.traits || cdef.legacyTraits || cdef.traits) : cdef.traits, save && save.vitals);
     this.equip = { head: null, body: null, ...((save && save.equip) || {}) };           // 0.2.1: equipamento vestido (nome do item)
     this.gearSync = this.gearSync.bind(this);
     this.bundles = (save && Array.isArray(save.bundles) ? save.bundles : []).filter(b => b && Number.isFinite(b.x) && Number.isFinite(b.y) && b.items);
@@ -273,7 +273,7 @@ export class Session {
   }
   zoom(dir) { return this.renderer.zoom(dir); }
   setWater(on) { this.water.setEnabled(on); saveWaterPref(on); }
-  applyCalendar() { const i = this.clock.info; this.seasons.apply(i); this.applyBiomeSeason(i); this.applyNests(i); this.fauna.night = this.clock.isNight; this.fauna.hour = this.clock.hour; this.fauna.season = i.season; }
+  applyCalendar() { const i = this.clock.info; this.seasons.apply(i); this.applyBiomeSeason(i); this.applyNests(i); this.fauna.night = this.clock.isNight; this.fauna.hour = this.clock.hour; this.fauna.season = i.season; this.fauna.minutes = this.clock.minutes; }
   // Caatinga: chuva (Chuvas, Trovoadas) = brotos no chão; seca (Estiagem, Seca) = terra batida e rachada
   applyBiomeSeason(i) { const wet = i.season === 0 || i.season === 3; this.caatWet = wet; if (this.ground) this.ground.setWet(wet); if (this.floodGround) this.floodGround.setWet(wet); }
   // o jogador está numa zona de Caatinga? (gerador v3)
@@ -455,7 +455,7 @@ export class Session {
       if(!locked&&!this.cave){
         const wet=player.swimming||player.wading||player.inWater;
         const kind=wet?'splash':player.running?'run':player.posture==='stand'?'step':player.posture;
-        this.sounds.moved(player,player.x-px0,player.y-py0,kind,12,kind==='crouch'||kind==='crawl'?player.postureProfile.noise:undefined);
+        this.sounds.moved(player,player.x-px0,player.y-py0,kind,12,kind==='crouch'||kind==='crawl'?player.stealthNoise:undefined);
       }
       this._stepAcc = (this._stepAcc || 0) + Math.hypot(player.x - px0, player.y - py0);
       if (this._stepAcc > 14 && !this.cave) { this._stepAcc = 0; if (this.weather.onPuddle(player.x, player.y)) this.weather.stepIn(player.x, player.y); } }
@@ -643,7 +643,7 @@ export class Session {
     }
     // Aves pequenas e em voo não têm corpo físico no chão, mas também pensam.
     for(const a of this.fauna.animals){
-      if(!['garca','sanhaco'].includes(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn)continue;
+      if(!['garca','sanhaco','gralha_azul'].includes(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn)continue;
       const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;nearest=a;}
     }
     if(!nearest||bd>240)return;
@@ -664,7 +664,8 @@ export class Session {
     const failure=m.history?.slice().reverse().find(e=>e.event==='failed');
     ctx.fillText(nearest.work&&Object.keys(nearest.work.cargo).length?'Carga: '+cargoLabel(nearest):m.carry?.food||m.carry?.water?'Carga: '+m.carry.food+' alimento / '+m.carry.water+' água':failure?'Falha: '+failure.detail:m.reason,x+4,y+112,W-8);
     const reservation=nearest._pantryReserved;
-    if(reservation)ctx.fillText('Reserva: '+(reservation==='food'?'alimento':'água'),x+4,y+124,W-8);
+    if(nearest._coldActivity){const t=nearest._coldActivity, pct=v=>Math.round(v/Math.max(.01,t.time)*100);ctx.fillText('Mov '+pct(t.travel)+'% Rep '+pct(t.rest)+'% '+Math.round(t.distance)+'px',x+4,y+124,W-8);}
+    else if(reservation)ctx.fillText('Reserva: '+(reservation==='food'?'alimento':'água'),x+4,y+124,W-8);
     else if(nearest._help)ctx.fillText('Ajuda: '+(nearest._help.resource==='water'?'água':'alimento')+' • '+nearest._help.from,x+4,y+124,W-8);
     else if(nearest._invite)ctx.fillText('Convite: '+nearest._invite.partner,x+4,y+124,W-8);
     else if(m.memory?.reportedThreat?.expires>this.clock.minutes)ctx.fillText('Avisado por: '+m.memory.reportedThreat.reporter,x+4,y+124,W-8);

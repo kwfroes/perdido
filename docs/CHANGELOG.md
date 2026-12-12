@@ -2,7 +2,29 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.4i (2026-12-12)
+- Perfis equilibrados dos quatro personagens, habilidades iniciais e talentos naturais integrados ao jogo; seleção e landing atualizadas. Progresso dos saves preservado.
+
+## 0.4.4h (2026-12-12)
+- Landing pública: apresentação responsiva com imagens reais dos quatro biomas, fauna, companheiros, personagens, recursos disponíveis e próximos passos; entrada direta no jogo, prévia social e código de partida. Sem alteração do motor, versão ou saves.
+- Revisão e balanceamento do frio: ritmos individuais, deslocamento espontâneo, telemetria local, simulação distante e proteção térmica; planejamento de lendas e curandeiro. Corrigido erro no reagrupamento dos veados.
+
+## 0.4.4g (2026-12-12)
+- Hotfix r2: pinguins exploram uma faixa marinha maior (até 10 tiles da margem), permanecem nadando por ciclos mais longos, mergulham na pesca e em trajetos, com imersão renderizada e bolhas. Carregamento de saves e geração de novos mundos reaproveitam as dicas e animações da abertura. Sem novos assets ou mudança no save.
+- Pinguim-de-magalhães: grupos costeiros, visitas sazonais escalonadas, locomoção terrestre e marinha, forrageamento, retorno à praia, 12 poses e rodízio de abertura.
+
+## 0.4.4f (2026-12-12)
+- Hotfix da abertura: alternância de nove animais (incluindo graxaim) entre aberturas rápidas e durante o carregamento; preferência independente dos saves e fallback sem armazenamento.
+- Graxaim-do-campo: habitat frio, forrageamento oportunista, caça de pequenas aves no solo, defesa por fuga, sprite naturalista de 12 poses e persistência.
+
 ## 0.4.4e (2026-12-11)
+- Revisão artística 0.4.4e-arte7 (12/12): 14 ícones de inventário e cinco medalhas do Diário, com aro original e paletas bronze/prata. Proteção dos PNGs revisados contra sobrescrita por scripts de protótipo. Entrega cumulativa Arte5–7.
+- Revisão artística 0.4.4e-arte6: 15 tiles de lama, campo frio, costa pedregosa, geada e neve com texturas detalhadas e bordas contínuas; banco de ostras cheio e após coleta revisado. Sem mudança de terreno lógico, maré, ecossistema ou save. Pacote cumulativo Arte5+6.
+- Revisão artística 0.4.4e-arte5: materiais ilustrados aplicados aos atlas direcionais da canoa reforçada, veleiro, cabine, vela e píer, mantendo o alfa original; novo estaleiro e atlas de passarela, kits náuticos correspondentes. Testes de arte, construção, navegação, companheiros e saves aprovados.
+- Revisão artística 0.4.4e-arte4: 14 sprites de flora do mangue e do frio, incluindo três mangues distintos, araucárias, vegetação baixa, raízes, folhas e pinhões. Dimensões, pontos de contato, colisões, terreno e saves mantidos.
+- Revisão artística 0.4.4e-arte3: tainha, robalo e truta com sprites naturais e dimensões nativas preservadas. Tela de abertura com mensagem centralizada, percentual à direita e sem contador de arquivos; progresso real, dicas e recuperação de falhas mantidos.
+- Hotfix cartográfico: mapa local centralizado, cabeçalho e controles alinhados, legendas com quebra de linha e cliques ajustados à escala real do mapa. Validação em seis resoluções lógicas; versão, exploração e saves preservados.
+- Revisão artística 0.4.4e-arte2: novos sprites de uçá, guaiamum e aratu; tela inicial com barra de progresso dos recursos, fases indeterminadas, oito dicas rotativas e animações de fauna. Android1 e formato de save preservados.
 - Hotfix Android1: republicação dos atlas náuticos, carregamento de imagens com concorrência limitada, progresso, timeout e recuperação de cache; instruções Digital Asset Links para APK sem barra. Saves e versão mantidos.
 - Revisão artística 0.4.4e-arte1: novas folhas de gralha e veados, geradas com referência da fauna original e convertidas para os mesmos atlas. Nenhuma alteração de gameplay ou save.
 - Veado-campeiro: grupos espaçados, sexos e sprites, pastagem, alarme local e fuga, caça com carne/couro, assados e renovação ecológica.

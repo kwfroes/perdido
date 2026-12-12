@@ -5,6 +5,8 @@ const mk = (extra = {}) => { const l = {}; return Object.assign({ l, addEventLis
 const dom = { menu: mk(), 'seed-input': mk(), 'seed-error': mk(), 'seed-note': mk(), 'btn-play': mk(), 'btn-random': mk(), slots: mk(), mismatch: mk() };
 const radios = ['G', 'E'].map(v => mk({ value: v, checked: v === 'G' }));
 globalThis.__dom = dom; globalThis.__radios = radios;
+const loading={visible:false,events:[]};
+globalThis.__perdidoBoot={stage(){},progress(){},ready(){},loadingStart(s){loading.visible=true;loading.events.push(['start',s]);},loadingProgress(s,f){loading.events.push(['progress',s,f]);},loadingEnd(){loading.visible=false;loading.events.push(['end']);}};
 const { fire, step } = await import('./harness.mjs');
 const R = []; const ok = (n, c, e = '') => R.push([c, n, e]);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -20,7 +22,7 @@ const pickG = () => radios.forEach(r => { r.checked = r.value === 'G'; (r.l.chan
 ok('menu abre com os 3 espaços vazios', await until(menuShown) && /Vazio/.test(dom.slots.innerHTML) && (dom.slots.innerHTML.match(/class="slot empty/g) || []).length === 3);
 // ---- jogo novo no espaço 1 ----
 slotClick('select', 1); dom['seed-input'].value = 'ESPACO UM'; pickG(); click(dom['btn-play']);
-ok('jogo novo começa', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO UM'));
+ok('jogo novo começa', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO UM'));
 ok('o jogo novo já ocupa o espaço 1 (salvo ao começar)', await until(() => !!store['perdido.save.1']));
 const g1 = G(); g1.clock.setMinutes(g1.clock.minutes + 3 * 1440 + 200); g1.applyCalendar();
 g1.player.x = g1.world.start.x + 40; g1.player.y = g1.world.start.y + 10; g1.items.pitanga = 7;
@@ -34,8 +36,9 @@ ok('F2 salva e volta ao menu', await F2() && A().lastSave && A().lastSave.ok && 
 ok('menu mostra o resumo do espaço 1 (código, dia 4, Chuvas) e os outros dois vazios', /ESPACO UM/.test(dom.slots.innerHTML) && /Dia 4/.test(dom.slots.innerHTML) && (dom.slots.innerHTML.match(/class="slot empty/g) || []).length === 2, dom.slots.innerHTML.slice(0, 200));
 // ---- continuar ----
 const before = JSON.stringify((({ savedAt, playTime, ...r }) => r)(JSON.parse(store['perdido.save.1'])));   // o que foi de fato salvo pelo F2
-slotClick('continue', 1);
-ok('Continuar carrega o espaço 1', await until(() => G() && G() !== g1 && G().world && G().world.code === 'V3-G-ESPACO UM'));
+loading.events.length=0;slotClick('continue', 1);
+ok('Continuar carrega o espaço 1', await until(() => G() && G() !== g1 && G().world && G().world.code === 'V5-G-ESPACO UM'));
+ok('carregamento do save: painel, progresso da restauração e encerramento',!loading.visible&&loading.events.some(e=>e[0]==='start'&&/Lendo o jogo salvo/.test(e[1]))&&loading.events.some(e=>e[0]==='progress'&&e[2]===.93)&&loading.events.some(e=>e[2]===1));
 G().clock.paused = true; const after = JSON.stringify((({ savedAt, playTime, ...r }) => r)(G().serialize()));
 {
   const a = JSON.parse(after), b = JSON.parse(before), dm = Math.abs(a.clock.minutes - b.clock.minutes);
@@ -52,7 +55,7 @@ G().clock.paused = true; const after = JSON.stringify((({ savedAt, playTime, ...
 G().clock.paused = false;
 // ---- espaço 2 independente ----
 await F2(); slotClick('select', 2); dom['seed-input'].value = 'ESPACO DOIS'; pickG(); click(dom['btn-play']);
-ok('jogo novo no espaço 2', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO DOIS') && await until(() => !!store['perdido.save.2']));
+ok('jogo novo no espaço 2', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO DOIS') && await until(() => !!store['perdido.save.2']));
 await F2();
 ok('espaço 1 continua intacto e o 2 aparece no menu', /ESPACO UM/.test(dom.slots.innerHTML) && /ESPACO DOIS/.test(dom.slots.innerHTML) && JSON.parse(store['perdido.save.1']).items.pitanga === 7);
 // ---- apagar (com confirmação) ----
@@ -62,16 +65,18 @@ slotClick('delete', 2); slotClick('delete-confirm', 2); await sleep(30);
 ok('"Apagar mesmo" apaga o espaço 2; o 1 fica', !store['perdido.save.2'] && !!store['perdido.save.1'] && !/ESPACO DOIS/.test(dom.slots.innerHTML));
 // ---- save quebrado ----
 store['perdido.save.3'] = '{isso não é json'; slotClick('select', 3); await sleep(10);
-click(dom['btn-random']); dom['seed-input'].value = 'TEMP'; pickG(); click(dom['btn-play']); await until(() => G() && G().world && G().world.code === 'V3-G-TEMP'); await F2();
+click(dom['btn-random']); dom['seed-input'].value = 'TEMP'; pickG(); click(dom['btn-play']); await until(() => G() && G().world && G().world.code === 'V5-G-TEMP'); await F2();
 store['perdido.save.3'] = '{isso não é json'; slotClick('select', 1); slotClick('delete-cancel', 1); await sleep(20);
 dom.menu.hidden = true; slotClick('continue', 3);
 ok('Continuar num save quebrado volta ao menu com mensagem clara (sem travar)', await until(() => menuShown() && /Espaço 3/.test(dom['seed-error'].textContent)), dom['seed-error'].textContent);
+ok('erro de save também encerra o painel de loading',!loading.visible);
 // ---- mundo mudou ----
 const s1 = JSON.parse(store['perdido.save.1']); s1.fingerprint = '00000000'; if(s1.agents)s1.agents.fingerprint=s1.fingerprint;if(s1.ecology)s1.ecology.fingerprint=s1.fingerprint; store['perdido.save.1'] = JSON.stringify(s1);
 slotClick('continue', 1);
 ok('mundo mudou: pergunta antes de carregar', await until(() => dom.mismatch.hidden === false && /mudou/.test(dom.mismatch.innerHTML)));
+ok('aviso de incompatibilidade não fica atrás do painel de loading',!loading.visible);
 (dom.mismatch.l.click || []).forEach(f => f({ target: { dataset: { action: 'mismatch-load' } } }));
-ok('"Carregar mesmo assim" carrega e avisa', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO UM' && G().restoreNotes.some(t => /mudou/.test(t))));
+ok('"Carregar mesmo assim" carrega e avisa', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO UM' && G().restoreNotes.some(t => /mudou/.test(t))));
 let err = null; try { step(30); } catch (e) { err = e; } ok('joga depois de carregar sem erro', !err, String(err));
 console.log(R.map(([c, n, e]) => `${c ? 'OK   ' : 'FALHA'} | ${n}${e && !c ? ' | ' + e : ''}`).join('\n'));
 const f = R.filter(r => !r[0]).length; console.log(`\n${R.length - f} de ${R.length} verificações passaram${f ? ` | ${f} FALHAS` : ''}.`); process.exit(f ? 1 : 0);

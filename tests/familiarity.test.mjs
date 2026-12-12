@@ -6,6 +6,7 @@ import { QUADRUPED_WALK } from '../js/data/quadrupedSprites.js';
 import { readPng } from './lib/png.mjs';
 import { fileURLToPath } from 'node:url';
 import { Animal } from '../js/systems/fauna.js';
+import { CHARACTERS } from '../js/data/characters.js';
 import { FamiliarityMixin } from '../js/game/familiarity.js';
 import { ActiveHandMixin } from '../js/game/activeHand.js';
 import { canOffer,familiarizeStep,familiarityStatus,restoreFamiliarity,frightenFamiliar } from '../js/systems/familiarity.js';
@@ -46,6 +47,18 @@ fa.collision={query:()=>[{x:110,y:90,w:4,h:20}]};sync();assert(!canOffer(fa,cat,
 fa.collision={query:()=>[]};player.running=true;sync();assert(!canOffer(fa,cat,fa.familiarContext,fa.minutes));player.running=false;
 player.x=160;cat.x=100;cat._senseFace=[1,0];sync();assert(familiarizeStep(fa,cat,.3,true));assert(cat.x>100&&cat.x<player.x);assert.equal(g.items.file_peixe,2);
 console.log('OK | atração local, alimento correto, LOS, ameaça, cancelamento, consumo único, saciedade, limites e confiança');
+// Helena: +15% por oferta aceita, sem ignorar as regras de alimentação.
+player.def=CHARACTERS.explorer_f;player.x=125;cat.x=100;
+cat.mind.needs.hunger=80;cat.fleeT=0;g.clock.minutes=3000;sync();
+assert.equal(fa.familiarContext.trustMult,1.15);
+assert(canOffer(fa,cat,fa.familiarContext,fa.minutes));
+const initialTrust=cat.familiarity.trust, initialFood=g.items.file_peixe;
+g.offerFamiliar(cat);familiarizeStep(fa,cat,1.5,true);
+assert.equal(g.items.file_peixe,initialFood-1);
+assert.ok(Math.abs(cat.familiarity.trust-Math.min(100,initialTrust+cat.def.familiar.gain*1.15))<1e-9);
+assert(!canOffer(fa,cat,fa.familiarContext,fa.minutes));
+console.log('OK | Helena: confiança +15%, consumo único, intervalo preservado');
+
 const events=[];const ctx={fillRect(...args){events.push(['rect',this.fillStyle,...args]);},strokeRect(){},fillText(...args){events.push(['text',...args]);},measureText(t){return{width:t.length*5}}};
 const keys=drawVitals(ctx,{hp:100,maxHp:100,hunger:100,energy:100,res:50,water:50,warm:true,sheltered:true},0,0,0,null,null,130);
 assert(keys.tagLine&&keys.tagLines===2);assert(events.some(e=>e[0]==='text'&&e[1]==='abrigado da chuva'));assert(events.some(e=>e[0]==='rect'&&e[1]==='rgba(24,18,12,.88)'));

@@ -37,6 +37,7 @@ export class RiverMixin {
   pushPlayer(dt, mvx, mvy) {
     const p = this.player; if (!p.wading && !p.swimming) return 1;
     let [cx, cy] = this.currentAt(p.x, p.y); if (!cx && !cy) return 1;
+    if (p.swimming) { const m = p.def?.talent?.swimCurrent ?? 1; cx *= m; cy *= m; }
     if (p.wading && !p.swimming) { cx *= 0.5; cy *= 0.5; }                      // em pé, segura melhor
     const q = this.agentPhysics?.bodies.has(p) ? this.agentPhysics.move(p,p.x,p.y,CONFIG.PLAYER.FOOT_W,CONFIG.PLAYER.FOOT_H,cx*dt,cy*dt) : this.collision.moveFoot(p.x, p.y, CONFIG.PLAYER.FOOT_W, CONFIG.PLAYER.FOOT_H, cx * dt, cy * dt); p.x = q.x; p.y = q.y;
     const sp = Math.hypot(cx, cy), r = this.river; if (sp > 26 && (r.strongT -= dt) <= 0) { r.strongT = 6; this.toast('A correnteza está forte!', 2); }

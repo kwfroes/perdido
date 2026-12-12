@@ -157,8 +157,8 @@ async function main() {
   let assets;
   globalThis.__perdidoBoot?.stage("Carregando imagens e recursos…");
   try { assets = await loadAssets({ onProgress: (loaded,total) => {
-    globalThis.__perdidoBoot?.stage(`Carregando imagens e recursos… ${loaded}/${total}`);
-  } }); }
+    globalThis.__perdidoBoot?.progress?.(loaded,total);
+  } , onPhase: phase => globalThis.__perdidoBoot?.stage(phase) }); }
   catch (e) { app.error = e.message + ' (rode por um servidor: Live Server ou python -m http.server)'; throw e; }
 
   globalThis.__perdidoBoot?.stage("Abrindo os jogos salvos…");
@@ -176,23 +176,37 @@ async function main() {
       onImport: async (n, data) => { const r = await app.store.save(n, data); return r.ok ? { ok: true, slots: await app.store.list() } : r; } }); app.error = '';
     }
     let code = choice.code, save = null, recovered = false; const slot = choice.slot, choiceChar = choice.character || (auto && auto.character) || null;
+    const loading=globalThis.__perdidoBoot;
     if (choice.action === 'load') {
-      const r = await app.store.load(slot);
-      if (!r.ok) { app.error = `Espaço ${slot}: ${r.error}`; choice = null; continue; }
-      const pc = parseCode(r.data.code); if (!pc.ok) { app.error = `Espaço ${slot}: ${pc.error}`; choice = null; continue; }
+      loading?.loadingStart?.('Lendo o jogo salvo…');
+      let r;
+      try{r=await app.store.load(slot);}
+      catch(e){r={ok:false,error:e?.message||String(e)};}
+      if (!r.ok) { loading?.loadingEnd?.();app.error = `Espaço ${slot}: ${r.error}`; choice = null; continue; }
+      const pc = parseCode(r.data.code); if (!pc.ok) { loading?.loadingEnd?.();app.error = `Espaço ${slot}: ${pc.error}`; choice = null; continue; }
       code = pc.code; save = r.data; recovered = !!r.recovered;
     }
     choice = null;
     app.mode = 'generating'; app.code = formatCode(code); app.progress = 0; app.status = save ? 'Carregando o jogo salvo...' : 'Gerando mundo...'; app.error = '';
+    loading?.loadingStart?.(app.status);
     await nextFrame();
     // Qualquer falha (gerar o mundo OU montar a partida) volta ao menu COM a mensagem: o menu HTML cobre o canvas,
     // então o erro precisa ser mostrado dentro dele.
     let world, session;
     try {
-      world = await (globalThis.__generateOverride || generateWorld)(code, { onProgress: (t, f) => { app.status = t; app.progress = f; }, yieldFn: nextFrame });
-      if (save && worldFingerprint(world) !== save.fingerprint && (await askMismatch(save.code)) === 'new') save = null;
+      world = await (globalThis.__generateOverride || generateWorld)(code, { onProgress: (t, f) => { app.status = t; app.progress = f;loading?.loadingProgress?.(t,.05+.85*f); }, yieldFn: nextFrame });
+      if (save && worldFingerprint(world) !== save.fingerprint) {
+        // A decisão de compatibilidade precisa estar acima do painel.
+        loading?.loadingEnd?.();
+        if ((await askMismatch(save.code)) === 'new') save = null;
+        loading?.loadingStart?.(save?'Restaurando o jogo salvo…':'Preparando a ilha…');
+      }
+      loading?.loadingProgress?.(save?'Restaurando o jogo salvo…':'Preparando a ilha…',.93);
+      await nextFrame();
       session = new Session({ world, assets, renderer, input, onCopy: copyText, save, character: choiceChar });
+      loading?.loadingProgress?.('Pronto!',1);
     } catch (e) { console.error(e); app.error = 'Não foi possível criar este mundo: ' + (e && e.message ? e.message : e); app.mode = 'menu'; continue; }
+    finally { loading?.loadingEnd?.(); }
     { const de = document.documentElement; if (de && de.classList) de.classList.add('playing'); } app.session = session; app.slot = slot; app.saveTimer = 0; session.touchMode = touch.enabled;
     window.__game = Object.assign(app.session, { app });     // acesso para depuração/testes
     writeHashCode(session.regionAtlas.rootCode||world.code);

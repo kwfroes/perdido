@@ -1,10 +1,10 @@
 // S3 — XP na partida: ganhar, subir de nível, marcos do Diário, bônus aplicados nas ações, dormir fixa as qualidades,
 // morrer guarda 10% da XP na trouxa. (O cálculo puro está em js/systems/skills.js.)
-import { Skills, SKILLS, MILESTONES } from '../systems/skills.js';
+import { Skills, SKILLS, MILESTONES, initialSkillState } from '../systems/skills.js';
 const QLABEL = { vigor: 'Vigor', metabolism: 'Metabolismo', lung: 'Fôlego', hardiness: 'Resistência' };
 
 export class ProgressMixin {
-  initSkills(save) { this.skills = new Skills(save && save.skills); this.applySkillEffects(); }
+  initSkills(save) { this.skills = new Skills(save ? save.skills : initialSkillState(this.player.def?.initialSkills)); this.applySkillEffects(); }
   gain(k, n) {
     const r = this.skills.add(k, n); if (r && r.up) { this.applySkillEffects(); this.toast(`${SKILLS[k].label} subiu para o nível ${r.up}!`, 3); }
     return r;

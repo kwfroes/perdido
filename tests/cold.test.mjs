@@ -23,7 +23,7 @@ for(const k of ['coast','field','frost','snow'])assert.ok(w.coldInfo[k]>100,k);
 assert.ok(w.coldInfo.snow/w.coldInfo.land<.25);assert.ok(w.coldInfo.field>w.coldInfo.snow);assert.equal(w.mangroveInfo.land,0);assert.ok(!new TideField(w).active);
 for(let i=0;i<w.cold.length;i++){if(w.terrain[i]===TR.WATER){assert.equal(w.cold[i],0);continue;}assert.equal(w.zone[i],ZONE.FRIO);assert.equal(w.biome[i],[0,BIOME.COSTA_FRIA,BIOME.CAMPO_FRIO,BIOME.GEADA,BIOME.NEVE][w.cold[i]]);}
 assert.ok(w.objects.some(o=>o.type.startsWith('tree_')));assert.ok(!w.objects.some(o=>/^(coco_|banana_|siri_|hive_)/.test(o.type)));
-const animals=placeFauna(w).animals;assert.ok(animals.every(a=>['garca','coruja','gralha_azul','veado_campeiro'].includes(a.species)));
+const animals=placeFauna(w).animals;assert.ok(animals.every(a=>['garca','coruja','gralha_azul','veado_campeiro','graxaim_do_campo','pinguim_magalhaes'].includes(a.species)));
 const atlas=new RegionAtlas(w,null,0);const colors=new Set();for(let y=0;y<100;y++)for(let x=0;x<100;x++){const c=chartCell(w,x,y);if(c>=13){colors.add(c);atlas.discover(x,y);}}
 assert.equal(colors.size,4);const raw=atlas.toJSON(0);assert.ok(validateAtlas(raw,w.code,0));assert.match(raw.regions.C.chart,/g/);
 const restored=new RegionAtlas(w,{atlas:raw,fingerprint:worldFingerprint(w)},0);assert.deepEqual(restored.charts.C,atlas.charts.C);

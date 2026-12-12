@@ -168,3 +168,7 @@ export const PROP_SPRITES = {"hive_quiet": [20, 30], "hive_busy": [28, 30], "ite
 import { CAATINGA_ANIMALS } from './caatingaSprites.js';
 const deer={cell:[58,42],frames:['idle','look','walk0','walk1','walk2','walk3','run0','run1','run2','run3','eat','rest']};
 Object.assign(ANIMAL_SPRITES, CAATINGA_ANIMALS,{veado_campeiro:deer,veado_campeiro_f:deer},{gralha_azul:{cell:[36,28],frames:['idle','look','hop0','hop1','peck0','peck1','fly0','fly1','fly2','rest']}}, {uca:{cell:[24,16],frames:['idle','walk0','walk1','walk2','walk3','eat','den']},guaiamum:{cell:[28,18],frames:['idle','walk0','walk1','walk2','walk3','eat','den']},aratu:{cell:[20,13],frames:['idle','walk0','walk1','walk2','walk3','eat']},ostra:{cell:[24,12],frames:['full','sparse']}});
+
+ANIMAL_SPRITES.graxaim_do_campo={cell:[46,28],frames:['idle','look','walk0','walk1','walk2','walk3','run0','run1','run2','run3','eat','rest']};
+
+ANIMAL_SPRITES.pinguim_magalhaes={cell:[38,34],frames:['idle','look','walk0','walk1','walk2','walk3','rest','preen','swim0','swim1','swim2','swim3']};

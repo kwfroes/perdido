@@ -1,8 +1,11 @@
 """Original pixel art, 8 directions; 192px cell. Cabin roof/sail overlays."""
 from PIL import Image,ImageDraw
 from pathlib import Path
+import sys
 import math,random
 ROOT=Path(__file__).resolve().parents[1]
+if (ROOT/'assets/harbor/sail_hull.png').exists() and '--prototype' not in sys.argv:
+    raise SystemExit('Arte existente preservada. Use --prototype apenas em uma cópia para reconstruir os protótipos.')
 D=ROOT/'assets/harbor';D.mkdir(exist_ok=True)
 C=192
 hull=Image.new('RGBA',(C,C*8));tops=Image.new('RGBA',(C*4,C*8))

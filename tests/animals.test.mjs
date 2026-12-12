@@ -33,12 +33,23 @@ for (const [name, m] of Object.entries(ANIMAL_SPRITES)) {
   let empty = [], noBase = [], halo = 0;
   for (let i = 0; i < n; i++) {
     let px = 0, bottom = false;
-    for (let y = 0; y < ch; y++) for (let x = i * cw; x < (i + 1) * cw; x++) { const a = p.at(x, y); if (a[3]) { px++; if (y === ch - 1) bottom = true; if (a[0] > 215 && a[1] > 215 && a[2] > 215 && !/garca|coruja|girino|jabuti_f|sarue/.test(name)) halo++; } }
+    for (let y = 0; y < ch; y++) for (let x = i * cw; x < (i + 1) * cw; x++) { const a = p.at(x, y); if (a[3]) { px++; if (y === ch - 1) bottom = true; if (a[0] > 215 && a[1] > 215 && a[2] > 215 && !/garca|coruja|girino|jabuti_f|sarue/.test(name)) {
+      // Ventre/cauda do veado, pinça do guaiamum e plumagem do pinguim podem ser claros no interior.
+      // Continua proibido halo na borda do sprite, inclusive no veado.
+      const inner = (name.startsWith('veado_campeiro') || name==='guaiamum' || name==='pinguim_magalhaes') && x>i*cw && x<(i+1)*cw-1 && y>0 && y<ch-1 &&
+        [-1,0,1].every(dy=>[-1,0,1].every(dx=>p.at(x+dx,y+dy)[3]>0));
+      if(!inner) halo++;
+    } } }
     if (!px) empty.push(m.frames[i]); if (!bottom) noBase.push(m.frames[i]);
   }
   check(`${name}: nenhum quadro vazio`, empty.length === 0, empty.join(','));
   check(`${name}: todos os quadros pisam a última linha da célula (base alinhada, o animal não "pula" ao trocar de quadro)`, noBase.length === 0, noBase.join(','));
   check(`${name}: sem pixels brancos de halo do fundo`, halo === 0, String(halo));
+  if (['uca','guaiamum','aratu'].includes(name)) {
+    const signatures=new Set();
+    for(let i=0;i<6;i++){const rgba=[];for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)rgba.push(...p.at(i*cw+x,y));signatures.add(createHash('sha256').update(Uint8Array.from(rgba)).digest('hex'));}
+    check(`${name}: seis poses de fauna distintas`,signatures.size===6);
+  }
 }
 for (const [name, def] of Object.entries(ANIMALS)) {
   if(def.directionalOnly){

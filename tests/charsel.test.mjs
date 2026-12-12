@@ -17,8 +17,8 @@ const key = (k) => (winL.keydown || []).slice().forEach(f => f({ key: k, prevent
 // ---- dados ----
 ok('os 4 têm história, idade e origem', CHARACTER_ORDER.every(id => CHARACTERS[id].story && CHARACTERS[id].story.length > 120 && CHARACTERS[id].age && CHARACTERS[id].origin));
 { const s = sheetFor('explorer_m'), hp = s.traits.find(t => t.key === 'hardiness'), met = s.traits.find(t => t.key === 'metabolism');
-  ok('ficha do Mateus: vida máx. 106 e resistência +12%', /Vida máx\. 106/.test(hp.effect) && /12% menos/.test(hp.effect), hp.effect);
-  ok('ficha do Mateus: fome 6% mais rápida', /6% mais rápida/.test(met.effect), met.effect); }
+  ok('ficha do Mateus: vida máx. 109 e resistência +18%', /Vida máx\. 109/.test(hp.effect) && /18% menos/.test(hp.effect), hp.effect);
+  ok('ficha do Mateus: fome 8% mais rápida', /8% mais rápida/.test(met.effect), met.effect); }
 ok('efeitos batem com as regras (vigor 62 = -6% de energia; média = normal)', /−6%/.test(TRAIT_INFO.vigor.effect(62)) && /normal/.test(TRAIT_INFO.vigor.effect(50)));
 
 // ---- prévia: todos os personagens usam seus próprios quadros de caminhada ----

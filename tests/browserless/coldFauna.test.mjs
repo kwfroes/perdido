@@ -44,6 +44,25 @@ const snap=JSON.parse(JSON.stringify(S.serialize()));assert.ok(validateSave(snap
 assert.equal(R.fauna.animals.filter(a=>a.species==='gralha_azul').length,birds.length);
 assert.equal(R.fishTarget().label,'Pescar em água fria');
 const file=await makePortableExport(snap);assert.deepEqual((await parsePortableImport(file.bytes)).data,snap);
+// QA 0.4.4h: rotina autônoma sem estímulo do jogador, com física real.
+const all=f.animals;f.nav=S.agentNav;f.sounds=S.sounds;f.rain=false;f.night=false;f.hour=9;
+for(const species of ['gralha_azul','veado_campeiro','graxaim_do_campo']){
+ const a=all.find(q=>q.species===species&&q!==bird);assert.ok(a);
+ const start={x:a.x,y:a.y};f.animals=[a];f.sounds.events=[];a.state='idle';a.anim='idle';a.timer=0;
+ Object.assign(a.mind.needs,{hunger:0,thirst:0,fatigue:0,social:0});a.mind.goal='routine';a.mind.plan=null;a.mind.hold=0;a._coldActivity=null;a.fleeT=0;
+ const observer={x:start.x+800,y:start.y+800};let flew=false;
+ f.hour=species==='graxaim_do_campo'?7:9;S.agentPhysics.clear();
+ for(let k=0;k<500;k++){
+  S.agentNav.beginFrame();f.prepareBodies(S.agentPhysics,S.agentNav,start.x-450,start.y-450,900,900);
+  f.update(.05,observer,start.x-450,start.y-450,900,900);S.agentNav.endFrame(128,3);
+  if(a.state==='fly')flew=true;
+  if(a.state!=='fly')assert.ok(f.traversable(a,a.x,a.y),species+' em posição inválida');
+ }
+ assert.ok(a._coldActivity.distance>25&&a._coldActivity.travel>1,species+' não explorou sozinho');
+ if(species==='gralha_azul')assert.ok(flew,'gralha deve realizar voo espontâneo');
+ console.log('Autonomia:',species,Math.round(a._coldActivity.distance)+'px',Math.round(a._coldActivity.travel/a._coldActivity.time*100)+'% movimento');
+}
+f.animals=all;
 if(process.env.EXPORT_TEST_SAVE)fs.writeFileSync(process.env.EXPORT_TEST_SAVE,file.bytes);
 console.log('OK | sessão fria, pinhões e saciedade, vara/truta, sprite e reimportação. Pesca',Math.floor(p.x/32),Math.floor(p.y/32),'gralhas',Math.floor(bird.x/32),Math.floor(bird.y/32));
 for(const q of [G,S,R]){q.terminal.dispose();q.cmd.dispose();}

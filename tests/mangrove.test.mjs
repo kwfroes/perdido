@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {generateWorld} from '../js/world/index.js';
 import {parseCode,GENERATOR_VERSION} from '../js/world/seed.js';
@@ -30,4 +31,6 @@ for(const r of REGIONS.filter(r=>r.id!=='C')){const candidate=biomeCandidates(re
 const small=await gen('V4-G-1808-1997');assert.equal(small.mangroveInfo.land,0);
 const south=await gen(regionCode(root,'S')),cold=await gen(regionCode(root,'O'));
 assert.ok(south.mangroveInfo.land>0);assert.equal(cold.mangroveInfo.land,0);
+const spriteSpecs=Object.entries(OBJECT_DEFS).filter(([k,v])=>v.dir==='mangrove').map(([k,v])=>[v.img,v.sprite]);
+for(const [name,[w,h]] of spriteSpecs){const png=fs.readFileSync(new URL('../assets/mangrove/'+name+'.png',import.meta.url));assert.equal(png.readUInt32BE(16),w,name);assert.equal(png.readUInt32BE(20),h,name);assert.equal(png[25],6,'PNG RGBA '+name);}
 console.log('OK | V4 determinístico, estuários, clima, zona, árvores, água não potável, atlas e V3 intacto',w.mangroveInfo,south.mangroveInfo);

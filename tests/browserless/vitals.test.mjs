@@ -13,11 +13,11 @@ step(3);
 // ---- P1: personagens ----
 ok('4 personagens, todos com folha, diagonal, golpe e canoa carregados', CHARACTER_ORDER.every(id => G.assets.characters[id] && G.assets.characters[id].diag && G.assets.swing[id] && G.assets.canoeStrips[CHARACTERS[id].canoe] && CANOE_SPRITES[CHARACTERS[id].canoe] && SWING_SPRITES.fist[id]));
 ok('punhos do golpe: todos os quadros com posição válida', CHARACTER_ORDER.every(id => SWING_SPRITES.fist[id].flat().every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))));
-ok('jogo novo sem escolha: personagem padrão (Nawa) com as qualidades dela', P.characterId === 'female' && V.traits.vigor === 62 && V.traits.hardiness === 60);
+ok('jogo novo sem escolha: personagem padrão (Nawa) com as qualidades dela', P.characterId === 'female' && V.traits.vigor === 66 && V.traits.hardiness === 44);
 { const S = fresh({ character: 'explorer_m' });
-  ok('jogo novo com Mateus: personagem e qualidades do Mateus; vida máxima maior', S.player.characterId === 'explorer_m' && S.vitals.traits.metabolism === 44 && S.vitals.maxHp === 106, `${S.vitals.maxHp}`);
+  ok('jogo novo com Mateus: personagem e qualidades do Mateus; vida máxima maior', S.player.characterId === 'explorer_m' && S.vitals.traits.metabolism === 42 && S.vitals.maxHp === 109, `${S.vitals.maxHp}`);
   const d = JSON.parse(JSON.stringify(S.serialize())); const S2 = fresh({ save: d });
-  ok('save guarda personagem, qualidades e status', S2.player.characterId === 'explorer_m' && S2.vitals.traits.hardiness === 62 && d.vitals && d.traits);
+  ok('save guarda personagem, qualidades e status', S2.player.characterId === 'explorer_m' && S2.vitals.traits.hardiness === 68 && d.vitals && d.traits);
   delete d.traits; delete d.vitals; const S3 = fresh({ save: d });
   ok('save antigo (sem status): começa cheio, qualidades do personagem salvo', S3.vitals.hp === S3.vitals.maxHp && S3.vitals.hunger === 100 && S3.vitals.res === 100 && S3.vitals.traits.lung === 52);
   ok('personagem inexistente no save/escolha: cai no padrão', fresh({ character: 'xyz' }).player.characterId === 'female');

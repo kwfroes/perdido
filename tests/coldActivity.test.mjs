@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {COLD_ACTIVITY,coldActivity,trackColdActivity} from '../js/systems/coldActivity.js';
+import {makeMind} from '../js/systems/agentMind.js';
+import {abstractAgents} from '../js/save/agentState.js';
+const agent=(species,id=3)=>({species,id,def:{activity:'twilight'},mind:makeMind(id)});
+const deer=agent('veado_campeiro'),fox=agent('graxaim_do_campo'),bird=agent('gralha_azul'),peng=agent('pinguim_magalhaes');
+for(const a of [deer,fox,bird,peng])Object.assign(a.mind.needs,{hunger:20,thirst:20,fatigue:10});
+assert.equal(coldActivity(deer,9),true);assert.equal(coldActivity(deer,12),false);assert.equal(coldActivity(deer,15),true);assert.equal(coldActivity(deer,2),false);
+assert.equal(coldActivity(fox,21),true);assert.equal(coldActivity(fox,12),false);
+assert.equal(coldActivity(bird,12),false);assert.equal(coldActivity(bird,14),true);
+assert.equal(coldActivity(peng,12),true);assert.equal(coldActivity(peng,23),false);
+assert.equal(coldActivity(agent('gato'),12),null);
+assert.notEqual(coldActivity(agent('veado_campeiro',0),4.5),coldActivity(agent('veado_campeiro',6),4.5));
+deer.mind.needs.thirst=90;assert.equal(coldActivity(deer,12),true);assert.equal(coldActivity(deer,2),false);deer.mind.needs.fatigue=90;assert.equal(coldActivity(deer,12),false);
+for(const [s,m] of [['rest',0],['idle',0],['walk',4],['forage',0],['flee',4]]){deer.state=s;trackColdActivity(deer,1,m);}
+assert.deepEqual(deer._coldActivity,{time:5,rest:1,idle:1,travel:1,feed:1,alert:1,dive:0,distance:8});
+peng._penguinDepth=1;peng.state='swim';trackColdActivity(peng,1,2);assert.equal(peng._coldActivity.dive,1);
+for(let j=0;j<122;j++)trackColdActivity(deer,1,0);assert.ok(deer._coldActivity.time<120);
+const away=agent('pinguim_magalhaes'),day=5*1440+10*60,needs={...away.mind.needs},fake={npcs:[],_npcActive:new Set(),fauna:{animals:[away]},clock:{minutes:day},agentPhysics:{bodies:new Map()}};
+abstractAgents(fake,720);assert.deepEqual(away.mind.needs,needs,'pinguim ausente não envelhece necessidades locais');
+console.log('OK | ritmos independentes, pausas/urgência, telemetria limitada, migração distante');

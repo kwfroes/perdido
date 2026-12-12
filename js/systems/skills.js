@@ -1,5 +1,5 @@
 // S3 — habilidades por uso (XP), marcos do Diário e evolução das qualidades (lógica pura, testável sem navegador).
-//   7 habilidades sobem com o uso; nível 0..10; cada nível dá 2,5% de bônus (até 25% no nível 10).
+//   9 habilidades sobem com o uso; nível 0..10; cada nível dá 2,5% de bônus (até 25% no nível 10).
 //   A XP também vai para as QUALIDADES do personagem (vigor, metabolismo, fôlego, resistência), mas só é FIXADA dormindo.
 //   Morrer: cada habilidade perde 10% da XP; essa XP fica na trouxa e volta ao pegá-la.
 export const SKILLS = {
@@ -38,6 +38,12 @@ export const MILESTONES = {
   peixe:     { text: 'O primeiro peixe',                skill: 'pesca',      xp: 30 },
 };
 
+// Conhecimento anterior à aventura: não cria XP pendente/dormida, nem marcos.
+export function initialSkillState(levels = {}) {
+  const xp = {};
+  for (const k of SKILL_ORDER) xp[k] = XP_AT[levels[k] ?? 0] ?? 0;
+  return { xp };
+}
 export function levelOf(xp) { let L = 0; while (L < 10 && xp >= XP_AT[L + 1]) L++; return L; }
 export class Skills {
   constructor(saved) {

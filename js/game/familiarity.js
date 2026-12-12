@@ -10,7 +10,7 @@ export class FamiliarityMixin {
     const item=heldItem(this),calm=!this.cave&&!this.wreck&&!this.boat.sailing&&!p.swimming&&!p.wading&&!p.inWater&&!p.running&&!p.swing&&
       !this.sleeping&&!this.fishing&&!this.task&&!this.placing&&!this.menu.open&&!this.inventory.open&&!this.overview.open&&!this.dialog.isOpen&&!this.terminal.open&&!this.cmd.open&&
       !this.lanternOn()&&!(this.torch?.left>0)&&!this.fires.litNear(p.x,p.y,36);
-    return {player:p,item,calm,safe:calm&&!!item,
+    return {player:p,item,calm,safe:calm&&!!item,trustMult:p.def?.talent?.trustGain ?? 1,
       consume:(a,offer)=>this.consumeFamiliarFood(a,offer),
       cancel:message=>this.toast(message,2),
       accepted:a=>this.toast(a.def.label+' aceitou! Confiança: '+Math.round(a.familiarity.trust)+'% · '+familiarityStatus(a)+'.',3)};

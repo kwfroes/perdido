@@ -195,7 +195,7 @@ export const ANIMALS = {
     habitat:{on:'land',cold:[2,3,4],coldTrees:true},density:4,group:[2,4],
     speed:0,hop:13,flySpeed:112,fear:72,home:210,foot:[5,3],alt:32,
     anims:{idle:{frames:['idle'],fps:1},flick:{frames:['look','idle'],fps:2},hop:{frames:['hop0','hop1'],fps:8},peck:{frames:['peck0','peck1','idle'],fps:5},fly:{frames:['fly0','fly1','fly2','fly1'],fps:9},rest:{frames:['rest'],fps:1}},
-    idles:['idle','flick','peck','hop'],
+    idles:['idle','flick'],
     text:'Uma gralha-azul de cabeça negra. Vasculha o solo junto às araucárias, procura pinhões e alerta o bando ao perceber perigo.',
   },
   veado_campeiro:{
@@ -203,7 +203,26 @@ export const ANIMALS = {
     habitat:{on:'land',cold:[2,3],openCold:true},density:2,group:[3,5],herd:true,
     speed:22,runSpeed:108,fear:112,home:300,foot:[20,7],
     anims:{idle:{frames:['idle'],fps:1},look:{frames:['look'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['run0','run1','run2','run3'],fps:10},eat:{frames:['eat','idle'],fps:1.4},rest:{frames:['rest'],fps:1}},
-    idles:['look','eat','idle'],text:'Um cervo dos campos de altitude. Pasteja em pequenos grupos; os machos têm galhadas. Ao menor sinal de perigo, o grupo dispara.',
+    idles:['look','idle'],text:'Um cervo dos campos de altitude. Pasteja em pequenos grupos; os machos têm galhadas. Ao menor sinal de perigo, o grupo dispara.',
+  },
+  graxaim_do_campo:{
+    label:'Graxaim-do-campo',sheet:'graxaim_do_campo',behavior:'walker',activity:'twilight',flee:'run',
+    habitat:{on:'land',cold:[2,3],openCold:true},density:1,group:[1,1],
+    speed:25,runSpeed:90,fear:105,home:450,foot:[16,5],
+    anims:{idle:{frames:['idle'],fps:1},look:{frames:['look'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:7},
+      run:{frames:['run0','run1','run2','run3'],fps:11},eat:{frames:['eat','idle'],fps:2},rest:{frames:['rest'],fps:1}},
+    idles:['look','idle'],
+    text:'Um graxaim de pelagem acinzentada e cauda espessa. Percorre os campos frios à procura de frutos, insetos e pequenas presas; evita aproximações bruscas.',
+    restText:'Um graxaim repousa no campo. Mesmo quieto, permanece atento aos arredores.',
+  },
+  pinguim_magalhaes:{
+    label:'Pinguim-de-magalhães',sheet:'pinguim_magalhaes',behavior:'penguin',activity:'day',flee:'run',swims:true,
+    habitat:{on:'land',cold:[1],marineCoast:true},density:2,group:[3,5],speed:18,runSpeed:37,swimSpeed:66,fear:75,home:260,foot:[11,5],
+    anims:{idle:{frames:['idle'],fps:1},look:{frames:['look'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},
+      run:{frames:['walk0','walk1','walk2','walk3'],fps:10},rest:{frames:['rest'],fps:1},eat:{frames:['preen','idle'],fps:2},
+      swim:{frames:['swim0','swim1','swim2','swim3'],fps:8}},
+    idles:['idle','look','eat'],text:'Um pinguim-de-magalhães de duas faixas escuras no peito. Visita a costa fria em parte do ano; caminha em grupo e procura peixes no mar.',
+    restText:'Um pinguim repousa na costa, perto de outros visitantes sazonais.',
   },
 };
 

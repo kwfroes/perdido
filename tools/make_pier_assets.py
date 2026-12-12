@@ -4,9 +4,12 @@ Deck 64x128 (2x4 tiles), no rails to prevent obstructing disembarkation.
 No shoreline pixels in asset; terrain/collision is implemented separately.
 """
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw
 import math, random
 ROOT=Path(__file__).resolve().parents[1]
+if (ROOT/'assets/harbor/pier_atlas.png').exists() and '--prototype' not in sys.argv:
+    raise SystemExit('Arte existente preservada. Use --prototype apenas em uma cópia para reconstruir os protótipos.')
 CELL=160
 def sprite(direction):
     im=Image.new('RGBA',(CELL,CELL));d=ImageDraw.Draw(im);rng=random.Random(421)

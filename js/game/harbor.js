@@ -68,6 +68,8 @@ export class HarborMixin {
   }
   drawWalkway(ctx,h){
     const r=deck(h),vertical=h.dir%2===0;
+    const art=this.assets?.walkwayAtlas;
+    if(art){ctx.drawImage(art,(vertical?0:32),0,32,32,r.x,r.y,32,32);return;}
     ctx.fillStyle='#503b27';ctx.fillRect(r.x,r.y,r.w,r.h);
     for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#a77545':'#b88750';const x=r.x+(vertical?1:i*8+1),y=r.y+(vertical?i*8+1:1);ctx.fillRect(x,y,vertical?30:6,vertical?6:30);ctx.fillStyle='#d1a06a';ctx.fillRect(x,y,vertical?30:1,vertical?1:30);ctx.fillStyle='#65503a';ctx.fillRect(x+(vertical?3:2),y+(vertical?2:3),2,2);ctx.fillRect(x+(vertical?25:2),y+(vertical?2:25),2,2);}
     ctx.fillStyle='#674729';for(const x of [r.x+1,r.x+28])for(const y of [r.y+1,r.y+28])ctx.fillRect(x,y,3,3);

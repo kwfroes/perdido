@@ -1,7 +1,10 @@
 """Sprites originais para a fauna fria do Perdido. Tiras RGBA em pixels nativos.
-Nenhuma dependência externa além de Pillow; execução reproduz os mesmos PNGs.
+Nenhuma dependência externa além de Pillow. Os protótipos de veado e gralha
+só são regravados com --prototype; os PNGs artísticos oficiais são importados
+por import_fauna_art.py. A execução padrão preserva os sprites revisados.
 """
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw
 A=Path(__file__).resolve().parents[1]/'assets'
 def gralha(pose):
@@ -45,7 +48,7 @@ def strip(name,frames,fn,cell):
     for i,f in enumerate(frames):
         frame=fn(f);bbox=frame.getbbox();im.paste(frame.crop(bbox),(i*cell[0]+bbox[0],cell[1]-(bbox[3]-bbox[1])))
     im.save(A/'animals'/f'{name}.png')
-strip('gralha_azul',['idle','look','hop0','hop1','peck0','peck1','fly0','fly1','fly2','rest'],gralha,(36,28))
+if '--prototype' in sys.argv: strip('gralha_azul',['idle','look','hop0','hop1','peck0','peck1','fly0','fly1','fly2','rest'],gralha,(36,28))
 def truta():
     im=Image.new('RGBA',(42,18));d=ImageDraw.Draw(im)
     d.polygon([(1,4),(9,8),(15,4),(23,3),(31,4),(39,7),(41,9),(38,12),(30,14),(16,14),(9,11),(1,15),(4,9)],fill='#303b3d')
@@ -56,7 +59,7 @@ def truta():
     for p in [(15,6),(19,5),(22,7),(26,5),(29,7),(33,6),(9,8),(4,7),(4,11),(23,2)]:d.point(p,fill='#3e4b44')
     d.point((36,8),fill='#202d30');d.point((37,8),fill='#e3d6b4')
     im.save(A/'fish'/'peixe_truta.png')
-truta()
+if '--prototype' in sys.argv or not (A/'fish'/'peixe_truta.png').exists():truta()
 
 def veado(pose,male=True):
     im=Image.new('RGBA',(58,42));d=ImageDraw.Draw(im)
@@ -100,8 +103,8 @@ def veado(pose,male=True):
         limb(12,28,-stride,40,mid);limb(37,27,stride,40,mid)
     return im
 deerframes=['idle','look','walk0','walk1','walk2','walk3','run0','run1','run2','run3','eat','rest']
-strip('veado_campeiro',deerframes,lambda pose:veado(pose,True),(58,42))
-strip('veado_campeiro_f',deerframes,lambda pose:veado(pose,False),(58,42))
+if '--prototype' in sys.argv: strip('veado_campeiro',deerframes,lambda pose:veado(pose,True),(58,42))
+if '--prototype' in sys.argv: strip('veado_campeiro_f',deerframes,lambda pose:veado(pose,False),(58,42))
 def deer_item(name):
     im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
     if name=='couro_cru':
@@ -112,5 +115,6 @@ def deer_item(name):
         d.polygon([(6,18),(11,11),(18,8),(25,11),(27,16),(23,21),(17,25),(9,23)],fill='#96613e' if cooked else '#a9483c')
         d.line((11,13,21,11),fill='#d2a16d' if cooked else '#d77e69',width=2);d.line((11,20,21,17),fill='#66422e' if cooked else '#71352f',width=2)
         d.line((23,14,26,17),fill='#e3c5a2',width=2)
-    im.save(A/'items'/f'item_{name}.png')
+    path=A/'items'/f'item_{name}.png'
+    if '--prototype' in sys.argv or not path.exists():im.save(path)
 for name in ('couro_cru','carne_veado','veado_assado'):deer_item(name)

@@ -216,3 +216,29 @@ html.playing .app-version { display: none; }
 @media (max-height: 480px) and (orientation: landscape) {
   .tc-bar { display:grid; grid-template-columns:repeat(2,40px); gap:6px; }
 }
+
+/* 0.4.4i — especializações iniciais, sem substituir a ficha e a prévia. */
+.cs-role { color: #d9a066; font-size: 14px; font-weight: bold; margin: 0 0 6px; }
+.cs-sheet .cs-skill-heading { margin-top: 12px; }
+.cs-skills { display:flex; flex-wrap:wrap; gap:6px; }
+.cs-skills span { color:#ded3c1; font-size:12px; padding:5px 8px; border:1px solid #5b4630; border-radius:5px; background:#2a2018; }
+.cs-skills b { color:#d9a066; white-space:nowrap; }
+.cs-talent { margin:12px 0 4px; border:1px solid #685337; background:#30251a; border-radius:7px; padding:9px 11px; }
+.cs-talent h3 { margin:0 0 5px; }
+.cs-talent strong { color:#f3e9d8; font-size:14px; }
+.cs-talent p { color:#ded3c1; margin:4px 0 0; line-height:1.4; font-size:12px; }
+
+/* Em retrato estreito a ficha ganha a largura toda e rola de forma independente. */
+@media (max-width:540px) and (orientation:portrait) {
+  #charsel { padding:6px; }
+  .cs-card { height:calc(100dvh - 12px); max-height:calc(100dvh - 12px); }
+  .cs-head { padding:8px 12px; flex-wrap:wrap; gap:4px; }
+  .cs-head h1 { font-size:19px; }
+  .cs-body { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 150px minmax(0,1fr); }
+  .cs-list { grid-column:1; grid-row:1; overflow-x:auto; padding:6px; }
+  .cs-stage { grid-column:1; grid-row:2; min-height:0; padding-bottom:12px; border-right:0; border-bottom:1px solid #3a2c20; }
+  .cs-stage::after { bottom:8px; width:65px; height:10px; margin-left:-32px; }
+  .cs-sheet { grid-column:1; grid-row:3; min-height:0; padding:10px 12px; }
+  .cs-foot { padding:8px 12px; gap:6px; }
+  .cs-foot button.primary { padding:8px 12px; }
+}

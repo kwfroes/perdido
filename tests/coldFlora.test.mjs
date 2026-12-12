@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {generateWorld} from '../js/world/index.js';
 import {parseCode} from '../js/world/seed.js';
@@ -25,4 +26,6 @@ const apply=day=>s.apply(clockInfo((day-1)*1440));apply(42);assert.ok(tree.pinha
 delta.markHarvest(tree.id,pinhaoWindow(42));apply(42);assert.equal(tree.pinhaoN,0);apply(154);assert.ok(tree.pinhaoN>=2);
 s.remove(tree);assert.equal(s.pinhaos.length,0);assert.ok([...PINHAO_TREES].every(t=>TREES[t]==='log_l'));
 assert.equal(ROAST.pinhao,'pinhao_assado');assert.ok(ITEMS.pinhao_assado.food.hunger>ITEMS.pinhao.food.hunger);
+const spriteSpecs=Object.entries(OBJECT_DEFS).filter(([k,v])=>v.dir==='cold').map(([k,v])=>[v.img,v.sprite]);spriteSpecs.push(['pinhao_ground',[17,8]]);
+for(const [name,[w,h]] of spriteSpecs){const png=fs.readFileSync(new URL('../assets/cold/'+name+'.png',import.meta.url));assert.equal(png.readUInt32BE(16),w,name);assert.equal(png.readUInt32BE(20),h,name);assert.equal(png[25],6,'PNG RGBA '+name);}
 console.log('OK | flora determinística, colisão não ampliada, V4 intacto, safra anual e delta',a.coldFloraInfo);

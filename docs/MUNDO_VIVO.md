@@ -508,19 +508,23 @@ Amostra crítica = morador/hora com fome ou sede >= 85; 4 de 4.872 depois, contr
 | 0.4.3c | Caranguejo-uçá, sprites, tocas, percepção e captura (entregue) |
 | 0.4.3d | Guaiamum, aratu, ostras, pesca e renovação ecológica (entregue) |
 | 0.4.3e | Palafitas, passarelas, navegação em canais e armazenamento de canoas (Concluída) |
-| 0.4.3f | Balanceamento, desempenho, compatibilidade de saves e revisão geral do bioma (Próxima) |
-| 0.4.4 | Bioma frio: neve, clima, sobrevivência térmica e fauna |
+| 0.4.3f | Balanceamento, desempenho, compatibilidade de saves e revisão geral do bioma (entregue) |
+| 0.4.4a–h (entregue) | Bioma frio: neve, clima, sobrevivência térmica, fauna e balanceamento |
+| 0.4.4i | Identidade, habilidades iniciais e talentos naturais dos sobreviventes |
 | 0.4.5 | Progressão por equipamentos de exploração, instrumentos e vestimentas |
 | 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade |
 | 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca, predação, território, percepção e observação |
-| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração |
-| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue e comunidades adaptadas |
+| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna, dez lendas e aprendizado com líderes, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração |
+| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue e comunidades adaptadas e professores de lendas |
 | 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões |
 | 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce |
 | 0.5.0d | Capivaras, grupos e fuga por água |
 | 0.5.0e | Jacarés, emboscada terrestre e aquática |
 | 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação |
 | 0.5.0g | Lontras, aves aquáticas e balanceamento ecológico da cadeia alimentar |
+| 0.5.0h | Revisão geral da fauna ampliada |
+| 0.5.1a–f | Contas, Supabase, nuvem e estatísticas (ROADMAP) |
+| 0.5.2 | Curandeiros, obtenção de ingredientes com moradores, preparo assistido, rituais e pequenas missões |
 
 ### Projeto marítimo — decisões originais de balanceamento
 
@@ -736,3 +740,82 @@ Teste determinístico em `tests/maritimeBalance.test.mjs`. Os resultados não ga
 - Caça com adaga e arma (duas flechas de ferro ou dois golpes de lança de ferro), 3 porções de carne, 1 couro cru. Carne assável na fogueira ou fogão; carne crua também pode ser segurada para familiarização do cachorro-do-mato. Couro fica para equipamentos da 0.4.5; renovação territorial de 12–20 dias, não diante da câmera. Fluxos de caça/pesca anteriores preservados.
 - Sprites originais com quadros distintos de repouso, pastagem, caminhada, corrida e galhadas. Testes de habitat, grupos, alarme, caça, assado, renovação e save portátil.
 - Próxima: 0.4.4f (graxaim-do-campo).
+
+
+### Revisão artística 0.4.4e — etapa 1
+- Revisão visual dos sprites de gralha-azul, veado-campeiro macho e fêmea, por geração de imagem a partir de referência de fauna original do Perdido (garça, coruja, gato-do-mato e sanhaço). Textura, anatomia, sombreamento e silhueta natural substituem desenhos provisórios.
+- As três tiras mantêm dimensões, ordem, FPS, células, espelhamento e ponto de base; escala idêntica para macho e fêmea. Nenhuma mudança de IA, geometria do mapa, colisão ou persistência. Ferramenta de conversão `tools/import_fauna_art.py`, com transparência e recorte por quadro; protótipos protegidos de regravação acidental.
+- Próxima revisão artística: uçá, guaiamum e aratu; depois peixes (tainha, robalo e truta). Prosseguir para o graxaim-do-campo com o padrão artístico retomado. 
+
+
+### Revisão artística 0.4.4e — etapa 2 e abertura ilustrada
+- Uçá, guaiamum e aratu: seis poses distintas (idle, walk0–3, eat) por folha, geradas com referência de fauna original. Atlas nativo 168×16, 196×18 e 120×13, respectivamente. Tocas anteriores preservadas pixel a pixel. Sem alteração de IA, colisões, habitat, captura ou saves.
+- Tela de abertura: logo, barra com contagem real de imagens obrigatórias, indicador indeterminado durante preparação de atlas e leitura dos saves; oito dicas e sprites animados em ciclo de 6,5 segundos. Reutiliza os PNGs existentes, sem travar o jogo por erro das imagens decorativas. Adaptação para telas pequenas e preferência de movimento reduzido. Temporizador de inatividade reinicia quando há progresso; sem recarga automática ou exclusão de armazenamento.
+- Próxima rodada: 0.4.4e-arte3 (tainha, robalo e truta); depois 0.4.4f (graxaim-do-campo).
+
+
+### Revisão artística 0.4.4e — etapa 3 e polimento da abertura
+- Tainha, robalo e truta-arco-íris: revisão de silhuetas, aletas, cores e textura a partir de uma folha de arte gerada com os peixes originais como referência estilística. Mantém três PNGs de 42×18 px, transparência e orientação original, sem alterar pesca, habitats, renderização ou formato de save.
+- Conversão reproduzível com `tools/import_fish_art.py` (folha de três linhas: tainha, robalo, truta). Prompt de arte: pixel art nativa 42×18, ampliada, vista lateral com iluminação de cima; contorno escuro, paleta natural moderada, sombreamento em blocos; tainha prateada com duas dorsais, robalo com faixa lateral escura e truta com pintas e faixa rosada; todos para a direita, isolados em fundo transparente, sem elementos decorativos. Geração de imagem integrada.
+- Abertura: remove a fração de elementos carregados do texto, mantém a porcentagem à direita da mensagem centralizada e reserva espaço simétrico. Barra continua representando a contagem efetiva. Evita reescrever o texto estável e percentual repetido; mantém dicas animadas, informação de rede, watchdog e diagnóstico de falhas.
+- Próxima rodada: 0.4.4f (graxaim-do-campo, forrageamento e caça).
+
+
+### Revisão artística 0.4.4e — etapa 4: flora
+- Auditoria visual comparou todas as plantas introduzidas no manguezal e no bioma frio com árvores, arbustos e samambaias originais do Perdido. Os protótipos procedurais mostravam folhagem geométrica, pouca textura e troncos simplificados.
+- Três folhas de imagens geradas com referência à arte vegetal original: (1) mangue-vermelho com raízes-escora arqueadas, mangue-preto com pneumatóforos e mangue-branco com folhagem mais clara; (2) araucária adulta, adulta com geada e jovem; (3) arbustos e capins comuns/com geada, samambaia fria, raízes aéreas, folhas na lama e pinhões no chão. Prompt comum: pixel art top-down 3/4, folhas agrupadas orgânicas, iluminação superior esquerda, contorno escuro fino, verde profundo e casca marrom texturizada, sprites isolados em fundo transparente. Geração de imagem integrada.
+- Os 14 sprites foram convertidos com `tools/import_flora_art.py`, mantendo dimensões RGBA originais e âncora inferior central. Scripts de protótipo não sobrescrevem a arte existente sem `--prototype`. Sem mudanças no terreno, nas tabelas de objetos, na colisão, nas colheitas ou nos saves.
+- Próxima rodada: 0.4.4f (graxaim-do-campo).
+
+
+### Revisão artística 0.4.4e — etapa 5: embarcações e infraestrutura
+- Auditoria posterior à flora confirmou diferenças de textura, volume e sombras nos cascos e no estaleiro; itens, terrenos e ostras também foram registrados para as próximas rodadas.
+- Folha de geração integrada, referência estilística na canoa original e bancada original: estaleiro de carpintaria naval 40×40, com ferramentas e planta naval, e três materiais isolados (tábuas de convés com veios e nós, madeira curva de casco escuro e lona marfim com dobras). Pixel art top-down 3/4, iluminação superior esquerda, paleta marrom quente, transparência e borda escura.
+- Conversão híbrida com `tools/import_nautical_art.py`: texturas e sombreamento aplicados às máscaras originais (alfa byte a byte idêntico), sem deslocar a geometria nativa dos 32 quadros do casco reforçado e 32 do casco do veleiro, 32 camadas da vela/cabine e quatro direções do píer. Mantém estágios de desgaste, vela recolhida/parcial, posições de passageiros e recorte do casco em terra.
+- Estaleiro 40×40 com arte nova. Passarela de 32×32 em duas orientações, mesmo limite físico, novo atlas 64×32, fallback anterior preservado; kits náuticos ajustados à arte. Scripts de protótipo protegidos contra regravação por acidente.
+- Testes: arte (dimensões e hashes de alfa, direções da passarela), píer/estaleiro/veleiro, canoa reforçada, palafitas e maré, companheiros e travessia regional. Nenhuma alteração de regras, colisões ou save.
+- Próximas etapas: arte6 (terrenos e ostras), arte7 (ícones de itens/conquistas), 0.4.4f (graxaim-do-campo).
+
+
+### Revisão artística 0.4.4e — etapa 6: terrenos e bancos de ostras
+- Referência visual: tiles originais de mata e Caatinga. Geração de duas folhas: (1) cinco materiais de chão vistos diretamente de cima, pixel art nativa 32×32, lama úmida com pequenos brilhos/poças rasas sem alterar o terreno, campo verde-oliva, costa cinzenta de pequenas pedras, geada com cristais sobre capim e neve com detalhe azulado; (2) grupo de ostras irregulares bege/cinza sobre substrato escuro, e banco com duas pequenas ostras deixadas após colheita, 24×12 cada, transparente.
+- Conversão `tools/import_terrain_art.py`: três variantes por material (15 tiles) com ajuste de paleta e bordas contínuas entre variantes, atlas opacos de 96×32 e 96×128, atlas RGBA de ostras 48×12 com os estados full/sparse preservados. Máscaras, posições de transição e geração de mundo inalteradas. Scripts antigos preservam a arte salvo reconstrução explícita de protótipos.
+- Testes verificam dimensões, opacidade, continuidade de bordas, diferenças de variantes, transições e estados das ostras; geração determinística, maré, travessia regional e save portátil permanecem intactos.
+- Entrega cumulativa Arte5 + Arte6, incluindo todos os arquivos da revisão náutica. Próxima: Arte7 (ícones de inventário e conquistas), em seguida 0.4.4f (graxaim-do-campo).
+
+
+### Revisão artística 0.4.4e — etapa 7: inventário e Diário (12/12/2026)
+- Geração de duas folhas 4×2 com referência aos ícones originais: aratu, guaiamum, uçá e ostras (cru/assado); carne de veado crua/assada, couro cru, pinhões crus/assados, lona dobrada, motivos de palafita e floco de neve. Prompt: pixel art de inventário 32×32 em perspectiva 3/4, contorno fino escuro, paleta natural, luz superior esquerda, volumes e texturas em clusters, fundo transparente, sem rótulos e sem pratos.
+- Conversão com `tools/import_item_art.py`: 14 ícones RGBA 32×32; cinco medalhas RGBA 32×32 com moldura original reaproveitada e recolorida. Bronze para Guardião das Tocas, Tesouro do Estuário e Sementes da Serra; prata para Casa sobre as Águas e Além do Frio. Os 13 marcos originais não mudam, nem a interface de cadeado/check, IDs, XP ou condições.
+- Testes de assets, distinção cru/assado, cinco medalhas bloqueadas/desbloqueadas e persistência em conjunto com testes náuticos, terrenos, cervos, mangue, equilíbrio térmico, pinhões e saves portáteis.
+- Entrega cumulativa Arte5 + Arte6 + Arte7; encerra revisão artística dos recursos adicionados até 0.4.4e. Manter como regra a arte original de referência para novas espécies e recursos. Próxima rodada: 0.4.4f.
+
+### 0.4.4f — Graxaim-do-campo (12/12/2026)
+
+- Canídeo selvagem dos campos frios e geada, solitário e ativo sobretudo ao amanhecer/entardecer; 3–12 vagas por região conforme área e disponibilidade, espaçamento mínimo de 520 px no nascimento.
+- Procura alimento natural (frutos e manchas de insetos), água doce, descanso e pequenas presas; a gralha-azul percebe sua aproximação e foge pelo ar, podendo alertar o grupo. Não captura aves voando, nem atravessa obstáculos para capturar. Aves capturadas renovam após três dias de jogo e o estado é salvo. Não adiciona domesticação, ataque ao jogador ou caça pelo jogador nesta etapa.
+- Reutiliza a percepção, memória sensorial, planejamento por necessidades, navegação, colisão e rotas de fuga do sistema vivo. IDs da fauna anterior e geração do terreno preservados; novas vagas são adicionadas mesmo ao abrir regiões de saves anteriores.
+- Arte: 12 poses em 46×28 px, escala nativa, contorno cromático, luz superior esquerda, pelagem cinza-terrosa e cauda escura; folha original com referência da fauna histórica, convertida por `tools/import_graxaim_art.py`; segue `docs/DIRECAO_DE_ARTE.md`.
+- Próxima: 0.4.4g, pinguim-de-magalhães; depois 0.4.4h, balanceamento e QA do frio. Curiosidades do Diário e tanatose ficam para a revisão comportamental geral (0.4.6c), não antecipadas aqui.
+
+- Hotfix da abertura da 0.4.4f: a próxima dica é lembrada entre carregamentos, evitando sempre começar pela garça; nove animais no rodízio, com o graxaim incluído. Sem atraso artificial na abertura.
+
+### 0.4.4g — Pinguim-de-magalhães (12/12/2026)
+
+- Ave marinha visitante de costas frias, grupos de 3–5 ao nascer, centros espaçados, IDs acrescentados ao fim da fauna anterior. Sem mudança no gerador de terreno ou formato de save.
+- Visita sazonal no calendário fictício de 112 dias: chegada escalonada entre dias de ano 28–31 (índice iniciado em zero), permanência na época mais fria (Estiagem/Seca), saída escalonada entre dias 80–87. Na saída, desloca-se ao mar; a continuação da viagem oceânica é abstrata, não simula travessia entre regiões. Fora da janela de visita não há corpo interativo.
+- Caminha na costa, nada com velocidade e sprite próprios no mar junto ao litoral (até dez tiles da terra, hotfix r2), não entra em lagoas ou rios; volta à terra para repousar. Percebe jogador e ruídos e tenta escapar para o mar. Busca manchas naturais de peixe por necessidade, com renovação/cooldown de 90 minutos; não desconta itens do jogador.
+- Arte original: 12 poses nativas, célula 38×34 px, incluindo quatro passos e quatro quadros de natação. Sombra apenas em terra, marola na água, âncora consistente. Incluído no rodízio da abertura (10 animais); hotfix anterior segue cumulativo.
+- Hotfix r2: exploração marinha até 480 px do centro do grupo e até 10 tiles da margem; ciclos de 28–46 s reais na água, salvo fadiga, anoitecer e migração. Mergulhos periódicos e na pesca, corpo parcialmente encoberto na superfície, silhueta/bolhas quando submerso e sem alvo de interação nesse estado. O carregamento de saves e novos mundos usa o painel de abertura com rodízio, animação e progresso da geração/restauração; sem tempo artificial ou novo formato de save.
+- QA futuro 0.4.4h: revisar o tempo de atividade e descanso por espécie, deslocamentos espontâneos, transições terra–água e balanceamento térmico/ecológico; medir comportamento sem depender apenas da percepção do jogador. Na 0.4.6c, revisão geral da fauna com pesquisa e Diário, e na 0.5.0h continuidade em mapas extensos.
+
+## Rodada 0.4.4h — Revisão do bioma frio
+- Rotinas individuais nas quatro espécies frias: gralha diurna com pausa, veado ativo também de manhã/tarde, graxaim circula até a noite, pinguim permanece diurno com retorno à praia. Variação determinística de até 36 min, busca urgente no dia e término de buscas sem sincronização artificial. Veado/graxaim caminham em área maior; gralha realiza voos espontâneos; animações de alimentação falsas retiradas das escolhas ociosas. Corrigida a leitura do iterador de corpos físicos no reagrupamento dos veados, que podia interromper o quadro da partida durante a rotina.
+- Simulação distante segmentada em horas, respeita alternância atividade/repouso e ausência migratória, sem criar capturas nem NPCs novos. Diagnóstico F3 mostra amostra dos últimos até 120 segundos simulados: tempo em movimento, repouso e distância; contadores efêmeros, sem telemetria externa nem alteração de saves.
+- Calibração térmica: frio seco progride mais devagar, imersão e umidade continuam severas; abrigo acelera secagem, fonte de calor no frio deixa de sobreaquecer em repouso. Sem mudar mapa, sprites, geração ou receitas.
+- Conhecimento regional aprovado: dez lendas, cinco aprendidas com líderes, trocas de ingredientes com moradores e curandeiro autônomo, primeiro preparo assistido e ritual. Ver [LENDAS_E_CURANDEIROS.md](LENDAS_E_CURANDEIROS.md); fases 0.4.6c/0.5.0a/0.5.2, preservando contas/nuvem 0.5.1a–f.
+- Próxima: 0.4.4i, identidade dos sobreviventes; depois 0.4.5, equipamentos de exploração regional.
+
+### 0.4.4i — Identidade dos sobreviventes (concluída)
+
+Antes da 0.4.5, quatro perfis com orçamento igual de qualidades e XP, especialidades iniciais e talentos naturais integrados a furtividade, natação, vínculos e reparos. Seleção de personagens e landing pública apresentam os novos perfis. Saves existentes preservam XP e qualidades. Ver [PERSONAGENS.md](PERSONAGENS.md). QA de balanceamento em partidas prolongadas permanece parte da revisão geral.

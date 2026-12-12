@@ -32,7 +32,7 @@ export function faunaFields(world) {
   const isWater = (i) => terrain[i] === TR.WATER;
   return {
     dFresh: distField(W, H, isFresh, 10), dWater: distField(W, H, isWater, 10),
-    dLand: distField(W, H, (i) => !isWater(i), 4),
+    dLand: distField(W, H, (i) => !isWater(i), world.coldInfo?.land?12:4),
     dOpen: distField(W, H, (i) => world.biome[i] === BI.MEADOW || world.biome[i] === BI.CLEARING, 6),
   };
 }
@@ -44,6 +44,7 @@ export function habitatOk(world, F, def, tx, ty) {
   if (hb.on === 'water') return t === TR.WATER && !!wk && (wk[i] === WK.LAKE || wk[i] === WK.FORD) && F.dLand[i] <= 2;
   if (t === TR.WATER) return false;
   if(hb.cold&&!hb.cold.includes(world.cold?.[i]))return false;
+  if(hb.marineCoast&&F.dWater[i]>3)return false;
   if(hb.openCold&&world.baseBiome&&![BI.MEADOW,BI.CLEARING,BI.ROCKY].includes(world.baseBiome[i]))return false;
   if (hb.on === 'shore') return t === TR.SAND && F.dWater[i] <= 1;
   if (hb.biomes && !hb.biomes.some(b => world.biome[i] === BIOME_OF[b])) return false;
@@ -69,10 +70,51 @@ export function placeFauna(world) {
   let id = 0;
   const tide=world.mangroveInfo?.land?new TideField(world):null;
   for (const [name, def] of Object.entries(ANIMALS)) {
-    if(world.coldInfo?.land&&!['garca','coruja','gralha_azul','veado_campeiro'].includes(name))continue;
+    if(world.coldInfo?.land&&!['garca','coruja','gralha_azul','veado_campeiro','graxaim_do_campo','pinguim_magalhaes'].includes(name))continue;
     if(def.habitat.cold&&!world.coldInfo?.land)continue;
     const hb = def.habitat;
     const centers = [];
+    if(name==='pinguim_magalhaes'){
+      // Colônias de visita: centros de costa junto a água MARINHA, sem
+      // tocar no fluxo ou IDs da fauna anterior (última espécie do catálogo).
+      const cr=mulberry32(streamSeed(world.key||world.code,'pinguim-magalhaes-v1')),cells=[];
+      for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+        const i=y*W+x;
+        if(world.reserved?.[i]||!habitatOk(world,F,def,x,y))continue;
+        if([i-1,i+1,i-W,i+W].some(j=>world.waterKind?.[j]===WK.SEA))cells.push(i);
+      }
+      const want=Math.min(12,Math.max(4,Math.round(cells.length/85)));
+      for(let k=0;k<Math.min(2400,cells.length*3)&&centers.length<want;k++){
+        const i=cells[Math.floor(cr()*cells.length)],x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(Math.hypot(x-sx,y-sy)<150||centers.some(q=>Math.hypot(x-q.x,y-q.y)<320))continue;
+        const spots=[],n=3+Math.floor(cr()*3);
+        for(let j=0;j<75&&spots.length<n;j++){
+          const px=j===0?x:Math.round(x+(cr()-.5)*112),py=j===0?y:Math.round(y+(cr()-.5)*92);
+          const tx=Math.floor(px/T),ty=Math.floor((py-1)/T);
+          if(!habitatOk(world,F,def,tx,ty)||world.reserved?.[ty*W+tx]||!free(px,py,...def.foot))continue;
+          if(spots.some(q=>Math.hypot(px-q.x,py-q.y)<22)||animals.some(q=>Math.hypot(px-q.x,py-q.y)<20))continue;
+          spots.push({x:px,y:py});
+        }
+        if(spots.length<3)continue;
+        const herd=id;
+        for(const q of spots)animals.push({id:id++,species:name,...q,herd});
+        centers.push({x,y});
+      }
+      continue;
+    }
+    if(name==='graxaim_do_campo'){
+      // Stream próprio e espécie acrescentada ao fim: não desloca IDs anteriores.
+      const cr=mulberry32(streamSeed(world.key||world.code,'graxaim-do-campo-v1')),cells=[];
+      for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);
+      const want=Math.min(12,Math.max(3,Math.round(cells.length/2700)));
+      for(let attempt=0;attempt<Math.min(1800,cells.length)&&centers.length<want;attempt++){
+        const i=cells[Math.floor(cr()*cells.length)],x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(Math.hypot(x-sx,y-sy)<180||centers.some(q=>Math.hypot(q.x-x,q.y-y)<520)||
+          animals.some(q=>Math.hypot(q.x-x,q.y-y)<34)||!free(x,y,...def.foot))continue;
+        animals.push({id:id++,species:name,x,y});centers.push({x,y});
+      }
+      continue;
+    }
     if(name==='veado_campeiro'){
       const cr=mulberry32(streamSeed(world.key||world.code,'veado-campeiro-v1')),cells=[];
       for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);

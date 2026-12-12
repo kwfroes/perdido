@@ -1,3 +1,6 @@
+import {COLD_ACTIVITY,coldActivity} from '../systems/coldActivity.js';
+import {penguinPhase} from '../systems/penguins.js';
+import {clockInfo} from '../data/calendar.js';
 import { pantryOf,societySnapshot,restoreSociety } from '../systems/villageSociety.js';
 import {restoreWork, restoreVillageWork, abstractWork, workTask, collectForNeed} from '../systems/npcWork.js';
 import {transferredId} from './regionState.js';
@@ -12,7 +15,7 @@ export function agentsToJSON(g){
   return {
     fingerprint:g.fingerprint,
     npcs:(g.npcs||[]).filter(n=>n.seen||n.mind).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,...(n.social?{social:n.social}:{}),...(n.work?{work:n.work}:{}),...(n._familyMeal?{familyMeal:n._familyMeal}:{})})),
-    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
+    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.species==='aratu'&&!a.sheltered&&['climb','descend'].includes(a.state)?{crabClimb:{phase:a.state,lift:round(a.lift)}}:{}),...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
     villages:(g.villages||[]).filter(v=>v.pantry||v.society).map(v=>({id:v.isle,food:pantryOf(v).food,water:pantryOf(v).water,work:{materials:v.materials,sites:v.workSites},society:societySnapshot(g,v)})),
     foodCooldown:[...(g.fauna?.foodCooldown||[])].filter(([,t])=>t>g.clock.minutes).slice(0,5000)
   };
@@ -48,6 +51,7 @@ export function restoreAgents(g,s){
     if(Number.isFinite(q.hp)&&q.hp>0)a.hp=q.hp;
     if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);if(a.companion.aboard&&g.boat?.sailing&&g.boat.petCapacity){Object.assign(a,g.boat.petSeat());}for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
     if(q.den&&!a.companion){a.sheltered=true;a.state='den';a.alpha=0;}
+    else if(a.species==='aratu'&&q.crabClimb&&['climb','descend'].includes(q.crabClimb.phase)&&Number.isFinite(q.crabClimb.lift)&&Math.hypot(a.x-a.homeX,a.y-a.homeY)<=2.2){a.state=q.crabClimb.phase;a.lift=Math.max(0,Math.min(a.def.crab.climb,q.crabClimb.lift));a.anim='walk';}
     if(!a.companion&&Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
   }
   g.fauna.foodCooldown=new Map((Array.isArray(s.foodCooldown)?s.foodCooldown:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])&&q[1]>g.clock.minutes).slice(0,5000));
@@ -79,7 +83,22 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   const elapsed=Math.min(1440,g._abstractT);g._abstractT=0;
   for(const a of g.fauna.animals){
     if(a.companion?.aboard||a.companion?.shelter||g.agentPhysics.bodies.has(a)||a._lastSimulatedAt>=g.clock.minutes-2||a._predated||regional&&a.companion)continue;
-    const m=a.mind, active=g.fauna.isActive(a.def);
+    const m=a.mind;
+    if(COLD_ACTIVITY[a.species]){
+      // Sono e travessias podem saltar muitas horas: amostrar o intervalo,
+      // não aplicar o horário final a toda a ausência. Visitantes migratórios
+      // não acumulam necessidades enquanto não estão nesta região.
+      for(let t=g.clock.minutes-elapsed;t<g.clock.minutes-1e-6;){
+        const d=Math.min(60,g.clock.minutes-t),mid=t+d/2,ci=clockInfo(mid);t+=d;
+        if(a.species==='pinguim_magalhaes'&&penguinPhase(a,mid,ci.season)==='away')continue;
+        const active=coldActivity(a,ci.hour);
+        advanceMind(m,d,{rest:!active,moving:active});
+        if(active&&m.needs.hunger>70)m.needs.hunger=Math.max(20,m.needs.hunger-d*.12);
+        if(active&&m.needs.thirst>70)m.needs.thirst=Math.max(20,m.needs.thirst-d*.16);
+      }
+      continue;
+    }
+    const active=g.fauna.isActive(a.def);
     advanceMind(m,elapsed,{rest:!active});
     // Abstração local: assume forrageamento de recursos do território, sem
     // inventar capturas ou remover objetos fora da área detalhada.

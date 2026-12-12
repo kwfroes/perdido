@@ -144,7 +144,7 @@ export class Terminal {
       case 'personagem': {
         const id = { nawa: 'female', fem: 'female', f: 'female', feminino: 'female', caua: 'male', masc: 'male', m: 'male', masculino: 'male', helena: 'explorer_f', mateus: 'explorer_m' }[a0];
         if (!id || !s.chars.includes(id)) return 'uso: personagem <nawa|caua|helena|mateus>';
-        s.player.setCharacter(id); return `personagem: ${CHARACTERS[id].short} (o visual muda; as qualidades continuam as do início).`;
+        s.player.setCharacter(id); return `personagem: ${CHARACTERS[id].short} (o visual e o talento mudam; as qualidades e XP permanecem).`;
       }
       case 'hora': { const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(args[0] || ''); if (!m || +m[1] > 23) return 'uso: hora <hh[:mm]>'; s.clock.toHour(+m[1] + (+(m[2] || 0)) / 60); s.applyCalendar(); return `hora: ${args[0]}.`; }
       case 'noite': s.clock.toHour(19.75); s.applyCalendar(); return 'noite (19:45).';

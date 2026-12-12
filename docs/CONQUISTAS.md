@@ -30,6 +30,8 @@ Planejamento aprovado para desenvolvimento incremental (0.4.3b). Não confundir 
 | comunidade_doacao | Mãos que Ajudam | doar recurso de necessidade aceito pela vila | Exploração 20 | Bronze |
 | comunidade_amizade | Entre Amigos | alcançar relação positiva persistente com morador mediante interações válidas | Exploração 30 | Prata |
 | comunidade_ajuda | Um por Todos | contribuir para resolver necessidade comunitária comprovada | Exploração 40 | Prata |
+| lenda_ensinada | Sabedoria compartilhada | primeiro conhecimento adquirido de líder com requisitos atendidos | Exploração 25 | Bronze |
+| lendas_todas | Guardião das tradições | aprender todas as lendas bloqueadas | Exploração 50 | Ouro |
 | animal_oferta | Um Gesto de Confiança | primeira oferta de alimento efetivamente aceita | Exploração 15 | Bronze |
 | companheiro_gato | Amigo da Mata | formar vínculo com gato-do-mato | Exploração 30 | Prata |
 | companheiro_cao | Lealdade Selvagem | formar vínculo com cachorro-do-mato | Exploração 30 | Prata |
@@ -59,3 +61,6 @@ Planejamento aprovado para desenvolvimento incremental (0.4.3b). Não confundir 
 - 0.4.3c–f: implementar marcos pertinentes junto aos recursos/animais novos e validar os eventos existentes de mangue.
 - 0.4.6c: revisão transversal do Diário, ícones, categorias, conquistas de navegação, construção, NPCs e companheiros já disponíveis; sem interromper as etapas de bioma.
 - 0.5.0a–g: integrar marcos continentais e de observação à medida que as espécies/habitats chegarem.
+
+## Revisão visual (0.4.4e-arte7)
+- Cinco conquistas implementadas da expansão receberam a moldura original do Diário em bronze/prata conforme o catálogo, com motivos próprios. Condições, XP, IDs, bloqueio e persistência inalterados.

@@ -1,10 +1,13 @@
 """Sprites originais de flora fria, pixel art RGBA, geração reproduzível."""
 from PIL import Image, ImageDraw
 from pathlib import Path
-import random, math
+import random, math, sys
 root=Path(__file__).resolve().parents[1]/'assets'
 cold=root/'cold';cold.mkdir(exist_ok=True)
-def save(im,name,folder=cold):im.save(folder/(name+'.png'))
+def save(im,name,folder=cold):
+ path=folder/(name+'.png')
+ # Preserva a revisão artística; --prototype permite reconstruir os desenhos antigos.
+ if '--prototype' in sys.argv or not path.exists():im.save(path)
 def tree(w,h,snow=False):
  r=random.Random(872); im=Image.new('RGBA',(96,144));d=ImageDraw.Draw(im)
  # tronco e raízes

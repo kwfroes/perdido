@@ -1,37 +1,35 @@
-// Menu mobile
-const toggleBtn = document.getElementById('nav-toggle');
+const toggle = document.getElementById('nav-toggle');
 const nav = document.getElementById('main-nav');
-
-if (toggleBtn && nav) {
-  toggleBtn.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('open');
-    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+if (toggle && nav) {
+  document.documentElement.classList.add('enhanced');
+  const setOpen = open => {
+    nav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); toggle.focus(); }
   });
-
-  nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    });
+  document.addEventListener('click', e => {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
   });
+  window.matchMedia('(min-width: 901px)').addEventListener?.('change', () => setOpen(false));
 }
-
-// Botão de copiar o código de mundo de exemplo
-const copyBtn = document.getElementById('btn-copy-seed');
-const seedEl = document.getElementById('seed-preview');
-const feedbackEl = document.getElementById('copy-feedback');
-
-if (copyBtn && seedEl) {
-  copyBtn.addEventListener('click', async () => {
-    const code = seedEl.textContent.trim();
+const copy = document.getElementById('btn-copy-seed');
+const seed = document.getElementById('seed-preview');
+const feedback = document.getElementById('copy-feedback');
+if (copy && seed && feedback) {
+  copy.addEventListener('click', async () => {
+    const code = seed.textContent.trim();
     try {
       await navigator.clipboard.writeText(code);
-      if (feedbackEl) feedbackEl.textContent = `Código ${code} copiado!`;
+      feedback.textContent = 'Código copiado!';
     } catch {
-      if (feedbackEl) feedbackEl.textContent = `Código: ${code}`;
+      feedback.textContent = 'Selecione o código acima para copiar.';
+      const range = document.createRange(); range.selectNodeContents(seed);
+      const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
     }
-    setTimeout(() => {
-      if (feedbackEl) feedbackEl.textContent = '';
-    }, 2500);
   });
 }

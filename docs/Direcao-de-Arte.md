@@ -1,0 +1,75 @@
+# PERDIDO — Direção de arte e especificação de sprites
+
+Revisão de 12/12/2026 — referência para toda arte nova a partir da versão 0.4.4f.
+
+## 1. Identidade visual
+
+**Pixel art naturalista, orgânica e texturizada, com perspectiva superior de três quartos (top-down 3/4), estética de RPG de sobrevivência 2D e paleta terrosa e botânica.**
+
+Não é pixel art monocromática, de paleta fixa de 16 cores, nem arte vetorial ou isométrica. A câmera é ortogonal, sem convergência de perspectiva; o terreno aparece de cima, enquanto objetos revelam partes de sua face frontal e altura. A intenção é natureza reconhecível, rica em volume e detalhes, sem realismo fotográfico.
+
+## 2. Escala e rasterização
+
+- Unidade de mundo: **32×32 pixels por tile**; pixels lógicos quadrados. Mantenha a densidade de detalhe coerente com a escala física do objeto no jogo.
+- Personagens: célula 48×64 px, âncora inferior central (24,63). A silhueta não precisa preencher toda a célula.
+- Exemplos de sprites reais: árvore madura 82×109; samambaia 54×40; canoa 82×26; mangue-vermelho 84×88; araucária adulta 96×144; peixe novo 42×18. Ícones recentes 32×32, medalhas antigas 22×22, novas 32×32.
+- PNG RGBA com fundo transparente para entidades e objetos; terrenos opacos, em células nativas de 32×32. Manter tamanho, orientação, ponto de contato e ordem dos quadros do contrato de cada asset.
+- Renderização com nearest-neighbor (imageSmoothingEnabled=false e image-rendering: pixelated). Não aplicar blur, antialiasing de contorno visível nem escalas fracionárias desnecessárias na visualização.
+- Pode existir variação tonal fina dentro da silhueta: a arte original tem centenas ou milhares de valores RGB por sprite. Não converter toda a arte para uma paleta estritamente indexada sem motivo. Buscar coerência perceptiva, não um limite artificial de cores.
+
+## 3. Paleta representativa
+
+Amostragem dos arquivos originais/revisados (agrupamento cromático em seis cores por grupo); valores são âncoras aproximadas, não as únicas cores autorizadas.
+
+| Família | Sombra profunda | Base escura | Tom médio | Luz |
+|---|---|---|---|---|
+| Folhagem | #0C2817 | #153E21 | #356027 | #71962F |
+| Madeira e casca | #2B1B0F | #442E1B | #764A27 | #B27D47 |
+| Caatinga | #A4673F | #C17945 | #CA8048 | #E4A168 |
+| Lama de mangue | #574D3D | #605642 | #6A5D46 | #7C725A |
+| Campo frio e geada | #64725B | #738161 | #868779 | #9CAA9A |
+| Neve | #9CAA9A | #CEDFE6 | #DDEBEF | #F1EEE7 |
+| Fauna azul/cinza | #24242C | #384776 | #525665 | #ADABA5 |
+| Plumas claras | #525665 | #ADABA5 | #E5E1DA | #F1EEE7 |
+
+- Sombras cromáticas esverdeadas ou amarronzadas, não preto absoluto uniforme.
+- Cores naturais, com saturação moderada e seletiva; luzes um pouco mais quentes que as sombras nas regiões tropicais.
+- O frio usa cinzas, verde-oliva e azuis suaves, sem perder separação entre geada e neve.
+- Evitar neon, contraste global excessivo, cores chapadas e brilhos artificiais.
+
+## 4. Forma, luz e textura
+
+- Contorno exterior escuro e colorido, em geral próximo de 1 px nativo nos trechos de separação, de intensidade variável. A borda pode ser suavizada internamente pela própria paleta, sem halo externo.
+- Luz predominante de cima e à esquerda; sombras inferiores e à direita. Não desenhar sombra projetada no PNG quando o motor já a renderiza.
+- Sombreamento por grupos orgânicos de pixels: pequenas massas, submassas, detalhes localizados. Utilizar cerca de 3–5 faixas perceptuais de luz/sombra por material, com variações internas. Isso não equivale a 3–5 cores únicas.
+- Folhas sobrepostas em grupos irregulares; troncos com veios, bifurcações e raízes naturais. Não empilhar círculos lisos nem desenhar galhos como linhas rígidas.
+- Animais com anatomia legível, proporção naturalista ligeiramente estilizada, silhueta reconhecível e contrastes específicos de cada espécie; sem olhos exagerados ou contornos de cartoon grosso.
+- Madeira, pele, penas, pedra, conchas e tecido devem ser distinguíveis pela sua textura, não apenas pela cor.
+- Terrenos sem borda ou sombra de objeto, com variações de pequena escala e continuidade nas juntas. Evitar padrões grandes e repetitivos.
+
+## 5. Regras de animação e integração
+
+- Usar sprites aprovados do próprio Perdido como referência visual e de escala em cada nova folha.
+- Manter identidade anatômica e paleta em todos os quadros; evitar tremor do tronco/corpo, alterações aleatórias de comprimento ou variação de escala.
+- Preservar ponto de apoio dos pés e contrato de célula, ordem, direções e poses já declarados no motor.
+- Camadas de vela/casco/cabine e equipamentos precisam manter encaixes e transparência. Não alterar colisões, receitas, habitats ou saves numa revisão puramente visual.
+- Não sobrescrever arte aprovada com os geradores de protótipos.
+
+## 6. Prompt-base de produção
+
+> Original PERDIDO game sprite, organic naturalistic textured pixel art, orthographic top-down three-quarter view, native 32×32 tile density, proportional to the attached approved Perdido references. Muted earthy and botanical palette, dark chromatic one-pixel contour where needed, warm upper-left lighting, deep colored shadows, carefully clustered pixels and organic irregular forms, convincing material textures, readable at native size. Crisp pixels, no smooth vector gradients, no photorealistic rendering, no exaggerated cartoon proportions. Transparent background for objects; no cast shadow when the engine supplies it, no labels or watermark. Place every complete frame within its designated cell, consistent silhouette, anchor, scale, anatomy and palette across all frames. [SUBJECT / exact cell dimensions / frames / directions / reference sprites].
+
+Para terreno, substituir o trecho de transparência por “opaque seamless orthographic top-down terrain, no object outline, three compatible 32×32 variations”.
+
+## 7. Critérios de aceitação
+
+- [ ] Referência original do Perdido incluída e comparada lado a lado.
+- [ ] Silhueta, perspectiva, iluminação e paleta coerentes.
+- [ ] Legível em 1x; pixels nítidos em 2x e 3x.
+- [ ] Dimensões nativas, transparência e âncoras corretas.
+- [ ] Folha de animação com todos os quadros esperados, sem saltos visuais.
+- [ ] Terreno sem emendas visíveis ou objetos deslocados sobre o chão.
+- [ ] Teste de carregamento/renderização aprovado; regras e saves preservados.
+- [ ] Arte final revisada antes de publicação; não tratar protótipo como arte definitiva.
+
+A compatibilidade técnica pode ser testada automaticamente; a consistência estética precisa também de inspeção visual no jogo, em tela desktop e mobile.

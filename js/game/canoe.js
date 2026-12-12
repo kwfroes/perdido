@@ -54,7 +54,7 @@ export class CanoeMixin {
     this.gain('construcao',10);this.toast('Canoa reforçada pronta!',3);return true;
   }
   get canoeFrac() { return this.canoe.max ? this.canoe.dur / this.canoe.max : 0; }
-  repairProfile(atSea=this.boat.sailing){const R=CANOE.REPAIR,h=!atSea&&this.portForBoat?.();return {...R,place:atSea?'mar':h?h.level===2?'estaleiro':'píer':'praia',cost:{madeira:h?1:2,corda:1},frac:h?.level===2?.5:.25,minutes:atSea?60:h?h.level===2?10:15:30};}
+  repairProfile(atSea=this.boat.sailing){const R=CANOE.REPAIR,h=!atSea&&this.portForBoat?.();return {...R,place:atSea?'mar':h?h.level===2?'estaleiro':'píer':'praia',cost:{madeira:h?1:2,corda:1},frac:h?.level===2?.5:.25,minutes:atSea?60:(h?h.level===2?10:15:30)*(this.player?.def?.talent?.landRepairTime??1)};}
   repairRisk(){return seaRepairRisk(this.seaForces,this.sb('navegacao'),this.fires.heavyRain(this.weather.now),this.canoe.sailboat,this.canoe.reinforced);}
   repairGain(R=this.repairProfile()) { const c = this.canoe; return c.max * R.frac * (c.built ? 1 : Math.pow(CANOE.REPAIR.decay, c.repairs)); }
   canoeStoragePoint(){

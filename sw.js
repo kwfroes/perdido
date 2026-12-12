@@ -5,7 +5,7 @@
 // Se algo "travar" numa versão velha: aumente VERSION e publique (o cache antigo é apagado).
 // A1: a navegação é pedida com fetch(req) PURO — passar opções (ex.: { cache }) num pedido de navegação faz o Chrome recusar,
 //     e o app instalado não abria.
-const VERSION = "perdido-0.4.4e";
+const VERSION = "perdido-0.4.4i";
 const CODE = /\.(?:html|js|mjs|css|json|webmanifest)$/i;
 
 self.addEventListener("install", (e) => {

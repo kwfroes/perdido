@@ -1,17 +1,19 @@
 // Tela de escolha de personagem (2º passo do Novo jogo): ficha grande com o personagem de corpo inteiro andando,
 // história curta e o que cada qualidade faz de verdade no jogo. A parte "pura" (textos dos efeitos) é testável sem navegador.
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
+import { SKILLS } from '../systems/skills.js';
 
 // o que cada qualidade faz, com os números das regras (js/systems/vitals.js)
 export const TRAIT_INFO = {
   vigor:      { label: 'Vigor',       effect: (v) => { const d = Math.round((v - 50) * 0.5); return d ? `${d > 0 ? '−' : '+'}${Math.abs(d)}% de energia ao correr, remar e golpear` : 'Gasto de energia normal'; } },
   metabolism: { label: 'Metabolismo', effect: (v) => { const d = Math.round(v - 50); return d ? `Fome ${Math.abs(d)}% mais ${d > 0 ? 'lenta' : 'rápida'}; a comida rende ${d > 0 ? 'mais' : 'menos'}` : 'Fome e comida normais'; } },
-  lung:       { label: 'Fôlego',      effect: (v) => `${v >= 58 ? 'Acima da média' : v <= 46 ? 'Abaixo da média' : 'Na média'} na água (vale quando der para nadar)` },
+  lung:       { label: 'Fôlego',      effect: (v) => v === 50 ? 'Gasto de energia normal ao nadar' : `${v > 50 ? '−' : '+'}${Math.abs(v - 50)}% de esforço ao nadar` },
   hardiness:  { label: 'Resistência', effect: (v) => { const hp = Math.round(100 + (v - 50) * 0.5), d = Math.round(v - 50); return `Vida máx. ${hp}; ${d >= 0 ? 'chuva, noite e frio cansam ' + d + '% menos' : 'chuva, noite e frio cansam ' + Math.abs(d) + '% mais'}`; } },
 };
 export function sheetFor(id) {
   const c = CHARACTERS[id], t = c.traits || {};
-  return { id, name: c.short, group: c.group, age: c.age, origin: c.origin, story: c.story || c.bio, pros: c.pros || '', cons: c.cons || '',
+  return { id, name: c.short, group: c.group, age: c.age, origin: c.origin, story: c.story || c.bio, pros: c.pros || '', cons: c.cons || '', role: c.role, talent: c.talent,
+    skills: Object.entries(c.initialSkills || {}).map(([key, level]) => ({ key, label: SKILLS[key].label, level })),
     traits: Object.keys(TRAIT_INFO).map(k => ({ key: k, label: TRAIT_INFO[k].label, value: t[k] ?? 50, effect: TRAIT_INFO[k].effect(t[k] ?? 50) })) };
 }
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -48,7 +50,7 @@ export function runCharSelect(initial, info = {}) {
     // Breve apresentação de frente, seguida da caminhada nas quatro direções.
     let t0 = performance.now(), raf = 0;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const scale = () => (window.innerHeight < 520 ? 3 : 4);
+    const scale = () => (window.innerWidth <= 540 ? 2 : window.innerHeight < 520 ? 3 : 4);
     const draw = (now) => {
       const c = CHARACTERS[cur], S = scale(), [cw, ch] = c.cell;
       const { row, col, flip, dy } = previewFrame(cur, now - t0, motion?.matches);
@@ -63,9 +65,12 @@ export function runCharSelect(initial, info = {}) {
           + `<span class="cs-face" style="background-image:url('${c.file}')"></span><span><b>${esc(c.short)}</b><small>${esc(c.group)}</small></span></button>`; }).join('');
       const s = sheetFor(cur);
       sheet.innerHTML = `<h2>${esc(s.name)}</h2><p class="cs-meta">${esc(s.group)}${s.age ? ` · ${s.age} anos` : ''}${s.origin ? ` · ${esc(s.origin)}` : ''}</p>`
-        + `<p class="cs-story">${esc(s.story)}</p><h3>Qualidades</h3><div class="cs-traits">`
+        + `<p class="cs-role">${esc(s.role)}</p><p class="cs-story">${esc(s.story)}</p><h3>Qualidades</h3><div class="cs-traits">`
         + s.traits.map(t => `<div class="cs-tr"><span class="cs-tl">${esc(t.label)}</span><span class="cs-bar"><b style="width:${Math.max(4, Math.min(100, t.value))}%"></b><i></i></span><span class="cs-tv">${t.value}</span><span class="cs-te">${esc(t.effect)}</span></div>`).join('')
-        + `</div><p class="cs-tags">${s.pros ? `<span class="pro">${esc(s.pros)}</span>` : ''}${s.cons ? `<span class="con">${esc(s.cons)}</span>` : ''}</p>`;
+        + `</div><p class="cs-tags">${s.pros ? `<span class="pro">${esc(s.pros)}</span>` : ''}${s.cons ? `<span class="con">${esc(s.cons)}</span>` : ''}</p>` 
+        + `<h3 class="cs-skill-heading">Habilidades iniciais</h3><div class="cs-skills">${s.skills.map(k => `<span>${esc(k.label)} <b>nv ${k.level}</b></span>`).join('')}</div>`
+        + `<div class="cs-talent"><h3>Talento natural</h3><strong>${esc(s.talent.name)}</strong><p>${esc(s.talent.description)}</p></div>`;
+      sheet.scrollTop = 0;
       t0 = performance.now();
     };
     const pick = (id) => { if (id && id !== cur) { cur = id; render(); } };

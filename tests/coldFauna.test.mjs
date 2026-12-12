@@ -17,7 +17,7 @@ assert.deepEqual(a.animals,b.animals);
 const birds=a.animals.filter(x=>x.species==='gralha_azul'),trees=cold.objects.filter(o=>/^tree_araucaria(?!_young)/.test(cold.coldFlora[objectId(o)]||''));
 assert.ok(birds.length>=8,birds.length);
 assert.equal(new Set(a.animals.map(x=>x.id)).size,a.animals.length);
-assert.ok(Math.min(...birds.map(x=>x.id))>Math.max(...a.animals.filter(x=>!['gralha_azul','veado_campeiro'].includes(x.species)).map(x=>x.id)));
+assert.ok(Math.min(...birds.map(x=>x.id))>Math.max(...a.animals.filter(x=>!['gralha_azul','veado_campeiro','graxaim_do_campo','pinguim_magalhaes'].includes(x.species)).map(x=>x.id)));
 for(const x of birds){assert.ok(habitatOk(cold,a.fields,ANIMALS.gralha_azul,Math.floor(x.x/32),Math.floor((x.y-1)/32)));assert.ok(trees.some(t=>Math.hypot(x.x-t.x,x.y-t.y)<100));}
 assert.ok(!placeFauna(await gen(root)).animals.some(x=>x.species==='gralha_azul'));
 function spot(w,k){const i=w.waterKind.findIndex((x,i)=>x===k&&!w.brackish?.[i]);assert.ok(i>=0);return {kind:k,x:i%w.W*32+16,y:Math.floor(i/w.W)*32+16};}

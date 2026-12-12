@@ -1,7 +1,10 @@
 """Ícones pixel art originais de passarela e conquista da palafita."""
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]/'assets/items'
+if (ROOT/'item_kit_walkway.png').exists() and '--prototype' not in sys.argv:
+    raise SystemExit('Arte existente preservada. Use --prototype apenas em uma cópia para reconstruir os protótipos.')
 def draw_deck(d,x,y,w,h):
     d.rectangle((x,y,x+w-1,y+h+2),fill='#473425')
     for j in range(0,h,5):

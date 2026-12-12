@@ -1,6 +1,7 @@
 """Sprites originais pixel art do uçá; sem interpolação, fundo transparente."""
 from PIL import Image,ImageDraw
 from pathlib import Path
+import sys
 A=Path('assets')
 def crab(phase=0,eat=False):
  im=Image.new('RGBA',(24,16));d=ImageDraw.Draw(im)
@@ -31,7 +32,7 @@ d.ellipse((3,6,21,15),fill='#4a3d30');d.ellipse((4,6,20,13),fill='#8e7556');d.el
 d.line((7,12,15,13),fill='#a08965');d.point((3,10),fill='#9a805e');d.point((20,10),fill='#a08864')
 sheet=Image.new('RGBA',(24*7,16))
 for i,im in enumerate([crab(),*[crab(i) for i in range(4)],crab(1,True),den]):sheet.paste(im,(i*24,0))
-sheet.save(A/'animals/uca.png')
+if not (A/'animals/uca.png').exists() or '--force-prototypes' in __import__('sys').argv:sheet.save(A/'animals/uca.png')
 for name,cooked in [('carne_uca',False),('uca_assado',True)]:
  im=crab();d=ImageDraw.Draw(im)
  if cooked:
@@ -40,7 +41,10 @@ for name,cooked in [('carne_uca',False),('uca_assado',True)]:
    for x in range(im.width):
     r,g,b,a=px[x,y]
     if a and max(r,g,b)>70:px[x,y]=(min(192,r+45),max(51,g-19),max(30,b-27),a)
- icon=Image.new('RGBA',(32,32));icon.paste(im,(4,8));icon.save(A/f'items/item_{name}.png')
+ icon=Image.new('RGBA',(32,32));icon.paste(im,(4,8));
+ path=A/f'items/item_{name}.png'
+ if '--force-prototypes' in sys.argv or not path.exists():icon.save(path)
 medal=Image.new('RGBA',(32,32));d=ImageDraw.Draw(medal)
 d.ellipse((2,2,29,29),fill='#493022');d.ellipse((3,3,28,28),fill='#bb8a51');d.ellipse((6,6,25,25),fill='#78543b')
-medal.alpha_composite(crab(),(4,6));medal.save(A/'items/diary_uca.png')
+medal.alpha_composite(crab(),(4,6));
+if '--force-prototypes' in sys.argv or not (A/'items/diary_uca.png').exists():medal.save(A/'items/diary_uca.png')

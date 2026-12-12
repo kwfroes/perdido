@@ -1,8 +1,10 @@
 """Arte de solo frio a partir da textura original do projeto, sem suavizar pixels."""
 from PIL import Image, ImageDraw
 from pathlib import Path
-import random
+import random,sys
 root=Path(__file__).resolve().parents[1]
+if (root/'assets/tilesets/cold_ground_32.png').exists() and '--prototype' not in sys.argv:
+ raise SystemExit('Arte existente preservada. Use --prototype em uma cópia.')
 src=Image.open(root/'assets/tilesets/ground_32.png').convert('RGBA')
 out=Image.new('RGBA',(96,128))
 # Campo, litoral pedregoso, geada e neve. Tons frios preservam a granulação.

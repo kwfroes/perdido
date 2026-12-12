@@ -84,3 +84,7 @@ Referências oficiais:
 - https://developer.chrome.com/docs/android/trusted-web-activity/
 - https://developers.google.com/digital-asset-links/v1/getting-started
 - https://docs.github.com/pages/getting-started-with-github-pages/creating-a-github-pages-site
+
+## Situação após Android1
+- Autor publicou o patch e o repositório da origem. O arquivo público Digital Asset Links foi conferido; identificador e fingerprint idênticos ao JSON original do PWABuilder. Validação no dispositivo físico pendente.
+- Arte2 melhora a tela de boot sem alterar manifesto, identidade, assinatura ou saves.

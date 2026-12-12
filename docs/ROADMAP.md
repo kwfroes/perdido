@@ -9,12 +9,20 @@ Documentos de referência (nesta pasta):
 - `PERDIDO_Rotinas_NPCs_6B.docx` e `PERDIDO_Relatorio_Correcoes_6B_A3.docx` — especificação da 6B e relatório de correções (guardar nesta pasta).
 - Este é o **único** roadmap do projeto (a versão antiga `ROADMAP atualizado.md` foi removida).
 
-## Estado atual (11/12/2026)
+## Estado atual (12/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.4e` (2026-12-11).
-**Etapa ativa:** 0.4.4c (equilíbrio térmico unificado). Próxima: 0.4.4d (gralha-azul e truta). 0.3.6d aplicada pelo autor em 11/12/2026; confirmação em Android real pendente.
+**Versão atual:** `0.4.4i` (2026-12-12).
+**Etapa ativa:** 0.4.4i (identidade, talentos naturais e balanceamento dos personagens) concluída. Próxima: 0.4.5 (equipamentos de exploração regional).
 
-**Hotfix Android1 (0.4.4e):** confirmados 404 no sprite náutico e na associação Digital Asset Links. Recursos reapresentados e recuperação de imagens validada em testes; aguarda publicação e confirmação no APK físico. Ver [ANDROID_APK.md](ANDROID_APK.md).
+**Padrão artístico permanente:** usar sprites originais aprovados do Perdido como referência para novas folhas de fauna/flora, estruturas, terrenos e ícones. Validar no tamanho nativo, transparência, perspectiva, âncoras e contratos de animação antes de integrar. Scripts de protótipo não devem substituir arte aprovada.
+
+**Hotfix mapa (0.4.4e):** layout adaptável, legenda completa e coordenadas de clique alinhadas ao mapa desenhado. Testes automatizados em seis resoluções, GPS, atlas e zoom aprovados. Sem alterar o cronograma.
+
+**Hotfix Android1 (0.4.4e):** confirmados 404 no sprite náutico e na associação Digital Asset Links. Recursos reapresentados e recuperação de imagens validada em testes; publicado pelo autor; associação Digital Asset Links verificada no endereço público. Confirmação da abertura e tela cheia no APK físico pendente. Ver [ANDROID_APK.md](ANDROID_APK.md).
+
+**Landing pública (0.4.4h):** concluída a modernização para apresentar o jogo ao público do Instagram, com imagens reais, biomas, fauna, personagens, acesso direto e distinção entre o conteúdo atual e futuro. Manter a página atualizada conforme as próximas etapas; validação visual em navegador e celular físico pendente. Sem alterar o cronograma.
+
+**Perfis dos personagens (0.4.4i):** [PERSONAGENS.md](PERSONAGENS.md). Novos jogos usam os perfis aprovados; saves existentes preservam atributos e experiência. A 0.4.5 permanece a próxima rodada.
 
 **Cronograma vigente do projeto Mundo Vivo:** ver a sequência detalhada em [MUNDO_VIVO.md](MUNDO_VIVO.md). Decisões de 10/12/2026: 0.3.2b furtividade (agachar e rastejar); 0.3.3 cognição e planejamento; 0.3.4 fauna avançada, captura de aves e abelhas defensivas (uruçu preservada); 0.3.4c prévia dos personagens; 0.3.5a sociedade dos NPCs e sprites furtivos de Mateus; 0.3.5b mão ativa (equipar itens e ações contextuais) + atlas direcional do cachorro-do-mato; 0.3.5c refinamento da mão ativa (pegada e orientação); 0.3.5d cachorro-do-mato e familiarização + atlas direcional do gato-do-mato; 0.3.5e correções técnicas de F3, zoom e comandos móveis; 0.3.5f zoom e interface em planos independentes (1x–3x garantidos); 0.3.5g interface e controles (F4/? ajuda, M mapa, Consumíveis e roda sem zoom); 0.3.5h trabalho e inventários dos moradores; 0.3.5i cooperação e comunicação; 0.3.5j sociedade e economia das vilas; 0.3.5k companheiros autônomos com exploração e retorno livres, comandos, persistência e gestos adicionais; 0.3.6a fundação multirregional e cartografia; 0.3.6b ecossistema, simulação distante e perfis de biomas; 0.3.7 otimização; 0.4.0 expansão em grade 3×3 de regiões 400×400 (original no centro), 0.4.x biomas como manguezal e gelo. A expansão é criada/carregada sob demanda, com progressão e persistência regional; não é um único mapa todo em memória. Arte furtiva em quatro rodadas-alvo (Nawa, Cauã, Helena e Mateus), em paralelo à IA: [PROMPTS_FURTIVIDADE.md](PROMPTS_FURTIVIDADE.md).
 
@@ -30,7 +38,7 @@ Documentos de referência (nesta pasta):
 | Cavernas | ✔ 6 por mundo (400x400), escuridão, tocha, lanterna, cristais, morcegos |
 | Casa | ✔ Abrigo, cama, rede, baú, bancada, fogão; 3 estilos (taipa, oca, palafita) com interior; terreno limpo; interior com perspectiva (0.1.5 por código; **0.2.1: arte nova** de piso, lateral e rodapé nos 3 povos, térreo; o andar de cima ainda usa o piso antigo) |
 | Progressão | ✔ XP (9 habilidades), Diário, qualidades fixadas dormindo |
-| Lendas | ✔ 5 lendas (simples, curada com sal, ritual com poção); adaga obrigatória; carne |
+| Lendas | ✔ 6 lendas (simples, curada com sal, ritual com poção); adaga obrigatória; carne |
 | Caça e pesca | ✔ Lanças, arco e flechas, vara, anzol, minhoca, arpão |
 | Roça | ✔ Enxada, pá, mandioca, milho, rega, roça abandonada; mato volta no chão parado |
 | Água | ✔ Natação (perna, cintura, nado), fundo perigoso, cor por profundidade, correnteza dos rios, cheia |
@@ -78,16 +86,21 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.4d | Gralha-azul e truta-arco-íris (introduzida); sprites e interações | ✔ |
 | 0.4.4e | Veado-campeiro, grupos, fuga e caça | ✔ |
 | 0.4.4e-arte1 | Revisão artística de gralha-azul e veado-campeiro (macho/fêmea), preservando atlas, escala e contrato | ✔ |
-| 0.4.4e-arte2 | Revisão de uçá, guaiamum e aratu | Pendente |
-| 0.4.4e-arte3 | Revisão de tainha, robalo e truta | Pendente |
-| 0.4.4f | Graxaim-do-campo, forrageamento e caça | Próxima |
-| 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | Pendente |
-| 0.4.4h | Balanceamento e QA do bioma frio | Pendente |
+| 0.4.4e-arte2 | Revisão de uçá, guaiamum e aratu + tela inicial com progresso real, dicas e animação de fauna | ✔ |
+| 0.4.4e-arte3 | Revisão de tainha, robalo e truta; mensagem de carregamento centralizada e somente percentual | ✔ |
+| 0.4.4e-arte4 | Revisão de 14 sprites da flora do manguezal e bioma frio | ✔ |
+| 0.4.4e-arte5 | Canoa reforçada, veleiro, cabine, vela, píer, passarela e estaleiro | ✔ |
+| 0.4.4e-arte6 | Terrenos do manguezal e bioma frio, bancos de ostras | ✔ |
+| 0.4.4e-arte7 | 14 ícones de inventário e cinco medalhas do Diário | ✔ |
+| 0.4.4f | Graxaim-do-campo, forrageamento e caça | ✔ |
+| 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | ✔ |
+| 0.4.4h | Balanceamento e QA do bioma frio: temperatura, ecologia, períodos de atividade, movimento independente e telemetria de comportamento | ✔ |
+| 0.4.4i | Identidade dos personagens: qualidades balanceadas, três habilidades iniciais, quatro talentos naturais, seleção e landing pública | ✔ |
 | 0.4.5 | Progressão por equipamentos e exploração regional, proteção térmica e instrumentos | Pendente |
 | 0.4.6a | Jiboia: locomoção serpentina, constrição, emboscada e saciedade | Pendente |
 | 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca e suçuarana (Puma concolor), IA compartilhada de grandes felinos, predação, território, percepção e observação | Pendente |
-| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna (3 curiosidades por espécie em encontros distintos), primeira revisão comportamental guiada pela pesquisa, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração | Pendente |
-| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas | Pendente |
+| 0.4.6c | Revisão geral, Diário de conquistas e Diário de Fauna (3 curiosidades por espécie em encontros distintos), primeira revisão comportamental guiada pela pesquisa, dez lendas e aprendizado com líderes, desempenho e balanceamento; Android/PWA, memória, quota, armazenamento e migração | Pendente |
+| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas e distribuição de professores de lendas | Pendente |
 | 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Pendente |
 | 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce | Pendente |
 | 0.5.0d | Capivaras, grupos e fuga por água | Pendente |
@@ -110,6 +123,10 @@ A etapa começa depois da 0.5.0h, sem substituir as rodadas de expansão e fauna
 | 0.5.1f | QA PC/Android/PWA, troca de conta, isolamento de dados, offline, indicadores, custos e regressão | Pendente |
 
 **Decisão:** visitantes continuam jogando e salvando localmente, sem login obrigatório; importação/exportação de arquivos .perdido (incluindo atalhos e conversores oferecidos pelo jogo) e sincronização com a nuvem serão benefícios de contas autenticadas quando a integração for publicada. Antes disso, os arquivos permanecem disponíveis normalmente. Implementação e métricas detalhadas: [SAVES.md](SAVES.md#contas-nuvem-e-estatísticas--planejamento).
+
+### Etapa 0.5.2 — Curandeiros e conhecimento comunitário (planejada)
+
+Após 0.5.1a–f, novos NPCs curandeiros com rotina, troca por profissão, ingredientes obtidos por conta própria ou junto aos moradores, primeiro preparo assistido e rituais. Parceiros de coleta e missões pequenas; preservar os sistemas de sociedade e reputação. Detalhes: [LENDAS_E_CURANDEIROS.md](LENDAS_E_CURANDEIROS.md).
 
 Pesquisa do Diário de Fauna: [DIARIO_FAUNA.md](DIARIO_FAUNA.md). Em edição pelo autor; desbloqueio somente ao alcance real de E/AGIR, sem obrigar a caça.
 

@@ -15,7 +15,7 @@ import { ITEMS } from '../data/items.js';
 import { SWING_SPRITES } from '../data/swingSprites.js';
 
 const FILES = {
-  pierAtlas:'assets/harbor/pier_atlas.png', yardMarker:'assets/harbor/yard.png', sailHull:'assets/harbor/sail_hull.png', sailTop:'assets/harbor/sail_top.png',
+  pierAtlas:'assets/harbor/pier_atlas.png', walkwayAtlas:'assets/harbor/walkway_atlas.png', yardMarker:'assets/harbor/yard.png', sailHull:'assets/harbor/sail_hull.png', sailTop:'assets/harbor/sail_top.png',
   reinforcedHull: 'assets/boat/reinforced_hull.png',
   ground:     'assets/tilesets/ground_32.png',
   grass_dirt: 'assets/tilesets/transitions/grass_dirt_overlay.png',
@@ -59,8 +59,9 @@ for (const k of Object.keys(ANIMAL_SPRITES)) FILES[`animal_${k}`] = `assets/anim
 import { loadImage, loadImageEntries } from './imageLoader.js';
 
 // Obrigatórios: falha persistente = erro claro. Personagens adicionais são opcionais.
-export async function loadAssets({ onProgress } = {}) {
+export async function loadAssets({ onProgress, onPhase } = {}) {
   const entries = await loadImageEntries(Object.entries(FILES), { onProgress });
+  onPhase?.("Preparando animações e atlas…");
   const assets = Object.fromEntries(entries);
   // variantes espelhadas dos objetos: variedade visual de graça (o colisor é simétrico)
   assets.flipped = {};

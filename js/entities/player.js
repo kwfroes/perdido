@@ -25,6 +25,7 @@ export class Player {
   get footBox() { const { FOOT_W, FOOT_H } = CONFIG.PLAYER; return { x: this.x - FOOT_W / 2, y: this.y - FOOT_H, w: FOOT_W, h: FOOT_H }; }
   get facingVec() { const r = Math.SQRT1_2; return { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0], upRight: [r, -r], upLeft: [-r, -r], downRight: [r, r], downLeft: [-r, r] }[this.facing]; }
   get postureProfile() { return CONFIG.PLAYER.POSTURES[this.posture] || CONFIG.PLAYER.POSTURES.stand; }
+  get stealthNoise() { return this.postureProfile.noise * (this.posture === 'stand' ? 1 : (this.def?.talent?.stealthNoise ?? 1)); }
   get visualFactor() { return this.postureProfile.visibility * (this.running ? 1.1 : 1); }
   setPosture(mode) {
     if(!CONFIG.PLAYER.POSTURES[mode])mode='stand';

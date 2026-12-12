@@ -62,7 +62,7 @@ export function familiarizeStep(f,a,dt,active,danger=false){
       // O callback da sessão revalida mão/estoque e debita exatamente uma unidade.
       const accepted=ctx.consume?.(a,offer)===true;
       f.offer=null;
-      if(accepted){r.trust=clamp(r.trust+a.def.familiar.gain);r.lastFed=now;r.feeds++;a.mind.needs.hunger=Math.max(0,a.mind.needs.hunger-42);ctx.accepted?.(a);}
+      if(accepted){r.trust=clamp(r.trust+a.def.familiar.gain*(ctx.trustMult??1));r.lastFed=now;r.feeds++;a.mind.needs.hunger=Math.max(0,a.mind.needs.hunger-42);ctx.accepted?.(a);}
       clear();
     }
     return true;

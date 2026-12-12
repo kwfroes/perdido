@@ -35,16 +35,22 @@ export function evolveThermal(value,wet,minutes,env,act={},gear={},hardiness=50)
  // Molhar e secar são graduais; capote reduz chuva, nunca a imersão.
  const water=Math.max(env.water||0,act.swimming?1:act.wading ? .5:0);
  const wetTarget=Math.max(water,(env.rain||0)*(gear.rain??1));
- const dryRate=(env.heat||0)>.2 ? .035:.009;
+ const dryRate=(env.heat||0)>.2 ? .040:env.roof?.015:.009;
  const newWet=clamp01(wet+(wetTarget-wet)*(-Math.expm1(-minutes*(wetTarget>wet ? .06:dryRate))));
  const wind=(env.wind||0),effort=(act.running?4:act.rowing?3:act.swimming?2:act.moving?1:0);
- let effective=env.air+(env.solar||0)*(gear.heat??1)+effort+(env.heat||0)*(env.roof==='interior'?12:35);
+ let effective=env.air+(env.solar||0)*(gear.heat??1)+effort;
  effective-=wind*Math.max(0,23-env.air)*.30;
  effective-=((wet+newWet)/2)*(env.air<24?7:3);
  effective-=water*(env.air<20?9:4);
+ // No frio, a fonte de calor alivia a exposição sem levar um jogador
+ // imóvel diante da fogueira diretamente à hipertermia. Fora do frio,
+ // o calor adicional continua sendo um risco.
+ const fire=(env.heat||0)*(env.roof==='interior'?12:35);
+ effective+=env.cold?Math.min(fire,Math.max(0,28-effective)):fire;
  if(effective<24)effective+=(24-effective)*(gear.insulation||0);
  const target=clampThermal(50+(effective-24)*2.3);
- const rate=.017*Math.max(.65,Math.min(1.35,1-(hardiness-50)*.005))*(1+water*.55);
+ const baseRate=env.cold&&target<value&&water<.01&&newWet<.2?.013:.017;
+ const rate=baseRate*Math.max(.65,Math.min(1.35,1-(hardiness-50)*.005))*(1+water*.55);
  const next=clampThermal(value+(target-value)*(-Math.expm1(-minutes*rate)));
  return {value:next,wet:newWet,target};
 }

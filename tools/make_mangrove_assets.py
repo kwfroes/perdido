@@ -1,8 +1,11 @@
 """Pixel art original do manguezal V4. Executar na raiz do projeto."""
 from PIL import Image,ImageDraw
 from pathlib import Path
-import random, math
+import random, math, sys
 root=Path('assets/mangrove');root.mkdir(exist_ok=True)
+def save_prototype(im,name):
+ path=root/(name+'.png')
+ if '--prototype' in sys.argv or not path.exists():im.save(path)
 def tree(name,w,h,palette,seed,roots):
  r=random.Random(seed);im=Image.new('RGBA',(w,h));d=ImageDraw.Draw(im);cx=w//2
  dark='#302c24';bark='#59412b';light='#826348'
@@ -26,7 +29,7 @@ def tree(name,w,h,palette,seed,roots):
   for _ in range(10):
    xx=x+r.randint(-rx+3,rx-3);yy=y+r.randint(-ry+2,ry-3)
    if ((xx-x)/rx)**2+((yy-y)/ry)**2<.8:d.rectangle((xx,yy,xx+r.randint(1,3),yy+1),fill=r.choice(palette[2:]))
- im.save(root/(name+'.png'))
+ save_prototype(im,name)
 tree('tree_mangue_vermelho',84,88,['#24392b','#345036','#456b3c','#608547','#79964e'],25,7)
 tree('tree_mangue_preto',72,79,['#273b2e','#36513b','#547545','#6b8c53','#8aab63'],27,4)
 tree('tree_mangue_branco',66,73,['#34402e','#486044','#67824e','#85a162','#a0ab71'],32,4)
@@ -34,11 +37,11 @@ r=random.Random(12)
 im=Image.new('RGBA',(34,15));d=ImageDraw.Draw(im)
 for x in range(3,33,4):
  y=r.randrange(2,7);d.line((x,13,x-1,y),fill='#514432',width=2);d.point((x-1,y),fill='#9b8060')
-im.save(root/'mangue_raizes.png')
+save_prototype(im,'mangue_raizes')
 im=Image.new('RGBA',(24,14));d=ImageDraw.Draw(im)
 for _ in range(12):
  x=r.randrange(2,21);y=r.randrange(2,11);d.line((x,y,x+2,y+1),fill=r.choice(['#5c6137','#8e784c','#403d29']),width=2)
-im.save(root/'mangue_folhas.png')
+save_prototype(im,'mangue_folhas')
 im=Image.new('RGB',(96,32));d=ImageDraw.Draw(im)
 for n in range(3):
  x0=n*32;d.rectangle((x0,0,x0+31,31),fill=['#71634b','#74654d','#6a604a'][n])
@@ -46,4 +49,5 @@ for n in range(3):
   x=x0+r.randrange(1,30);y=r.randrange(1,31);d.line((x,y,x+r.randrange(1,3),y),fill=r.choice(['#685942','#817258','#89795c','#594e3d','#716c50']))
  for _ in range(8):
   x=x0+r.randrange(2,28);y=r.randrange(2,29);d.line((x,y,x+3,y),fill='#9a896b')
-im.save('assets/tilesets/mangrove_ground_32.png')
+ground=Path('assets/tilesets/mangrove_ground_32.png')
+if '--prototype' in sys.argv or not ground.exists():im.save(ground)
