@@ -256,3 +256,15 @@ h1 em,h2 em { font-style: normal; color: var(--accent); }
   .char-content .pill { white-space:normal; }
   .char-content .char-ideal { font-size:12px; }
 }
+
+/* Fauna da vitrine: retratos próprios de alta definição, sem tocar nos sprites do jogo. */
+.fauna-art-note { margin:0 0 12px; color:var(--muted); font-size:12px; }
+.animal { gap:14px; min-height:132px; padding:13px; }
+.animal img { width:clamp(92px, 10vw, 128px); height:102px; image-rendering:auto; }
+.pet-pair figure { min-height:148px; }
+.pet-pair img { width:146px; max-width:100%; height:106px; image-rendering:auto; }
+@media(max-width:540px) {
+  .animal { min-height:183px; padding:12px; }
+  .animal img { width:100%; height:99px; }
+  .pet-pair img { width:100%; height:94px; }
+}

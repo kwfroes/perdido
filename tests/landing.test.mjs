@@ -12,6 +12,16 @@ for(const url of links){
  else if(!/^https?:/.test(url))assert.ok(fs.existsSync(url.split('#')[0]),url);
 }
 for(const src of attrs('src'))assert.ok(fs.existsSync(src),src);
+const faunaHD=attrs('src').filter(s=>s.startsWith('assets/landing/fauna_hd/'));
+assert.equal(faunaHD.length,14);
+for(const src of faunaHD){
+ const b=fs.readFileSync(src);
+ assert.equal(b.toString('ascii',0,4),'RIFF');
+ assert.equal(b.toString('ascii',8,16),'WEBPVP8L');
+ assert.equal(b[20],0x2f);
+ const dims=b.readUInt32LE(21), width=(dims&0x3fff)+1, height=((dims>>>14)&0x3fff)+1;
+ assert.ok(Math.max(width,height)>=240,src+' resolução insuficiente');
+}
 assert.ok(links.filter(s=>s.startsWith('jogar.html')).length>=5);
 assert.ok(/#seed=V5-E-1808-1997/.test(html));
 assert.ok(/<meta property="og:image" content="https:\/\/kwfroes.github.io\/perdido\/assets\/landing\/social.jpg"/.test(html));

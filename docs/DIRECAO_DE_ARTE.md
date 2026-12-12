@@ -81,3 +81,11 @@ Graxaim-do-campo: folha horizontal de 12 quadros, célula 46×28 px, âncora inf
 ## Referência de implementação — 0.4.4g
 
 Pinguim-de-magalhães: atlas de 12 quadros de 38×34 px, âncora inferior central. Ordem idle, look, walk0–3, rest, preen, swim0–3. Luz superior esquerda, costas carvão azulado, ventre creme, duas faixas escuras no peito, cabeça reconhecível; branco de plumagem permitido no interior, sem halo. Poses aquáticas têm corpo horizontal, não desenhar água na folha; o motor produz marola. Prompt-base: organic naturalistic textured pixel art matching Perdido's original animal density, Magellanic penguin with double dark breast bands, top-down 3/4 side view facing right, muted charcoal and cream, consistent anatomy, 4×3 isolated poses on transparent background, no text or shadows; four walking phases and four distinct surface swimming phases. Converter com `tools/import_penguin_art.py`.
+
+## Vitrine pública — retratos de fauna (0.4.4i)
+
+Os retratos da landing em `assets/landing/fauna_hd/` são peças ilustrativas independentes do motor. As 14 espécies/companheiros foram redesenhados a partir dos sprites existentes, preservando paleta, silhueta e estilo; podem ter mais detalhes que a sprite operacional. Não substituir os atlas de animação, nem alterar colisões ou escalas do mundo com esses retratos. Os WebP sem perdas preservam a transparência e são carregados sob demanda.
+
+Aprovado atlas de 1254×1254, quatro colunas e quatro linhas (as duas últimas células vazias), separado por `tools/build_landing_fauna_hd.py`. Ordem: garça, jabuti, teiú, coruja; tatu-bola, uçá, guaiamum, aratu; gralha-azul, veado-campeiro, graxaim-do-campo, pinguim-de-magalhães; gato-do-mato, cachorro-do-mato.
+
+**Diretriz para geração da vitrine:** utilizar os sprites oficiais lado a lado como referência de espécie, paleta e ângulo; redesenhar retratos completos com maior definição, agrupamentos de pixels nítidos, contornos escuros seletivos e naturais, luz superior esquerda, proporções reconhecíveis e fundo transparente. Sem texto, sombras projetadas, vetores, 3D, gradientes lisos ou elementos extras. Tatu-bola com carapaça bege segmentada, focinho pequeno, orelhas e patinhas. Atlas com espaço entre retratos para recorte seguro. Conjunto gerado por ferramenta de imagem integrada e separado sem redesenho programático.
