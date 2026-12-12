@@ -3,7 +3,7 @@
 import { ITEMS, TOOL_ITEM } from '../data/items.js';
 import { HAND_POINTS } from '../data/handPoints.js';
 
-export const HAND_FOOD = Object.freeze(['file_peixe','carne_ave','carne_teiu','carne_sapo','carne_jabuti']);
+export const HAND_FOOD = Object.freeze(['file_peixe','carne_ave','carne_teiu','carne_sapo','carne_jabuti','carne_veado']);
 export const HAND_ITEMS = Object.freeze([...new Set(['tocha','lanterna',...HAND_FOOD,'adaga',...Object.values(TOOL_ITEM)])]);
 // Ícones originais de ferramentas apontam para cima/direita; a pegada
 // fica SOBRE o cabo, não no meio do retângulo. Coordenadas normalizadas

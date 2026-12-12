@@ -26,7 +26,8 @@ import { TADPOLE_SEASONS, FROG_CALL_SEASONS } from '../data/calendar.js';
 // Fora do horário (activity) o animal DESCANSA na pose 'rest' e não anda.
 const FRAME = {};                                   // quadro (nome) -> índice na tira, por folha
 for (const [k, m] of Object.entries(ANIMAL_SPRITES)) FRAME[k] = Object.fromEntries(m.frames.map((f, i) => [f, i]));
-const isBird=a=>a.species==='garca'||a.species==='sanhaco';
+const isBird=a=>['garca','sanhaco','gralha_azul'].includes(a.species);
+const birdSeedFood=(a,o)=>a.species==='gralha_azul'?(o.pinhaoN>0||/^(tree_araucaria|bush_frio|plant_campo_frio)/.test(o.type)):o.fruit==='ripe'&&o.fruitN>0;
 const resourceKey=(food,target)=>food?'food:'+String(target.id??target.x+','+target.y):'water:'+target.x+','+target.y;
 const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
@@ -34,7 +35,8 @@ export class Animal {
   constructor(spawn, world, fields, rngSeed) {
     const def = ANIMALS[spawn.species];
     this.id = spawn.id; this.species = spawn.species; this.def = def;
-    this.young = !!spawn.young; this.sheet = this.young ? def.young.sheet : def.sheet;
+    this.young = !!spawn.young; this.sheet = this.young ? def.young.sheet : spawn.sex==='female'&&def.femaleSheet?def.femaleSheet:def.sheet;
+    this.herd=spawn.herd??null;this.sex=spawn.sex??null;
     this.x = spawn.x; this.y = spawn.y; this.homeX = spawn.x; this.homeY = spawn.y;
     this.lift = spawn.lift || 0; this.perch = spawn.perch || null; this.hang = !!spawn.hang;
     this.alt = 0; this.facing = (spawn.id % 2) ? 1 : -1;
@@ -194,9 +196,9 @@ export class Fauna {
     for(const o of candidates.sort((p,q)=>dist(a.x,a.y,p.x,p.y)-dist(a.x,a.y,q.x,q.y))){
       const t=o.type;
       const fruit=o.fruit==='ripe'&&o.fruitN>0;
-      const low=/^(grass|capim|arbusto|bush|pitanga|samambaia|fern|flor|flower)/.test(t);
+      const low=/^(grass|capim|arbusto|bush|pitanga|samambaia|fern|flor|flower|plant_campo_frio|plant_geada|plant_frio_fern)/.test(t);
       const insects=/^(tree_stump|tronco_seco|arbusto|grass|capim|bush|lajedo)/.test(t);
-      if(!((['jabuti','teiu','sarue','sanhaco'].includes(a.species)&&(fruit||low))||(['calango','tatu_bola'].includes(a.species)&&insects)))continue;
+      if(!((['jabuti','teiu','sarue','sanhaco'].includes(a.species)&&(fruit||low))||(['calango','tatu_bola'].includes(a.species)&&insects)||(a.species==='veado_campeiro'&&low)))continue;
       if((this.foodCooldown?.get(o.id)||0)>this.minutes||targetBlocked(a.mind,resourceKey(true,o),this.minutes))continue;
       const p=this.physics.findFree(a,o.x,o.y+8,...d.foot,(x,y)=>this.traversable(a,x,y),32);
       if(!p)continue;const r=dist(a.x,a.y,p.x,p.y);if(r<bd){bd=r;best={...p,id:o.id,source:o};if(r<40)break;}
@@ -215,13 +217,13 @@ export class Fauna {
   // A vida das aves usa os mesmos objetivos, mas os trajetos longos são
   // feitos em voo. Frutas/peixes são manchas naturais renováveis, não loot.
   birdFoodAt(a){
-    if(a.species==='sanhaco'){
+    if(a.species==='sanhaco'||a.species==='gralha_azul'){
       const candidates=this.resourceIndex?.near(a.x-240,a.y-240,a.x+240,a.y+240,[])||[];
       let best=null,bd=Infinity;
       for(const o of candidates){
-        if(o.fruit!=='ripe'||!(o.fruitN>0)||o.id==null||(this.foodCooldown?.get(o.id)||0)>this.minutes||targetBlocked(a.mind,resourceKey(true,o),this.minutes))continue;
+        if(!birdSeedFood(a,o)||o.id==null||(this.foodCooldown?.get(o.id)||0)>this.minutes||targetBlocked(a.mind,resourceKey(true,o),this.minutes))continue;
         const p=this.physics.findFree(a,o.x,o.y+8,...a.def.foot,(x,y)=>this.traversable(a,x,y),32);
-        if(!p)continue;const d=dist(a.x,a.y,p.x,p.y);if(d<bd){bd=d;best={...p,id:o.id,source:o};}
+        if(!p)continue;const d=dist(a.x,a.y,p.x,p.y)-(a.species==='gralha_azul'&&o.pinhaoN>0?120:0);if(d<bd){bd=d;best={...p,id:o.id,source:o};}
       }
       return best;
     }
@@ -239,13 +241,13 @@ export class Fauna {
     if(a._birdThinkT<=0){
       a._birdThinkT=.8+(a.id%5)*.09;
       const old=a._birdFood;
-      if(old&&((this.foodCooldown?.get(old.id)||0)>now||!this.traversable(a,old.x,old.y)||old.source&&(old.source.fruit!=='ripe'||!old.source.fruitN||!this.resourceIndex?.near(old.source.x-2,(old.source.sortY??old.source.y)-2,old.source.x+2,(old.source.sortY??old.source.y)+2,[]).includes(old.source))))a._birdFood=null;
+      if(old&&((this.foodCooldown?.get(old.id)||0)>now||!this.traversable(a,old.x,old.y)||old.source&&(!birdSeedFood(a,old.source)||!this.resourceIndex?.near(old.source.x-2,(old.source.sortY??old.source.y)-2,old.source.x+2,(old.source.sortY??old.source.y)+2,[]).includes(old.source))))a._birdFood=null;
       if(n.hunger>48&&!a._birdFood&&!blocked(m,'forage',now))a._birdFood=this.birdFoodAt(a);
       if(a._birdWater&&!this.traversable(a,a._birdWater.x,a._birdWater.y))a._birdWater=null;
       if(n.thirst>55&&!a._birdWater&&!blocked(m,'drink',now))a._birdWater=this.waterAt(a);
       choose(m,[
         {id:'routine',score:43,reason:'território habitual'},
-        needAction('forage',n.hunger,{available:!!a._birdFood,reason:a.species==='garca'?'pescar na margem':'fruta madura localizada'}),
+        needAction('forage',n.hunger,{available:!!a._birdFood,reason:a.species==='garca'?'pescar na margem':a.species==='gralha_azul'?'pinhões e alimento no solo':'fruta madura localizada'}),
         needAction('drink',n.thirst,{available:!!a._birdWater,reason:'água doce localizada'}),
         needAction('rest',n.fatigue,{reason:'cansaço'})
       ],{now,hold:4+m.traits.patience*4});
@@ -260,7 +262,7 @@ export class Fauna {
     const d=dist(a.x,a.y,q.x,q.y);
     if(d>5){
       if(planStep(m)==='consume'){m.plan.index=0;m.plan.elapsed=0;}
-      if(d>28||a.species==='sanhaco'){this.startFlight(a,q,0);return true;}
+      if(d>28||a.species!=='garca'){this.startFlight(a,q,0);return true;}
       a.state='walk';a.anim='walk';a.target=q;
       const moved=this.step(a,q.x,q.y,a.def.speed,dt);
       if(moved>.02)a._needStuck=0;
@@ -450,6 +452,10 @@ export class Fauna {
           const alarm=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._birdAlarmHeard||0,filter:e=>e.kind==='bird_alarm'&&e.source?.species===a.species});
           if(alarm){a._birdAlarmHeard=alarm.event;sensed={...alarm,alarm:true};}
         }
+        if(!sensed&&a.def.herd&&a.herd!=null){
+          const alarm=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._herdAlarmHeard||0,filter:e=>e.kind==='herd_alarm'&&e.source?.species===a.species&&e.source.herd===a.herd});
+          if(alarm){a._herdAlarmHeard=alarm.event;const {threat,...sound}=alarm;sensed={...sound,x:threat?.x??alarm.x,y:threat?.y??alarm.y,alarm:true};}
+        }
         if(!sensed||bonded(a)){
           const bee=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._beeAlarmHeard||0,filter:e=>e.kind==='bee_alarm'});
           if(bee){a._beeAlarmHeard=bee.event;sensed={...bee,bee:true};}
@@ -485,7 +491,7 @@ export class Fauna {
       if(!sensed&&!(a.fleeT>0)){a._escape=null;a._escapeExtended=false;a.state='rest';a.anim='rest';a.alpha=1;return;}
     }
     if (sensed || a.fleeT > 0) {
-      if (sensed) { if(isBird(a)){if(!sensed.alarm&&!sensed.bee&&!(a.fleeT>0))this.sounds?.emit(a,'bird_alarm',a.x,a.y,125);a._birdThinkT=0;} if(a.mind.plan){a.mind.plan=null;a.mind.hold=0;} a._alertT=0; a.fleeT = Math.max(a.fleeT || 0, 1.0); a.lastThreat={x:sensed.x,y:sensed.y}; if(Number.isFinite(this.minutes))remember(a.mind,sensed.bee?'threat':'player',sensoryMemory(sensed),this.minutes,20); }
+      if (sensed) { if(a.def.herd&&!sensed.alarm&&!sensed.bee&&!(a.fleeT>0)){const e=this.sounds?.emit(a,'herd_alarm',a.x,a.y,175,1.2);if(e)e.threat={x:sensed.x,y:sensed.y};} if(isBird(a)){if(!sensed.alarm&&!sensed.bee&&!(a.fleeT>0))this.sounds?.emit(a,'bird_alarm',a.x,a.y,125);a._birdThinkT=0;} if(a.mind.plan){a.mind.plan=null;a.mind.hold=0;} a._alertT=0; a.fleeT = Math.max(a.fleeT || 0,a.def.herd?3.0:1.0); a.lastThreat={x:sensed.x,y:sensed.y}; if(Number.isFinite(this.minutes))remember(a.mind,sensed.bee?'threat':'player',sensoryMemory(sensed),this.minutes,20); }
       a.fleeT -= dt;
       if (def.flee === 'hide') { a.state = 'hide'; a.anim = 'hide'; a.timer = 2.5; return; }
       if (def.flee === 'dive') { a.alpha = 0.25; a.timer = 2; }
@@ -514,6 +520,20 @@ export class Fauna {
     // ---- comportamento normal ----
     if(a._alertT>0){a.state='idle';a.anim=def.anims.look?'look':'idle';return;}
     if(this.mindStep(a,dt,px,py,active))return;
+    if(a.def.herd&&a.herd!=null&&this.physics){
+      a._herdT=(a._herdT||0)-dt;
+      if(a._herdT<=0){
+        a._herdT=1.1+(a.id%7)*.08;
+        const peers=this.physics.query({x:a.x-280,y:a.y-280,w:560,h:560}).map(b=>b.agent).filter(q=>q!==a&&q.herd===a.herd&&q.species===a.species&&!q._predated&&(q.fleeT||0)<=0);
+        if(peers.length){
+          const cx=peers.reduce((v,q)=>v+q.x,0)/peers.length,cy=peers.reduce((v,q)=>v+q.y,0)/peers.length,d=dist(cx,cy,a.x,a.y);
+          if(d>135&&d<280){
+            const ang=a.rng()*Math.PI*2,r=38+a.rng()*30, q={x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r};
+            if(this.tileOk(a,q.x,q.y)&&this.physics.free(a,q.x,q.y,...def.foot)){a.state='walk';a.anim='walk';a.target=q;a.timer=5+a.rng()*3;}
+          }
+        }
+      }
+    }
     a.timer -= dt;
     switch (a.state) {
       case 'hop': {

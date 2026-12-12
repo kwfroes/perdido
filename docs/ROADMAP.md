@@ -11,7 +11,7 @@ Documentos de referência (nesta pasta):
 
 ## Estado atual (11/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.4c` (2026-12-11).
+**Versão atual:** `0.4.4e` (2026-12-11).
 **Etapa ativa:** 0.4.4c (equilíbrio térmico unificado). Próxima: 0.4.4d (gralha-azul e truta). 0.3.6d aplicada pelo autor em 11/12/2026; confirmação em Android real pendente.
 
 **Cronograma vigente do projeto Mundo Vivo:** ver a sequência detalhada em [MUNDO_VIVO.md](MUNDO_VIVO.md). Decisões de 10/12/2026: 0.3.2b furtividade (agachar e rastejar); 0.3.3 cognição e planejamento; 0.3.4 fauna avançada, captura de aves e abelhas defensivas (uruçu preservada); 0.3.4c prévia dos personagens; 0.3.5a sociedade dos NPCs e sprites furtivos de Mateus; 0.3.5b mão ativa (equipar itens e ações contextuais) + atlas direcional do cachorro-do-mato; 0.3.5c refinamento da mão ativa (pegada e orientação); 0.3.5d cachorro-do-mato e familiarização + atlas direcional do gato-do-mato; 0.3.5e correções técnicas de F3, zoom e comandos móveis; 0.3.5f zoom e interface em planos independentes (1x–3x garantidos); 0.3.5g interface e controles (F4/? ajuda, M mapa, Consumíveis e roda sem zoom); 0.3.5h trabalho e inventários dos moradores; 0.3.5i cooperação e comunicação; 0.3.5j sociedade e economia das vilas; 0.3.5k companheiros autônomos com exploração e retorno livres, comandos, persistência e gestos adicionais; 0.3.6a fundação multirregional e cartografia; 0.3.6b ecossistema, simulação distante e perfis de biomas; 0.3.7 otimização; 0.4.0 expansão em grade 3×3 de regiões 400×400 (original no centro), 0.4.x biomas como manguezal e gelo. A expansão é criada/carregada sob demanda, com progressão e persistência regional; não é um único mapa todo em memória. Arte furtiva em quatro rodadas-alvo (Nawa, Cauã, Helena e Mateus), em paralelo à IA: [PROMPTS_FURTIVIDADE.md](PROMPTS_FURTIVIDADE.md).
@@ -73,9 +73,9 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.4a | Geração do bioma frio: campos, costa fria, altitude, neve e geada | ✔ |
 | 0.4.4b | Araucárias, pinhões, vegetação, recursos e sprites | ✔ |
 | 0.4.4c | Equilíbrio térmico global, hipotermia, hipertermia, neve, abrigo e aquecimento | ✔ |
-| 0.4.4d | Gralha-azul e truta-arco-íris (introduzida); sprites e interações | Próxima |
-| 0.4.4e | Veado-campeiro, grupos, fuga e caça | Pendente |
-| 0.4.4f | Graxaim-do-campo, forrageamento e caça | Pendente |
+| 0.4.4d | Gralha-azul e truta-arco-íris (introduzida); sprites e interações | ✔ |
+| 0.4.4e | Veado-campeiro, grupos, fuga e caça | ✔ |
+| 0.4.4f | Graxaim-do-campo, forrageamento e caça | Próxima |
 | 0.4.4g | Pinguim-de-magalhães, costa fria e migração sazonal | Pendente |
 | 0.4.4h | Balanceamento e QA do bioma frio | Pendente |
 | 0.4.5 | Progressão por equipamentos e exploração regional, proteção térmica e instrumentos | Pendente |
@@ -90,6 +90,21 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação | Pendente |
 | 0.5.0g | Lontra, martim-pescador-verde e biguatinga; cadeia alimentar aquática | Pendente |
 | 0.5.0h | Revisão final de toda a fauna e ecossistemas após inclusão das espécies: IA, colisão, percepção, habitat, caça, fuga, grupos, reprodução/renovação e balanceamento | Pendente |
+
+### Etapa 0.5.1 — Contas, nuvem e estatísticas (planejada)
+
+A etapa começa depois da 0.5.0h, sem substituir as rodadas de expansão e fauna já acordadas.
+
+| Versão | Implementação | Situação |
+|---|---|---|
+| 0.5.1a | Projeto Supabase exclusivo, esquema de saves, perfis, RLS, revisão de limites e controle de revisão atômico | Pendente |
+| 0.5.1b | Cadastro, login, recuperação de conta e sessão; modo visitante sem conta; exportação/importação de arquivos reservada a contas autenticadas | Pendente |
+| 0.5.1c | Saves na nuvem, cópia local, associação voluntária de partidas existentes à conta e restauração segura | Pendente |
+| 0.5.1d | Sincronização offline-first, conflitos entre dispositivos, backups e proteção contra sobrescrita | Pendente |
+| 0.5.1e | Telemetria mínima e painel administrativo de estatísticas agregadas; eventos de jogo e indicadores de adoção | Pendente |
+| 0.5.1f | QA PC/Android/PWA, troca de conta, isolamento de dados, offline, indicadores, custos e regressão | Pendente |
+
+**Decisão:** visitantes continuam jogando e salvando localmente, sem login obrigatório; importação/exportação de arquivos .perdido (incluindo atalhos e conversores oferecidos pelo jogo) e sincronização com a nuvem serão benefícios de contas autenticadas quando a integração for publicada. Antes disso, os arquivos permanecem disponíveis normalmente. Implementação e métricas detalhadas: [SAVES.md](SAVES.md#contas-nuvem-e-estatísticas--planejamento).
 
 Pesquisa do Diário de Fauna: [DIARIO_FAUNA.md](DIARIO_FAUNA.md). Em edição pelo autor; desbloqueio somente ao alcance real de E/AGIR, sem obrigar a caça.
 
@@ -247,7 +262,7 @@ Os que dava para corrigir sem arte e sem desenho novo foram **corrigidos nesta r
 - Missões: o JSON vale sobre o CSV; criar quando entrarem `peixe_salgado`, `madeira_nobre`, `semente_milho`, `amuleto_vila`, `ponta_diamante`; a **lanterna fica trancada até a M06**; M08/M09 vão para o continente na 6A.
 
 ## Pendências anotadas (fazer quando couber)
-- **Saves**: exportar/importar já existe (arquivo); falta o Supabase (login, sincronização e a tela de conflito já estão em `supabaseStore.js`); importar dentro do jogo (hoje só pelo menu); exportar todos os espaços de uma vez (backup); copiar o save como texto para o celular sem baixar arquivo.
+- **Saves**: exportar/importar já existe (arquivo); falta ativar e completar o Supabase (adaptador inicial em `supabaseStore.js`; tela de login, sincronização offline e resolução de conflitos pendentes, previstas na 0.5.1); importar dentro do jogo (hoje só pelo menu); exportar todos os espaços de uma vez (backup); copiar o save como texto para o celular sem baixar arquivo.
 - **Luz**: ícone da lanterna na HUD com estado (acesa/apagada); lanterna sem pilha? (hoje é eterna).
 - Interior das casas: o piso do **andar de cima** (`up_<estilo>_piso0..3`) ainda é o antigo (com contorno): gerar a versão sem contorno no mesmo estilo do térreo; a lateral e o rodapé do andar de cima também.
 - Caatinga: `item_argila_rachada` (ícone pronto, sem como obter: leito seco de rio?); açude que encolhe na estiagem (camada de nível da água); **caçar** saruê, tatu e calango; matar ou espantar cobra e escorpião (hoje só se evita); **bichos que dormem nas tocas de verdade** só existem para calango, saruê e tatu-bola (a cascavel e o escorpião continuam fixos na boca da toca; falta ela entrar e sair com o tempo; falta o jogador espiar a toca); transição grama↔Caatinga sem o contorno do overlay (hoje borda lisa); **continente** usa o mesmo campo (ajustar `SHARE` por tamanho de terra); manguezal como 2ª zona (`ZONE.MANGUEZAL`); lendas que ajudem na sede (caldo de umbu); cantil de couro quando houver couro.

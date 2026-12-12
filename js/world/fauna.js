@@ -6,6 +6,7 @@ import { streamSeed } from './seed.js';
 import { OBJECT_DEFS } from '../data/objects.js';
 import {TideField} from './tides.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
+import {objectId} from '../save/worldState.js';
 
 const BIOME_OF = { FOREST: BI.FOREST, MEADOW: BI.MEADOW, ROCKY: BI.ROCKY, BEACH: BI.BEACH, CLEARING: BI.CLEARING, CAATINGA: BI.CAATINGA, MANGUE:BI.MANGUE };
 // poleiros: altura (fração da altura do sprite) e deslocamento horizontal (fração da largura) onde a ave pousa / o morcego se pendura
@@ -42,6 +43,8 @@ export function habitatOk(world, F, def, tx, ty) {
   const i = ty * W + tx, t = world.terrain[i], hb = def.habitat, wk = world.waterKind;
   if (hb.on === 'water') return t === TR.WATER && !!wk && (wk[i] === WK.LAKE || wk[i] === WK.FORD) && F.dLand[i] <= 2;
   if (t === TR.WATER) return false;
+  if(hb.cold&&!hb.cold.includes(world.cold?.[i]))return false;
+  if(hb.openCold&&world.baseBiome&&![BI.MEADOW,BI.CLEARING,BI.ROCKY].includes(world.baseBiome[i]))return false;
   if (hb.on === 'shore') return t === TR.SAND && F.dWater[i] <= 1;
   if (hb.biomes && !hb.biomes.some(b => world.biome[i] === BIOME_OF[b])) return false;
   if (world.islet && world.islet[i] && hb.mainOnly) return false;          // jabuti e gato não atravessam o mar
@@ -66,9 +69,54 @@ export function placeFauna(world) {
   let id = 0;
   const tide=world.mangroveInfo?.land?new TideField(world):null;
   for (const [name, def] of Object.entries(ANIMALS)) {
-    if(world.coldInfo?.land&&!['garca','coruja'].includes(name))continue;
+    if(world.coldInfo?.land&&!['garca','coruja','gralha_azul','veado_campeiro'].includes(name))continue;
+    if(def.habitat.cold&&!world.coldInfo?.land)continue;
     const hb = def.habitat;
     const centers = [];
+    if(name==='veado_campeiro'){
+      const cr=mulberry32(streamSeed(world.key||world.code,'veado-campeiro-v1')),cells=[];
+      for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);
+      const want=Math.min(15,Math.max(3,Math.round(cells.length/2000)));
+      for(let attempt=0;attempt<Math.min(2000,cells.length)&&centers.length<want;attempt++){
+        const i=cells[Math.floor(cr()*cells.length)],x=i%W*T+16,y=Math.floor(i/W)*T+20;
+        if(Math.hypot(x-sx,y-sy)<200||centers.some(q=>Math.hypot(q.x-x,q.y-y)<420))continue;
+        const n=3+Math.floor(cr()*3),spots=[];
+        for(let k=0;k<60&&spots.length<n;k++){
+          const px=Math.round(x+(cr()-.5)*170),py=Math.round(y+(cr()-.5)*120);
+          if(!habitatOk(world,F,def,Math.floor(px/T),Math.floor((py-1)/T))||!free(px,py,...def.foot)||spots.some(q=>Math.hypot(q.x-px,q.y-py)<34)||animals.some(q=>Math.hypot(q.x-px,q.y-py)<22&&q.species===name))continue;
+          spots.push({x:px,y:py});
+        }
+        if(spots.length<3)continue;
+        const herd=id;
+        for(const [m,q] of spots.entries())animals.push({id:id++,species:name,...q,herd,sex:m===0?'male':'female'});
+        centers.push({x,y});
+      }
+      continue;
+    }
+    if(name==='gralha_azul'){
+      // Stream independente, vagas depois das espécies antigas. Nenhum delta
+      // ou fingerprint do terreno muda em regiões já visitadas.
+      const cr=mulberry32(streamSeed(world.key||world.code,'gralha-azul-v1'));
+      const trees=world.objects.filter(o=>['tree_araucaria','tree_araucaria_snow'].includes(world.coldFlora?.[objectId(o)]));
+      // O id é o da base, sem substituir a árvore pelo sprite.
+      const candidates=trees.length?trees:world.objects.filter(o=>/^tree_(tall|mature)$/.test(o.type));
+      const order=candidates.slice();for(let k=order.length-1;k>0;k--){const j=Math.floor(cr()*(k+1));[order[k],order[j]]=[order[j],order[k]];}
+      const want=Math.min(22,Math.max(4,Math.round(def.density*land/10000)));
+      for(const o of order){
+        if(centers.length>=want)break;
+        if(Math.hypot(o.x-sx,o.y-sy)<150||centers.some(c=>Math.hypot(c.x-o.x,c.y-o.y)<260))continue;
+        const n=2+Math.floor(cr()*3),spots=[];
+        for(let k=0;k<40&&spots.length<n;k++){
+          const x=Math.round(o.x+(cr()-.5)*120),y=Math.round(o.y+12+(cr()-.5)*84);
+          if(!habitatOk(world,F,def,Math.floor(x/T),Math.floor((y-1)/T))||!free(x,y,...def.foot)||spots.some(p=>Math.hypot(x-p.x,y-p.y)<12))continue;
+          spots.push({x,y});
+        }
+        if(spots.length<2)continue;
+        for(const q of spots)animals.push({id:id++,species:name,...q});
+        centers.push({x:o.x,y:o.y});
+      }
+      continue;
+    }
     if(name==='uca'){
       // V4 apenas; stream exclusivo, sem mudar as vagas de espécies antigas.
       if(!world.mangroveInfo?.land)continue;

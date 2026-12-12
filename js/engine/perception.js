@@ -19,10 +19,10 @@ export function lineOfSight(c,ax,ay,bx,by){return occluders(c,ax,ay,bx,by).lengt
 export const HUMAN_SENSES={vision:140,hearing:145,fov:185,touch:14,nightVision:.45};
 const PROFILES={
   jabuti:[65,65,210,.45],teiu:[110,115,220,.48],cururu:[65,105,260,.85],
-  girino:[32,48,300,.7],sanhaco:[130,110,270,.45],garca:[155,110,280,.45],
+  girino:[32,48,300,.7],sanhaco:[130,110,270,.45],gralha_azul:[155,135,280,.45],veado_campeiro:[155,175,270,.75],garca:[155,110,280,.45],
   coruja:[175,180,150,1],morcego:[40,165,300,.9],gato:[165,170,170,.9],cachorro_do_mato:[145,190,195,.85],
   sarue:[95,140,220,.9],tatu_bola:[65,115,240,.85],calango:[100,95,260,.45],
-  uca:[64,80,360,.60],cascavel:[75,100,250,.8],escorpiao:[32,80,320,.8]
+  uca:[64,80,360,.60],guaiamum:[72,90,360,.85],aratu:[78,85,360,.60],cascavel:[75,100,250,.8],escorpiao:[32,80,320,.8]
 };
 export function animalSenses(a){
   const [vision,hearing,fov,nightVision]=PROFILES[a.species]||[90,90,220,.5];
@@ -82,7 +82,7 @@ export class SoundField {
       const seed=(Number(o.seed)||Number(o.id)||Math.round(o.x*31+o.y*17))>>>0;
       const angle=(((Math.imul(e.id^seed,2654435761)>>>0)%360)*Math.PI)/180;
       const error=Math.min(32,4+d*.12+walls.length*7)*(1-confidence*.6);
-      best={sense:'hearing',event:e.id,kind:e.kind,x:e.x+Math.cos(angle)*error,y:e.y+Math.sin(angle)*error,distance:d,confidence,strength,source:e.source};
+      best={sense:'hearing',event:e.id,kind:e.kind,x:e.x+Math.cos(angle)*error,y:e.y+Math.sin(angle)*error,distance:d,confidence,strength,source:e.source,...(e.threat?{threat:{...e.threat}}:{})};
     }return best;
   }
 }

@@ -49,7 +49,7 @@ export class HuntMixin {
   }
   huntPoint(a){
     const bird=HUNT.BIRDS[a.species];
-    return {x:a.x,y:a.y-(bird?bird.hitY+(a.alt||0)+(a.lift||0):6),r:bird?.hitRadius||12};
+    const game=HUNT.GAME?.[a.species];return {x:a.x,y:a.y-(bird?bird.hitY+(a.alt||0)+(a.lift||0):game?.hitY||6),r:bird?.hitRadius||game?.hitRadius||12};
   }
   wallTime(ax,ay,bx,by){
     let hit=Infinity;
@@ -68,7 +68,7 @@ export class HuntMixin {
     if(!this.huntingAllowed()||!this.huntable(t))return info('Fora do alcance.');
     if(this.canCaptureBird(t))return {kind:'birdCapture',label:'Capturar furtivamente'};
     const p=this.player,w=this.meleeWeapon(),d=dist(t.x,t.y,p.x,p.y);
-    if (w&&this.huntable(t,true)&&d<=(bird?24:HUNT.MELEE_RANGE)&&(!bird||lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))
+    if (w&&this.huntable(t,true)&&d<=(bird?24:HUNT.MELEE_RANGE)&&(!(bird||HUNT.GAME?.[t.species])||lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))
       return {kind:'melee',weapon:w,label:`Golpear (${ITEMS[w].label.toLowerCase()})`};
     if (this.items.arco&&allowsHand(this,'arco')&&this.arrowKind()&&d<=HUNT.BOW_RANGE) {const q=this.huntPoint(t);return this.wallTime(p.x,this.bowY(),q.x,q.y)<1?info('Trajetória bloqueada.'): {kind:'shoot',label:'Atirar (arco)'};}
     return info(heldItem(this)?'Troque o item na mão (H / Mão) para caçar.':bird?'Aproxime-se rastejando sem alertar a ave, ou use um arco.':w?'Chegue mais perto para golpear.':'Rápido demais para pegar com a mão. Faça uma lança ou um arco.');
@@ -85,7 +85,7 @@ export class HuntMixin {
     a.lastThreat=origin||{x:this.player.x,y:this.player.y};
     if (a.hp > 0) { this.toast(`Acertou! ${a.def.label} fugiu ferido.`,2); return false; }
     this.agentPhysics?.remove(a);
-    const bird=HUNT.BIRDS[a.species],meat=HUNT.MEAT[a.species],count=bird?.meat||1;
+    const bird=HUNT.BIRDS[a.species],game=HUNT.GAME?.[a.species],meat=HUNT.MEAT[a.species],count=bird?.meat||game?.meat||1;
     if(bird){
       // Uma nova ave ocupa o território depois do intervalo, inclusive após save.
       a._predated=true;a._returnAt=this.clock.minutes+bird.returnDays*1440;
@@ -95,13 +95,13 @@ export class HuntMixin {
       this.fauna.animals=this.fauna.animals.filter(x=>x!==a);(this.caught ||= new Set()).add(a.id);scheduleRenewal(this,a);
     }
     if (this.interaction.target === a) this.interaction.target = null;
-    this.give(meat,count);this.gain('caca',20);this.mark('caca');
-    this.toast(`Caçou: ${a.def.label.toLowerCase()}! +${count} ${ITEMS[meat].label.toLowerCase()}${bird?' e +'+bird.feathers+' pena(s)':''}.`,3);return true;
+    this.give(meat,count);if(game?.hide)this.give('couro_cru',game.hide);this.gain('caca',20);this.mark('caca');
+    this.toast(`Caçou: ${a.def.label.toLowerCase()}! +${count} ${ITEMS[meat].label.toLowerCase()}${bird?' e +'+bird.feathers+' pena(s)':game?.hide?' e +'+game.hide+' couro':''}.`,3);return true;
   }
   melee(t,a){
     const bird=HUNT.BIRDS[t?.species],p=this.player;
     if(!this.huntingAllowed()||!this.items.adaga||!a?.weapon||!this.items[a.weapon]||!allowsHand(this,a.weapon)||!HUNT.MELEE[a.weapon]||!this.huntable(t,true)||
-      dist(t.x,t.y,p.x,p.y)>(bird?24:HUNT.MELEE_RANGE)||(bird&&!lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))return false;
+      dist(t.x,t.y,p.x,p.y)>(bird?24:HUNT.MELEE_RANGE)||((bird||HUNT.GAME?.[t.species])&&!lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2)))return false;
     const tool = a.weapon === 'lanca_ferro' ? 'spear_iron' : a.weapon === 'lanca_pedra' ? 'spear_stone' : a.weapon === 'facao_platina' ? 'plat_machete' : 'machete';
     p.setPosture?.('stand');p.swing={t:0,tool};this.vitals.strike();this.wearTool(tool,1);this.gain('caca',3);
     this.hurtAnimal(t,HUNT.MELEE[a.weapon]);return true;
@@ -177,7 +177,7 @@ export class HuntMixin {
   fishTarget() {
     if (!this.items.vara || !allowsHand(this,'vara')) return null; const s = this.waterInFront(); if (!s) return null;
     const hook = FISH.HOOK.find(k => this.items[k]), bait = FISH.BAIT.find(k => this.items[k]);
-    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : fishAt(this,s).estuary?'Pescar no estuário':'Pescar', text: '', x: s.x, y: s.y };
+    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : fishAt(this,s).estuary?'Pescar no estuário':fishAt(this,s).cold?'Pescar em água fria':'Pescar', text: '', x: s.x, y: s.y };
   }
   startFishing(t) {
     if(!this.items.vara||!allowsHand(this,'vara')){this.toast('Equipe a vara para pescar.',2);return true;}

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readPng } from './lib/png.mjs';
 import { ANIMALS, FAUNA_PROPS } from '../js/data/animals.js';
-const MATA = Object.keys(ANIMALS).filter(k => !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA' || b === 'MANGUE')));   // especialistas da Caatinga e do mangue só nascem nas versões com seus biomas
+const MATA = Object.keys(ANIMALS).filter(k => !ANIMALS[k].habitat.cold && !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA' || b === 'MANGUE')));   // especialistas da Caatinga e do mangue só nascem nas versões com seus biomas
 import { QUADRUPED_WALK } from '../js/data/quadrupedSprites.js';
 import { ANIMAL_SPRITES, PROP_SPRITES } from '../js/data/animalSprites.js';
 import { OBJECT_DEFS } from '../js/data/objects.js';

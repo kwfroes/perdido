@@ -720,3 +720,19 @@ Teste determinístico em `tests/maritimeBalance.test.mjs`. Os resultados não ga
 - Exposição gradual, umidade corporal persistente e secagem; frio exige energia extra, calor exige hidratação; extremos reduzem mobilidade, causam dano e impedem regeneração passiva. Resistência ambiental permanece distinta. Sono simula clima e consumo de lenha, mantém piso não letal do sono legado.
 - Conquista Além do Frio: noite fria com abrigo e conforto. Comando de teste `temperatura 50`; menu de comandos no celular também.
 - Novas vestimentas térmicas e balanceamento fino: 0.4.5/0.4.4h. Próxima: gralha-azul e truta (0.4.4d).
+
+
+## Rodada 0.4.4d — Gralha-azul e truta-arco-íris
+- Gralhas-azuis em grupos de 2–4 nas regiões frias V5, encontradas junto às araucárias. Stream exclusivo e vagas acrescentadas após as antigas, mantendo fingerprint do mundo e IDs anteriores. Sem inclusão em regiões tropicais.
+- Aves diurnas com percepção, alarme do bando, voo, pouso, descanso e busca de alimento por necessidades. Na safra preferem pinhões; forrageiam perto da vegetação nos outros períodos. Manchas de alimento renováveis sem consumir o loot do jogador, nem plantio espontâneo novo nesta rodada. Furtividade, captura e caça usam as mesmas regras das aves anteriores.
+- Truta-arco-íris introduzida nos rios, lagos e vaus doces das regiões frias; não nas águas salobras ou marinhas. Pesca com vara/anzol/isca, ajuste de fisgada, arpão e filés existentes, sprite próprio.
+- Sprites originais reproduzíveis em tools/make_cold_fauna.py. Testes de geração, IDs, pesca, alimentação, carregamento real e reimportação; validação visual em aparelho real permanece para o autor.
+- Próxima: 0.4.4e (veado-campeiro).
+
+
+## Rodada 0.4.4e — Veado-campeiro
+- Pequenos grupos de 3–5 veados surgem, com espaçamento físico e um macho com galhada, nos campos abertos e zonas de geada V5; fêmeas têm sprite próprio. Geração determinística independente, vagas novas depois das gralhas.
+- Atividade crepuscular, pastagem em vegetação rasteira, busca de água, descanso, alerta sensorial, dispersão e fuga com navegação física. Aviso do perigo é local ao grupo, com posição percebida congelada, sem retransmissões; reagrupamento frouxo em rotina, sem formar fila colada. Necessidades individuais têm prioridade.
+- Caça com adaga e arma (duas flechas de ferro ou dois golpes de lança de ferro), 3 porções de carne, 1 couro cru. Carne assável na fogueira ou fogão; carne crua também pode ser segurada para familiarização do cachorro-do-mato. Couro fica para equipamentos da 0.4.5; renovação territorial de 12–20 dias, não diante da câmera. Fluxos de caça/pesca anteriores preservados.
+- Sprites originais com quadros distintos de repouso, pastagem, caminhada, corrida e galhadas. Testes de habitat, grupos, alarme, caça, assado, renovação e save portátil.
+- Próxima: 0.4.4f (graxaim-do-campo).

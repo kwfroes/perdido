@@ -31,5 +31,6 @@ export function fishAt(g,spot){
  const w=g.world,tx=Math.floor(spot.x/T),ty=Math.floor(spot.y/T),i=ty*w.W+tx;
  if(tx>=0&&ty>=0&&tx<w.W&&ty<w.H&&w.terrain[i]===TR.WATER&&w.brackish?.[i])
    return g.tide?.info.stage===2||g.tide?.info.stage===1&&g.tide.info.rising?FISH.robalo:FISH.tainha;
+ if(w.coldInfo?.land&&tx>=0&&ty>=0&&tx<w.W&&ty<w.H&&w.terrain[i]===TR.WATER&&[WK.RIVER,WK.FORD,WK.LAKE].includes(w.waterKind?.[i])&&!w.brackish?.[i])return FISH.truta;
  return FISH[spot.kind]||FISH[WK.SEA];
 }

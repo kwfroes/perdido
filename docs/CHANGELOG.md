@@ -2,6 +2,12 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.4e (2026-12-11)
+- Veado-campeiro: grupos espaçados, sexos e sprites, pastagem, alarme local e fuga, caça com carne/couro, assados e renovação ecológica.
+
+## 0.4.4d (2026-12-11)
+- Gralha-azul em bandos perto de araucárias, forrageamento de pinhões, alarme e caça; truta-arco-íris nas águas doces frias, sprites e testes de saves.
+
 ## 0.4.4c (2026-12-11)
 - Equilíbrio térmico global contínuo, HUD de cor única, calor/frio, hipotermia/hipertermia, clima local, neve, abrigos e conquista Além do Frio.
 

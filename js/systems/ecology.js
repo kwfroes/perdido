@@ -1,7 +1,7 @@
 import {Animal} from './fauna.js';
 import {streamSeed} from '../world/seed.js';
 const DAY=1440;
-export const RENEWAL_DAYS={teiu:[8,14],uca:[4,7]};
+export const RENEWAL_DAYS={teiu:[8,14],veado_campeiro:[12,20],uca:[4,7],guaiamum:[6,10],aratu:[3,6]};
 // IDs são vagas territoriais; a nova geração não herda ferimentos, memória ou vínculo.
 export function scheduleRenewal(g,a){
  const days=RENEWAL_DAYS[a.species];

@@ -161,7 +161,7 @@ export const ANIMALS = {
     label:'Cachorro-do-mato', sheet:'cachorro_do_mato', directionalOnly:true, behavior:'walker', activity:'twilight', flee:'run',
     habitat:{biomes:['FOREST','MEADOW','CLEARING','CAATINGA'],forestEdge:true,on:'land',mainOnly:true},
     density:1.2,min:{200:2,400:4},group:[1,1],speed:24,runSpeed:86,fear:95,home:420,foot:[16,5],
-    familiar:{foods:['carne_ave','carne_teiu','carne_sapo','carne_jabuti'],range:108,comfort:24,gain:22},
+    familiar:{foods:['carne_ave','carne_teiu','carne_sapo','carne_jabuti','carne_veado'],range:108,comfort:24,gain:22},
     anims:{walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['walk0','walk1','walk2','walk3'],fps:10},idle:{frames:['idle'],fps:1},rest:{frames:['idle'],fps:1}},
     idles:['idle'],
     text:'Um cachorro-do-mato de pelo cinza e focinho estreito. Investiga os arredores, atento a ruídos.',
@@ -175,10 +175,42 @@ export const ANIMALS = {
       flee:{frames:['walk0','walk1','walk2','walk3'],fps:14},eat:{frames:['eat','idle'],fps:2},rest:{frames:['idle'],fps:1}},
     idles:['idle','eat'],text:'Um caranguejo de carapaça escura e patas avermelhadas. Procura folhas na lama e corre de lado para a própria toca quando assustado.',
   },
+
+  guaiamum:{
+    label:'Guaiamum',sheet:'guaiamum',behavior:'crab',activity:'any',flee:'burrow',
+    habitat:{biomes:['MANGUE'],on:'land'},density:0,group:[1,1],
+    speed:18,runSpeed:53,fear:72,home:28,foot:[7,4],crab:{roam:[9,15],quiet:5,range:19,food:'carne_guaiamum'},
+    anims:{idle:{frames:['idle'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:7},flee:{frames:['walk0','walk1','walk2','walk3'],fps:12},eat:{frames:['eat','idle'],fps:2},rest:{frames:['idle'],fps:1}},
+    idles:['idle','eat'],text:'Caranguejo azulado, maior que o uçá. Vive na terra mais alta junto ao manguezal, com sua própria toca.'
+  },
+  aratu:{
+    label:'Aratu',sheet:'aratu',behavior:'crab',activity:'any',flee:'climb',
+    habitat:{biomes:['MANGUE'],on:'land'},density:0,group:[1,1],
+    speed:25,runSpeed:77,fear:78,home:28,foot:[5,3],crab:{roam:[7,13],quiet:4,range:22,food:'carne_aratu',climb:17},
+    anims:{idle:{frames:['idle'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:11},flee:{frames:['walk0','walk1','walk2','walk3'],fps:16},eat:{frames:['eat','idle'],fps:3},rest:{frames:['idle'],fps:1}},
+    idles:['idle','eat'],text:'Pequeno caranguejo avermelhado e ágil. Escala raízes do mangue quando percebe perigo ou água subindo.'
+  },
+  gralha_azul: {
+    label:'Gralha-azul',sheet:'gralha_azul',behavior:'flyer',activity:'day',flee:'fly',
+    habitat:{on:'land',cold:[2,3,4],coldTrees:true},density:4,group:[2,4],
+    speed:0,hop:13,flySpeed:112,fear:72,home:210,foot:[5,3],alt:32,
+    anims:{idle:{frames:['idle'],fps:1},flick:{frames:['look','idle'],fps:2},hop:{frames:['hop0','hop1'],fps:8},peck:{frames:['peck0','peck1','idle'],fps:5},fly:{frames:['fly0','fly1','fly2','fly1'],fps:9},rest:{frames:['rest'],fps:1}},
+    idles:['idle','flick','peck','hop'],
+    text:'Uma gralha-azul de cabeça negra. Vasculha o solo junto às araucárias, procura pinhões e alerta o bando ao perceber perigo.',
+  },
+  veado_campeiro:{
+    label:'Veado-campeiro',sheet:'veado_campeiro',femaleSheet:'veado_campeiro_f',behavior:'walker',activity:'twilight',flee:'run',
+    habitat:{on:'land',cold:[2,3],openCold:true},density:2,group:[3,5],herd:true,
+    speed:22,runSpeed:108,fear:112,home:300,foot:[20,7],
+    anims:{idle:{frames:['idle'],fps:1},look:{frames:['look'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['run0','run1','run2','run3'],fps:10},eat:{frames:['eat','idle'],fps:1.4},rest:{frames:['rest'],fps:1}},
+    idles:['look','eat','idle'],text:'Um cervo dos campos de altitude. Pasteja em pequenos grupos; os machos têm galhadas. Ao menor sinal de perigo, o grupo dispara.',
+  },
 };
 
 // objetos estáticos que acompanham animais (decorativos, sem colisão): ninho de jabuti, ovos, egagrópilo de coruja, cordão de ovos de sapo
 export const FAUNA_PROPS = {
+  oyster_bed:{sheet:'ostra',frame:'full',label:'Banco de ostras',text:'Ostras fixadas junto à margem. Colha apenas as maiores na maré baixa; as pequenas permanecem.'},
+  guaiamum_burrow:{sheet:'guaiamum',frame:'den',label:'Toca de guaiamum',text:'Uma abertura maior na terra alta, refúgio de um guaiamum.'},
   uca_burrow:{sheet:'uca',frame:'den',label:'Toca de uçá',text:'Uma abertura na lama. O caranguejo pode estar abrigado da maré; não dá para capturá-lo dentro da toca.'},
   jabuti_nest: { sheet: 'jabuti_f', frame: 'nest', label: 'Ninho de jabuti', text: 'Ovos brancos e redondos enterrados pela metade na terra revirada. Um jabuti fez o ninho aqui.' },
   cururu_eggs: { sheet: 'girino', frame: 'eggs', label: 'Ovos de sapo', text: 'Um cordão gelatinoso cheio de pontinhos pretos: ovos de sapo-cururu.' },
