@@ -22,7 +22,7 @@ for(const src of faunaHD){
  const dims=b.readUInt32LE(21), width=(dims&0x3fff)+1, height=((dims>>>14)&0x3fff)+1;
  assert.ok(Math.max(width,height)>=240,src+' resolução insuficiente');
 }
-const personagensHD=attrs('src').filter(s=>s.startsWith('assets/landing/personagens_hd/'));
+const personagensHD=attrs('src').filter(s=>s.startsWith('assets/landing/personagens_hd_v2/'));
 assert.equal(personagensHD.length,4);
 for(const src of personagensHD){
  const b=fs.readFileSync(src);
