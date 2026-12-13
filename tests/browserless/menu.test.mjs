@@ -14,7 +14,12 @@ const input = dom['seed-input'], err = dom['seed-error'], note = dom['seed-note'
 const setSize = (v) => radios.forEach(r => { r.checked = r.value === v; }), curSize = () => (radios.find(r => r.checked) || {}).value || null;
 const menuShown = () => dom.menu.hidden === false;
 const playing = (code) => until(() => globalThis.__game && globalThis.__game.world && globalThis.__game.world.code === code);
-const F2 = async () => { fire('keydown', 'F2'); fire('keyup', 'F2'); return until(menuShown); };
+const F2 = async () => {
+  // O prólogo pausa os atalhos normais. Pular pelo mesmo comando do jogador
+  // antes de testar o retorno ao menu; não aguardar animação de 25 s.
+  if(globalThis.__game?.prologue){fire('keydown','Escape');fire('keyup','Escape');if(!await until(()=>!globalThis.__game?.prologue))return false;}
+  fire('keydown', 'F2'); fire('keyup', 'F2'); return until(menuShown);
+};
 const SEEDRE = /^[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$/;
 
 ok('o menu aparece ao abrir', await until(menuShown));

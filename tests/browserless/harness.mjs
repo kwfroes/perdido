@@ -22,13 +22,14 @@ globalThis.requestAnimationFrame = (f) => rafQueue.push(f);
 globalThis.Image = skia.Image;
 globalThis.Path2D = skia.Path2D;
 globalThis.__noLayerReuse = true;
+if(process.env.REDUCED==='1')globalThis.matchMedia=q=>({matches:q.includes('prefers-reduced-motion')});
 if (process.env.WEATHER !== 'auto') globalThis.__forceWeather = process.env.WEATHER || 'clear';   // testes antigos: tempo aberto (previsível); WEATHER=auto usa o clima real     // skia-canvas guarda todo o histórico de desenho de um canvas reaproveitado: os testes recriam as camadas da água a cada quadro
 globalThis.location = { hash: '' };
 globalThis.history = { replaceState(_a, _b, url) { globalThis.__lastHash = url; } };
 globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
 globalThis.__store = store; globalThis.__copied = null;
 Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (t) => { globalThis.__copied = t; } } }, configurable: true });
-if (process.env.NOAUTO !== '1') globalThis.__autostart = { code: process.env.CODE || 'V2-G-TESTE-0001' };
+if (process.env.NOAUTO !== '1') globalThis.__autostart = { code: process.env.CODE || 'V2-G-TESTE-0001', intro:process.env.INTRO==='1', character:process.env.CHARACTER||null };
 const canvasListeners = {};
 const mainCanvas = new skia.Canvas(640, 360); mainCanvas.style = {};
 const uiCanvas = new skia.Canvas(640, 360); uiCanvas.style = {};

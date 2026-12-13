@@ -10,7 +10,7 @@ assert(produce(p,'fishing_spot',0));v.pantry.food=100;assert(!canDeliver(p));ass
 console.log('OK | despensa cheia preserva carga e deposita só espaço livre');
 const other={role:'agricultor',village:v};for(let i=0;i<5;i++)assert(collectForNeed(other,'farm',0));assert(!collectForNeed(n,'farm',0));assert(collectForNeed(n,'farm',90));assert(!collectForNeed(other,'farm',90));
 console.log('OK | fonte compartilhada se esgota inclusive para consumo próprio e renova com o relógio');
-workOf(n).tools.enxada_pedra=4;v.pantry.water=20;v.pantry.food=20;const routine={type:'work',place:'farm'};
+workOf(n).tools.enxada_pedra=4;v.pantry.water=30;v.pantry.food=20;const routine={type:'work',place:'farm'};
 assert.equal(workTask(n,routine,100).type,'repair');assert(!canProduce(n,'farm',100));repairWork(n,3);assert.equal(workTask(n,routine,100).type,'repair');repairWork(n,20);assert.equal(workTask(n,routine,100).place,'farm');assert.equal(condition(n,'farm'),100);
 v.pantry.water=1;assert.equal(workTask(n,routine,100).place,'water_source');assert.equal(workTask(n,{type:'social',place:'meeting_area'},100).type,'social');
 console.log('OK | desgaste, manutenção completa, escassez altera trabalho mas não lazer');

@@ -18,7 +18,8 @@ p.x=h.x;p.y=h.y+24;p.facing='up';p.setPosture('stand');G.camera.snapTo(p.x,p.y,G
 step(3);
 assert.equal(G.interaction.target,h);assert.match(G.actionFor(h).label,/perigo/i);
 const hp=G.vitals.hp,prior=G.items.mel_silvestre||0;
-tap('KeyE');step(3);assert.equal(G.items.mel_silvestre,prior+2);assert.equal(s.state,'defend');
+tap('KeyE');step(3);assert(G.dialog.isOpen,'primeiro contato de mão livre registra a espécie');assert.equal(G.skills.fauna.abelhas.count,1);assert.equal(G.items.mel_silvestre||0,prior);
+G.dialog.close();step(2);tap('KeyE');step(3);assert.equal(G.items.mel_silvestre,prior+2);assert.equal(s.state,'defend');
 for(let i=0;i<30;i++)step(1,50);
 assert(G.vitals.hp<hp,'ferroadas reduzem a vida da sessão');
 assert(G.sounds.events.some(e=>e.kind==='bee_alarm'));

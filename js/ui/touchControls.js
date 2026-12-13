@@ -74,7 +74,7 @@ export class TouchControls {
       let hold = null;
       const cancel = () => { if (hold) clearTimeout(hold.timer); hold = null; };
       const ready = s => this.app.mode === 'playing' && this.app.session === s && !this.app.blocked &&
-        !s.help?.open && !s.cmd.open && !s.inventory.open && !s.overview.open && !s.menu.open && !s.dialog.isOpen && !s.placing && !s.terminal.open;
+        !s.prologue && !s.help?.open && !s.cmd.open && !s.inventory.open && !s.overview.open && !s.menu.open && !s.dialog.isOpen && !s.placing && !s.terminal.open;
       cv.addEventListener('pointerdown', (e) => {
         const s = this.app.session; if (this.app.mode !== 'playing' || !s || this.app.blocked) return;
         const [x,y] = this.renderer.uiPoint(e.clientX, e.clientY);
@@ -120,7 +120,7 @@ export class TouchControls {
   // chamado a cada quadro pelo main.js
   sync() {
     if (!this.enabled) return;
-    const app = this.app, s = app.session, show = app.mode === 'playing' && !!s && !app.blocked && !s.help?.open && !s.dialog?.branching;
+    const app = this.app, s = app.session, show = app.mode === 'playing' && !!s && !app.blocked && !s.prologue && !s.help?.open && !s.dialog?.branching;
     if (show !== this.visible) { this.visible = show; this.root.hidden = !show; if (!show) this.state.releaseAll(); }
     if (!show) return;
     const cb = s.hudHits && s.hudHits.clockBottom, top = cb ? Math.round(cb * (this.renderer.uiScale || 1)) + 6 : 48; if (top !== this._barTop) { this._barTop = top; this.bar.style.top = top + 'px'; }   // abaixo do relógio (que fica maior no toque)

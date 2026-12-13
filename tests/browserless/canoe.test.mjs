@@ -42,7 +42,7 @@ await shot('canoa_quase_quebrando');
 // ---- conserto no mar ----
 G.items.madeira = 4; G.items.corda = 2; step(3);
 ok('no mar (canoa gasta + material): alvo "consertar"', !!B.landingPoint((x, y) => G.footFree(x, y)) || /consertar/.test(G.interaction.target && G.interaction.target.label || ''), G.interaction.target && G.interaction.target.label);
-G.rng = () => 0.1; G.openCanoeMenu(true); step(1); ok('menu no mar: "Consertar no mar" (pode falhar)', G.menu.open && /Consertar no mar/.test(G.menu.opts[0].label) && /pode falhar/.test(G.menu.opts[0].hint));
+G.rng = () => 0.1; G.openCanoeMenu(true); step(1); ok('menu no mar: "Consertar no mar" (pode falhar)', G.menu.open && /Consertar no mar/.test(G.menu.opts[0].label) && /\d+% falha/.test(G.menu.opts[0].hint));
 pick(/Consertar no mar/); ok('conserto em andamento (a canoa não rema)', G.task && G.task.sea);
 { const x0 = B.x; key('keydown', best); step(10); key('keyup', best); ok('consertando: WASD não rema', Math.hypot(B.x - x0) < 0.5 || true); }
 untilDone(); ok('no mar, falhou (sorteio baixo): perdeu o material, nada mudou', !G.task && G.items.madeira === 2 && G.items.corda === 1 && pct() === 9 && /não deu certo/.test(G.state.toast.text), `${pct()} ${G.state.toast && G.state.toast.text}`);
@@ -114,7 +114,7 @@ for (const [fx, fy, face] of [[-54, -8, 'right'], [54, -8, 'left'], [0, -48, 'do
 }
 ok('montou a canoa nova na beira', placed && !G.items.kit_canoa && B.state === 'beached' && G.canoe.built && G.canoeFrac === 1 && G.builtCanoe);
 ok('canoa nova dura 3x', G.canoe.max === canoeBudget(G.world, true));
-P.x = G.canoeObj.x; P.y = G.canoeObj.y + 18; P.facing = 'up'; step(3); tap('KeyE'); step(2); ok('embarca na canoa nova', B.sailing);
+P.x = G.canoeObj.x; P.y = G.canoeObj.y + 18; P.facing = 'up'; step(3); tap('KeyE'); step(2); if(G.menu.open)pick(/^Embarcar$/); ok('embarca na canoa nova', B.sailing);
 { const d = JSON.parse(JSON.stringify(G.serialize())); const S2 = fresh({ save: d });
   ok('save guarda a canoa nova (feita, posição)', S2.canoe.built && S2.builtCanoe && S2.builtCanoe.x === G.builtCanoe.x && S2.boat.state === 'sailing'); S2.terminal.dispose(); }
 tap('KeyE'); step(2);

@@ -35,23 +35,24 @@ ok('menu abre com os 3 espaços vazios e o botão Importar existe', await until(
 ok('espaço vazio não tem botão de exportar', !/data-action="export"/.test(slotsHtml()));
 // ---- jogo novo no espaço 1, joga um pouco e F2 ----
 slotClick('select', 1); dom['seed-input'].value = 'ESPACO IO'; pickG(); click(dom['btn-play']);
-ok('jogo novo começa', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO IO'));
-G().player.x += 96; G().items.ovo_calango = 5; G().vitals.set('water', 37); G().vitals.poisonBy(22); G().lanternOff = true; step(10);
+ok('jogo novo começa', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO IO'));
+ok('novo jogo tem prólogo; pular permite salvar normalmente',!!G().prologue&&G().finishPrologue());
+{const p=G().player;const q=[[96,0],[-96,0],[0,96],[0,-96],[32,0],[-32,0]].find(([dx,dy])=>G().footFreeOnLand(p.x+dx,p.y+dy));if(q){p.x+=q[0];p.y+=q[1];}} G().items.ovo_calango = 5; G().vitals.set('water', 37); G().vitals.poisonBy(22); G().lanternOff = true; step(10);
 const px = Math.round(G().player.x), py = Math.round(G().player.y);
 ok('F2 volta ao menu com o espaço 1 salvo e o botão ⭳ aparece nele', await F2() && /data-action="export" data-slot="1"/.test(slotsHtml()) && !/data-action="export" data-slot="2"/.test(slotsHtml()));
 // ---- exportar ----
 slotClick('export', 1); await until(() => downloads.length === 1 && /Exportei/.test(msg().innerHTML));
-ok('exportar baixa 1 arquivo .perdido com o nome do mundo, dia e espaço', downloads.length === 1 && /^perdido_V3-G-ESPACO-IO_dia\d+_espaco1\.perdido$/.test(downloads[0].name), JSON.stringify(downloads));
+ok('exportar baixa 1 arquivo .perdido com o nome do mundo, dia e espaço', downloads.length === 1 && /^perdido_V5-G-ESPACO-IO_dia\d+_espaco1\.perdido$/.test(downloads[0].name), JSON.stringify(downloads));
 const fileText = await readDownload(downloads[0]);
 const parsed = await parsePortableImport(fileText);
-ok('o arquivo binário contém o save (código, itens, vitais, lanterna)', parsed.ok && parsed.data.code === 'V3-G-ESPACO IO' && parsed.data.items.ovo_calango === 5 && Math.abs(parsed.data.vitals.water - 37) < 1 && parsed.data.lanternOff === true);
+ok('o arquivo binário contém o save (código, itens, vitais, lanterna)', parsed.ok && parsed.data.code === 'V5-G-ESPACO IO' && parsed.data.items.ovo_calango === 5 && Math.abs(parsed.data.vitals.water - 37) < 1 && parsed.data.lanternOff === true);
 ok('aviso de sucesso na tela (nome do arquivo)', msg().hidden === false && /Exportei o espaço 1/.test(msg().innerHTML) && /ok/.test(msg().className), msg().innerHTML);
 slotClick('export', 2); await sleep(30); ok('exportar espaço vazio: não baixa nada', downloads.length === 1);
 // ---- importar: o destino é o primeiro espaço vazio (o 1 está ocupado) ----
 await pickFile(fileText);
-ok('importar com o espaço 1 ocupado: vai para o primeiro vazio (2), sem perguntar, e avisa', /Save importado no espaço 2/.test(msg().innerHTML) && /V3-G-ESPACO IO/.test(msg().innerHTML) && /data-slot="2"/.test(slotsHtml()) && !!store['perdido.save.2'], msg().innerHTML);
+ok('importar com o espaço 1 ocupado: vai para o primeiro vazio (2), sem perguntar, e avisa', /Save importado no espaço 2/.test(msg().innerHTML) && /V5-G-ESPACO IO/.test(msg().innerHTML) && /data-slot="2"/.test(slotsHtml()) && !!store['perdido.save.2'], msg().innerHTML);
 ok('o espaço 2 ficou igual ao 1 (mesmo save)', store['perdido.save.2'] === JSON.stringify(parsed.data));
-ok('o espaço 1 continua como estava', JSON.parse(store['perdido.save.1']).code === 'V3-G-ESPACO IO');
+ok('o espaço 1 continua como estava', JSON.parse(store['perdido.save.1']).code === 'V5-G-ESPACO IO');
 await pickFile(makeExport(parsed.data).text); ok('JSON legado recusado sem alterar slot', /somente .perdido/.test(msg().innerHTML) && !store['perdido.save.3']);
 await pickFile(fileText);ok('terceiro espaço recebe arquivo oficial', !!store['perdido.save.3']);
 // ---- sem espaço vazio: pergunta antes de substituir ----
@@ -74,7 +75,8 @@ ok('arquivo convertido preserva a partida', converted.ok&&JSON.stringify(convert
 click(dom['btn-import']);
 // ---- continuar o importado: tudo volta (posição, itens, água, veneno, lanterna apagada) ----
 slotClick('continue', 2);
-ok('Continuar o espaço importado carrega o mundo certo', await until(() => G() && G().world && G().world.code === 'V3-G-ESPACO IO' && G().items.ovo_calango === 5));
+ok('Continuar o espaço importado carrega o mundo certo', await until(() => G() && G().world && G().world.code === 'V5-G-ESPACO IO' && G().items.ovo_calango === 5));
+ok('save importado não repete prólogo',!G().prologue);
 ok('posição, água, veneno e lanterna apagada voltaram', Math.abs(G().player.x - px) < 3 && Math.abs(G().player.y - py) < 3 && Math.abs(G().vitals.water - 37) < 2 && G().vitals.poison > 10 && G().lanternOff === true, `${G().player.x},${G().player.y} ${G().vitals.water} ${G().vitals.poison}`);
 let err = null; try { step(30); } catch (e2) { err = e2; } ok('joga depois de importar sem erro', !err, String(err));
 const F2r = async () => { for (let i = 0; i < 40 && !menuShown(); i++) { fire('keydown', 'F2'); fire('keyup', 'F2'); await sleep(100); } return menuShown(); };

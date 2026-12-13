@@ -14,8 +14,8 @@ Documentos de referência (nesta pasta):
 
 ## Estado atual (13/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.8h2` (2026-12-13).
-**Etapa ativa:** 0.4.6c4g (refinamentos funcionais) e 0.4.7a–g (Identidade Viva IV-0–IV-6, revisão técnica e descobertas). 0.4.8a1–f (núcleo do Veterano, escolhas dos moradores, memória, afinidade, presentes, descobertas, sinais e cameo) implementadas. 0.4.8g1–g5 (quatro gatos, IA, interação, aprendizado felino, travessias e persistência) implementadas. 0.4.8h1–h2 (acampamento portátil) implementadas. Próxima: 0.4.9a (prólogo e adaptação); validar pistas em campo, ampliar os resolvedores, Android físico, balanceamento prolongado e fechamento de IV-6 seguem pendentes antes da sequência 0.5.x.
+**Versão atual:** `0.4.9i` (2026-12-13).
+**Etapa ativa:** 0.4.6c4g (refinamentos funcionais) e 0.4.7a–g (Identidade Viva IV-0–IV-6, revisão técnica e descobertas). 0.4.8a1–f (núcleo do Veterano, escolhas dos moradores, memória, afinidade, presentes, descobertas, sinais e cameo) implementadas. 0.4.8g1–g5 (quatro gatos, IA, interação, aprendizado felino, travessias e persistência) implementadas. 0.4.8h1–h2 (acampamento portátil) implementadas. 0.4.9a–c (prólogo e adaptação) implementadas e aprovadas na QA automatizada; 0.4.9d (auditoria de regressões náuticas, saves e estuário) e 0.4.9e (QA de estabilidade e testes de estresse) implementadas; 0.4.9f (calibração econômica) e 0.4.9g (QA integrada de 9 regiões, ameaças e companheiros) concluídas em ambiente automatizado; 0.4.9h física pendente; 0.4.9i (despertar animado em prólogo de 30 s e tubarão cinematográfico) implementada e aprovada em QA automatizada; validação física e balanceamento em campo seguem pendentes; validar pistas em campo, ampliar os resolvedores, Android físico, balanceamento prolongado e fechamento de IV-6 seguem pendentes antes da sequência 0.5.x.
 
 **Narrativa:** briefing [DIRECAO_DIALOGOS_NPCS.md](DIRECAO_DIALOGOS_NPCS.md), produção em lotes; integração contextual na revisão 0.4.6c e missões/curandeiro nas fases já previstas.
 
@@ -143,6 +143,20 @@ A etapa começa depois da 0.5.0h, sem substituir as rodadas de expansão e fauna
 ### Etapa 0.5.2 — Curandeiros e conhecimento comunitário (planejada)
 
 Após 0.5.1a–f, novos NPCs curandeiros com rotina, troca por profissão, ingredientes obtidos por conta própria ou junto aos moradores, primeiro preparo assistido e rituais. Parceiros de coleta e missões pequenas; preservar os sistemas de sociedade e reputação. Detalhes: [LENDAS_E_CURANDEIROS.md](LENDAS_E_CURANDEIROS.md).
+
+### Etapa 0.6.0 — Modo História (planejamento futuro)
+
+Modo opcional com sementes fixas validadas e progressão narrativa, sem substituir Sobrevivência nem antecipar funcionalidades da 0.5.x. Aguardar estabilização geográfica, ecossistema, contas/saves e conhecimento comunitário conforme cronograma vigente. Ver [MODO_HISTORIA.md](MODO_HISTORIA.md).
+
+| Etapa | Escopo proposto | Situação |
+|---|---|---|
+| MH-0 | Seleção de modo, contrato de campanha, seed/versão do gerador e saves | Planejada |
+| MH-1 | Cauã/Nawa: perda e busca; objetivos e pistas opcionais | Planejada |
+| MH-2 | Helena/Mateus: expedição, investigação e busca de sobreviventes | Planejada |
+| MH-3 | Conexões ambientais opcionais e progressão não linear, sem exigir encontro | Planejada |
+| MH-4 | Desfechos, QA de viabilidade, regressão e homologação | Planejada |
+
+MH são IDs de planejamento, não versões de lançamento definitivas. Não alterar biografias ou partidas nesta atualização documental. As histórias emergentes HE continuam independentes da campanha.
 
 Pesquisa do Diário de Fauna: [DIARIO_FAUNA.md](DIARIO_FAUNA.md). Em edição pelo autor; desbloqueio somente ao alcance real de E/AGIR, sem obrigar a caça.
 
@@ -393,7 +407,7 @@ Planejamento aprovado em 12/12/2026: [VETERANO.md](VETERANO.md). Frente seguinte
 - 0.4.8e — ✔ escolhas contextuais e sinais dos moradores, voz individual, afinidade persistente, memória de resposta e paginação de falas longas; preservados os catálogos, histórias, ofícios e serviços.
 - 0.4.8f — ✔ catálogo final de 120 situações, memória de falas vistas, conquista secreta, cameo discreto sem identificação e revisão automatizada; balanceamento prolongado e Android físico pendentes.
 
-O Veterano não é um quinto personagem jogável, não recebe perfil procedural e não é companhia permanente. Atlas, presença física, integração com renderizador e persistência global implementados. Diagnóstico: `veterano chamar`, `veterano status`, `veterano cancelar`. 125 situações implementadas (120 no núcleo f, +5 sobre companheiros em g3–g5), com 375 escolhas, memória, presentes e afinidade persistente. Acampamento portátil h1–h2 implementado. Próxima rodada: 0.4.9a.
+O Veterano não é um quinto personagem jogável, não recebe perfil procedural e não é companhia permanente. Atlas, presença física, integração com renderizador e persistência global implementados. Diagnóstico: `veterano chamar`, `veterano status`, `veterano cancelar`. 125 situações implementadas (120 no núcleo f, +5 sobre companheiros em g3–g5), com 375 escolhas, memória, presentes e afinidade persistente. Acampamento portátil h1–h2 implementado. Prólogo 0.4.9a–c implementado; validação física pendente.
 
 ### Companheiros pessoais do Veterano — 0.4.8g
 
@@ -418,9 +432,45 @@ Ideia de 13/12/2026: barraca elevada portátil, verde-oliva, equipada com cobert
 | 0.4.8h1 | Artes definitivas aberta/fechada, posições internas reservadas, implantação experimental, colisão e ordenação visual | Implementada; teste de sessão aprovado |
 | 0.4.8h2 | IA de acampamento por clima/horário, abrigo autônomo dos gatos, fogueira, desmontagem, persistência e QA | Implementada; sessão aprovada |
 
-## Primeira experiência — Prólogo e adaptação (proposta 0.4.9)
+## Primeira experiência — Prólogo e adaptação (0.4.9a–c)
 
 Registrar após as rodadas do Veterano e antes da expansão 0.5.0, sem cancelar etapas anteriores. Detalhes: [EXPERIENCIA_INICIAL.md](EXPERIENCIA_INICIAL.md).
-- 0.4.9a — chegada à praia segura, sem alterar a geração dos mapas; 48 horas de jogo de trégua de precipitação para partidas novas e revisão do objetivo introdutório.
-- 0.4.9b — prólogo breve: mar revolto, fade, personagem à deriva agarrado a destroço, fade e início na praia real; pensamento do personagem ao despertar sugere uma primeira ação de sobrevivência, sem missão obrigatória; pulável, leve e sem consumo de tempo/vitais.
-- 0.4.9c — variantes dos quatro personagens, respeitando as biografias, acessibilidade, teste mobile/offline e balanceamento da chegada.
+- [x] 0.4.9a — chegada à praia segura, sem alterar a geração dos mapas; 48 horas de jogo de trégua de precipitação para partidas novas e revisão do objetivo introdutório.
+- [x] 0.4.9b — prólogo breve: mar revolto, fade, personagem à deriva agarrado a destroço, fade e início na praia real; pensamento do personagem ao despertar sugere uma primeira ação de sobrevivência, sem missão obrigatória; pulável, leve e sem consumo de tempo/vitais.
+- [x] 0.4.9c — variantes dos quatro personagens, respeitando as biografias; teclado, mouse e toque simulados, movimento reduzido e cache offline simulado.
+- [ ] QA em aparelho físico Android/iOS, instalação PWA offline real e balanceamento de sobrevivência prolongada em mais sementes. Não declarar a rodada como homologada em aparelho real.
+- Próxima expansão após validação e 0.4.9i: 0.5.0a; manter as pendências anteriores de Identidade Viva/Mundo Vivo.
+
+### Auditoria de mecânicas — 0.4.9d
+- [x] Regressão náutica: receita de reforço, multiplicador de durabilidade e limites de busca de margem corrigidos.
+- [x] Persistência de natação e deriva; marcadores opcionais, validação semântica e recuperação segura sem alteração da versão do formato de save.
+- [x] Estuário: comportamento específico, escalada e captura de crustáceos restaurados; regeneração e compatibilidade com saves históricos verificadas.
+- [x] Recuperação da cobertura de testes de estuário e atualização de asserções legadas.
+- [ ] QA prolongada: economia de sobrevivência em várias sementes e personagens; longo prazo do Mundo Vivo, viagens e interação de clima, acampamentos e fauna.
+- [ ] QA em aparelho físico, incluindo perda de foco, retomada, desempenho, toque e instalação offline.
+- Relatório e comandos: [QA_0.4.9d.md](QA_0.4.9d.md).
+
+
+### Estabilidade e balanceamento (0.4.9e–h, antes de 0.5.x)
+
+- [x] 0.4.9e — amostragem de oito chegadas, 36 cenários de vitais, duas aldeias em 30 dias de clima natural e controle aberto; seis checkpoints de acampamento; correções de cansaço, cataplasma, guia e preferência de recursos. Ver [QA_0.4.9e.md](QA_0.4.9e.md). Economia medida, sem alterar suas regras.
+- [x] 0.4.9f — calibrar economia e IA: metas de abastecimento, trabalho essencial sob chuva moderada, necessidades críticas, prioridade de despensa e clima por intervalo na abstração. Comparação A/B: 3 sementes de 30 dias (natural e aberto) + 2 sementes em Seca/Trovoadas. Fontes, custo, migração e formato de save preservados. Carência reduzida, escassez ainda possível; balanceamento prolongado em campo permanece pendente. Ver [QA_0.4.9f.md](QA_0.4.9f.md).
+- [x] 0.4.9g — QA ampliada: circuito de 10 travessias preparadas pelo motor em 9 regiões, 2 replays, portabilidade, companhia, conflito sede/chuva/ameaça, render Canvas e regressões. Testes em Node, não FPS de aparelho. Ver [QA_0.4.9g.md](QA_0.4.9g.md).
+- [ ] 0.4.9h — QA em Android físico/PWA offline, partida prolongada sem atalhos e ajuste final de balanceamento. Pré-QA automatizada aprovada em 800×450 e 640×360 (toque, inventário, retrato bloqueado, saves, SW/boot simulados, menu desktop); sem homologação física. Avançar para 0.5.x conforme o roteiro anterior após validação e fechamento de 0.4.9i.
+
+### Refinamento visual do despertar — 0.4.9i (implementado, 13/12/2026)
+- [x] Sequência de poses deitado → sentado → joelho/apoio → em pé para os quatro personagens, usando a praia real, o pensamento existente e transição contínua ao idle. Controlador de poses reutilizável futuramente para sono/descanso, recuperação e NPCs, sem alterar física/vitais/saves nesta rodada. Preservar pular, movimento reduzido, fallback e desempenho; ver [EXPERIENCIA_INICIAL.md](EXPERIENCIA_INICIAL.md).
+- [x] Auditar pacote Sprites do prólogo v4: quatro atlas de 448×64, 28 quadros RGBA, idle lateral idêntico ao jogo. Arte apta à integração com ressalvas; ver [QA_SPRITES_PROLOGO.md](QA_SPRITES_PROLOGO.md).
+- [x] Integrar e testar 0.4.9i: abertura de 30 s, passagem de tubarão estritamente visual na deriva, poses com âncora fixa e retorno ao idle frontal antes da entrega. Fallback de atlas/terreno estreito, pular, movimento reduzido, saves e cache simulado testados. Ver [QA_0.4.9i.md](QA_0.4.9i.md).
+- [ ] Homologação física e balanceamento da 0.4.9h seguem pendentes. Sequência 0.5.x inalterada.
+
+### Mundo Vivo — histórias emergentes (planejamento HE)
+- [x] Revisar as dez propostas contra a base 0.4.9e, identificar dependências, incompatibilidades, critérios de aceitação e integração gradual. Ver [HISTORIAS_EMERGENTES.md](HISTORIAS_EMERGENTES.md).
+- [x] Adaptar as dez especificações à direção aprovada: narrativa emergente híbrida (eventos observáveis, ações abstratas com consequências e acontecimentos ficcionais de bastidores). Não exigir simulação física de cada acontecimento; evitar contradições, duplicação de recursos e consequências inventadas. Ver [HISTORIAS_EMERGENTES_V2.md](HISTORIAS_EMERGENTES_V2.md), especificação vigente. A história 7 pode narrar caçada bem-sucedida associada ao lote abstrato de carne, sem encenar abate de um animal físico.
+- [ ] HE-0 — fundação de situações, fatos locais, decisões, acordos, testemunhas, cooldown, catálogo declarativo e saves (nenhum evento retroativo).
+- [ ] HE-1 — 3 (perigo no caminho) e 5 (convite após fartura).
+- [ ] HE-2 — 1 (vara e promessa de peixe) e 2 (água na seca); condicionadas à economia estabilizada.
+- [ ] HE-3 — 4 (reserva medicinal) e 10 (companhia na trovoada).
+- [ ] HE-4 — 6 (talha comunitária) e 7 (descanso da área de caça).
+- [ ] HE-5 — 8 (passarela e maré) e 9 (ferro e píer); validar navegação, habitat e custeio antes.
+- HE são IDs de planejamento, sem numeração de versão definitiva; após 0.4.9f/g/h e em coordenação com fases 0.5.x existentes. Não criar quests obrigatórias. Uma situação em destaque por vila, progressão autônoma e consequências verificáveis. A revisão documental original não iniciou a 0.4.9f; a rodada técnica posterior concluiu f/g sem ativar histórias.

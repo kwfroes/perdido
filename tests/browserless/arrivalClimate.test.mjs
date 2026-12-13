@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {G} from './harness.mjs';
+import {replayRegionalAbsence} from '../../js/save/regionCatchup.js';
+import {weatherAt} from '../../js/data/weather.js';
+const s=G;
+assert(s.prologue);s.finishPrologue();s.weather.force=null;
+const cutoff=s.weather.graceUntil;
+let t=390;
+for(;t<cutoff-240;t+=60)if(weatherAt(s.weather.key,t+120).rain>.2)break;
+assert(t<cutoff-240,'seed must contain natural rainfall in grace period');
+s.clock.setMinutes(t);
+let samples=[];const update=s.fires.update.bind(s.fires);s.fires.update=(dt,w,...rest)=>{samples.push(w.rain);return update(dt,w,...rest);};
+s.startSleep({x:s.player.x,y:s.player.y-18});s.sleeping.night=false;s.sleepStep(100);
+assert(samples.length>0&&samples.every(n=>n===0));assert.equal(s.clock.minutes,t+240);
+samples=[];const report=replayRegionalAbsence(s,t,t+240);assert(report&&report.steps>0);assert(samples.length>0&&samples.every(n=>n===0));
+assert.equal(s.weather.graceUntil,cutoff);assert.equal(s.serialize().onboarding.graceUntil,cutoff);
+console.log('OK | amostragem climática durante sono e reentrada regional, sem precipitação na trégua.');

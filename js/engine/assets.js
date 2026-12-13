@@ -1,3 +1,4 @@
+import { PROLOGUE_ATLASES, validPrologueAtlas } from '../data/prologueSprites.js';
 import {VETERAN_CATS,validCompanionSheet} from '../data/veteranCompanions.js';
 import {VETERAN_SPRITES,validVeteranSheet} from '../data/veteranSprites.js';
 import { SERPENT_WALK } from '../data/serpentSprites.js';
@@ -52,6 +53,7 @@ for (const k of ['res', 'hp', 'energy', 'hunger', 'lung', 'speed']) FILES[`lenda
 FILES.cave_floor = 'assets/cave/floor.png'; FILES.cave_wall = 'assets/cave/wall.png'; FILES.bat_fly = 'assets/cave/bat_fly.png';
 for (const k of ['bat_hang_0', 'bat_hang_1', 'torch_hand_0', 'torch_hand_1', 'torch_hand_2', 'torch_hand_3', 'torch_wall_0', 'torch_wall_1', 'torch_wall_2', 'torch_wall_3']) FILES[k] = `assets/cave/${k}.png`;
 FILES.wreck_float = 'assets/environment/wreck_float.png';
+for(const k of ['wreck_plank0','wreck_plank1','wreck_drift']) FILES[k]='assets/environment/'+k+'.png';
 for (const t of ['f', 'm', 'ef', 'em']) FILES[`float_${t}`] = `assets/boat/float_${t}.png`;
 for (const t of ['f', 'm', 'ef', 'em']) FILES[`swim_${t}`] = `assets/boat/swim_${t}.png`;   // S4: nadar (ainda sem uso no jogo)
 for (const k of FIRE_SPRITES.frames) FILES[k] = `assets/environment/${k}.png`;
@@ -158,6 +160,12 @@ export async function loadAssets({ onProgress, onPhase } = {}) {
     try { assets.characters[ids[i]] = await loadImage(def.file); if (def.diagFile) assets.characters[ids[i]].diag = await loadImage(def.diagFile).catch(() => null); }
     catch (e) { if (i === 0) throw e; }
   }
+  // Arte opcional: uma falha de rede/cache não impede abrir o jogo.
+  assets.prologue={};
+  await Promise.all(Object.entries(PROLOGUE_ATLASES).map(async ([id,file])=>{
+    const im=await loadImage(file,{timeoutMs:3500,retryDelays:[]}).catch(()=>null);
+    assets.prologue[id]=validPrologueAtlas(im)?im:null;
+  }));
   for(const [id,files] of Object.entries(STEALTH_FILES)){
     const base=assets.characters[id];if(!base)continue;
     base.stealth={};

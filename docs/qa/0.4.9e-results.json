@@ -1,0 +1,2041 @@
+{
+  "version": "0.4.9e",
+  "arrivalBaseline": [
+    {
+      "code": "V5-E-1808-1997",
+      "character": "female",
+      "beach": true,
+      "arrival": {
+        "x": 2192,
+        "y": 6680
+      },
+      "visited": 1790,
+      "routeEstimatePx": {
+        "water": 1536,
+        "woodTree": 608,
+        "stone": 256,
+        "grass": 160,
+        "fruit": 448
+      }
+    },
+    {
+      "code": "V5-E-QA-0001",
+      "character": "male",
+      "beach": true,
+      "arrival": {
+        "x": 7184,
+        "y": 10904
+      },
+      "visited": 7136,
+      "routeEstimatePx": {
+        "water": 352,
+        "woodTree": 96,
+        "stone": 384,
+        "grass": 96,
+        "fruit": 3520
+      }
+    },
+    {
+      "code": "V5-E-QA-0002",
+      "character": "explorer_f",
+      "beach": true,
+      "arrival": {
+        "x": 2384,
+        "y": 5880
+      },
+      "visited": 1160,
+      "routeEstimatePx": {
+        "water": 1056,
+        "woodTree": 352,
+        "stone": 384,
+        "grass": 32,
+        "fruit": 736
+      }
+    },
+    {
+      "code": "V5-E-QA-0003",
+      "character": "explorer_m",
+      "beach": true,
+      "arrival": {
+        "x": 5872,
+        "y": 2072
+      },
+      "visited": 645,
+      "routeEstimatePx": {
+        "water": 768,
+        "woodTree": 288,
+        "stone": 192,
+        "grass": 96,
+        "fruit": 160
+      }
+    },
+    {
+      "code": "V5-E-QA-0004",
+      "character": "female",
+      "beach": true,
+      "arrival": {
+        "x": 6096,
+        "y": 2648
+      },
+      "visited": 1016,
+      "routeEstimatePx": {
+        "water": 768,
+        "woodTree": 32,
+        "stone": 256,
+        "grass": 64,
+        "fruit": 928
+      }
+    },
+    {
+      "code": "V5-E-QA-0005",
+      "character": "male",
+      "beach": true,
+      "arrival": {
+        "x": 2288,
+        "y": 6648
+      },
+      "visited": 2318,
+      "routeEstimatePx": {
+        "water": 32,
+        "woodTree": 128,
+        "stone": 1056,
+        "grass": 128,
+        "fruit": 1888
+      }
+    },
+    {
+      "code": "V5-G-QA-0006",
+      "character": "explorer_f",
+      "beach": true,
+      "arrival": {
+        "x": 2288,
+        "y": 4664
+      },
+      "visited": 1456,
+      "routeEstimatePx": {
+        "water": 64,
+        "woodTree": 1184,
+        "stone": 1760,
+        "grass": 64,
+        "fruit": 1728
+      }
+    },
+    {
+      "code": "V2-G-TESTE-0001",
+      "character": "explorer_m",
+      "beach": true,
+      "arrival": {
+        "x": 3408,
+        "y": 1336
+      },
+      "visited": 193,
+      "routeEstimatePx": {
+        "water": 32,
+        "woodTree": 128,
+        "stone": 128,
+        "grass": 96,
+        "fruit": 512
+      }
+    }
+  ],
+  "arrivalFinal": [
+    {
+      "code": "V5-E-1808-1997",
+      "character": "female",
+      "beach": true,
+      "arrival": {
+        "x": 2192,
+        "y": 6680
+      },
+      "visited": 1790,
+      "routeEstimatePx": {
+        "water": 1536,
+        "woodTree": 608,
+        "stone": 256,
+        "grass": 160,
+        "fruit": 448
+      }
+    },
+    {
+      "code": "V5-E-QA-0001",
+      "character": "male",
+      "beach": true,
+      "arrival": {
+        "x": 7184,
+        "y": 10904
+      },
+      "visited": 7136,
+      "routeEstimatePx": {
+        "water": 352,
+        "woodTree": 96,
+        "stone": 384,
+        "grass": 96,
+        "fruit": 3520
+      }
+    },
+    {
+      "code": "V5-E-QA-0002",
+      "character": "explorer_f",
+      "beach": true,
+      "arrival": {
+        "x": 2384,
+        "y": 5880
+      },
+      "visited": 1160,
+      "routeEstimatePx": {
+        "water": 1056,
+        "woodTree": 352,
+        "stone": 384,
+        "grass": 32,
+        "fruit": 736
+      }
+    },
+    {
+      "code": "V5-E-QA-0003",
+      "character": "explorer_m",
+      "beach": true,
+      "arrival": {
+        "x": 5872,
+        "y": 2072
+      },
+      "visited": 645,
+      "routeEstimatePx": {
+        "water": 768,
+        "woodTree": 288,
+        "stone": 192,
+        "grass": 96,
+        "fruit": 160
+      }
+    },
+    {
+      "code": "V5-E-QA-0004",
+      "character": "female",
+      "beach": true,
+      "arrival": {
+        "x": 6064,
+        "y": 2648
+      },
+      "visited": 1073,
+      "routeEstimatePx": {
+        "water": 800,
+        "woodTree": 32,
+        "stone": 224,
+        "grass": 32,
+        "fruit": 960
+      }
+    },
+    {
+      "code": "V5-E-QA-0005",
+      "character": "male",
+      "beach": true,
+      "arrival": {
+        "x": 2288,
+        "y": 6648
+      },
+      "visited": 2318,
+      "routeEstimatePx": {
+        "water": 32,
+        "woodTree": 128,
+        "stone": 1056,
+        "grass": 128,
+        "fruit": 1888
+      }
+    },
+    {
+      "code": "V5-G-QA-0006",
+      "character": "explorer_f",
+      "beach": true,
+      "arrival": {
+        "x": 2288,
+        "y": 4664
+      },
+      "visited": 1456,
+      "routeEstimatePx": {
+        "water": 64,
+        "woodTree": 1184,
+        "stone": 1760,
+        "grass": 64,
+        "fruit": 1728
+      }
+    },
+    {
+      "code": "V2-G-TESTE-0001",
+      "character": "explorer_m",
+      "beach": true,
+      "arrival": {
+        "x": 3408,
+        "y": 1336
+      },
+      "visited": 193,
+      "routeEstimatePx": {
+        "water": 32,
+        "woodTree": 128,
+        "stone": 128,
+        "grass": 96,
+        "fruit": 512
+      }
+    }
+  ],
+  "vitals": [
+    {
+      "character": "female",
+      "zone": "mata",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 47.75,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "mata",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 47.833333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "mata",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 47.5,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 36.083333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 19,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 36.75,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 20,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 34.25,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 20,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "frio",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 11.833333333333334,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "frio",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 11.833333333333334,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "female",
+      "zone": "frio",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 11.833333333333334,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 10,
+        "drink": 13,
+        "lowestHp": 97,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "mata",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 48.083333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "mata",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 48.166666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "mata",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 47.833333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 36.416666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 18,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 37.083333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 19,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 34.416666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 19,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "frio",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 12.166666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "frio",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 12.166666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "male",
+      "zone": "frio",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 12.166666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 13,
+        "drink": 12,
+        "lowestHp": 100,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "mata",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 48.5,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 13,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "mata",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 48.5,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 14,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "mata",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 48.166666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 14,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 36.75,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 20,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 37.5,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 20,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 34.75,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 20,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "frio",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 12.666666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 13,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "frio",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 12.666666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 13,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_f",
+      "zone": "frio",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 12.666666666666666,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 9,
+        "drink": 13,
+        "lowestHp": 104,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "mata",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 48.916666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "mata",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 48.916666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "mata",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 48.583333333333336,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 37.166666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 18,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 37.916666666666664,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 18,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "caatinga",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 35,
+        "cause": "sede"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 18,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "frio",
+      "seed": "V5-E-QA-0001",
+      "withoutSupplies": {
+        "hours": 13.25,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "frio",
+      "seed": "V5-E-QA-0002",
+      "withoutSupplies": {
+        "hours": 13.25,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    },
+    {
+      "character": "explorer_m",
+      "zone": "frio",
+      "seed": "V5-E-QA-0003",
+      "withoutSupplies": {
+        "hours": 13.25,
+        "cause": "hipotermia"
+      },
+      "controlled": {
+        "food": 14,
+        "drink": 12,
+        "lowestHp": 109,
+        "deaths": 0
+      }
+    }
+  ],
+  "economyNatural": [
+    {
+      "code": "V5-E-1808-1997",
+      "villages": 1,
+      "initialNpcs": 9,
+      "finalNpcs": 9,
+      "minFood": 0,
+      "minWater": 0,
+      "critical": 1669,
+      "total": 5060,
+      "nightRainHours": 113,
+      "maxUnits": 6,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.52,
+        "p95": 2.15,
+        "max": 16.91
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 12,
+          "water": 9,
+          "residents": 9
+        },
+        {
+          "day": 2,
+          "food": 9,
+          "water": 4,
+          "residents": 9
+        },
+        {
+          "day": 3,
+          "food": 4,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 4,
+          "food": 4,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 5,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 6,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 7,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 8,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 9,
+          "food": 5,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 10,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 11,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 12,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 13,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 14,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 15,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 16,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 17,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 18,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 19,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 20,
+          "food": 2,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 21,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 22,
+          "food": 4,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 23,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 24,
+          "food": 4,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 25,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 26,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 27,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 28,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 29,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 30,
+          "food": 3,
+          "water": 0,
+          "residents": 5
+        }
+      ]
+    },
+    {
+      "code": "V5-E-QA-0001",
+      "villages": 1,
+      "initialNpcs": 10,
+      "finalNpcs": 10,
+      "minFood": 0,
+      "minWater": 0,
+      "critical": 1951,
+      "total": 5780,
+      "nightRainHours": 170,
+      "maxUnits": 128,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.53,
+        "p95": 1.7,
+        "max": 9.31
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 10,
+          "water": 10,
+          "residents": 10
+        },
+        {
+          "day": 2,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 3,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 4,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 5,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 6,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 7,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 8,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 9,
+          "food": 5,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 10,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 11,
+          "food": 1,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 12,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 13,
+          "food": 3,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 14,
+          "food": 5,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 15,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 16,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 17,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 18,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 19,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 20,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 21,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 22,
+          "food": 1,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 23,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 24,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 25,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 26,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 27,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 28,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 29,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 30,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        }
+      ]
+    }
+  ],
+  "economyClearControl": [
+    {
+      "code": "V5-E-1808-1997",
+      "villages": 1,
+      "initialNpcs": 9,
+      "finalNpcs": 9,
+      "finalResidents": 6,
+      "minFood": 0,
+      "minWater": 0,
+      "critical": 143,
+      "total": 5163,
+      "nightRainHours": 0,
+      "maxUnits": 6,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.51,
+        "p95": 1.79,
+        "max": 15.1
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 15,
+          "water": 9,
+          "residents": 9
+        },
+        {
+          "day": 2,
+          "food": 12,
+          "water": 4,
+          "residents": 9
+        },
+        {
+          "day": 3,
+          "food": 9,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 4,
+          "food": 4,
+          "water": 4,
+          "residents": 9
+        },
+        {
+          "day": 5,
+          "food": 8,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 6,
+          "food": 7,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 7,
+          "food": 4,
+          "water": 1,
+          "residents": 8
+        },
+        {
+          "day": 8,
+          "food": 5,
+          "water": 1,
+          "residents": 8
+        },
+        {
+          "day": 9,
+          "food": 6,
+          "water": 2,
+          "residents": 8
+        },
+        {
+          "day": 10,
+          "food": 4,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 11,
+          "food": 1,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 12,
+          "food": 2,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 13,
+          "food": 3,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 14,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 15,
+          "food": 2,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 16,
+          "food": 1,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 17,
+          "food": 7,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 18,
+          "food": 2,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 19,
+          "food": 9,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 20,
+          "food": 4,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 21,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 22,
+          "food": 2,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 23,
+          "food": 1,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 24,
+          "food": 5,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 25,
+          "food": 8,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 26,
+          "food": 9,
+          "water": 2,
+          "residents": 6
+        },
+        {
+          "day": 27,
+          "food": 5,
+          "water": 2,
+          "residents": 6
+        },
+        {
+          "day": 28,
+          "food": 5,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 29,
+          "food": 1,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 30,
+          "food": 8,
+          "water": 0,
+          "residents": 6
+        }
+      ]
+    },
+    {
+      "code": "V5-E-QA-0001",
+      "villages": 1,
+      "initialNpcs": 10,
+      "finalNpcs": 10,
+      "finalResidents": 8,
+      "minFood": 18,
+      "minWater": 0,
+      "critical": 63,
+      "total": 6154,
+      "nightRainHours": 0,
+      "maxUnits": 128,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.52,
+        "p95": 1.52,
+        "max": 9.38
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 32,
+          "water": 11,
+          "residents": 10
+        },
+        {
+          "day": 2,
+          "food": 18,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 3,
+          "food": 28,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 4,
+          "food": 24,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 5,
+          "food": 31,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 6,
+          "food": 31,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 7,
+          "food": 23,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 8,
+          "food": 31,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 9,
+          "food": 28,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 10,
+          "food": 38,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 11,
+          "food": 32,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 12,
+          "food": 42,
+          "water": 4,
+          "residents": 8
+        },
+        {
+          "day": 13,
+          "food": 40,
+          "water": 5,
+          "residents": 8
+        },
+        {
+          "day": 14,
+          "food": 42,
+          "water": 5,
+          "residents": 8
+        },
+        {
+          "day": 15,
+          "food": 37,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 16,
+          "food": 31,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 17,
+          "food": 35,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 18,
+          "food": 33,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 19,
+          "food": 38,
+          "water": 2,
+          "residents": 8
+        },
+        {
+          "day": 20,
+          "food": 35,
+          "water": 4,
+          "residents": 8
+        },
+        {
+          "day": 21,
+          "food": 39,
+          "water": 5,
+          "residents": 8
+        },
+        {
+          "day": 22,
+          "food": 39,
+          "water": 4,
+          "residents": 8
+        },
+        {
+          "day": 23,
+          "food": 27,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 24,
+          "food": 29,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 25,
+          "food": 31,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 26,
+          "food": 35,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 27,
+          "food": 19,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 28,
+          "food": 25,
+          "water": 4,
+          "residents": 8
+        },
+        {
+          "day": 29,
+          "food": 24,
+          "water": 5,
+          "residents": 8
+        },
+        {
+          "day": 30,
+          "food": 28,
+          "water": 5,
+          "residents": 8
+        }
+      ]
+    }
+  ],
+  "economyEmergencyExperimentNotShipped": [
+    {
+      "code": "V5-E-1808-1997",
+      "villages": 1,
+      "initialNpcs": 9,
+      "finalNpcs": 9,
+      "finalResidents": 5,
+      "minFood": 0,
+      "minWater": 0,
+      "critical": 361,
+      "total": 5060,
+      "nightRainHours": 113,
+      "maxUnits": 6,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.53,
+        "p95": 1.75,
+        "max": 14.2
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 12,
+          "water": 9,
+          "residents": 9
+        },
+        {
+          "day": 2,
+          "food": 9,
+          "water": 4,
+          "residents": 9
+        },
+        {
+          "day": 3,
+          "food": 4,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 4,
+          "food": 4,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 5,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 6,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 7,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 8,
+          "food": 2,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 9,
+          "food": 3,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 10,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 11,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 12,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 13,
+          "food": 2,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 14,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 15,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 16,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 17,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 18,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 19,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 20,
+          "food": 5,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 21,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 22,
+          "food": 3,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 23,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 24,
+          "food": 3,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 25,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 26,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 27,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 28,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 29,
+          "food": 0,
+          "water": 0,
+          "residents": 5
+        },
+        {
+          "day": 30,
+          "food": 3,
+          "water": 0,
+          "residents": 5
+        }
+      ]
+    },
+    {
+      "code": "V5-E-QA-0001",
+      "villages": 1,
+      "initialNpcs": 10,
+      "finalNpcs": 10,
+      "finalResidents": 6,
+      "minFood": 0,
+      "minWater": 0,
+      "critical": 522,
+      "total": 5780,
+      "nightRainHours": 170,
+      "maxUnits": 128,
+      "maxActive": 1,
+      "updateMs": {
+        "p50": 0.51,
+        "p95": 1.29,
+        "max": 8.31
+      },
+      "dayStats": [
+        {
+          "day": 1,
+          "food": 10,
+          "water": 10,
+          "residents": 10
+        },
+        {
+          "day": 2,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 3,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 4,
+          "food": 0,
+          "water": 0,
+          "residents": 10
+        },
+        {
+          "day": 5,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 6,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 7,
+          "food": 0,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 8,
+          "food": 1,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 9,
+          "food": 6,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 10,
+          "food": 5,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 11,
+          "food": 1,
+          "water": 0,
+          "residents": 9
+        },
+        {
+          "day": 12,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 13,
+          "food": 2,
+          "water": 4,
+          "residents": 8
+        },
+        {
+          "day": 14,
+          "food": 5,
+          "water": 3,
+          "residents": 8
+        },
+        {
+          "day": 15,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 16,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 17,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 18,
+          "food": 0,
+          "water": 0,
+          "residents": 8
+        },
+        {
+          "day": 19,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 20,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 21,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 22,
+          "food": 4,
+          "water": 2,
+          "residents": 7
+        },
+        {
+          "day": 23,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 24,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 25,
+          "food": 0,
+          "water": 0,
+          "residents": 7
+        },
+        {
+          "day": 26,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 27,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 28,
+          "food": 2,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 29,
+          "food": 0,
+          "water": 0,
+          "residents": 6
+        },
+        {
+          "day": 30,
+          "food": 2,
+          "water": 0,
+          "residents": 6
+        }
+      ]
+    }
+  ],
+  "regressions": [
+    "veteranCampAuto 0",
+    "companionTravel 0",
+    "aquaticSave 0",
+    "vitals 0",
+    "hydration 0",
+    "onboarding 0",
+    "optimization 0"
+  ],
+  "limitation": "Perfil update() Node sem render; experimento econômico revertido; simulação de vitais não mede disponibilidade real de recursos."
+}

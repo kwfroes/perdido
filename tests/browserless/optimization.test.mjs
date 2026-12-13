@@ -17,7 +17,7 @@ const start=G.clock.minutes, min={food:100,water:100},last={}, counts={critical:
 G._npcActive.clear();G.agentPhysics.clear();G.player.x=G.world.start.x;G.player.y=G.world.start.y;
 for(let hour=1;hour<=168;hour++){
  G.clock.setMinutes(start+hour*60);
- G.weather.now={...G.weather.now,rain:hour>=48&&hour<54?1:0};
+ G.weather.force=hour>=48&&hour<54?'storm':'clear';G.weather.update(G.clock.minutes,0);
  abstractAgents(G,60,{forceNpc:true});
  for(const v of G.villages){advanceSociety(G,v,G.clock.minutes);applySocietyChange(G,v,G.clock.minutes,{absent:true});
    for(const k of ['food','water']){assert(Number.isFinite(v.pantry[k])&&v.pantry[k]>=0&&v.pantry[k]<=100);min[k]=Math.min(min[k],v.pantry[k]);}

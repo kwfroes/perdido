@@ -51,17 +51,32 @@ export function produce(n,job,now){if(!canProduce(n,job,now))return false;const 
 function bucket(v,k){const b=GOODS[k].bucket;const s=b==='food'||b==='water'?v.pantry:materialStock(v);s[b]??=0;return [s,b];}
 export function canDeliver(n){return Object.keys(workOf(n).cargo).some(k=>{const [s,b]=bucket(n.village,k);return s[b]<=99;});}
 export function deliver(n){const w=workOf(n);let count=0;for(const [k,qty] of Object.entries(w.cargo)){const [s,b]=bucket(n.village,k),q=Math.min(qty,Math.max(0,Math.floor(100-s[b])));s[b]+=q;count+=q;if(q===qty)delete w.cargo[k];else w.cargo[k]-=q;}w.delivered+=count;return count;}
+// Estoque-alvo para atravessar intervalos sem produção: metas de trabalho,
+ // não reservas intocáveis nem unidades gratuitas. Limites reais continuam 100.
+export function supplyTargets(v){return {water:Math.min(100,Math.max(3,v.residents*3)),food:Math.min(100,Math.max(3,v.residents*2))};}
+export function canEmergencyCollect(need,storm,raining=true){return need>=(raining?90:75)&&!storm;}
+// Sob chuva moderada, apenas trabalho essencial já agendado, com fonte
+// finita e despensa crítica. Trovoadas/chuva forte suspendem a produção.
+export function rainSubsistence(n,task,storm=false){
+  if(storm||task.type!=='work')return false;
+  const job=workJob(n,task.place),p=n.village.pantry,N=n.village.residents;
+  return job==='water_source'?p.water<Math.max(3,N):
+    ['farm','fishing_spot','hunting_area'].includes(job)&&p.food<Math.max(3,N*.65);
+}
 // Preferência por abastecer uma vila carente, sem abolir a jornada e as folgas.
 export function workTask(n,routine,now){if(routine.type!=='work')return routine;const v=n.village;
   let place=routine.place;if(n.role==='curandeiro'&&place==='healer_station'){const s=materialStock(v);if((s.erva||0)<2)place='herb_grove';else if((s.argila||0)<1&&v.places?.clay_bank)place='clay_bank';}if(n.role==='artesao'&&place==='workbench'&&materialStock(v).fibra<1)place='hunting_area';
   if(n.role==='morador'||n.role==='agricultor'){
-    const waterLow=v.pantry.water<Math.max(3,v.residents*2),foodLow=v.pantry.food<Math.max(3,v.residents);
+    const target=supplyTargets(v),waterLow=v.pantry.water<target.water,foodLow=v.pantry.food<target.food;
     if(waterLow&&foodLow)place=n.role==='agricultor'?'farm':'water_source';
     else if(waterLow)place='water_source';else if(foodLow)place='farm';
   }
   // Pescadores aproveitam o turno no cais (sem produção própria) para
   // abastecer a vila, sem abandonar pesca nem folga.
-  if(n.role==='pescador'&&place==='dock'&&v.pantry.water<Math.max(3,v.residents*2))place='water_source';
+  if(n.role==='pescador'&&place==='dock'&&v.pantry.water<supplyTargets(v).water)place='water_source';
+  if(n.role==='cacador'&&place==='workbench'&&v.pantry.food<Math.max(3,v.residents))place='hunting_area';
+  else if(n.role==='cacador'&&place==='workbench'&&v.pantry.water<Math.max(3,v.residents))place='water_source';
+  if(n.role==='artesao'&&routine.place==='hunting_area'&&v.pantry.water<Math.max(3,v.residents)&&v.pantry.food>=Math.max(3,v.residents))place='water_source';
   const job=workJob(n,place);const w=workOf(n);
   const shortage=v.pantry.water<Math.max(3,v.residents*2)||v.pantry.food<Math.max(3,v.residents);
   const preventive=!shortage&&profileHabit(n,'organizar_ferramentas');
@@ -72,14 +87,18 @@ export function workTask(n,routine,now){if(routine.type!=='work')return routine;
 }
 export function workSeconds(job,n){return (JOBS[job]?.seconds??Infinity)*workSkillFactor(n,job);}
 // LOD: lotes inteiros, sem inventar trajeto detalhado nem duplicar carga já coletada.
-export function abstractWork(n,task,now,elapsed,raining){
-  if(cargoCount(n))deliver(n);if(raining||task.type==='repair'||task.type==='work'&&task.place==='workbench'&&n.role!=='artesao'){repairWork(n,elapsed*0.5);return;}
+export function abstractWork(n,task,now,elapsed,raining,storm=false){
+  if(cargoCount(n))deliver(n);
+  const rainWork=raining&&rainSubsistence(n,task,storm);
+  if(raining&&!rainWork||task.type==='repair'||task.type==='work'&&task.place==='workbench'&&n.role!=='artesao'){repairWork(n,elapsed*0.5);return;}
   if(task.type!=='work')return;
   const job=workJob(n,task.place);if(!job)return;
-  // Uma jornada horária pode carregar duas cabaças quando falta água;
-  // cada uma ainda consome uma unidade da fonte, desgaste e vaga.
+  // Durante a recuperação de reservas, até dois lotes por hora de trabalho
+  // em tempo seco; sob chuva moderada, um. Cada lote consome fonte, desgaste e vaga.
   const urgentWater=job==='water_source'&&n.village.pantry.water<Math.max(3,n.village.residents);
-  const base=Math.min(WORK_LIMIT,Math.floor(elapsed/(urgentWater?30:60)));
+  const reserve=supplyTargets(n.village),bucket=GOODS[JOBS[job].good].bucket;
+  const replenish=(bucket==='water'||bucket==='food')&&n.village.pantry[bucket]<reserve[bucket];
+  const base=Math.min(WORK_LIMIT,Math.floor(elapsed/(replenish&&!rainWork?30:60)));
   // Arredondamento determinístico por trabalhador/hora: preserva a média da
   // abstração, sem acumular créditos invisíveis ou aumentar o limite de carga.
   // A falta crítica de água mantém a frequência mínima original.

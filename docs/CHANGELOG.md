@@ -2,6 +2,31 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra[subrodada]]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.9i (2026-12-13)
+- Prólogo de 30 segundos, 28 poses de despertar, transição visual e passagem cinematográfica de tubarão; sem alterar mundo, vitais ou saves.
+
+## 0.4.9g (2026-12-13)
+- QA integrada: circuito de nove regiões, travessias, replay, companheiros e conflito de necessidades/ameaças; prioridade de entrega de carga crítica em chuva moderada; pré-QA móvel simulada, 0.4.9h física pendente.
+
+## 0.4.9f (2026-12-13)
+- Mundo Vivo: metas de abastecimento, coleta essencial em chuva moderada, prioridade fisiológica e replay climático horário; preserva fontes finitas, migração e saves.
+
+## 0.4.9e (2026-12-13)
+- QA de estabilidade: simulação multissemente de chegada, vitais e economia das aldeias; corrigido bloqueio de corrida no save, duração do cataplasma e orientação inicial. Balanceamento econômico em investigação, sem alterar produção nem migração.
+
+## 0.4.9d (2026-12-13)
+- Auditoria de mecânicas: restaura receita e capacidade da canoa reforçada, retomada segura de natação e deriva nos saves; recupera testes de estuário e atualiza fixtures de canoa e abelhas.
+- Restabelece comportamento e captura específicos de guaiamum e aratu, preservando a fuga do uçá; valida a escalada persistente e a renovação ecológica com save histórico.
+
+## 0.4.9c (2026-12-13)
+- Quatro variantes biográficas, toque/teclado/mouse, preferência de movimento reduzido e testes de integração e cache.
+
+## 0.4.9b (2026-12-13)
+- Prólogo interativo de 25s com mar, destroços, transições e despertar no mapa real; pausa integral da simulação.
+
+## 0.4.9a (2026-12-13)
+- Chegada segura em terra firme e preferência pela praia acessível, trégua de precipitação de 48h nas novas partidas, saves preservados.
+
 ## 0.4.8h2 (2026-12-13)
 - Acampamento autônomo: aproximação, montagem, abrigo em grupo, fogo visual condicional, saída e recolhimento, persistência e validação; próximo prólogo.
 

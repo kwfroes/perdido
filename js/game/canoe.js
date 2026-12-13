@@ -50,7 +50,7 @@ export class CanoeMixin {
     const b=this.boat,c=this.canoe,{x,y,dir,state}=b,old=this.builtCanoe,frac=this.canoeFrac;
     for(const [k,q] of Object.entries(CANOE.UPGRADE)){this.items[k]-=q;if(!this.items[k])delete this.items[k];}
     this.hideCanoe();this.makeBuiltCanoe(old.x,old.y,state==='beached',true);Object.assign(b,{x,y,dir,state});
-    c.reinforced=true;c.max=Math.min(100000000,c.max*2);c.dur=Math.min(c.max,c.max*(frac+.25));c.warned=CANOE.WARN.filter(t=>this.canoeFrac<t).length;
+    c.reinforced=true;c.max=Math.min(100000000,c.max*CANOE.REINFORCED_MULT);c.dur=Math.min(c.max,c.max*(frac+.25));c.warned=CANOE.WARN.filter(t=>this.canoeFrac<t).length;
     this.gain('construcao',10);this.mark?.('reforcar_canoa');this.toast('Canoa reforçada pronta!',3);return true;
   }
   get canoeFrac() { return this.canoe.max ? this.canoe.dur / this.canoe.max : 0; }
@@ -135,6 +135,7 @@ export class CanoeMixin {
   // caminho pela água (8 direções) até a água colada numa terra onde dá para pisar
   shorePath(x, y) {
     const w = this.world, W = w.W, H = w.H, T = w.terrain, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
+    if(!Number.isFinite(x)||!Number.isFinite(y)||tx<0||ty<0||tx>=W||ty>=H)return null;
     const prev = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H); let qh = 0, qt = 0; const s = ty * W + tx; prev[s] = s; q[qt++] = s;
     while (qh < qt) {
       const i = q[qh++], cx = i % W, cy = (i / W) | 0;

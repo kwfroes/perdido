@@ -31,7 +31,7 @@ export function replayRegionalAbsence(g,from,to){
      for(let t=begin;t<end;){
        const next=Math.min(end,t+60,(Math.floor(t/1440)+1)*1440),dt=next-t;
        if(!(dt>0))break;
-       g.clock.setMinutes(next);g.fauna.hour=g.clock.hour;g.fauna.night=g.clock.isNight;g.fauna.season=g.clock.info.season;g.weather.now=weatherAt(g.world.key||g.world.code,(t+next)/2);
+       g.clock.setMinutes(next);g.fauna.hour=g.clock.hour;g.fauna.night=g.clock.isNight;g.fauna.season=g.clock.info.season;g.weather.now=weatherAt(g.world.key||g.world.code,(t+next)/2,g.weather.graceUntil);
        const burning=g.fires.list.filter(f=>f.lit&&f.saltLeft>0).map(f=>({f,fuel:f.fuel,covered:f.kind==='fogao'||!!f.scene||g.shelterAt(f.x,f.y-2)==='abrigo'}));
        g.fires.update(dt,g.weather.now,f=>g.shelterAt(f.x,f.y-2)==='abrigo');
        for(const {f,fuel,covered} of burning){

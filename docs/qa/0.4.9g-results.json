@@ -1,0 +1,194 @@
+{
+  "regionCircuit": [
+    {
+      "from": "C",
+      "to": "N",
+      "regions": 2,
+      "archiveCount": 1,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 10,
+      "ms": 1308
+    },
+    {
+      "from": "N",
+      "to": "NO",
+      "regions": 3,
+      "archiveCount": 2,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 9,
+      "ms": 1185
+    },
+    {
+      "from": "NO",
+      "to": "O",
+      "regions": 4,
+      "archiveCount": 3,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 9,
+      "ms": 933
+    },
+    {
+      "from": "O",
+      "to": "SO",
+      "regions": 5,
+      "archiveCount": 4,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 10,
+      "ms": 850
+    },
+    {
+      "from": "SO",
+      "to": "S",
+      "regions": 6,
+      "archiveCount": 5,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 17,
+      "ms": 1042
+    },
+    {
+      "from": "S",
+      "to": "SE",
+      "regions": 7,
+      "archiveCount": 6,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 10,
+      "ms": 1157
+    },
+    {
+      "from": "SE",
+      "to": "L",
+      "regions": 8,
+      "archiveCount": 7,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 10,
+      "ms": 757
+    },
+    {
+      "from": "L",
+      "to": "NE",
+      "regions": 9,
+      "archiveCount": 8,
+      "elapsedReplay": 0,
+      "simulatedReplay": 0,
+      "npcs": 10,
+      "ms": 872
+    },
+    {
+      "from": "NE",
+      "to": "N",
+      "regions": 9,
+      "archiveCount": 8,
+      "elapsedReplay": 20160,
+      "simulatedReplay": 20160,
+      "npcs": 10,
+      "ms": 922
+    },
+    {
+      "from": "N",
+      "to": "C",
+      "regions": 9,
+      "archiveCount": 8,
+      "elapsedReplay": 25920,
+      "simulatedReplay": 20160,
+      "npcs": 9,
+      "ms": 987
+    }
+  ],
+  "villageConflict": [
+    {
+      "residents": 9,
+      "frames": 300,
+      "renders": 12,
+      "updateP95ms": 2.91,
+      "renderP95ms": 22.4,
+      "maxNav": 128,
+      "viewport": [
+        800,
+        450
+      ]
+    }
+  ],
+  "optimization": [
+    {
+      "world": "V3-E-1808-1997",
+      "viewport": [
+        800,
+        450
+      ],
+      "chunks": 20,
+      "limit": 20,
+      "initial": 9,
+      "min": {
+        "food": 13,
+        "water": 0
+      },
+      "last": {
+        "101": {
+          "food": 14,
+          "water": 18,
+          "residents": 9
+        }
+      },
+      "critical": 0,
+      "total": 1512
+    }
+  ],
+  "mobilePreqa": {
+    "menu": {
+      "passed": 17,
+      "total": 17,
+      "viewport": [
+        1920,
+        1080
+      ]
+    },
+    "touch": [
+      {
+        "viewport": [
+          800,
+          450
+        ],
+        "passed": 36,
+        "total": 36
+      },
+      {
+        "viewport": [
+          640,
+          360
+        ],
+        "passed": 36,
+        "total": 36
+      }
+    ],
+    "inventory": [
+      {
+        "viewport": [
+          800,
+          450
+        ],
+        "passed": 63,
+        "total": 63
+      },
+      {
+        "viewport": [
+          640,
+          360
+        ],
+        "passed": 63,
+        "total": 63
+      }
+    ],
+    "sw": {
+      "passed": 20,
+      "total": 20
+    },
+    "physical": "pending"
+  }
+}

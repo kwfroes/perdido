@@ -20,19 +20,20 @@ export class Weather {
     this.world = world; this.key = world.key || world.code || 'mundo';
     this.force = globalThis.__forceWeather || null;       // depuração/testes: força um estado
     this.lightning = loadLightningPref();
-    this.t = 0; this.now = null; this.wet = 0; this._wetAt = -1e9;
+    this.graceUntil = 0; this.t = 0; this.now = null; this.wet = 0; this._wetAt = -1e9;
     this.windOff = [0, 0];                                  // deriva acumulada das ondas pelo vento (px)
     this.drops = []; this.splashes = []; this.ripples = [];
   }
   cycleForce() { const order = [null, ...STATES], i = order.indexOf(this.force); this.force = order[(i + 1) % order.length]; return this.force; }
   // minutos = relógio do jogo; dt = segundos reais (0 quando pausado)
   update(minutes, dt) {
-    let w = weatherAt(this.key, minutes);
+    let w = weatherAt(this.key, minutes, this.force?0:this.graceUntil);
     if (this.force) { const F = { clear: [0, 0, 0.25], cloudy: [0.75, 0, 0.4], rain: [0.85, 0.6, 0.62], storm: [1, 1, 0.95] }[this.force];
       const L = Math.hypot(w.windX, w.windY) || 1;
       w = { ...w, state: this.force, label: STATE_LABEL[this.force], cloud: F[0], rain: F[1], windStrength: F[2], windX: w.windX / L * F[2], windY: w.windY / L * F[2], flash: this.force === 'storm' ? (Math.floor(this.t * 0.7) % 4 === 0 && (this.t * 0.7) % 1 < 0.25 ? 1 - ((this.t * 0.7) % 1) * 4 : 0) : 0 }; }
+    const grace = !this.force && minutes < this.graceUntil;
     this.now = w;
-    if (Math.abs(minutes - this._wetAt) > 10) { this._wetAt = minutes; this.wet = this.force ? (w.rain > 0 ? 0.9 : this.force === 'cloudy' ? 0.3 : 0) : wetnessAt(this.key, minutes); }
+    if (Math.abs(minutes - this._wetAt) > 10 || grace !== this._grace) { this._wetAt = minutes; this._grace=grace; this.wet = grace ? 0 : this.force ? (w.rain > 0 ? 0.9 : this.force === 'cloudy' ? 0.3 : 0) : wetnessAt(this.key, minutes,this.graceUntil); }
     if (!dt) return;
     this.t += dt;
     this.windOff[0] += w.windX * CONFIG.WEATHER.WAVE_WIND * dt; this.windOff[1] += w.windY * CONFIG.WEATHER.WAVE_WIND * dt;

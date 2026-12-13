@@ -146,7 +146,7 @@ assert.equal(denseConflicts,0);console.log('OK | fauna densa:',denseMax,'corpos 
 const worker=G.npcs.find(n=>n.role==='agricultor'&&n.village===v);
 assert(worker);
 G.weather={raining:false};G.player={x:v.x,y:v.y+80};G._npcActive=new Set([v.isle]);G._npcT=0;
-v.pantry={food:20,water:20};v.workSites={};
+v.pantry={food:Math.max(20,v.residents*2),water:Math.max(20,v.residents*3)};v.workSites={};
 for(const n of G.npcs){n.talking=n===worker?0:1000;n.mind=makeMindForWork(n);n._taskKey=null;n._goal=null;n._nav=null;n.work=undefined;}
 function makeMindForWork(n){const m=n.mind;m.goal='routine';m.hold=0;m.memory={};m.blocked={};m.plan=null;m.carry={food:0,water:0};Object.assign(m.needs,{hunger:0,thirst:0,fatigue:0,social:0});return m;}
 worker._taskDay=Math.floor(G.clock.minutes/1440)+1;worker._tasks=[{t0:0,place:'farm',type:'work'}];

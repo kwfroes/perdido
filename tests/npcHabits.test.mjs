@@ -50,7 +50,7 @@ for(const n of [expert,novice,legacy]){
  assert(produce(n,'healer_station',0));assert.equal(n.village.materials.erva,2);assert.equal(n.village.materials.argila,1);
  assert.equal(deliver(n),1);assert.equal(n.village.materials.cataplasma,1);
 }
-const tidy=npc(3);tidy.profile.habitos=['organizar_ferramentas'];workOf(tidy).tools.enxada_pedra=20;
+const tidy=npc(3);tidy.village.pantry.water=tidy.village.residents*3;tidy.profile.habitos=['organizar_ferramentas'];workOf(tidy).tools.enxada_pedra=20;
 assert.equal(workTask(tidy,{type:'work',place:'farm'},100).type,'repair');
 const low=npc(3);low.profile.habitos=['organizar_ferramentas'];workOf(low).tools.enxada_pedra=20;low.village.pantry.food=1;low.village.pantry.water=1;
 assert.equal(workTask(low,{type:'work',place:'farm'},100).type,'work');

@@ -1,0 +1,17 @@
+import './estuaryGeneration.test.mjs';
+import assert from 'node:assert/strict';
+import {oysterAction,harvestOysters,oysterDepleted,oysterReadyAt,fishAt} from '../js/game/estuary.js';
+import {FISH} from '../js/data/items.js';
+import {TERRAIN as TR,WATER_KIND as WK} from '../js/world/constants.js';
+const e={kind:'oyster_bed',x:48,y:48};
+const g={fauna:{props:[e]},delta:{harvest:new Map()},clock:{minutes:500},world:{code:'V4-E-TESTE',W:3,H:3,terrain:new Uint8Array(9).fill(TR.WATER),brackish:new Uint8Array(9).fill(1),waterKind:new Uint8Array(9).fill(WK.RIVER)},tide:{active:true,info:{stage:0}},tideDepthAt:()=>0,items:{adaga:1},player:{x:48,y:60},collision:{query:()=>[]},huntingAllowed:()=>true,give(k,n){this.items[k]=(this.items[k]||0)+n;},gain(){},toast(){},mark(){}};
+assert.equal(oysterAction(g,e).kind,'oysterHarvest');
+g.tide.info.stage=2;assert.equal(oysterAction(g,e).kind,'catchInfo');assert.equal(fishAt(g,{x:48,y:48,kind:WK.RIVER}),FISH.robalo);
+g.tide.info.stage=0;assert.equal(fishAt(g,{x:48,y:48,kind:WK.RIVER}),FISH.tainha);
+g.activeHand='tocha';g.items.tocha=1;assert.equal(oysterAction(g,e).kind,'catchInfo');g.activeHand=null;
+harvestOysters(g,e);assert.equal(g.items.ostra_crua,2);assert(oysterDepleted(g,e));assert(g.fauna.props.includes(e));
+harvestOysters(g,e);assert.equal(g.items.ostra_crua,2);
+assert(oysterReadyAt(g,e)-g.clock.minutes>=3*1440&&oysterReadyAt(g,e)-g.clock.minutes<=5*1440);
+g.clock.minutes=oysterReadyAt(g,e);assert(!oysterDepleted(g,e));assert.equal(oysterAction(g,e).kind,'oysterHarvest');
+g.world.brackish.fill(0);assert.equal(fishAt(g,{x:48,y:48,kind:WK.RIVER}),FISH[WK.RIVER]);
+console.log('OK | maré, ferramenta, pesca salobra, consumo e renovação de ostras.');

@@ -65,6 +65,7 @@ export class GpsMixin {
   }
   // clique do mouse (coordenadas lógicas): mochila e mapa. No toque, quem trata é o touchControls (não duplica).
   mouseDown(x, y) {
+    if(this.prologue)return this.tapAt(x,y);
     if (this.touchMode) return false;
     if (this.help.open || this.inventory.open || this.overview.open || this.cmd.open || this.menu.open || this.dialog.isOpen) return this.tapAt(x, y);
     if(this.onboardingTap(x,y))return true;

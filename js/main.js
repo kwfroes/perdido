@@ -81,6 +81,7 @@ function update(dt) {
   if (app.mode === 'playing' && app.session && app.blocked) { input.endFrame(); return; }   // retrato: jogo parado até girar
   if (app.mode === 'playing' && app.session) {
     if (app.savingMenu) { input.endFrame(); return; }
+    if(app.session.prologue){app.session.update(dt);return;}
     if (input.wasPressed('F2') && app.wantMenu) {
       const resolve = app.wantMenu;
       app.savingMenu = true;
@@ -208,7 +209,7 @@ async function main() {
       }
       loading?.loadingProgress?.(save?'Restaurando o jogo salvo…':'Preparando a ilha…',.93);
       await nextFrame();
-      session = new Session({ world, assets, renderer, input, onCopy: copyText, save, character: choiceChar });
+      session = new Session({ world, assets, renderer, input, onCopy: copyText, save, character: choiceChar, newGameArrival:!save&&(!auto||auto.intro===true), playPrologue:auto?.playPrologue!==false });
       loading?.loadingProgress?.('Pronto!',1);
     } catch (e) { console.error(e); app.error = 'Não foi possível criar este mundo: ' + (e && e.message ? e.message : e); app.mode = 'menu'; retryCode=code; continue; }
     finally { loading?.loadingEnd?.(); }

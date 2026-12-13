@@ -45,18 +45,30 @@ export function dayStates(key, day) {
 function windDir(key, day, k) { const a = rnd(key, `wind|${day}`) * Math.PI * 2 + (rnd(key, `wind|${day}|${k}`) - 0.5) * 1.2; return [Math.cos(a), Math.sin(a) * 0.5]; }
 
 // tempo num instante (minutos de jogo desde o dia 1, 00:00)
-export function weatherAt(key, minutes) {
+export function weatherAt(key, minutes, graceUntil=0) {
   const m = Math.max(0, minutes), day = Math.floor(m / 1440) + 1, md = m - (day - 1) * 1440, k = Math.min(7, Math.floor(md / PERIOD_MIN));
   const st = dayStates(key, day), cur = STATES[st[k]], prv = STATES[k > 0 ? st[k - 1] : (day > 1 ? dayStates(key, day - 1)[7] : st.prev)];   // meia-noite: continua do último período de ontem
   const into = md - k * PERIOD_MIN, u = Math.min(1, into / BLEND_MIN), e = u * u * (3 - 2 * u);
   const A = TARGET[prv], B = TARGET[cur], mix = (i) => A[i] + (B[i] - A[i]) * e;
   const [wx, wy] = windDir(key, day, k), ws = mix(2), wl = Math.hypot(wx, wy) || 1;
-  return {
+  const w = {
     state: cur, label: STATE_LABEL[cur], day, period: k,
     cloud: mix(0), rain: mix(1), windStrength: ws,
     windX: wx / wl * ws, windY: wy / wl * ws,
     flash: cur === 'storm' ? flashAt(key, m) : 0,
   };
+  // Política opcional e global da campanha, sem mudar a sequência meteorológica.
+  // Volta à previsão natural nos 30 minutos após a trégua, sem chuva residual.
+  if(graceUntil>0&&m<graceUntil+BLEND_MIN){
+    const f=Math.max(0,Math.min(1,(m-graceUntil)/BLEND_MIN)),k=f*f*(3-2*f);
+    if(w.rain>0||cur==='rain'||cur==='storm'){
+      const speed=Math.min(w.windStrength,.4)+(w.windStrength-Math.min(w.windStrength,.4))*k;
+      const scale=w.windStrength?speed/w.windStrength:0;
+      return {...w,state:k===0?'cloudy':cur,label:STATE_LABEL[k===0?'cloudy':cur],
+        rain:w.rain*k,windStrength:speed,windX:w.windX*scale,windY:w.windY*scale,flash:k===1?w.flash:0};
+    }
+  }
+  return w;
 }
 
 // relâmpagos: em cada janela de 6 minutos de jogo de trovoada pode haver 1 clarão (0,4 s reais ≈ 1 min de jogo) com repique
@@ -68,11 +80,11 @@ export function flashAt(key, minutes) {
 }
 
 // umidade do chão (0..1): chuva das últimas horas, secando aos poucos (mais rápido na Seca e na Estiagem). Gera as poças.
-export function wetnessAt(key, minutes) {
+export function wetnessAt(key, minutes, graceUntil=0) {
   let w = 0;
   for (let back = 360; back >= 0; back -= 15) {                    // integra as últimas 6 h, passo de 15 min
     const t = minutes - back; if (t < 0) continue;
-    const r = weatherAt(key, t).rain, season = Math.floor(((Math.floor(t / 1440)) % DAYS_PER_YEAR) / DAYS_PER_SEASON);
+    const r = weatherAt(key, t, graceUntil).rain, season = Math.floor(((Math.floor(t / 1440)) % DAYS_PER_YEAR) / DAYS_PER_SEASON);
     const dry = season === 2 ? 0.16 : season === 1 ? 0.1 : 0.06;
     w = Math.min(1, Math.max(0, w + r * 0.12 - dry * (1 - r)));
   }

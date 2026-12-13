@@ -8,6 +8,7 @@ const count=(items,k)=>Math.max(0,items?.[k]||0);
 export class Onboarding {
   constructor(save){
     const o=save?.onboarding||{};
+    this.graceUntil=Number.isFinite(o.graceUntil)&&o.graceUntil>=0?o.graceUntil:0;
     this.enabled=typeof o.enabled==='boolean'?o.enabled:!save;
     this.counts=Object.fromEntries(Object.entries(LIMITS).map(([k,n])=>[k,clamp(o.counts?.[k],n)]));
     this.kit=!!o.kit;this.fire=!!o.fire;this.tool=!!o.tool;this.placed=!!o.placed;
@@ -32,9 +33,15 @@ export class Onboarding {
     if(!this.enabled||this.complete)return null;
     const use=touch?'AGIR':'E',bag=touch?'Mochila':'I',done=Object.keys(LIMITS).filter(k=>this.counts[k]>=LIMITS[k]).length+Number(this.kit)+Number(this.fire)+Number(this.tool),n=6;
     const goal=(title,hint)=>({title,hint,done,total:n});
-    if(this.counts.madeira<2)return goal('Recolha madeira '+this.counts.madeira+'/2','Procure toras no chão · '+use);
+    if(this.counts.madeira<2){
+      if(!count(items,'pedra')&&!['machado_pedra','machado_ferro','machado_platina','picareta_pedra','picareta_ferro','picareta_platina'].some(k=>count(items,k)))return goal('Pegue uma pedra','Pedras pequenas · '+use+'; use-a para derrubar árvores comuns');
+      return goal('Recolha madeira '+this.counts.madeira+'/2','Derrube uma árvore comum com a pedra ou recolha toras · '+use);
+    }
     if(this.counts.pedra<5)return goal('Recolha pedras '+this.counts.pedra+'/5','Pedras pequenas · '+use);
-    if(this.counts.graveto<3)return goal('Recolha gravetos '+this.counts.graveto+'/3','Corte arbustos com pedra · '+use);
+    if(this.counts.graveto<3){
+      const hint=count(items,'facao_ferro')||count(items,'facao_platina')?'Corte arbustos com facão · '+use:count(items,'machado_pedra')&&count(items,'madeira')?bag+' → Fabricar: 1 madeira em 5 gravetos':'Recolha galhos caídos de siriguela ou fabrique machado de pedra (pedra lascada, madeira e corda de capim)';
+      return goal('Recolha gravetos '+this.counts.graveto+'/3',hint);
+    }
     if(!this.fire&&(!this.kit||(!this.placed&&count(items,'kit_fogueira')===0))){
       const r=RECIPES.find(x=>x.item==='kit_fogueira'),missing=Object.entries(r.needs).filter(([k,v])=>count(items,k)<v).map(([k,v])=>(v-count(items,k))+' '+({pedra:'pedra(s)',graveto:'graveto(s)',madeira:'madeira'}[k]));
       return goal('Fabrique uma fogueira',missing.length?'Falta: '+missing.join(', '):bag+' → Fabricar → Fogueira');
@@ -60,7 +67,7 @@ export class Onboarding {
   nameFor(target,region,time){
     const id=encounterIdentity(target,region);return id&&id.key===this.focus&&time<this.until?id.name:null;
   }
-  toJSON(){return {enabled:this.enabled,counts:{...this.counts},kit:this.kit,placed:this.placed,fire:this.fire,tool:this.tool,seen:[...this.seen]};}
+  toJSON(){return {enabled:this.enabled,...(this.graceUntil?{graceUntil:this.graceUntil}:{}),counts:{...this.counts},kit:this.kit,placed:this.placed,fire:this.fire,tool:this.tool,seen:[...this.seen]};}
 }
 export function encounterIdentity(t,region='C'){
   if(!t)return null;

@@ -157,7 +157,7 @@ export class HomeMixin {
       // Amostra o clima ao longo do sono; lenha que acaba deixa de aquecer.
       let protectedCold=0,critical=false;const v0=this.vitals;
       for(let elapsed=0;elapsed<mins;){
-        const d=Math.min(10,mins-elapsed),ci=clockInfo(m0+elapsed+d/2),w=this.weather.force?this.weather.now:weatherAt(this.weather.key,m0+elapsed+d/2),e=this.envFor(ci,w);
+        const d=Math.min(10,mins-elapsed),ci=clockInfo(m0+elapsed+d/2),w=this.weather.force?this.weather.now:weatherAt(this.weather.key,m0+elapsed+d/2,this.weather.graceUntil),e=this.envFor(ci,w);
         v0.thermalStep(d,e.thermal,{},true);
         if(e.thermal.cold&&e.thermal.roof&&v0.temperature>=40&&v0.temperature<60)protectedCold+=d;
         if(v0.thermal.critical)critical=true;

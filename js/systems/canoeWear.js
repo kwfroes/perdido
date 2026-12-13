@@ -5,7 +5,8 @@
 //   pelo jogador dura 3x e o reparo não perde eficiência.
 import { TILE, TERRAIN, WATER_KIND as WK } from '../world/constants.js';
 export const CANOE = {
-  LAPS: 1.3, BUILT_MULT: 3,
+  LAPS: 1.3, BUILT_MULT: 3, REINFORCED_MULT: 2, SAIL_MULT: 12,
+  UPGRADE: Object.freeze({ madeira_nobre: 10, madeira: 2, barra_ferro: 4, corda: 2 }),
   RAIN: 1.5, STORM: 2,
   REPAIR: { cost: { madeira: 2, corda: 1 }, frac: 0.25, decay: 0.8, landMin: 30, seaMin: 60, seaFail: 0.35 },
   WARN: [0.5, 0.25, 0.1],
@@ -31,6 +32,9 @@ export function islandPerimeter(world) {
   }
   return best * TILE;
 }
-export function canoeBudget(world, built) { return Math.round(islandPerimeter(world) * CANOE.LAPS * (built ? CANOE.BUILT_MULT : 1)); }
+export function canoeBudget(world, built, reinforced=false, sailboat=false) {
+  const base=islandPerimeter(world)*CANOE.LAPS;
+  return sailboat?Math.round(base)*CANOE.SAIL_MULT:Math.round(base*(built?CANOE.BUILT_MULT*(reinforced?CANOE.REINFORCED_MULT:1):1));
+}
 // estágio das manchas (0 = inteira ... 3 = quase quebrando)
 export function wearStage(frac) { let s = 0; for (const t of CANOE.STAGES) if (frac < t) s++; return s; }

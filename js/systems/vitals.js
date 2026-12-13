@@ -79,7 +79,7 @@ export class Vitals {
     this.poultice = Number.isFinite(s.poultice) ? Math.max(0, s.poultice) : 0;            // minutos de jogo restantes da cataplasma
     this.gear = gearFactors({});                                           // 0.2.1: a partida preenche com gearFactors(equip)
     this.cured = false; this.poisoned = false; this.cause = null;                         // avisos para a partida (um quadro só)
-    this.tired = this.energy < VITALS.TIRED;
+    this.tired = this.energy < VITALS.TIRED || (this.energy <= VITALS.RESTED && s.tired === true);
   }
   // S3: qualidades mudaram (dormindo): recalcula a vida máxima
   retrait() { const old = this.maxHp; this.maxHp = Math.round((100 + (this.traits.hardiness - 50) * 0.5) * ((this.legend && this.legend.maxHp) || 1)); this.max.hp = this.maxHp; if (this.maxHp > old) this.hp += this.maxHp - old; this.hp = Math.min(this.hp, this.maxHp); }
@@ -145,7 +145,7 @@ export class Vitals {
     if (this.water <= 0 && gameMin > 0) { this.hp -= gameMin * V.DEHYDRATE_HP_PER_MIN; this.cause = 'sede'; }
     if (this.poison > 0) {                                                  // veneno: sai com tempo, descanso e comida; esforço piora
       let mult = (resting ? P.REST_MULT : 1) * (this.hunger > 50 ? P.FED_MULT : 1), add = 0;
-      if (this.poultice > 0) { mult *= P.POULTICE_MULT; this.poultice = Math.max(0, this.poultice - gameMin); }
+      if (this.poultice > 0 && gameMin > 0) { mult *= 1+(P.POULTICE_MULT-1)*Math.min(this.poultice,gameMin)/gameMin; this.poultice = Math.max(0, this.poultice - gameMin); }
       if (act.running) add += P.EFFORT_RUN * dt; if (act.rowing) add += P.EFFORT_ROW * dt; if (act.swimming) add += P.EFFORT_SWIM * dt;
       if (gameMin > 0) this.hp -= gameMin * (P.HP_BASE + P.HP_PER_DOSE * this.poison);
       if (gameMin > 0 && this.hp <= 0) this.cause = 'veneno';
@@ -163,8 +163,12 @@ export class Vitals {
     if (this.water <= 0) this.hp = Math.max(1, this.hp - mins * V.DEHYDRATE_HP_PER_MIN * 0.5);
     if (this.poison > 0) {
       let mult = P.SLEEP_REST * (home ? 1.2 : 1) * (this.hunger > 50 ? P.FED_MULT : 1), left = mins;
-      if (this.poultice > 0) { mult *= P.POULTICE_MULT; this.poultice = Math.max(0, this.poultice - mins); }
-      while (left > 0 && this.poison > 0) { const d = Math.min(10, left); this.hp = Math.max(1, this.hp - d * (P.HP_BASE + P.HP_PER_DOSE * this.poison)); this.poison = Math.max(0, this.poison - d * P.DECAY * mult); left -= d; }
+      while (left > 0 && this.poison > 0) {
+        const treated=this.poultice>0, d=Math.min(10,left,treated?this.poultice:Infinity);
+        this.hp=Math.max(1,this.hp-d*(P.HP_BASE+P.HP_PER_DOSE*this.poison));
+        this.poison=Math.max(0,this.poison-d*P.DECAY*mult*(treated?P.POULTICE_MULT:1));
+        this.poultice=Math.max(0,this.poultice-d);left-=d;
+      }
       if (this.poison <= 0) { this.cured = true; this.poultice = 0; }
     }
   }
@@ -190,5 +194,5 @@ export class Vitals {
   respawn() { const r = VITALS.RESPAWN; this.hp = Math.min(this.maxHp, r.hp); this.hunger = r.hunger; this.energy = r.energy; this.res = Math.max(this.res, 50); this.water = r.water; this.temperature=50;this.wetness=0; this.poison = 0; this.poultice = 0; this.tired = false; }
   heal() { this.hp = this.maxHp; this.hunger = 100; this.energy = 100; this.res = 100; this.water = 100; this.temperature=50;this.wetness=0; this.poison = 0; this.poultice = 0; this.tired = false; }
   set(k, v) { this.max[k] !== undefined && (this[k] = clamp(v, 0, this.max[k])); if (k === 'energy') this.tired = this.energy < VITALS.TIRED; }
-  toJSON() { const r = (v) => Math.round(v * 10) / 10; return { hp: r(this.hp), hunger: r(this.hunger), energy: r(this.energy), res: r(this.res), water: r(this.water), temperature:r(this.temperature),wetness:Math.round(this.wetness*1000)/1000, poison: r(this.poison), poultice: Math.round(this.poultice) }; }
+  toJSON() { const r = (v) => Math.round(v * 10) / 10; return { hp: r(this.hp), hunger: r(this.hunger), energy: r(this.energy), res: r(this.res), water: r(this.water), temperature:r(this.temperature),wetness:Math.round(this.wetness*1000)/1000, poison: r(this.poison), poultice: Math.round(this.poultice), tired: this.tired }; }
 }

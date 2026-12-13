@@ -10,7 +10,7 @@ import { donationOptions,donate,recipes,tradeQuote,trade } from '../systems/vill
 import { ITEMS } from '../data/items.js';
 import {profileSenses} from '../systems/npcProfiles.js';
 import { stepCommunity,reportedDanger,helperTask,completeHelp } from '../systems/npcCommunity.js';
-import { GOODS, workOf, cargoCount, cargoLabel, workTask, workJob, workTool, workSeconds, canProduce, produce, canDeliver, deliver, repairWork, toolForJob, collectForNeed } from '../systems/npcWork.js';
+import { GOODS, workOf, cargoCount, cargoLabel, workTask, workJob, workTool, workSeconds, canProduce, produce, canDeliver, deliver, repairWork, toolForJob, collectForNeed, canEmergencyCollect, rainSubsistence } from '../systems/npcWork.js';
 import { stepSocial, talkWithPlayer } from '../systems/npcSocial.js';
 import { allocatePantry } from '../systems/pantryReservations.js';
 // 6B (pacote A) — moradores das vilas: identidade (semente), pontos de atividade, rotas navegáveis (A* em cache),
@@ -218,7 +218,7 @@ export class NpcMixin {
       }
       frames.push({n,places,mind,v,needs,routine,k});
     }
-    const rain=!!this.weather?.raining;
+    const rain=!!this.weather?.raining,storm=rain&&(this.weather?.now?.state==='storm'||this.weather?.now?.rain>.8);
     if(this._npcRainSeen===true&&!rain)this._npcRainEnded=now;
     if(rain)this._npcRainEnded=null;
     this._npcRainSeen=rain;
@@ -229,16 +229,22 @@ export class NpcMixin {
       const sound=recall(mind,'sound',now),threat=reportedDanger(n,now);
       const work=workTask(n,routine,now), job=workJob(n,work.place), load=cargoCount(n);
       const returnCargo=load>0&&canDeliver(n)&&(load>=3||!!n._help||routine.type!=='work'||(job&&!canProduce(n,job,now))||mind.goal==='deliver');
+      const cargo=load?workOf(n).cargo:{};
+      const rainDelivery=rain&&!storm&&returnCargo&&(
+        (cargo.agua||0)>0&&v.pantry.water<Math.max(3,v.residents)||
+        ((cargo.mandioca||0)+(cargo.peixe||0)+(cargo.carne||0))>0&&v.pantry.food<Math.max(3,v.residents*.65));
+      const allowedSupply=(res,need)=>!rain||!!mind.carry[res]||v.pantry[res]>=1||canEmergencyCollect(need,storm);
+      const indoorSupply=(res,need)=>rain&&n.hidden&&need>60&&(mind.carry[res]||v.pantry[res]>=1);
       const choices=[
-        {id:'routine',score:44+mind.traits.diligence*6,reason:'agenda da profissão'},
-        {id:'deliver',score:(n._help?70:62)+load*3,available:returnCargo,reason:'levar produção à despensa'},
+        {id:'routine',score:rain&&!returnCargo&&rainSubsistence(n,work,storm)?90:44+mind.traits.diligence*6,reason:'agenda da profissão'},
+        {id:'deliver',score:rainDelivery?105:(n._help?70:62)+load*3,available:returnCargo,reason:'levar produção à despensa'},
         {id:'assist',score:61,available:!!n._help&&load===0&&!rain,reason:'pedido de ajuda recebido'},
         {id:'visit_friend',score:65,available:!!n._invite&&!rain,reason:'encontro combinado'},
         {id:'investigate',score:51+mind.traits.curiosity*20,available:!!sound&&!n.hidden&&!rain,reason:'barulho inesperado'},
         {id:'shelter',score:rain?76+mind.traits.caution*5:0,available:rain,reason:'chuva'},
         {id:'safety',score:100,urgent:true,available:!!threat,reason:threat?.sense==='report'?'aviso de outro morador':'ameaça percebida'},
-        needAction('eat',needs.hunger,{available:needs.hunger>35,reason:'fome: abastecer e comer'}),
-        needAction('drink',needs.thirst,{available:needs.thirst>35,reason:'sede: abastecer e beber'}),
+        needAction('eat',needs.hunger,{available:needs.hunger>35&&allowedSupply('food',needs.hunger),...(indoorSupply('food',needs.hunger)?{score:95}:{}),reason:'fome: abastecer e comer'}),
+        needAction('drink',needs.thirst,{available:needs.thirst>35&&allowedSupply('water',needs.thirst),...(indoorSupply('water',needs.thirst)?{score:95}:{}),reason:'sede: abastecer e beber'}),
         needAction('sleep',needs.fatigue,{available:needs.fatigue>25,reason:'cansaço'}),
         needAction('social',needs.social,{weight:mind.traits.sociability,priority:0,available:needs.social>35&&!n._invite,reason:'companhia'})
       ];
@@ -251,6 +257,13 @@ export class NpcMixin {
     // Decidir primeiro, executar depois: os moradores disputam estoque pelo
     // nível de necessidade, não pela ordem em que foram criados no mapa.
     const grants=allocatePantry(intents);
+    // Uma porção vista na despensa pode ser disputada. Se perdeu a reserva,
+    // não sair em busca de fonte durante trovoada ou chuva sem urgência.
+    if(rain)for(const i of intents){
+      if(i.paused||!i.supply||i.mind.carry[i.res]||grants.has(i.n))continue;
+      const need=i.needs[i.res==='food'?'hunger':'thirst'];
+      if(!canEmergencyCollect(need,storm)){i.intention='shelter';i.supply=false;i.mind.plan=null;i.mind.goal='shelter';i.mind.hold=0;}
+    }
     for(const i of intents){
       if(i.paused){i.n._pantryReserved=grants.has(i.n)?i.res:null;continue;}
       const {n,places,mind,v,needs,intention,supply,res,routine,work,k,sound}=i;

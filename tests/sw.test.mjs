@@ -17,7 +17,10 @@ let r = await go(B + 'jogar.html?app=1', 'navigate');
 ok('abrir o app: a navegação vai SEM opções extras (o Chrome recusa opções em navegação)', navInit === undefined && r.body.startsWith('rede:'));
 ok('e fica guardada (sem ?app=1 na chave)', store.get(B + 'jogar.html').body.startsWith('rede:'));
 await go(B + 'js/main.js'); await go(B + 'js/data/npcProfileCatalog.js'); await go(B + 'assets/cave/wall.png');
+const introFiles=['js/game/arrival.js','js/game/prologue.js','js/data/prologueSprites.js',...['nawa','caua','helena','mateus'].map(n=>'assets/characters/prologue/'+n+'-prologo-atlas-64x64.png'),'assets/environment/wreck_plank0.png','assets/environment/wreck_plank1.png','assets/environment/wreck_drift.png','assets/boat/float_em.png'];
+for(const f of introFiles)await go(B+f);
 online = false;
+for(const f of introFiles){const r=await go(B+f);ok('offline: '+f,r.body==='rede:'+B+f);}
 r = await go(B + 'jogar.html?app=1', 'navigate'); ok('offline: o app abre da cópia guardada', r && r.body.startsWith('rede:'));
 r = await go(B + 'js/main.js'); ok('offline: código sai do cache', r.body === 'rede:' + B + 'js/main.js');
 r = await go(B + 'js/data/npcProfileCatalog.js'); ok('offline: catálogo de NPCs sai do cache', r.body === 'rede:' + B + 'js/data/npcProfileCatalog.js');

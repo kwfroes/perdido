@@ -1,0 +1,3270 @@
+[
+  {
+    "version": "0.4.9e",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-1808-1997",
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 9,
+    "finalResidents": 5,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 1669,
+    "total": 5060,
+    "nightRainHours": 113,
+    "maxUnits": 6,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.49,
+      "p95": 1.71,
+      "max": 14.62
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 12,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 9,
+        "water": 4,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 4,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 4,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 6,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 7,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 8,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 9,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 10,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 11,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 12,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 13,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 14,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 15,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 16,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 17,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 18,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 19,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 20,
+        "food": 2,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 21,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 22,
+        "food": 4,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 23,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 24,
+        "food": 4,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 25,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 26,
+        "food": 0,
+        "water": 0,
+        "residents": 5
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 5
+      },
+      {
+        "day": 28,
+        "food": 0,
+        "water": 0,
+        "residents": 5
+      },
+      {
+        "day": 29,
+        "food": 0,
+        "water": 0,
+        "residents": 5
+      },
+      {
+        "day": 30,
+        "food": 3,
+        "water": 0,
+        "residents": 5
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0001",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 6,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 1951,
+    "total": 5780,
+    "nightRainHours": 170,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.54,
+      "p95": 1.61,
+      "max": 9.27
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 10,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 5,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 1,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 3,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 20,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 21,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 22,
+        "food": 1,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 23,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 24,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 25,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 26,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 28,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 29,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 30,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0002",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 6,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 1570,
+    "total": 5780,
+    "nightRainHours": 155,
+    "maxUnits": 8,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.51,
+      "p95": 1.37,
+      "max": 4.26
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 13,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 3,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 0,
+        "water": 3,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 4,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 2,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 9,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 2,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 6,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 20,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 21,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 22,
+        "food": 5,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 23,
+        "food": 3,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 24,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 25,
+        "food": 1,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 26,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 27,
+        "food": 7,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 28,
+        "food": 7,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 29,
+        "food": 5,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 30,
+        "food": 2,
+        "water": 0,
+        "residents": 6
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-1808-1997",
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 9,
+    "finalResidents": 6,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 143,
+    "total": 5163,
+    "nightRainHours": 0,
+    "maxUnits": 6,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.57,
+      "p95": 1.87,
+      "max": 16.46
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 15,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 12,
+        "water": 4,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 9,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 4,
+        "water": 4,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 8,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 6,
+        "food": 7,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 7,
+        "food": 4,
+        "water": 1,
+        "residents": 8
+      },
+      {
+        "day": 8,
+        "food": 5,
+        "water": 1,
+        "residents": 8
+      },
+      {
+        "day": 9,
+        "food": 6,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 10,
+        "food": 4,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 11,
+        "food": 1,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 12,
+        "food": 2,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 13,
+        "food": 3,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 14,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 15,
+        "food": 2,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 16,
+        "food": 1,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 17,
+        "food": 7,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 18,
+        "food": 2,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 19,
+        "food": 9,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 20,
+        "food": 4,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 21,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 22,
+        "food": 2,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 23,
+        "food": 1,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 24,
+        "food": 5,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 25,
+        "food": 8,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 26,
+        "food": 9,
+        "water": 2,
+        "residents": 6
+      },
+      {
+        "day": 27,
+        "food": 5,
+        "water": 2,
+        "residents": 6
+      },
+      {
+        "day": 28,
+        "food": 5,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 29,
+        "food": 1,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 30,
+        "food": 8,
+        "water": 0,
+        "residents": 6
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0001",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 8,
+    "minFood": 18,
+    "minWater": 0,
+    "critical": 63,
+    "total": 6154,
+    "nightRainHours": 0,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.55,
+      "p95": 1.82,
+      "max": 10.31
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 32,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 18,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 28,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 24,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 31,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 31,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 23,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 31,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 28,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 38,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 32,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 42,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 40,
+        "water": 5,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 42,
+        "water": 5,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 37,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 31,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 35,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 33,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 38,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 20,
+        "food": 35,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 21,
+        "food": 39,
+        "water": 5,
+        "residents": 8
+      },
+      {
+        "day": 22,
+        "food": 39,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 23,
+        "food": 27,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 24,
+        "food": 29,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 25,
+        "food": 31,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 26,
+        "food": 35,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 27,
+        "food": 19,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 28,
+        "food": 25,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 29,
+        "food": 24,
+        "water": 5,
+        "residents": 8
+      },
+      {
+        "day": 30,
+        "food": 28,
+        "water": 5,
+        "residents": 8
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0002",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 8,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 199,
+    "total": 6490,
+    "nightRainHours": 0,
+    "maxUnits": 8,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.51,
+      "p95": 1.32,
+      "max": 4.35
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 30,
+        "water": 13,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 28,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 23,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 20,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 17,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 20,
+        "water": 3,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 18,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 20,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 6,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 3,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 13,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 14,
+        "food": 5,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 15,
+        "food": 12,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 16,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 17,
+        "food": 4,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 18,
+        "food": 8,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 19,
+        "food": 12,
+        "water": 1,
+        "residents": 8
+      },
+      {
+        "day": 20,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 21,
+        "food": 3,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 22,
+        "food": 6,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 23,
+        "food": 4,
+        "water": 6,
+        "residents": 8
+      },
+      {
+        "day": 24,
+        "food": 6,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 25,
+        "food": 7,
+        "water": 4,
+        "residents": 8
+      },
+      {
+        "day": 26,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 27,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 28,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 29,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 30,
+        "food": 4,
+        "water": 0,
+        "residents": 8
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-1808-1997",
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 9,
+    "finalResidents": 8,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 109,
+    "total": 6041,
+    "nightRainHours": 113,
+    "maxUnits": 6,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.56,
+      "p95": 2.04,
+      "max": 15.15
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 15,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 14,
+        "water": 13,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 11,
+        "water": 3,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 14,
+        "water": 14,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 3,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 3,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 11,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 16,
+        "water": 8,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 11,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 7,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 1,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 12,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 8,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 13,
+        "water": 13,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 9,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 20,
+        "food": 12,
+        "water": 7,
+        "residents": 8
+      },
+      {
+        "day": 21,
+        "food": 3,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 22,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 23,
+        "food": 4,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 24,
+        "food": 15,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 25,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 26,
+        "food": 2,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 27,
+        "food": 4,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 28,
+        "food": 11,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 29,
+        "food": 1,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 30,
+        "food": 18,
+        "water": 7,
+        "residents": 8
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0001",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 6,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 275,
+    "total": 5780,
+    "nightRainHours": 170,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.57,
+      "p95": 1.82,
+      "max": 8.91
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 10,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 6,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 1,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 9,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 11,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 14,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 10,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 11,
+        "water": 8,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 16,
+        "water": 10,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 7,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 11,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 9,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 12,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 20,
+        "food": 9,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 21,
+        "food": 1,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 22,
+        "food": 11,
+        "water": 7,
+        "residents": 7
+      },
+      {
+        "day": 23,
+        "food": 9,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 24,
+        "food": 2,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 25,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 26,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 28,
+        "food": 5,
+        "water": 2,
+        "residents": 6
+      },
+      {
+        "day": 29,
+        "food": 2,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 30,
+        "food": 8,
+        "water": 2,
+        "residents": 6
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "natural",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0002",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 9,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 96,
+    "total": 6761,
+    "nightRainHours": 155,
+    "maxUnits": 8,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.59,
+      "p95": 1.72,
+      "max": 5.1
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 12,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 6,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 10,
+        "water": 5,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 17,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 18,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 21,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 7,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 11,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 2,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 13,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 14,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 15,
+        "food": 15,
+        "water": 10,
+        "residents": 9
+      },
+      {
+        "day": 16,
+        "food": 0,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 17,
+        "food": 1,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 18,
+        "food": 15,
+        "water": 6,
+        "residents": 9
+      },
+      {
+        "day": 19,
+        "food": 16,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 20,
+        "food": 2,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 21,
+        "food": 15,
+        "water": 6,
+        "residents": 9
+      },
+      {
+        "day": 22,
+        "food": 21,
+        "water": 20,
+        "residents": 9
+      },
+      {
+        "day": 23,
+        "food": 13,
+        "water": 12,
+        "residents": 9
+      },
+      {
+        "day": 24,
+        "food": 15,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 25,
+        "food": 13,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 26,
+        "food": 4,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 27,
+        "food": 13,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 28,
+        "food": 20,
+        "water": 6,
+        "residents": 9
+      },
+      {
+        "day": 29,
+        "food": 16,
+        "water": 2,
+        "residents": 9
+      },
+      {
+        "day": 30,
+        "food": 10,
+        "water": 0,
+        "residents": 9
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-1808-1997",
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 9,
+    "finalResidents": 9,
+    "minFood": 10,
+    "minWater": 0,
+    "critical": 0,
+    "total": 6480,
+    "nightRainHours": 0,
+    "maxUnits": 6,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.5,
+      "p95": 1.74,
+      "max": 12.79
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 15,
+        "water": 13,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 17,
+        "water": 12,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 16,
+        "water": 7,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 12,
+        "water": 18,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 18,
+        "water": 16,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 16,
+        "water": 13,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 13,
+        "water": 10,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 16,
+        "water": 16,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 21,
+        "water": 18,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 20,
+        "water": 15,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 17,
+        "water": 16,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 18,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 13,
+        "food": 15,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 14,
+        "food": 10,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 15,
+        "food": 15,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 16,
+        "food": 17,
+        "water": 9,
+        "residents": 9
+      },
+      {
+        "day": 17,
+        "food": 20,
+        "water": 14,
+        "residents": 9
+      },
+      {
+        "day": 18,
+        "food": 11,
+        "water": 5,
+        "residents": 9
+      },
+      {
+        "day": 19,
+        "food": 24,
+        "water": 16,
+        "residents": 9
+      },
+      {
+        "day": 20,
+        "food": 18,
+        "water": 18,
+        "residents": 9
+      },
+      {
+        "day": 21,
+        "food": 18,
+        "water": 19,
+        "residents": 9
+      },
+      {
+        "day": 22,
+        "food": 15,
+        "water": 18,
+        "residents": 9
+      },
+      {
+        "day": 23,
+        "food": 12,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 24,
+        "food": 21,
+        "water": 6,
+        "residents": 9
+      },
+      {
+        "day": 25,
+        "food": 17,
+        "water": 3,
+        "residents": 9
+      },
+      {
+        "day": 26,
+        "food": 21,
+        "water": 14,
+        "residents": 9
+      },
+      {
+        "day": 27,
+        "food": 11,
+        "water": 17,
+        "residents": 9
+      },
+      {
+        "day": 28,
+        "food": 20,
+        "water": 16,
+        "residents": 9
+      },
+      {
+        "day": 29,
+        "food": 14,
+        "water": 17,
+        "residents": 9
+      },
+      {
+        "day": 30,
+        "food": 22,
+        "water": 18,
+        "residents": 9
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0001",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 10,
+    "minFood": 18,
+    "minWater": 0,
+    "critical": 0,
+    "total": 7200,
+    "nightRainHours": 0,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.54,
+      "p95": 1.59,
+      "max": 9.99
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 32,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 18,
+        "water": 1,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 28,
+        "water": 5,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 24,
+        "water": 12,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 31,
+        "water": 8,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 30,
+        "water": 8,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 20,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 26,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 21,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 30,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 22,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 31,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 13,
+        "food": 34,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 14,
+        "food": 39,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 15,
+        "food": 32,
+        "water": 5,
+        "residents": 10
+      },
+      {
+        "day": 16,
+        "food": 28,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 17,
+        "food": 36,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 18,
+        "food": 30,
+        "water": 4,
+        "residents": 10
+      },
+      {
+        "day": 19,
+        "food": 33,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 20,
+        "food": 34,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 21,
+        "food": 42,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 22,
+        "food": 40,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 23,
+        "food": 24,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 24,
+        "food": 30,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 25,
+        "food": 28,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 26,
+        "food": 37,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 27,
+        "food": 22,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 28,
+        "food": 33,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 29,
+        "food": 30,
+        "water": 8,
+        "residents": 10
+      },
+      {
+        "day": 30,
+        "food": 30,
+        "water": 10,
+        "residents": 10
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "clear",
+    "startDaySetup": 1,
+    "code": "V5-E-QA-0002",
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 10,
+    "minFood": 12,
+    "minWater": 0,
+    "critical": 0,
+    "total": 7200,
+    "nightRainHours": 0,
+    "maxUnits": 8,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.53,
+      "p95": 2.07,
+      "max": 5.53
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 30,
+        "water": 22,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 30,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 29,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 26,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 23,
+        "water": 4,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 26,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 29,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 33,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 23,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 15,
+        "water": 15,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 18,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 14,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 13,
+        "food": 12,
+        "water": 13,
+        "residents": 10
+      },
+      {
+        "day": 14,
+        "food": 18,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 15,
+        "food": 24,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 16,
+        "food": 12,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 17,
+        "food": 16,
+        "water": 8,
+        "residents": 10
+      },
+      {
+        "day": 18,
+        "food": 19,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 19,
+        "food": 23,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 20,
+        "food": 16,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 21,
+        "food": 19,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 22,
+        "food": 27,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 23,
+        "food": 27,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 24,
+        "food": 25,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 25,
+        "food": 30,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 26,
+        "food": 20,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 27,
+        "food": 15,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 28,
+        "food": 22,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 29,
+        "food": 17,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 30,
+        "food": 17,
+        "water": 9,
+        "residents": 10
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "natural",
+    "startDaySetup": 57,
+    "code": "V5-E-1808-1997",
+    "days": 30,
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 9,
+    "finalResidents": 6,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 350,
+    "total": 5667,
+    "nightRainHours": 27,
+    "maxUnits": 7,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.71,
+      "p95": 2.43,
+      "max": 55.54
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 27,
+        "water": 10,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 24,
+        "water": 3,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 27,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 19,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 17,
+        "water": 5,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 9,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 10,
+        "water": 7,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 10,
+        "water": 5,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 2,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 10,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 5,
+        "water": 1,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 7,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 5,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 2,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 5,
+        "water": 1,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 3,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 5,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 10,
+        "water": 1,
+        "residents": 7
+      },
+      {
+        "day": 20,
+        "food": 3,
+        "water": 3,
+        "residents": 7
+      },
+      {
+        "day": 21,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 22,
+        "food": 0,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 23,
+        "food": 5,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 24,
+        "food": 8,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 25,
+        "food": 4,
+        "water": 0,
+        "residents": 7
+      },
+      {
+        "day": 26,
+        "food": 2,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 28,
+        "food": 3,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 29,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      },
+      {
+        "day": 30,
+        "food": 0,
+        "water": 0,
+        "residents": 6
+      }
+    ]
+  },
+  {
+    "version": "0.4.9e",
+    "weather": "natural",
+    "startDaySetup": 57,
+    "code": "V5-E-QA-0001",
+    "days": 30,
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 8,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 508,
+    "total": 6154,
+    "nightRainHours": 31,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.58,
+      "p95": 1.77,
+      "max": 56.19
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 23,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 18,
+        "water": 5,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 20,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 16,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 21,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 6,
+        "food": 22,
+        "water": 4,
+        "residents": 9
+      },
+      {
+        "day": 7,
+        "food": 20,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 8,
+        "food": 26,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 9,
+        "food": 23,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 10,
+        "food": 18,
+        "water": 0,
+        "residents": 9
+      },
+      {
+        "day": 11,
+        "food": 21,
+        "water": 2,
+        "residents": 9
+      },
+      {
+        "day": 12,
+        "food": 19,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 13,
+        "food": 12,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 14,
+        "food": 9,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 15,
+        "food": 11,
+        "water": 2,
+        "residents": 8
+      },
+      {
+        "day": 16,
+        "food": 11,
+        "water": 1,
+        "residents": 8
+      },
+      {
+        "day": 17,
+        "food": 13,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 18,
+        "food": 6,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 19,
+        "food": 12,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 20,
+        "food": 11,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 21,
+        "food": 9,
+        "water": 3,
+        "residents": 8
+      },
+      {
+        "day": 22,
+        "food": 11,
+        "water": 6,
+        "residents": 8
+      },
+      {
+        "day": 23,
+        "food": 5,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 24,
+        "food": 6,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 25,
+        "food": 8,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 26,
+        "food": 3,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 28,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 29,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      },
+      {
+        "day": 30,
+        "food": 0,
+        "water": 0,
+        "residents": 8
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "natural",
+    "startDaySetup": 57,
+    "code": "V5-E-1808-1997",
+    "days": 30,
+    "villages": 1,
+    "initialNpcs": 9,
+    "finalNpcs": 10,
+    "finalResidents": 10,
+    "minFood": 1,
+    "minWater": 0,
+    "critical": 0,
+    "total": 7087,
+    "nightRainHours": 27,
+    "maxUnits": 7,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.57,
+      "p95": 1.84,
+      "max": 88.52
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 27,
+        "water": 18,
+        "residents": 9
+      },
+      {
+        "day": 2,
+        "food": 25,
+        "water": 14,
+        "residents": 9
+      },
+      {
+        "day": 3,
+        "food": 30,
+        "water": 14,
+        "residents": 9
+      },
+      {
+        "day": 4,
+        "food": 23,
+        "water": 17,
+        "residents": 9
+      },
+      {
+        "day": 5,
+        "food": 24,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 14,
+        "water": 12,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 19,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 20,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 18,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 28,
+        "water": 15,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 28,
+        "water": 18,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 26,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 13,
+        "food": 15,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 14,
+        "food": 20,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 15,
+        "food": 15,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 16,
+        "food": 17,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 17,
+        "food": 17,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 18,
+        "food": 25,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 19,
+        "food": 31,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 20,
+        "food": 24,
+        "water": 21,
+        "residents": 10
+      },
+      {
+        "day": 21,
+        "food": 13,
+        "water": 15,
+        "residents": 10
+      },
+      {
+        "day": 22,
+        "food": 9,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 23,
+        "food": 22,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 24,
+        "food": 21,
+        "water": 20,
+        "residents": 10
+      },
+      {
+        "day": 25,
+        "food": 21,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 26,
+        "food": 20,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 27,
+        "food": 1,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 28,
+        "food": 18,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 29,
+        "food": 14,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 30,
+        "food": 2,
+        "water": 0,
+        "residents": 10
+      }
+    ]
+  },
+  {
+    "version": "0.4.9f",
+    "weather": "natural",
+    "startDaySetup": 57,
+    "code": "V5-E-QA-0001",
+    "days": 30,
+    "villages": 1,
+    "initialNpcs": 10,
+    "finalNpcs": 10,
+    "finalResidents": 10,
+    "minFood": 0,
+    "minWater": 0,
+    "critical": 37,
+    "total": 7200,
+    "nightRainHours": 31,
+    "maxUnits": 128,
+    "maxActive": 1,
+    "updateMs": {
+      "p50": 0.64,
+      "p95": 2.02,
+      "max": 51.64
+    },
+    "dayStats": [
+      {
+        "day": 1,
+        "food": 22,
+        "water": 19,
+        "residents": 10
+      },
+      {
+        "day": 2,
+        "food": 18,
+        "water": 13,
+        "residents": 10
+      },
+      {
+        "day": 3,
+        "food": 21,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 4,
+        "food": 18,
+        "water": 4,
+        "residents": 10
+      },
+      {
+        "day": 5,
+        "food": 24,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 6,
+        "food": 24,
+        "water": 10,
+        "residents": 10
+      },
+      {
+        "day": 7,
+        "food": 20,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 8,
+        "food": 24,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 9,
+        "food": 20,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 10,
+        "food": 14,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 11,
+        "food": 18,
+        "water": 11,
+        "residents": 10
+      },
+      {
+        "day": 12,
+        "food": 16,
+        "water": 1,
+        "residents": 10
+      },
+      {
+        "day": 13,
+        "food": 15,
+        "water": 4,
+        "residents": 10
+      },
+      {
+        "day": 14,
+        "food": 12,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 15,
+        "food": 12,
+        "water": 6,
+        "residents": 10
+      },
+      {
+        "day": 16,
+        "food": 21,
+        "water": 7,
+        "residents": 10
+      },
+      {
+        "day": 17,
+        "food": 21,
+        "water": 9,
+        "residents": 10
+      },
+      {
+        "day": 18,
+        "food": 16,
+        "water": 7,
+        "residents": 10
+      },
+      {
+        "day": 19,
+        "food": 26,
+        "water": 3,
+        "residents": 10
+      },
+      {
+        "day": 20,
+        "food": 22,
+        "water": 16,
+        "residents": 10
+      },
+      {
+        "day": 21,
+        "food": 23,
+        "water": 14,
+        "residents": 10
+      },
+      {
+        "day": 22,
+        "food": 23,
+        "water": 17,
+        "residents": 10
+      },
+      {
+        "day": 23,
+        "food": 20,
+        "water": 1,
+        "residents": 10
+      },
+      {
+        "day": 24,
+        "food": 25,
+        "water": 7,
+        "residents": 10
+      },
+      {
+        "day": 25,
+        "food": 23,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 26,
+        "food": 19,
+        "water": 2,
+        "residents": 10
+      },
+      {
+        "day": 27,
+        "food": 0,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 28,
+        "food": 5,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 29,
+        "food": 1,
+        "water": 0,
+        "residents": 10
+      },
+      {
+        "day": 30,
+        "food": 11,
+        "water": 0,
+        "residents": 10
+      }
+    ]
+  }
+]

@@ -2,8 +2,9 @@ import {snapshotIdentity,restoreIdentity,npcMind} from '../systems/npcIdentity.j
 import {COLD_ACTIVITY,coldActivity} from '../systems/coldActivity.js';
 import {penguinPhase} from '../systems/penguins.js';
 import {clockInfo} from '../data/calendar.js';
+import {weatherAt} from '../data/weather.js';
 import { pantryOf,societySnapshot,restoreSociety } from '../systems/villageSociety.js';
-import {restoreWork, restoreVillageWork, abstractWork, workTask, collectForNeed} from '../systems/npcWork.js';
+import {restoreWork, restoreVillageWork, abstractWork, workTask, collectForNeed, canEmergencyCollect} from '../systems/npcWork.js';
 import {transferredId} from './regionState.js';
 import {restoreCompanion} from '../systems/companions.js';
 import { restoreFamiliarity } from '../systems/familiarity.js';
@@ -125,17 +126,42 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
   // Todos os trabalhadores usam os estoques/fontes na ordem temporal,
   // inclusive ao dormir várias horas. Desempate estável dentro de cada hora.
   timeline.sort((a,b)=>a.at-b.at||String(a.n.id).localeCompare(String(b.n.id)));
-  for(const {n,slice,at,mid} of timeline){
+  // O clima do meio de cada intervalo importa no sono e no replay; não
+  // aplicar o último instante do dia a todas as horas anteriores.
+  const weatherCache=new Map();
+  function conditions(mid){
+    if(!weatherCache.has(mid)){
+      const w=g.weather,force=w?.force&&!regional?w.force:null;
+      const forecast=force?{state:force,rain:force==='storm'?1:force==='rain'?.6:0}:w?.key?weatherAt(w.key,mid,w.graceUntil):w?.now;
+      weatherCache.set(mid,{rain:forecast?forecast.rain>.05:!!w?.raining,storm:forecast?.state==='storm'||forecast?.rain>.8});
+    }
+    return weatherCache.get(mid);
+  }
+  // Por intervalo, produzir antes de disputar estoque, e atender os mais
+  // necessitados primeiro, independentemente do ID/ordem do roster.
+  for(let i=0;i<timeline.length;){
+    let j=i+1;while(j<timeline.length&&timeline[j].at===timeline[i].at)j++;
+    const requests=[];
+    for(const {n,slice,at,mid} of timeline.slice(i,j)){
       const m=n.mind,v=n.village,d=Math.floor(Math.max(0,mid)/1440)+1,minute=Math.max(0,mid)%1440;
       const tasks=scheduleFor(n,d);let task=tasks[0];for(const t of tasks)if(t.t0<=minute)task=t;
-      advanceMind(m,slice,{rest:task.type==='sleep',moving:false});
-      abstractWork(n,workTask(n,task,at),at,slice,!!g.weather?.raining);
+      const {rain,storm}=conditions(mid);
+      advanceMind(m,slice,{rest:task.type==='sleep'||rain,moving:false});
+      abstractWork(n,workTask(n,task,at),at,slice,rain,storm);
       for(const [need,res,amount] of [['hunger','food',45],['thirst','water',50]]){
-        if(m.needs[need]<=60)continue;
-        if(m.carry[res]){m.carry[res]=0;m.needs[need]=Math.max(0,m.needs[need]-amount);}
-        else if(v.pantry[res]>=1){v.pantry[res]--;m.needs[need]=Math.max(0,m.needs[need]-amount);}
-        else if(m.needs[need]>85&&!g.weather?.raining&&task.type!=='sleep'&&collectForNeed(n,res==='water'?'water_source':n.role==='pescador'?'fishing_spot':'farm',at))m.needs[need]=Math.max(0,m.needs[need]-amount);
+        if(m.needs[need]>60)requests.push({n,m,v,need,res,amount,at,storm,rain,slice});
       }
+    }
+    requests.sort((a,b)=>b.m.needs[b.need]-a.m.needs[a.need]||String(a.n.id).localeCompare(String(b.n.id))||a.res.localeCompare(b.res));
+    const gathered=new Set();
+    for(const {n,m,v,need,res,amount,at,storm,rain,slice} of requests){
+      if(m.carry[res]){m.carry[res]=0;m.needs[need]=Math.max(0,m.needs[need]-amount);}
+      else if(v.pantry[res]>=1){v.pantry[res]--;m.needs[need]=Math.max(0,m.needs[need]-amount);}
+      else if(slice>=30&&!gathered.has(n)&&canEmergencyCollect(m.needs[need],storm,rain)&&collectForNeed(n,res==='water'?'water_source':n.role==='pescador'?'fishing_spot':'farm',at)){
+        gathered.add(n);m.needs[need]=Math.max(0,m.needs[need]-amount);
+      }
+    }
+    i=j;
   }
   for(const {n,away} of processed){
     const m=n.mind;
