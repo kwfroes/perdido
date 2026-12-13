@@ -1,3 +1,4 @@
+import {endVeteran,veteranDay} from '../systems/veteran.js';
 // Envelope opcional sobre save v1. O mundo ativo continua nos campos originais;
 // estados das regiões inativas ficam separados, sem cópia do inventário global.
 import {CENTER,REGION_SCHEMA,REGIONS,regionalRoot,regionCode,regionById} from '../world/regions.js';
@@ -6,7 +7,7 @@ export const CHART_SIZE=100, CHART_CELL=4, CHART_LENGTH=CHART_SIZE**2;
 export const CHART_ALPHABET='0123456789abcdefg';
 const CHART_RE=/^[0-9a-g]{10000}$/;
 export const REGION_FIELDS=Object.freeze(['fingerprint','delta','caves','fires','homes','harbors','farm','villages','gps','caught','bed','furnaces','agents','beeColonies','bundles','ecology']);
-export const GLOBAL_FIELDS=Object.freeze(['version','savedAt','playTime','clock','items','durability','activeHand','lanternOff','equip','onboarding','vitals','traits','skills','legends','torch','torchStub','boat']);
+export const GLOBAL_FIELDS=Object.freeze(['version','savedAt','playTime','clock','items','durability','activeHand','lanternOff','equip','onboarding','npcProfiles','veteran','vitals','traits','skills','legends','torch','torchStub','boat']);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const minute=(x,max)=>Number.isFinite(x)&&x>=0&&x<=max;
 export function validateAtlas(raw,code,now){
@@ -49,6 +50,7 @@ export function stageRegionSave(save,to,fingerprint,arrival,chart='0'.repeat(CHA
  if(old&&old.at<now)atlas.pendingCatchup={from:old.at,to:now};
  atlas.regions[to] ||= {firstSeen:now,lastSeen:now,chart};atlas.regions[to].lastSeen=now;
  const out={};for(const k of GLOBAL_FIELDS)if(save[k]!==undefined)out[k]=clone(save[k]);
+ if(out.veteran){endVeteran(out.veteran,veteranDay(now));out.veteran.pendingDay=null;}
  // Identidades locais nunca se misturam com a região anterior.
  Object.assign(out,old?clone(old.state):{delta:{},caught:[]},{version:save.version,code:regionCode(a.rootCode,to),fingerprint,atlas,scene:null,player:{...save.player,...arrival},boat:{...save.boat,...arrival}});
  // A embarcação construída é global durante a viagem: a origem da construção

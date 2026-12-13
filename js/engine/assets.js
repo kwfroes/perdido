@@ -1,3 +1,5 @@
+import {VETERAN_CATS,validCompanionSheet} from '../data/veteranCompanions.js';
+import {VETERAN_SPRITES,validVeteranSheet} from '../data/veteranSprites.js';
 import { SERPENT_WALK } from '../data/serpentSprites.js';
 import { QUADRUPED_WALK,QUADRUPED_POSES } from '../data/quadrupedSprites.js';
 import { STEALTH_FILES, validStealthSheet } from '../data/stealthSprites.js';
@@ -40,6 +42,7 @@ FILES.farm_terra = 'assets/farm/terra.png';   // 5C.2
 for (const n of ['-', 'N', 'E', 'S', 'W', 'NE', 'ES', 'SW', 'NW', 'NS', 'EW', 'NES', 'NSW', 'NEW', 'ESW', 'full_0', 'full_1']) FILES[`flood_${n}`] = `assets/flood/f_${n}.png`;   // cheia: margem alagada (16 peças + 2 de água cheia)
 for (const n of ['NW', 'NE', 'SE', 'SW']) FILES[`floodc_${n}`] = `assets/flood/c_${n}.png`;   // cheia: 4 cantos internos (a água continua nos 4 lados e uma diagonal é chão)
 for (const k of ['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe', 'uca', 'ostras', 'palafita', 'pinhao', 'frio', 'jiboia', 'onca', 'onca_preta', 'sucuarana']) FILES[`diary_${k}`] = `assets/items/diary_${k}.png`;   // medalhas do Diário
+FILES.npc_healer_gear='assets/npcs/healer_gear.png';
 for (const k of Object.keys(NPC_SPRITES.sheets)) FILES[`npc_${k}`] = `assets/npcs/${k}.png`;   // 6B
 for (const st of ['indigena', 'quilombola', 'ribeirinho']) for (const k of ['piso0', 'piso1', 'piso2', 'piso3', 'guarda']) FILES[`up_${st}_${k}`] = `assets/home/up_${st}_${k}.png`;   // andar de cima
 for (const k of ['in_indigena', 'in_ribeirinho', 'in_quilombola', 'luz_janela', 'luz_porta', 'fogao_0', 'fogao_1', 'fogao_2', 'fogao_3', 'rede_ocupada']) FILES[k] = `assets/home/${k}.png`;   // casa por dentro
@@ -118,6 +121,9 @@ export async function loadAssets({ onProgress, onPhase } = {}) {
   // como fallback (sem girar), em vez de bloquear a abertura da partida.
   {const im=await loadImage(SERPENT_WALK.file).catch(()=>null);
     assets.serpentWalk=im&&im.width===SERPENT_WALK.size[0]&&im.height===SERPENT_WALK.size[1]?im:null;}
+  {const im=await loadImage(VETERAN_SPRITES.file,{timeoutMs:3500,retryDelays:[]}).catch(()=>null);assets.veteranWalk=validVeteranSheet(im)?im:null;}
+  await Promise.all([['veteranCampBase','assets/npcs/veteran_camp_open_base.png'],['veteranCampRoof','assets/npcs/veteran_camp_open_roof.png'],['veteranCampClosedBase','assets/npcs/veteran_camp_closed_base.png'],['veteranCampClosedRoof','assets/npcs/veteran_camp_closed_roof.png']].map(async ([key,file])=>{const im=await loadImage(file,{timeoutMs:3500,retryDelays:[]}).catch(()=>null);assets[key]=im&&im.width===96&&im.height===104?im:null;}));
+  assets.veteranCats={};await Promise.all(Object.entries(VETERAN_CATS).filter(([,spec])=>spec.enabled).map(async ([id,spec])=>{const im=await loadImage(spec.file,{timeoutMs:3500,retryDelays:[]}).catch(()=>null);if(validCompanionSheet(im,id))assets.veteranCats[id]=im;}));
   assets.quadrupeds={};for(const [k,spec] of Object.entries(QUADRUPED_WALK)){
     const im=await loadImage(spec.file).catch(()=>null);
     if(im&&im.width===spec.size[0]&&im.height===spec.size[1])assets.quadrupeds[k]=im;
@@ -142,7 +148,7 @@ export async function loadAssets({ onProgress, onPhase } = {}) {
     const src = assets.bat_fly, [cw, ch, n] = CAVE_SPRITES.bat_fly, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d');
     for (let i = 0; i < n; i++) { g.save(); g.translate((n - i) * cw, 0); g.scale(-1, 1); g.drawImage(src, i * cw, 0, cw, ch, 0, 0, cw, ch); g.restore(); }
     assets.bat_fly_flip = c; }
-  assets.legendIcons = Object.fromEntries(['res', 'hp', 'energy', 'hunger', 'lung', 'speed'].map(k => [k, assets[`lenda_${k}`]]));
+  assets.legendIcons = {...Object.fromEntries(['res', 'hp', 'energy', 'hunger', 'lung', 'speed'].map(k => [k, assets[`lenda_${k}`]])),water:assets.icon_umbu,thermal:assets.icon_pinhao};
   assets.itemIcons = Object.fromEntries(Object.keys(ITEMS).map(k => [k, assets[`icon_${k}`]]));
   assets.itemIcons.diary = Object.fromEntries(['fogueira', 'arvore', 'pedra', 'ferro', 'remar', 'caverna', 'cristal', 'abrigo', 'casa', 'dormir', 'lenda', 'caca', 'peixe', 'uca', 'ostras', 'palafita', 'pinhao', 'frio', 'jiboia', 'onca', 'onca_preta', 'sucuarana'].map(k => [k, assets[`diary_${k}`]]));
   assets.characters = {};

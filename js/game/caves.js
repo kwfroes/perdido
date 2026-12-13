@@ -1,3 +1,4 @@
+import {materializeDiscoveries,validDiscoveries} from './discoveries.js';
 // 5A — cavernas: entradas no mundo, MULTICENA (trocar de mapa mantendo relógio, mochila, status e save), desenho do chão
 // e das paredes, morcegos, tocha na mão, lanterna de quartzo e pedra de amolar.
 //
@@ -36,7 +37,7 @@ export class CavesMixin {
   // ---- entradas no mundo (só 400x400), por semente; não entram no save (são refeitas iguais ao carregar) ----
   placeCaves(saved) {
     this.caveList = []; this.caveScenes = {}; this.cave = null; this._over = null;
-    this.caveSaved = { visited: new Set(saved && saved.visited || []), deltas: { ...(saved && saved.deltas || {}) } };
+    this.caveSaved = { visited: new Set(saved && saved.visited || []), deltas: { ...(saved && saved.deltas || {}) }, discoveries:validDiscoveries(saved?.discoveries)?saved.discoveries.map(r=>({...r})):[] };
     const w = this.world; if (CAVES.BIG_MAP_ONLY && w.W < 400) return;
     const W = w.W, H = w.H, rng = mulberry32(streamSeed(w.key || w.code, 'caves')), bio = w.baseBiome||w.biome, isl = w.islet;
     const land = (tx, ty) => tx > 2 && ty > 2 && tx < W - 3 && ty < H - 3 && w.at(tx, ty) !== 3 && !(isl && isl[ty * W + tx]);
@@ -91,7 +92,7 @@ export class CavesMixin {
   enterCave(id, at = null) {
     if (this.cave || !this.caveList[id]) return false;
     const p = this.player, info = this.caveList[id]; this._entranceBack = { x: info.x, y: info.y + 26 };
-    const sc = this.buildCave(id); this.swapScene(sc);
+    const sc = this.buildCave(id); this.swapScene(sc); materializeDiscoveries(this);
     const s = at && this.footFreeOnLand(at.x, at.y) ? at : sc.map.start; p.x = s.x; p.y = s.y; p.facing = 'down'; p.swing = null; p.wading = false;
     this.placing = null; this.menu.close(); this.interaction.target = null; if (!this.caveSaved.visited.has(id)) { this.gain('exploracao', 25); this.mark('caverna'); } this.caveSaved.visited.add(id);
     this.camera.snapTo(...this.camTarget(), this.renderer.width, this.renderer.height);
@@ -102,11 +103,12 @@ export class CavesMixin {
     if (!this.cave) return false; const back = this._entranceBack; this.swapScene(null);
     const p = this.player; p.x = back.x; p.y = back.y; p.facing = 'down'; this.placing = null; this.menu.close(); this.interaction.target = null;
     this.camera.snapTo(...this.camTarget(), this.renderer.width, this.renderer.height);
+    this.veteranResumeOutside?.();
     if (!silent) this.toast('Você saiu da caverna.', 2); return true;
   }
   cavesToJSON() {
     const deltas = { ...this.caveSaved.deltas }; for (const [id, sc] of Object.entries(this.caveScenes)) deltas[id] = sc.delta.toJSON();
-    return { visited: [...this.caveSaved.visited].sort((a, b) => a - b), deltas };
+    return { visited: [...this.caveSaved.visited].sort((a, b) => a - b), deltas, ...(this.caveSaved.discoveries.length?{discoveries:this.caveSaved.discoveries.map(r=>({...r}))}:{}) };
   }
   // ---- desenho do chão e das paredes da caverna (tiles visíveis) ----
   drawCaveGround(ctx, camX, camY, vw, vh) {

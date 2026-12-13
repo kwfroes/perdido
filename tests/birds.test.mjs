@@ -28,10 +28,10 @@ test('Captura exige adaga, rastejo, proximidade, calma e linha de visão',()=>{
 });
 test('Captura dá carne e pena uma vez, assado válido e retorno persistente',()=>{
   const a=bird(),g=fixture(a);g.player.setPosture('crawl');g.interaction.target=a;
-  assert(g.captureBird(a));assert.equal(g.items.carne_ave,2);assert.equal(g.items.pena,2);assert(!g.fauna.present(a));
+  assert(g.captureBird(a));assert.equal(g.items.garca_carne,2);assert.equal(g.items.pena,2);assert(!g.fauna.present(a));
   assert.equal(g.interaction.target,null);assert.equal(a._returnAt,600+5*1440);
-  g.captureBird(a);assert.equal(g.items.carne_ave,2);assert(!g.caught?.has(a.id));
-  assert.equal(ROAST.carne_ave,'ave_assada');assert(ITEMS.ave_assada.food);
+  g.captureBird(a);assert.equal(g.items.garca_carne,2);assert(!g.caught?.has(a.id));
+  assert.equal(ROAST.garca_carne,'ave_assada');assert(ITEMS.ave_assada.food);
   const backup=JSON.parse(JSON.stringify(agentsToJSON(g))),b=bird(),h=fixture(b);
   restoreAgents(h,backup);assert(!h.fauna.present(b));assert.equal(b._returnAt,a._returnAt);
   h.fauna.minutes=b._returnAt;h.fauna.update(.016,{x:500,y:500},500,500,100,100);

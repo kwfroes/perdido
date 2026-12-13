@@ -73,6 +73,7 @@ export const ITEMS = {
   carne_veado:{label:'Carne de veado',icon:'assets/items/item_carne_veado.png',text:'Carne de caça. Asse antes de comer.',food:{hunger:14,hp:-8}},
   veado_assado:{label:'Carne de veado assada',icon:'assets/items/item_veado_assado.png',text:'Porção de caça preparada no fogo.',food:{hunger:30,energy:12,hp:4}},
   couro_cru:{label:'Couro cru',icon:'assets/items/item_couro_cru.png',text:'Pele de animal de caça. Curta na bancada com sal e resina para fabricar vestimentas.'},
+  garca_carne:{label:'Carne de garça',icon:'assets/items/item_carne_ave.png',text:'Carne crua de garça. Ingrediente de Passos de garça; pode ser assada.',food:{hunger:7,hp:-5}},
   carne_ave:      { label: 'Carne de ave',     icon: 'assets/items/item_carne_ave.png',             text: 'Crua faz mal. Asse na fogueira ou no fogão.', food: { hunger: 7, hp: -5 } },
   ave_assada:     { label: 'Ave assada',       icon: 'assets/items/item_ave_assada.png',            text: 'Porção de carne de ave assada.', food: { hunger: 18, energy: 7, hp: 3 } },
   pena:           { label: 'Pena',            icon: 'assets/items/item_pena.png',                  text: 'Pena de ave. Material leve para forrar vestimentas.' },
@@ -306,7 +307,7 @@ export const oreInfo = (type) => {
 // 4d.1: o que assa na fogueira (crua -> assada), na ordem de preferência
 export const ROAST = { carne_veado:'veado_assado',pinhao:"pinhao_assado", pitanga: 'pitanga_assada', siriguela: 'siriguela_assada', banana: 'banana_assada',
   mandioca: 'mandioca_assada', milho: 'milho_assado',
-  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', carne_uca:'uca_assado',carne_guaiamum:'guaiamum_assado',carne_aratu:'aratu_assado',ostra_crua:'ostra_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
+  ovo_calango: 'ovo_calango_assado', carne_sapo: 'sapo_assado', carne_jabuti: 'jabuti_assado', carne_teiu: 'teiu_assado', carne_ave: 'ave_assada', garca_carne:'ave_assada', carne_uca:'uca_assado',carne_guaiamum:'guaiamum_assado',carne_aratu:'aratu_assado',ostra_crua:'ostra_assada', file_peixe: 'peixe_assado' };   // AD: carne só sai com a adaga
 
 // 5A: o que cada veio/cristal rende (com picareta de platina)
 export const GEM_YIELD = { vein_s: ['quartzo', 1], vein_m: ['quartzo', 2], vein_l: ['quartzo', 3], crystal_quartzo: ['quartzo', 3],
@@ -361,7 +362,7 @@ export const HUNT = {
   MELEE: { lanca_ferro: 2, lanca_pedra: 1, facao_platina: 1, facao_ferro: 1 },  // dano de perto (a melhor que você tiver)
   ARROW: { flecha_ferro: 2, flecha_osso: 1 },                                     // dano da flecha (gasta a melhor)
   HP: { teiu: 2, garca: 2, sanhaco: 1, gralha_azul: 1, veado_campeiro:4 },                                                                // vida dos animais de caça
-  MEAT: { teiu: 'carne_teiu', garca: 'carne_ave', sanhaco: 'carne_ave', gralha_azul:'carne_ave',veado_campeiro:'carne_veado' },
+  MEAT: { teiu: 'carne_teiu', garca: 'garca_carne', sanhaco: 'carne_ave', gralha_azul:'carne_ave',veado_campeiro:'carne_veado' },
   GAME:{veado_campeiro:{meat:3,hide:1,hitY:18,hitRadius:13}},
   BIRDS: { garca: { capture: 19, meat: 2, feathers: 2, returnDays: 5, hitY: 20, hitRadius: 9 },
     sanhaco: { capture: 14, meat: 1, feathers: 1, returnDays: 3, hitY: 7, hitRadius: 6 },

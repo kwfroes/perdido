@@ -32,8 +32,13 @@ for(const a of [cats.find(a=>a.species==='onca'&&!a.variant),cats.find(a=>a.vari
   const raw=JSON.parse(JSON.stringify(G.serialize()));assert.ok(validateSave(raw).ok,validateSave(raw).error);
   const file=await makePortableExport(raw);fs.writeFileSync(process.env.EXPORT_TEST_SAVE,file.bytes);
  }
- assert.equal(G.actionFor(a).kind,'observeCat');G.fieldActionWith(a,G.actionFor(a));assert.ok(G.skills.journal.includes(key));
+ assert.equal(G.actionFor(a).kind,'observeCat');G.interaction.target=a;G.fieldAction();assert.ok(G.skills.journal.includes(key));G.dialog.close();
 }
+assert.equal(G.skills.fauna.onca.count,1);assert.equal(G.skills.fauna.sucuarana.count,1);
+const inv=G.inventory;inv.open=true;inv.tab='skills';inv.cat=2;inv.sel=0;inv.skills=G.skills;
+const surface=document.createElement('canvas');surface.width=960;surface.height=540;
+for(const touch of [false,true]){inv.touch=touch;inv.draw(surface.getContext('2d'),touch?340:640,touch?210:360,G.items,G.assets.itemIcons,G.dur);assert.equal(inv.listLen(G.items),34);assert.ok(inv.hits.cells.length>0);}
+inv.open=false;
 const hp=G.vitals.hp,poison=G.vitals.poison;f.events.push({kind:'catStrike',a:cats[0]});G.faunaEvents();assert.equal(G.vitals.hp,hp-22);assert.equal(G.vitals.poison,poison);
 const save=JSON.parse(JSON.stringify(G.serialize()));assert.ok(validateSave(save).ok,validateSave(save).error);
 const portable=await makePortableExport(save);const restored=await parsePortableImport(portable.bytes);assert.ok(restored);

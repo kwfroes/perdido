@@ -2,6 +2,78 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra[subrodada]]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.4.8h2 (2026-12-13)
+- Acampamento autônomo: aproximação, montagem, abrigo em grupo, fogo visual condicional, saída e recolhimento, persistência e validação; próximo prólogo.
+
+## 0.4.8h1 (2026-12-13)
+- Barraca portátil elevada: artes aberta e fechada aprovadas, implantação experimental segura, colisão e camadas. Autonomia climática e persistência na h2.
+
+## 0.4.8g5 (2026-12-13)
+- Dolly, Marvel e Marvin: atlas de oito direções, personalidade individual, composições determinísticas com até dois gatos, irmãos inseparáveis, interação e persistência de grupo. Acampamento portátil aprovado para 0.4.8h.
+
+## 0.4.8g4 (2026-12-13)
+- Grupo protegido: vaus e inundação, interiores, restauração, reagrupamento fora de vista, validação e viagem regional. G5 reservada aos demais gatos.
+
+## 0.4.8g3 (2026-12-13)
+- Eva: observar, chamar, carinho, memória, reação de fuga, três cenas contextuais e Paciência felina persistente.
+
+## 0.4.8g2 (2026-12-13)
+- Companheiros do Veterano: Eva explora, segue, retorna, aguarda, usa navegação e colisão; persistência e saída conjunta; restante do bloco g preservado.
+
+## 0.4.8g1 (2026-12-13)
+- Eva: atlas normalizado em 36 poses, identidade fixa, escala filhote e composição determinística do encontro.
+
+## 0.4.8f (2026-12-13)
+- Fechamento do núcleo do Veterano: 120 situações e 360 escolhas, memória de variedade, conquista secreta, cameo anônimo na landing e revisão de regressões.
+
+## 0.4.8e (2026-12-13)
+- Conversas interativas dos moradores: respostas contextuais, personalidade, afinidade individual persistente, memória, sinais e diálogo paginado no mobile.
+
+## 0.4.8d (2026-12-13)
+- Veterano: 32 novas situações (104 acumuladas), descobertas reais condicionadas, pistas no diário, reserva persistente e cinco sinais de relacionamento em pixel art.
+
+## 0.4.8c (2026-12-13)
+- Veterano: profundidade e marcha no vau, 40 novas situações (72 acumuladas), memória ativa, afinidade, presentes condicionais, sorteios e persistência.
+
+## 0.4.8b (2026-12-12)
+- Veterano: 32 situações autorais, escolhas com respostas contextuais, teclado/mouse/toque, resolução única e histórico persistente.
+
+## 0.4.8a2 (2026-12-12)
+- Veterano: encontro raro e autônomo, física, oito direções, saída discreta, persistência global e diagnóstico.
+
+## 0.4.8a1 (2026-12-12)
+- Arte do Veterano: atlas autoral em oito direções, 40 quadros, marcha e idle, contrato técnico e testes; encontros na próxima rodada.
+
+## 0.4.7g (2026-12-12)
+- Identidade Viva: pistas e descobertas ativadas por diálogo; primeiro resolvedor de tesouros em cavernas, diário e coleta única persistente por região.
+
+## 0.4.7f (2026-12-12)
+- Identidade Viva IV-6 técnica: testes de estresse em nove regiões, integridade de registro e narrativa, recuperação sem catálogo, tamanho e regressão automatizada. Android físico e balanceamento em partida prolongada pendentes.
+
+## 0.4.7e (2026-12-12)
+- Identidade Viva IV-5 inicial: histórias adicionais e segredos pessoais por confiança, um relato por dia, persistência vinculada ao perfil e reserva de segredos sem alvo verificável.
+
+## 0.4.7d (2026-12-12)
+- Identidade Viva IV-4: estilo de fala, verbosidade, humor contextual e laços sociais moderados por personalidade; os arcos e falas biográficas anteriores permanecem estáveis.
+
+## 0.4.7c (2026-12-12)
+- Identidade Viva IV-3 inicial: habilidades influenciam trabalho e desgaste; hábitos modulam agenda, passeio e manutenção sem romper ofícios, folgas, estoque ou segurança. Testes determinísticos e restauração.
+
+## 0.4.7b (2026-12-12)
+- Identidade Viva IV-2 inicial: velocidade contextual moderada, visão e audição individuais, tendências de personalidade limitadas; preserva urgências, identidade e proporções.
+
+## 0.4.7a (2026-12-12)
+- Identidade Viva IV-0/IV-1: 1.000 perfis do catálogo 1.0.0, índice por gênero/ofício, import dinâmico com fallback, registro global sem duplicar IDs, saves anteriores preservados e testes de persistência.
+
+## 0.4.6c4g (2026-12-12)
+- Escambo com excedentes reais, argila renovável finita para curandeiros, assistência local à sede, diálogo de atendimento recente e retirada da jibóia apenas da vitrine da landing. Revisão Android física e diálogos restantes ainda pendentes.
+
+## 0.4.6c4f (2026-12-12)
+- Cumulativa c4a–f: escala e ritmo contextual de NPCs, curandeiros, dez lendas, aprendizado, trocas e preparo assistido.
+
+## 0.4.6c3 (2026-12-12)
+- Diário de Fauna com 34 espécies e 102 curiosidades, lotes 07/08, conquistas por eventos reais e revisão inicial da fauna.
+
 ## 0.4.6c2 (2026-12-12)
 - Motor de diálogos contextuais com 928 entradas catalogadas, 120 pares e 70 histórias em cinco etapas; seleção por identidade e fatos reais, conversas ambientes e progresso biográfico persistente.
 

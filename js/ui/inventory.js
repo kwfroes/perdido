@@ -1,6 +1,8 @@
+import {discoveryNotes} from '../game/discoveries.js';
 import { ITEMS, ITEM_ORDER, RECIPES, DURABILITY } from '../data/items.js';
 import { SKILLS, SKILL_ORDER, XP_AT, MILESTONES, XP_RULES } from '../systems/skills.js';
 import { LEGENDS, TIERS } from '../systems/legends.js';
+import {FAUNA_DIARY,FAUNA_KEYS} from "../data/faunaDiary.js";
 const LG_KEYS = Object.keys(LEGENDS), LG_TIERS = ['simples', 'curada', 'ritual'], MS_KEYS = Object.keys(MILESTONES);
 
 // Mochila (tecla I) — Interface 1: três colunas.
@@ -61,7 +63,7 @@ export class Inventory {
   // 5B: baú aberto -> abas "Mochila" e "Baú" (E guarda / pega o item selecionado)
   openChest(c) { this.open = true; this.chest = c; this.tab = 'chest'; this.cat = 0; this.sel = 0; this.scroll = 0; this.msg = null; }
   get grid() { return this.tab === 'items' || this.tab === 'chest'; }
-  catNames() { return this.grid ? ITEM_CATS : this.tab === 'craft' ? RECIPE_CATS : this.tab === 'legends' ? ['Todas', 'Ativas'] : ['Habilidades', 'Diário']; }
+  catNames() { return this.grid ? ITEM_CATS : this.tab === 'craft' ? RECIPE_CATS : this.tab === 'legends' ? ['Todas', 'Ativas'] : ['Habilidades', 'Diário', 'Fauna', 'Pistas']; }
   // itens da aba atual, já filtrados pela categoria
   listFor(items) {
     let list = this.entries(this.tab === 'chest' && this.chest ? this.chest.items : items);
@@ -72,7 +74,7 @@ export class Inventory {
   recipeIdx() { const n = RECIPE_CATS[this.cat]; return RECIPES.map((r, i) => i).filter(i => this.cat === 0 || recipeCat(RECIPES[i].item) === n); }
   legendKeys() { const g = this.game, now = g ? g.clock.minutes : 0; return this.cat === 1 && g ? LG_KEYS.filter(k => g.legends.active[k] && g.legends.active[k].until > now) : LG_KEYS; }
   legendKey() { return this.legendKeys()[this.sel] || LG_KEYS[0]; }
-  listLen(items) { return this.grid ? this.listFor(items).length : this.tab === 'craft' ? this.recipeIdx().length : this.tab === 'legends' ? this.legendKeys().length : this.cat === 1 ? MS_KEYS.length : SKILL_ORDER.length; }
+  listLen(items) { return this.grid ? this.listFor(items).length : this.tab === 'craft' ? this.recipeIdx().length : this.tab === 'legends' ? this.legendKeys().length : this.cat === 3 ? discoveryNotes(this.game).length : this.cat === 2 ? FAUNA_KEYS.length : this.cat === 1 ? MS_KEYS.length : SKILL_ORDER.length; }
   // toque: devolve o que está sob (x, y) em coordenadas lógicas, a partir das áreas gravadas no último draw()
   //   { type: 'tab', tab } | { type: 'cat', i } | { type: 'slot'|'recipe'|'legendRow'|'skillRow', i } | { type: 'craft'|'eat'|'legend' } | { type: 'ltier', i } | { type: 'scroll', d } | { type: 'close' } | { type: 'outside' } | null
   hitTest(x, y) {
@@ -98,7 +100,7 @@ export class Inventory {
   entries(items) { return ITEM_ORDER.filter(k => items[k] > 0).map(k => [k, items[k]]); }
   count() { return this.tab === 'items' ? null : this.tab === 'craft' ? this.recipeIdx().length : this.listLen({}); }
   move(dx, dy, n) {
-    if (this.tab === 'skills') { const len = this.cat === 1 ? MS_KEYS.length : SKILL_ORDER.length; this.sel = Math.max(0, Math.min(len - 1, this.sel + dy)); return; }
+    if (this.tab === 'skills') { const len = this.listLen({}); this.sel = Math.max(0, Math.min(len - 1, this.sel + dy)); return; }
     if (this.tab === 'legends') { if (dy) this.sel = Math.max(0, Math.min(this.legendKeys().length - 1, this.sel + dy)); if (dx) this.ltier = Math.max(0, Math.min(2, (this.ltier || 0) + dx)); this.msg = null; return; }
     if (this.tab === 'craft') { const len = this.recipeIdx().length; this.sel = Math.max(0, Math.min(len - 1, this.sel + dx + dy * this.cols)); return; }
     if (!n) return; this.sel = Math.max(0, Math.min(n - 1, this.sel + dx + dy * this.cols));
@@ -242,21 +244,33 @@ export class Inventory {
       this.drawIcon(ctx, icons[Lg.animal], L.gx + 12, ry + RH / 2 - 1, 18);
       const c = g ? g.legendCan(k, LG_TIERS[this.ltier || 0]) : { ok: false }, a = act[k] && act[k].until > now ? act[k] : null;
       ctx.font = 'bold 8px monospace'; ctx.fillStyle = c.ok ? '#f3e9d8' : '#a89a86'; ctx.fillText(Lg.label, L.gx + 26, ry + 10);
-      ctx.font = '7px monospace'; ctx.fillStyle = a ? '#e8c84a' : '#8d8272'; ctx.fillText(a ? (a.until === Infinity ? 'ativa para sempre' : `ativa: ~${Math.max(1, Math.round((a.until - now) / 60))} h`) : 'não ativa', L.gx + 26, ry + 20); });
+      ctx.font = '7px monospace'; ctx.fillStyle = a ? '#e8c84a' : '#8d8272'; ctx.fillText(a ? (a.until === Infinity ? 'ativa para sempre' : `ativa: ~${Math.max(1, Math.round((a.until - now) / 60))} h`) : g&&!g.legends.knows(k)?'bloqueada · líder':'não ativa', L.gx + 26, ry + 20); });
   }
   // habilidades (barras) ou Diário (marcos com ✓)
   drawSkillRows(ctx, L) {
-    this._ctx = ctx; const sk = this.skills; if (!sk) return; const diary = this.cat === 1, RH = diary ? 17 : 24, keys = diary ? MS_KEYS : SKILL_ORDER, rowsVis = Math.max(2, Math.floor(L.gh / RH)); this.rowsVis = rowsVis;
+    this._ctx = ctx; const sk = this.skills; if (!sk) return; if(this.cat===3){this.drawDiscoveryRows(ctx,L);return;}const fauna=this.cat===2, diary = this.cat === 1, RH = diary||fauna ? 17 : 24, keys = fauna?FAUNA_KEYS:diary ? MS_KEYS : SKILL_ORDER, rowsVis = Math.max(2, Math.floor(L.gh / RH)); this.rowsVis = rowsVis;
     this.fitScroll(L, keys.length, rowsVis, this.sel, RH); const inB = {}; for (const b of this.bundles || []) for (const [k, n] of Object.entries(b.xp || {})) inB[k] = (inB[k] || 0) + n;
     keys.forEach((k, i) => { if (i < this.scroll || i >= this.scroll + rowsVis) return; const ry = L.gy + (i - this.scroll) * RH, w = L.gw; this.hits.cells.push({ i, x: L.gx, y: ry, w, h: RH - 1 });
       ctx.fillStyle = i === this.sel ? 'rgba(217,160,102,0.35)' : 'rgba(255,255,255,0.05)'; ctx.fillRect(L.gx, ry, w, RH - 1);
+      if(fauna){const n=sk.fauna[k]?.count||0;ctx.font='8px monospace';ctx.fillStyle=n?'#f3e9d8':'#8d8272';let label=FAUNA_DIARY[k].label;while(ctx.measureText(label).width>w-32&&label.length>3)label=label.slice(0,-1);ctx.fillText(label,L.gx+4,ry+12);ctx.fillStyle=n===3?'#a8e08a':'#d9a066';ctx.fillText(n+'/3',L.gx+w-19,ry+12);return;}
       if (diary) { const done = sk.journal.includes(k); this.drawMedal(ctx, MILESTONES[k].secret&&!done?null:this.icons && this.icons.diary && this.icons.diary[k], L.gx + 3, ry + 1, 15, done);
-        ctx.font = '8px monospace'; ctx.fillStyle = done ? '#f3e9d8' : '#8d8272'; let t = MILESTONES[k].secret&&!done?'Conquista secreta':MILESTONES[k].text; while (ctx.measureText(t).width > w - 26 && t.length > 6) t = t.slice(0, -2); ctx.fillText(t, L.gx + 22, ry + 12); return; }
+        ctx.font = '8px monospace'; ctx.fillStyle = done ? '#f3e9d8' : '#8d8272'; let t = MILESTONES[k].secret&&!done?(MILESTONES[k].lesson?'Conhecimento desconhecido':'Conquista secreta'):MILESTONES[k].text; while (ctx.measureText(t).width > w - 26 && t.length > 6) t = t.slice(0, -2); ctx.fillText(t, L.gx + 22, ry + 12); return; }
       const xp = sk.xp[k], lv = sk.level(k), lo = XP_AT[lv], hi = XP_AT[Math.min(10, lv + 1)], f = lv >= 10 ? 1 : (xp - lo) / (hi - lo), bw2 = w - 12;
       ctx.font = 'bold 8px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText(SKILLS[k].label, L.gx + 5, ry + 9); ctx.fillStyle = '#d9a066'; const lvs = `nv ${lv}`; ctx.fillText(lvs, L.gx + w - 6 - ctx.measureText(lvs).width, ry + 9);
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(L.gx + 5, ry + 13, bw2, 5);
       if (inB[k] && lv < 10) { const fb = Math.min(1, (xp + inB[k] - lo) / (hi - lo)); ctx.fillStyle = 'rgba(217,160,102,0.3)'; ctx.fillRect(L.gx + 5, ry + 13, Math.round(bw2 * fb), 5); }
       ctx.fillStyle = '#d9a066'; ctx.fillRect(L.gx + 5, ry + 13, Math.round(bw2 * Math.max(0, f)), 5); });
+  }
+  drawDiscoveryRows(ctx,L){
+    const notes=discoveryNotes(this.game),RH=24,rows=Math.max(2,Math.floor(L.gh/RH));this.rowsVis=rows;
+    this.fitScroll(L,notes.length,rows,this.sel,RH);
+    if(!notes.length){ctx.font='8px monospace';ctx.fillStyle='#8d8272';ctx.fillText('Nenhuma pista ainda.',L.gx+4,L.gy+12);return;}
+    notes.forEach((r,i)=>{if(i<this.scroll||i>=this.scroll+rows)return;
+      const y=L.gy+(i-this.scroll)*RH;this.hits.cells.push({i,x:L.gx,y,w:L.gw,h:RH-1});
+      ctx.fillStyle=i===this.sel?'rgba(217,160,102,0.35)':'rgba(255,255,255,0.05)';ctx.fillRect(L.gx,y,L.gw,RH-1);
+      ctx.font='bold 8px monospace';ctx.fillStyle='#f3e9d8';ctx.fillText('Pertences · '+r.region,L.gx+4,y+9,L.gw-8);
+      ctx.font='7px monospace';ctx.fillStyle=r.claimed?'#a8e08a':'#d9a066';ctx.fillText(r.claimed?'Encontrado':'A procurar',L.gx+4,y+19);
+    });
   }
   // ---------- card do item selecionado (coluna da direita) ----------
   drawCard(ctx, L, items, icons) {
@@ -303,9 +317,19 @@ export class Inventory {
       y += 2; lines(this.msg || (c.ok ? 'Pronta para preparar.' : c.why), 'bold 8px monospace', c.ok ? '#a8e08a' : '#e8c84a'); if (!this.touch) lines('E: preparar · ←→ duração', 'bold 8px monospace', '#d9a066');
     } else {
       const sk = this.skills; if (!sk) return;
+      if(this.cat===3){const r=discoveryNotes(this.game)[this.sel];if(!r){lines('Converse com os moradores para descobrir histórias e esconderijos.','8px monospace','#8d8272');return;}
+        lines('Pertences escondidos','bold 10px monospace','#f3e9d8',12);
+        lines(r.region+' · '+r.source,'8px monospace','#d9a066');y+=2;
+        lines(r.claimed?'Encontrado.':'A procurar','bold 8px monospace',r.claimed?'#a8e08a':'#d9a066');y+=3;
+        lines(r.hint,'8px monospace','#c8bfae');return;}
+      if(this.cat===2){const k=FAUNA_KEYS[this.sel],d=FAUNA_DIARY[k],n=sk.fauna[k]?.count||0;
+        lines(d.label,'bold 10px monospace','#f3e9d8',12);if(n)lines(d.scientific,'8px monospace','#b7c0ad');
+        lines(n+'/3 curiosidades','bold 8px monospace','#d9a066');y+=3;
+        for(let i=0;i<3;i++){lines((i+1)+'. '+(i<n?d.facts[i]:'Novo encontro necessário.'),'8px monospace',i<n?'#a8e08a':'#8d8272');y+=3;}
+        return;}
       if (this.cat === 1) { const k = MS_KEYS[this.sel], m = MILESTONES[k], done = sk.journal.includes(k); y += 4; this.drawMedal(ctx, MILESTONES[k].secret&&!done?null:this.icons && this.icons.diary && this.icons.diary[k], ix + Math.floor((iw - 44) / 2), y, 44, done); y += 52;
-        ctx.font = 'bold 9px monospace'; ctx.fillStyle = done ? '#a8e08a' : '#c8bfae'; lines(m.secret&&!done?'Conquista secreta':m.text, 'bold 9px monospace', done ? '#a8e08a' : '#c8bfae', 11); y += 3;
-        if(m.hint&&(!m.secret||done))lines(m.hint,'8px monospace','#c8bfae'); lines(done ? 'Concluído.' : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); if(!m.secret||done)lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
+        ctx.font = 'bold 9px monospace'; ctx.fillStyle = done ? '#a8e08a' : '#c8bfae'; lines(m.secret&&!done?(m.lesson?'Conhecimento desconhecido':'Conquista secreta'):m.text, 'bold 9px monospace', done ? '#a8e08a' : '#c8bfae', 11); y += 3;
+        if(m.hint&&(!m.secret||done))lines(m.hint,'8px monospace','#c8bfae'); lines(done ? (m.lesson?'Conhecimento aprendido.':'Concluído.') : 'Ainda não feito.', '8px monospace', done ? '#7fd36a' : '#8d8272'); if(!m.lesson&&(!m.secret||done))lines(`Rende ${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()} na primeira vez.`, '8px monospace', '#c8bfae'); return; }
       const k = SKILL_ORDER[this.sel], Sk = SKILLS[k], xp = sk.xp[k], lv = sk.level(k), lo = XP_AT[lv], hi = XP_AT[Math.min(10, lv + 1)];
       ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#f3e9d8'; ctx.fillText(Sk.label, ix, y + 8); ctx.fillStyle = '#d9a066'; ctx.fillText(`nível ${lv}`, ix + iw - ctx.measureText(`nível ${lv}`).width, y + 8); y += 16;
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(ix, y, iw, 6); ctx.fillStyle = '#d9a066'; ctx.fillRect(ix, y, Math.round(iw * (lv >= 10 ? 1 : (xp - lo) / (hi - lo))), 6); y += 14;

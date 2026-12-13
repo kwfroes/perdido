@@ -277,3 +277,8 @@ h1 em,h2 em { font-style: normal; color: var(--accent); }
   .char-art { min-height:196px; width:100%; margin:0; }
   .char-art img { height:170px; max-width:136px; width:100%; }
 }
+
+/* Um viajante ao longe, sem identificação nem interferência no conteúdo. */
+.world-code { position: relative; }
+.trail-figure { position: absolute; right: 12px; bottom: 8px; width: 36px; height: 48px; object-fit: contain; image-rendering: pixelated; pointer-events: none; opacity: .86; }
+.world-code .text-link { display: inline-block; max-width: calc(100% - 46px); }

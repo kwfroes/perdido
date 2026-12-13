@@ -73,6 +73,7 @@ export function encounterIdentity(t,region='C'){
 // O alvo real não é alterado. Só a apresentação sobre o personagem muda.
 export function actionPresentation(t,guide,region,time,touch=false,debug=0){
   if(!t)return null;
+  if(t.veteranCat)return {label:t.label};
   const id=encounterIdentity(t,region);
   if(debug>0||!id)return {label:t.label};
   const name=guide?.nameFor(t,region,time);

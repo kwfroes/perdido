@@ -118,7 +118,7 @@ export class HomeMixin {
     const st = k.stage, h = k.home; for (const [it, q] of Object.entries(st.needs)) { this.items[it] -= q; if (!this.items[it]) delete this.items[it]; }
     if (st.upgrade) this.resetHouseScenes(h);
     const w = this.changeHomeType(h, st.type); this.interaction.target = w; this.gain('construcao', 30); if (FINISHED.has(st.type)) {this.mark('casa');if(st.type.startsWith('palafita')&&this.stiltInMangrove(h))this.mark('palafita');}
-    if (st.upgrade) { this.mark('casa'); this.toast(st.n === 2 ? 'A casa cresceu! Agora são dois cômodos.' : 'Casa de dois andares pronta! A escada fica no canto da sala.', 3.5); return; }
+    if (st.upgrade) { this.mark('casa');this.mark(st.n===2?'casa_ampliada':'segundo_andar'); this.toast(st.n === 2 ? 'A casa cresceu! Agora são dois cômodos.' : 'Casa de dois andares pronta! A escada fica no canto da sala.', 3.5); return; }
     this.toast(FINISHED.has(st.type) ? `${STYLES[STYLE_OF_TYPE[st.type]].label} pronta! E na porta para entrar; perto dela a chuva e a trovoada não te pegam.` : `Pronto: ${st.label.toLowerCase()}.`, 3.5);
   }
   changeHomeType(h, type) { this.removeObject(h.obj); h.type = type; h.obj = this.addObject({ type, x: h.x, y: h.y }, `casa:${h.id}`); h.obj.home = h; return h.obj; }

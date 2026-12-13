@@ -30,7 +30,7 @@ export function thermalExposure(climate,{roof=null,shade=false,rain=0,heat=0,wat
  const solar=climate.solar*(shade||roof ? 0.12:1);
  return {air,solar,wind:climate.wind*(roof ? .18:shade ? .65:1),rain:clamp01(rain),heat:clamp01(heat),water:clamp01(water),cold:climate.cold,roof,snow:climate.snow};
 }
-export function evolveThermal(value,wet,minutes,env,act={},gear={},hardiness=50){
+export function evolveThermal(value,wet,minutes,env,act={},gear={},hardiness=50,coldLoss=1){
  if(!env||!(minutes>0))return {value,wet,target:value};
  // Molhar e secar são graduais; capote reduz chuva, nunca a imersão.
  const water=Math.max(env.water||0,act.swimming?1:act.wading ? .5:0);
@@ -52,7 +52,7 @@ export function evolveThermal(value,wet,minutes,env,act={},gear={},hardiness=50)
  else effective+=(gear.heatRetention||0)*clamp01((effective-24)/7);
  const target=clampThermal(50+(effective-24)*2.3);
  const baseRate=env.cold&&target<value&&water<.01&&newWet<.2?.013:.017;
- const rate=baseRate*Math.max(.65,Math.min(1.35,1-(hardiness-50)*.005))*(1+water*.55);
+ const rate=baseRate*Math.max(.65,Math.min(1.35,1-(hardiness-50)*.005))*(1+water*.55)*(target<value&&target<50&&value<=60?Math.max(.1,Math.min(1,coldLoss)):1);
  const next=clampThermal(value+(target-value)*(-Math.expm1(-minutes*rate)));
  return {value:next,wet:newWet,target};
 }

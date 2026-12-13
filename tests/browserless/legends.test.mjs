@@ -8,13 +8,13 @@ const P = G.player, inv = G.inventory, V = G.vitals;
 const fresh = (o = {}) => new Session({ world: G.world, assets: G.assets, renderer: G.renderer, input: G.input, onCopy: async () => {}, ...o });
 const clear = () => { for (const k of Object.keys(G.items)) delete G.items[k]; G.ensureDur(); };
 step(3); G.terminal.run('clima aberto'); G.terminal.run('manha');
-ok('6 lendas, uma por status (vida, fome, energia, resistência, fôlego e velocidade)', Object.keys(LEGENDS).length === 6 && new Set(Object.values(LEGENDS).map(l => l.status)).size === 6);
+ok('10 lendas, uma por status', Object.keys(LEGENDS).length === 10 && new Set(Object.values(LEGENDS).map(l => l.status)).size === 10);
 // ---- pegar animais ----
 G.terminal.run('noite'); step(3);
 const sapo = G.fauna.animals.find(a => a.species === 'cururu' && !a.young), jab = G.fauna.animals.find(a => a.species === 'jabuti' && !a.young), egg = G.fauna.props.find(p => p.kind === 'owl_egg');
 ok('mundo tem sapo, jabuti e ovo de coruja', !!sapo && !!jab && !!egg);
 ok('sem adaga: não abate o sapo (explica)', G.actionFor(sapo).kind === 'catchInfo' && /lâmina/.test(G.actionFor(sapo).why));
-ok('ovo de coruja: pega sem adaga', G.actionFor(egg).kind === 'catch');
+ok('ovo de coruja: pega sem adaga', G.actionFor(egg).kind === 'owlEgg');
 G.interaction.target = egg; G.fieldAction(); ok('pegou o ovo sem adaga', G.items.ovo_coruja === 1);
 const ri = (await import('../../js/data/items.js')).RECIPES.find(r => r.item === 'adaga');
 ok('adaga: 1 barra de ferro + 1 osso + 1 corda, na bancada, sem desgaste', ri.needs.barra_ferro === 1 && ri.needs.osso === 1 && ri.needs.corda === 1 && ri.bench && !(await import('../../js/data/items.js')).DURABILITY.adaga);
@@ -22,8 +22,8 @@ G.items.adaga = 1;
 ok('com adaga: "Abater o sapo"', G.actionFor(sapo).label === 'Abater o sapo');
 const tei = G.fauna.animals.find(a => a.species === 'teiu'); ok('teiú: não dá com a mão (arco ou lança)', G.actionFor(tei).kind === 'catchInfo');
 for (const t of [sapo, jab]) { G.interaction.target = t; G.fieldAction(); }
-ok('abateu sapo e jabuti: vira carne; somem do mundo', G.items.carne_sapo === 1 && G.items.carne_jabuti === 1 && !G.fauna.animals.includes(sapo) && !G.fauna.props.includes(egg));
-{ const d = JSON.parse(JSON.stringify(G.serialize())); const S2 = fresh({ save: d }); ok('animais pegos não voltam ao carregar', !S2.fauna.animals.some(a => a.id === sapo.id) && !S2.fauna.props.some(p => p.kind === 'owl_egg' && Math.round(p.x) === Math.round(egg.x))); S2.terminal.dispose(); }
+ok('abateu sapo e jabuti: vira carne; somem do mundo', G.items.carne_sapo === 1 && G.items.carne_jabuti === 1 && !G.fauna.animals.includes(sapo) && egg.taken === 1);
+{ const d = JSON.parse(JSON.stringify(G.serialize())); const S2 = fresh({ save: d }); ok('animais pegos não voltam ao carregar', !S2.fauna.animals.some(a => a.id === sapo.id) && S2.fauna.props.some(p => p.kind === 'owl_egg' && Math.round(p.x) === Math.round(egg.x) && Math.round(p.y) === Math.round(egg.y) && p.taken === 1)); S2.terminal.dispose(); }
 G.terminal.run('manha');
 // ---- erva e mel ----
 const herb = G.objects.find(o => o.type === 'plant_herb'); ok('erva: "Colher erva"', G.actionFor(herb).label === 'Colher erva');
@@ -47,10 +47,10 @@ ok('vida máxima +25%', V.maxHp === Math.round(hp0 * 1.25), `${hp0} -> ${V.maxHp
 // ---- ritual: metade da força, para sempre, uma vez ----
 { delete G.items.adaga; ok('sem a adaga, nenhuma lenda pega', !G.legendCan('gemada_coruja', 'simples').ok && /adaga/.test(G.legendCan('gemada_coruja', 'simples').why)); G.items.adaga = 1; }
 ok('ritual pede a Poção do ritual (ametista + unguento, feita com a adaga)', (await import('../../js/systems/legends.js')).TIERS.ritual.extra.pocao_ritual === 1 && (await import('../../js/data/items.js')).RECIPES.find(r => r.item === 'pocao_ritual').tool === 'adaga');
-ok('Gemada de coruja ritual (com a poção)', G.makeLegend('gemada_coruja', 'ritual'));
+const assistant={role:'curandeiro'}; const available=G.healerAvailable; G.healerAvailable=n=>n===assistant; ok('Gemada de coruja ritual (com a poção e curandeiro)', G.makeLegend('gemada_coruja', 'ritual',assistant)); G.healerAvailable=available;
 ok('ritual: metade da força (esforço −15%) e para sempre', Math.abs(V.legend.effort - 0.85) < 1e-9 && G.legends.active.gemada_coruja.until === Infinity);
 G.items.ovo_coruja = 1; Object.assign(G.items, { mel: 1, graveto: 2, pocao_ritual: 1 }); ok('ritual só uma vez por lenda', !G.legendCan('gemada_coruja', 'ritual').ok && !G.legendCan('gemada_coruja', 'simples').ok);
-ok('teiú e peixe: ainda faltam (5C)', /teiú/.test(G.legendCan('moqueca_teiu', 'simples').why) && /peixe/.test(G.legendCan('peixe_fundo', 'simples').why));
+ok('teiú e peixe: ainda faltam (5C)', /teiú/.test(G.legendCan('moqueca_teiu', 'simples').why) && /líder/.test(G.legendCan('peixe_fundo', 'simples').why));
 // ---- carne como comida ----
 { G.items.carne_jabuti = 1; const hp0 = V.hp; G.terminal.run('fome 30'); G.inventory.open = true; G.inventory.tab = 'items'; G.inventory.sel = G.inventory.entries(G.items).findIndex(([k]) => k === 'carne_jabuti'); step(1); tap('KeyE'); step(1); G.inventory.open = false;
   ok('carne crua: mata a fome um pouco mas tira vida', V.hp < hp0 && /fez mal/.test(G.state.toast.text), G.state.toast.text);

@@ -103,3 +103,6 @@ A revisão HD aproxima os retratos das proporções estilizadas dos sprites orig
 
 ## 0.4.5 — Ícones de equipamentos de exploração
 Nove ícones originais para o inventário, em PNG RGBA 32×32, com silhueta ocupando até 28×28, contornos escuros quentes, iluminação superior esquerda, clusters de pixels e paleta terrosa. Metal discreto, couro marrom, fibras palha/oliva. Couro curtido mais escuro que o cru para distinguir em grade. Importação por `tools/import_exploration_art.py`; as ilustrações são sprites de inventário, não camadas sobre o personagem.
+
+### Curandeiros — 0.4.6c4c
+Seis combinações (indígena, quilombola e ribeirinho, ambos os sexos) usam o corpo original corrigido em 40×64 e sobreposição direcional de bolsa/ervas. Atlas de acessórios gerado e normalizado, 6 colunas × 3 linhas (frente, costas, perfil), células 24×28, transparência real e espelhamento do perfil. Não são seis novos corpos completos; preservam as animações e proporção do jogo. Validar o encaixe no movimento e nas atividades no jogo em escala nativa.

@@ -140,7 +140,7 @@ export class FarmMixin {
     if (a.op === 'harvest') {
       if (C.tool === 'spade') { const s = this.bestOf(SPADES); if(!s)return true; this.player.swing = { t: 0, tool: s.tool }; this.wearTool(s.tool, 1); }
       const got = {}; for (const [k, r] of Object.entries(C.harvest)) got[k] = roll(r) + (k === C.seed ? 0 : this.extra('coleta'));
-      for (const [k, n] of Object.entries(got)) this.give(k, n); return done(got);
+      for (const [k, n] of Object.entries(got)) this.give(k, n); this.mark?.('primeira_colheita'); return done(got);
     }
     return false;
   }

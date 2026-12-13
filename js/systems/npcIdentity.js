@@ -1,5 +1,9 @@
 // Identidade narrativa v1: a origem não é a profissão atual. Geração
 // independente do RNG de mundo/nomes, sem mensagens ou chamadas externas.
+import {restoreCatalogStory} from './npcStories.js';
+import {validNpcResponse} from '../data/npcResponses.js';
+import {conversationalVoice,npcPlayerAffinity} from './npcPersonality.js';
+import {profileTraits} from './npcProfiles.js';
 import {streamSeed} from '../world/seed.js';
 import {mulberry32} from '../world/noise.js';
 import {makeMind} from './agentMind.js';
@@ -60,9 +64,9 @@ export function createIdentity(n,originRole=n.role){
   return Object.freeze({version:IDENTITY_VERSION,originRole:origin,voice,value,interest,traits:Object.freeze(traits),facts:Object.freeze(facts)});
 }
 export function identityOf(n){return n.identity ||= createIdentity(n);}
-export function npcMind(n){const m=makeMind(n.seed);m.traits={...identityOf(n).traits};return m;}
-export function applyIdentityTraits(n){if(n.mind)n.mind.traits={...identityOf(n).traits};return n;}
-export function identityVoiceLabel(n){return PROFILES[identityOf(n).voice].label;}
+export function npcMind(n){const m=makeMind(n.seed);m.traits=profileTraits(n,identityOf(n).traits);return m;}
+export function applyIdentityTraits(n){if(n.mind)n.mind.traits=profileTraits(n,identityOf(n).traits);return n;}
+export function identityVoiceLabel(n){return PROFILES[conversationalVoice(n,identityOf(n).voice)].label;}
 export function narrativeOf(n){return n.narrative ||= {firstMetAt:null,daysMet:[],events:[],recent:[]};}
 export const EVENT_TYPES=['player_met','player_returned','npc_encounter','help_given','help_received','donation_received','trade_completed','role_changed','arrived'];
 const boundedId=v=>typeof v==='string'&&/^[a-z0-9_:-]{1,100}$/i.test(v);
@@ -90,11 +94,17 @@ export function rememberDialogue(n,id){
 export function relationshipStage(n,known=false){
   const count=n.social?.player?.count||0;
   const days=n.narrative?.daysMet?.length||0;
+  if(n.narrative?.playerResponse){
+    const affinity=npcPlayerAffinity(n);
+    if(affinity>=60&&count>=5&&days>=4)return 'trusted_friend';
+    if(affinity>=25&&count>=2&&days>=2)return 'accepted';
+    return count>0||known?'visitor':'stranger';
+  }
   return count>=8&&days>=5?'trusted_friend':count>=3&&days>=2?'accepted':count>0||known?'visitor':'stranger';
 }
 export function snapshotIdentity(n){
   const i=identityOf(n),r=narrativeOf(n);
-  return {version:IDENTITY_VERSION,originRole:i.originRole,firstMetAt:r.firstMetAt,daysMet:[...(r.daysMet||[])],events:r.events.map(e=>({...e})),recent:[...r.recent],...(r.storyStage?{storyStage:r.storyStage,storyDay:r.storyDay}:{})};
+  return {version:IDENTITY_VERSION,originRole:i.originRole,firstMetAt:r.firstMetAt,daysMet:[...(r.daysMet||[])],events:r.events.map(e=>({...e})),recent:[...r.recent],...(r.playerResponse?{playerResponse:{...r.playerResponse}}:{}),...(r.storyStage?{storyStage:r.storyStage,storyDay:r.storyDay}:{}),...(r.catalogStory?{catalogStory:{...r.catalogStory,secrets:[...r.catalogStory.secrets]}}:{})};
 }
 export function restoreIdentity(n,raw,now,villagers=[]){
   // Moradores originais já têm a profissão de origem antes do roster.
@@ -113,6 +123,8 @@ export function restoreIdentity(n,raw,now,villagers=[]){
   }
   for(const id of (Array.isArray(raw?.recent)?raw.recent:[]).slice(-IDENTITY_LIMITS.recent))if(boundedId(id)&&!out.recent.includes(id))out.recent.push(id);
   if(Number.isInteger(raw?.storyStage)&&raw.storyStage>=1&&raw.storyStage<=5&&Number.isInteger(raw.storyDay)&&raw.storyDay>=1&&raw.storyDay<=Math.floor(now/1440)+1){out.storyStage=raw.storyStage;out.storyDay=raw.storyDay;}
+  if(validNpcResponse(raw?.playerResponse,now))out.playerResponse={...raw.playerResponse};
+  const catalog=restoreCatalogStory(raw?.catalogStory,now);if(catalog)out.catalogStory=catalog;
   delete n._dialogueBiography;n.narrative=out;applyIdentityTraits(n);return n.identity;
 }
 // Degustação de voz na c1. A c2 substituirá esta seleção pelo catálogo
@@ -131,7 +143,8 @@ const RETURN={
 };
 export function identityLine(n,{known=false,encounter={},now=0}={}){
   const i=identityOf(n),r=narrativeOf(n);
-  const pool=(known?RETURN:INTRO)[i.voice].map((text,k)=>({id:'identity_'+i.voice+'_'+(known?'return':'first')+'_'+k,text}));
+  const voice=conversationalVoice(n,i.voice);
+  const pool=(known?RETURN:INTRO)[voice].map((text,k)=>({id:'identity_'+voice+'_'+(known?'return':'first')+'_'+k,text}));
   if(known&&encounter.fresh&&['accepted','trusted_friend'].includes(relationshipStage(n,known))){
     const biographies=i.facts.map(id=>({id:'identity_fact_'+id,text:FACT_TEXT.get(id)}));
     if(encounter.count%2===1)pool.unshift(...biographies);

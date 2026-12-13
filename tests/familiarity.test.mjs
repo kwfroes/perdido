@@ -63,3 +63,12 @@ const events=[];const ctx={fillRect(...args){events.push(['rect',this.fillStyle,
 const keys=drawVitals(ctx,{hp:100,maxHp:100,hunger:100,energy:100,res:50,water:50,warm:true,sheltered:true},0,0,0,null,null,130);
 assert(keys.tagLine&&keys.tagLines===2);assert(events.some(e=>e[0]==='text'&&e[1]==='abrigado da chuva'));assert(events.some(e=>e[0]==='rect'&&e[1]==='rgba(24,18,12,.88)'));
 console.log('OK | HUD: aquecido e abrigado simultâneos, fundo contrastante e quebra de linha');
+
+// Aprendizado: somente oferta aceita do gato-do-mato ainda sem vínculo.
+g.veteran={lessons:{catFamiliarity:{encounter:2,day:3}}};cat.familiarity.trust=0;cat.fleeT=0;cat.mind.needs.hunger=80;g.clock.minutes=5000;g.items.file_peixe=4;g.activeHand='file_peixe';player.x=125;cat.x=100;player.def=CHARACTERS.explorer_f;sync();
+assert(canOffer(fa,cat,fa.familiarContext,fa.minutes));g.offerFamiliar(cat);familiarizeStep(fa,cat,1.5,true,true);assert.equal(cat.familiarity.trust,0);assert.equal(g.items.file_peixe,4);
+g.offerFamiliar(cat);familiarizeStep(fa,cat,1.5,true);assert.equal(g.items.file_peixe,3);assert(Math.abs(cat.familiarity.trust-18*2*1.15)<1e-9);
+assert(!canOffer(fa,cat,fa.familiarContext,fa.minutes));
+cat.familiarity.trust=0;cat.mind.needs.hunger=80;cat.fleeT=0;g.clock.minutes=6600;player.def=CHARACTERS.female;sync();g.offerFamiliar(cat);familiarizeStep(fa,cat,1.5,true);assert.equal(cat.familiarity.trust,36);assert.equal(g.items.file_peixe,2);
+a.familiarity.trust=0;a.mind.needs.hunger=80;a.fleeT=0;a.x=100;a.y=100;g.clock.minutes=8100;g.items.carne_ave=2;g.activeHand='carne_ave';sync();g.offerFamiliar(a);familiarizeStep(fa,a,1.5,true);assert.equal(a.familiarity.trust,22);assert.equal(g.items.carne_ave,1);
+console.log('OK | Paciência felina: 41,4 com Helena, 36 normal, cachorro 22 inalterado, recusa e consumo únicos.');

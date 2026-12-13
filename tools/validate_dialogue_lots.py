@@ -8,7 +8,7 @@ ROLES={'lider','agricultor','pescador','cacador','artesao','guardiao','morador',
 VOICES={'reserved','warm','practical','playful','any'}
 PLACEHOLDERS={'player','npc','village','friend','resource','item','amount','missing'}
 # Extensões futuras ficam no relatório, não são ignoradas para liberar uma fala.
-CONDITIONS={'povo','biome','weather','time','threat','reputation','known','quest','quest_state','item','stock','role_other','current_action','biography_fact','npc_state','meeting_status','memory_event','patrol_result','social_bond','social_event','threat_active','threat_source','age_group','ground','incident_status','item_state','npc_encounter_confirmed','route_state','social_situation','story_stage','tide','visibility','visitor_arrival_confirmed','visitor_state','weather_event'}
+CONDITIONS={'povo','biome','weather','time','threat','reputation','known','quest','quest_state','item','stock','role_other','current_action','biography_fact','npc_state','meeting_status','memory_event','patrol_result','social_bond','social_event','threat_active','threat_source','age_group','ground','incident_status','item_state','npc_encounter_confirmed','route_state','social_situation','story_stage','tide','visibility','visitor_arrival_confirmed','visitor_state','weather_event','story_disclosed','healer_available','npc_action','knowledge_state','legend_id','trade_item','stock_available','village_reserve_protected','trade_offer_validated','ingredients_ready','patient_state','trade_blocker','trade_requested','teacher_available','preparation_mode','npc_function','preparation_available','salt_available','ritual_potion_available','ritual_state'}
 def validate(paths):
     ids=set(); errors=[]; counts=Counter(); conditions=Counter(); texts={}; duplicates=[]
     for p in paths:
@@ -30,7 +30,9 @@ def validate(paths):
                 conditions[k]+=1
                 if k not in CONDITIONS:errors.append(f'{prefix}: condição nova não documentada: {k}')
                 if not isinstance(v,(str,bool,int,float,list)) or isinstance(v,list) and (not v or any(not isinstance(z,(str,bool,int,float)) for z in v)):errors.append(f'{prefix}: valor inválido em {k}')
-            is_pair=context=='social_exchange'
+            pending_pair=context=='social_exchange' and p.name.startswith('08-') and not row.get('reply')
+            if pending_pair:counts['pending_pairs']+=1
+            is_pair=context=='social_exchange' and not pending_pair
             if bool(row.get('reply'))!=is_pair:errors.append(f'{prefix}: reply incompatível com contexto')
             for field in ['text']+(['reply'] if is_pair else []):
                 t=row.get(field)

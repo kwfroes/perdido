@@ -1,6 +1,8 @@
 // S3 — XP na partida: ganhar, subir de nível, marcos do Diário, bônus aplicados nas ações, dormir fixa as qualidades,
 // morrer guarda 10% da XP na trouxa. (O cálculo puro está em js/systems/skills.js.)
 import { Skills, SKILLS, MILESTONES, initialSkillState } from '../systems/skills.js';
+import {FAUNA_DIARY,FAUNA_KEYS} from "../data/faunaDiary.js";
+import {faunaObservation} from "../systems/faunaDiary.js";
 const QLABEL = { vigor: 'Vigor', metabolism: 'Metabolismo', lung: 'Fôlego', hardiness: 'Resistência' };
 
 export class ProgressMixin {
@@ -12,6 +14,22 @@ export class ProgressMixin {
   mark(id) {
     const m = this.skills.mark(id); if (!m) return; this.gain(m.skill, m.xp);
     this.toast(`Diário: ${m.text} (+${m.xp} XP em ${SKILLS[m.skill].label.toLowerCase()})`, 3.5);
+  }
+  recordFauna(k,encounter,quiet=false) {
+    const r=this.skills.observeFauna(k,this.clock.minutes,encounter);
+    if(!r)return null;
+    const found=Object.values(this.skills.fauna);
+    if(found.length>=10)this.mark('fauna');
+    if(FAUNA_KEYS.every(k=>this.skills.fauna[k]?.count===3))this.mark('fauna_completa');
+    if(!quiet)this.toast('Diário de Fauna: '+FAUNA_DIARY[k].label+' · '+r.count+'/3',2.5);
+    return r;
+  }
+  observeFauna(t) {
+    const obs=faunaObservation(this,t);if(!obs)return false;
+    const r=this.recordFauna(obs.k,obs.encounter);if(!r)return false;
+    if(t.species==='onca')this.mark(t.variant==='melanistic'?'onca_preta':'onca');
+    else if(['jiboia','sucuarana'].includes(t.species))this.mark(t.species);
+    this.dialog.show(t.variant==='melanistic'?'Onça-preta':FAUNA_DIARY[obs.k].label,r.text+' · Diário '+r.count+'/3');return true;
   }
   sb(k) { return this.skills ? this.skills.bonus(k) : 0; }
   rand() { return (this.rng || Math.random)(); }

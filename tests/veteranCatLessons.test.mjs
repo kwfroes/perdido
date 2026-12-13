@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {newVeteranState} from '../js/systems/veteran.js';
+import {VETERAN_DIALOGUE_BY_ID as byId} from '../js/data/veteranDialogues.js';
+import {selectVeteranDialogue,recordVeteranChoice} from '../js/systems/veteranDialogues.js';
+import {validCatKnowledge,rememberCat,petCat,catLessonContext,learnCatLesson,catFoodMultiplier} from '../js/systems/veteranCatLessons.js';
+import {EVA_ID} from '../js/data/veteranCompanions.js';
+const s=newVeteranState();s.encounters=2;s.dialogueHistory=[{encounter:1,dialogue:'first-shore',choice:'1'}];s.active={companions:[{id:EVA_ID}],talked:false};
+assert(rememberCat(s,EVA_ID));assert.equal(rememberCat(s,EVA_ID).first,2);assert(petCat(s,EVA_ID));assert(!petCat(s,EVA_ID));assert.equal(s.catMemory[EVA_ID].petCount,1);
+s.relationship.affinity=24;assert(!catLessonContext(s,true).catLessonPresent);s.relationship.affinity=25;const ctx=catLessonContext(s,true);assert(ctx.catLessonPresent);assert.equal(selectVeteranDialogue(s,'test',ctx).id,'cats-lesson-present');
+let scene=byId['cats-lesson-present'];s.active.dialogueId=scene.id;assert(!learnCatLesson(s,scene,scene.choices[0],ctx,7));assert(recordVeteranChoice(s,s.active,scene,'3'));assert(!learnCatLesson(s,scene,scene.choices[2],ctx,7));assert(!s.lessons.catFamiliarity);
+s.encounters=3;s.active={companions:[],talked:false};const memory=catLessonContext(s,false);assert(memory.catLessonMemory);scene=byId['cats-lesson-memory'];s.active.dialogueId=scene.id;assert(recordVeteranChoice(s,s.active,scene,'1'));assert(!learnCatLesson(s,scene,scene.choices[0],{catLessonMemory:false},8));assert(learnCatLesson(s,scene,scene.choices[0],memory,8));assert(!learnCatLesson(s,scene,scene.choices[0],memory,8));assert(!catLessonContext(s,true).catLessonPresent);assert(validCatKnowledge(s,8*1440));assert(!validCatKnowledge(s,5*1440));
+const invalid=structuredClone(s);invalid.lessons.catFamiliarity.encounter=2;assert(!validCatKnowledge(invalid));assert.equal(catFoodMultiplier({species:'gato'},true),2);assert.equal(catFoodMultiplier({species:'gato',companion:{}},true),1);assert.equal(catFoodMultiplier({species:'cachorro_do_mato'},true),1);assert.equal(catFoodMultiplier({species:'gato'},false),1);
+s.active.companions=[{id:'veteran_cat_marvin'}];assert(rememberCat(s,'veteran_cat_marvin'));assert(!petCat(s,'veteran_cat_marvin'));assert.equal(s.catMemory.veteran_cat_marvin.petCount,0);
+console.log('OK | limiar prévio, cancelamento, recusa, lembrança, idempotência, dia e encontro, memória de carinho e multiplicador exclusivo.');

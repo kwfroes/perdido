@@ -4,6 +4,7 @@ import { CONFIG } from './core/config.js';
 import { GameLoop } from './core/gameLoop.js';
 import { Input } from './core/input.js';
 import { Renderer } from './engine/renderer.js';
+import {loadNpcProfiles} from './systems/npcProfiles.js';
 import { loadAssets } from './engine/assets.js';
 import { generateWorld } from './world/index.js';
 import { parseCode, formatCode } from './world/seed.js';
@@ -161,6 +162,8 @@ async function main() {
   } , onPhase: phase => globalThis.__perdidoBoot?.stage(phase) }); }
   catch (e) { app.error = e.message + ' (rode por um servidor: Live Server ou python -m http.server)'; throw e; }
 
+  globalThis.__perdidoBoot?.stage("Preparando os moradores…");
+  await loadNpcProfiles();
   globalThis.__perdidoBoot?.stage("Abrindo os jogos salvos…");
   app.store = await getSaveStore();
   if(globalThis.__perdidoBoot)globalThis.__perdidoBoot.ready();

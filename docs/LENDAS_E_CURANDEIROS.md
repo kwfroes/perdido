@@ -38,3 +38,11 @@ Simples 1 dia; curada 3 dias com sal; ritual com poção, vitalício e metade do
 - **0.5.0a:** comunidades regionais e distribuição dos professores por bioma/atividade, garantia de oportunidades por semente.
 - **0.5.2:** curandeiro, coleta/escambo de ingredientes entre moradores, primeiro preparo assistido, rituais e pequenas missões. A 0.5.1a–f já é reservada para contas/Supabase e não deve ser sobrescrita: a proposta de curandeiro originalmente citada como 0.5.1 é renumerada para 0.5.2 para preservar o cronograma aprovado.
 - Validação: PC/toque, estados conhecido/preparo aprendido/ritual, save portátil/nuvem, troca regional, inventário e reserva, recusa por falta de estoque/reputação, ações canceladas, retenção de conhecimento, ausência de professor e regras de empilhamento.
+
+## Implementação em 0.4.6c4a–f (12/12/2026)
+- Cinco receitas iniciais e cinco ensinadas. Líder preferencial: condição da tabela; líder não preferencial: +10 reputação. Preço debitado uma vez e depositado na vila; devolução das cabaças. Passos de garça exige Caça 3 e carne obtida especificamente da garça.
+- Vila de pelo menos seis moradores: reaproveitamento de morador, identidade preservada, com seis conjuntos de acessórios direcionais dos três povos e ambos os sexos. Vila sem especialista: líder auxilia. Curandeiro coleta ervas, produz cataplasma com 2 ervas e 1 argila, entrega a produção, descansa e socializa.
+- Menus de E e toque: aprender lenda, ver requisitos, pedir ingredientes, preparar com curandeiro, aplicar cataplasma da mochila. Trocas iniciais: filé e mandioca de carga real, corda/fibra, erva/argila, cataplasma/corda. Não há oferta fictícia de carnes de espécies, mel, sementes ou outros itens sem produção real.
+- Primeiro preparo das lendas ensinadas assistido; depois simples/curada na fogueira com adaga, ou assistido. Ritual assistido sempre. Conhecimento, prática e bônus salvos; receita anteriormente ativa preservada.
+- Sabedoria compartilhada e Guardião das tradições registram ensino efetivo. Falas de trabalho do lote 08 ativadas quando há ação e material confirmados; demais falas e serviços (unguentos, atendimento entre NPCs, caçador/coletor, missões e negociação ampliada) ficam para 0.4.6c4g/0.5.2. A programação anterior de 0.5.1 a–f permanece.
+- Validação visual no jogo real e em Android físico ainda pendente.

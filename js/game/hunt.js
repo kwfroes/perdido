@@ -1,3 +1,4 @@
+import {fishSpecies,faunaEncounter} from "../systems/faunaDiary.js";
 import {fishAt} from './estuary.js';
 import {scheduleRenewal} from '../systems/ecology.js';
 import { allowsHand, heldItem } from './activeHand.js';
@@ -195,7 +196,7 @@ export class HuntMixin {
     if (!act) return;
     if (f.t < f.bite) { this.fishing = null; this.toast('Puxou cedo demais: a isca se perdeu.', 2.2); return; }
     if (f.t <= f.bite + f.window) {                                     // fisgou!
-      const n = f.F.meat; this.give('file_peixe', n); this.gain('pesca', 12); this.mark('peixe'); this.fishing = null;
+      const n = f.F.meat; this.give('file_peixe', n); this.gain('pesca', 12); this.mark('peixe'); this.recordFauna?.(fishSpecies(f.F),faunaEncounter(this,{kind:'fish',x:f.spot.x,y:f.spot.y})); this.fishing = null;
       this.catchFx = { img: f.F.img, t: 1.4 }; this.toast(`Pegou ${f.F.article||'uma'} ${f.F.label}! +${n} filé${n > 1 ? 's' : ''} de peixe.`, 2.8); return;
     }
   }
@@ -257,10 +258,10 @@ export class HuntMixin {
     return null;
   }
   pseudoAct(t) {
-    if (t.pseudo === 'worm') { this.worms = this.worms.filter(o => o !== t.ref); const n = 1 + this.extra('coleta'); this.give('minhoca', n); this.gain('coleta', 1);
+    if (t.pseudo === 'worm') { if(this.worms.includes(t.ref)&&dist(t.ref.x,t.ref.y,this.player.x,this.player.y)<=28)this.recordFauna?.('minhoca',faunaEncounter(this,{kind:'worm',x:t.ref.x,y:t.ref.y})); this.worms = this.worms.filter(o => o !== t.ref); const n = 1 + this.extra('coleta'); this.give('minhoca', n); this.gain('coleta', 1);
       this.toast(`+${n} minhoca${n > 1 ? 's' : ''} (isca)  (total ${this.items.minhoca})`, 1.8); return true; }
     if (t.pseudo === 'harpoon') { if(!this.items.arpao||!allowsHand(this,'arpao'))return true; const s = t.ref; this.shadows = this.shadows.filter(o => o !== s); this.wearTool('harpoon', 1); this.player.swing = { t: 0, tool: 'harpoon' };
-      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')) { const F = fishAt(this,s); this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe');
+      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')) { const F = fishAt(this,s); this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe'); this.recordFauna?.(fishSpecies(F),faunaEncounter(this,{kind:'fish',x:s.x,y:s.y}));
         this.catchFx = { img: F.img, t: 1.4 }; this.toast(`Arpoou ${F.article||'uma'} ${F.label}! +${F.meat} filé${F.meat > 1 ? 's' : ''}.`, 2.5); }
       else { this.gain('pesca', 2); this.toast('Errou: o peixe sumiu na água.', 2); }
       return true; }

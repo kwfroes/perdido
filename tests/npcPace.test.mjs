@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {npcPace,NPC_BODY,easedNpcPace} from '../js/systems/npcPace.js';
+const n={seed:50,identity:{traits:{diligence:.65}}};
+const normal=npcPace(n),work=npcPace(n,{type:'work'}),stroll=npcPace(n,{stroll:true}),carry=npcPace(n,{type:'work'},{cargo:2}),danger=npcPace(n,{type:'avoid'});
+assert.equal(normal,32);assert.equal(work,38);assert.equal(stroll,20);assert.equal(carry,26);assert.equal(danger,95);
+assert.ok(npcPace(n,{}, {fatigue:100})<normal);
+assert.ok(npcPace({seed:1})<npcPace({seed:99}));
+assert.ok(easedNpcPace(0,32,100,.05)<32);
+assert.ok(easedNpcPace(32,32,4,.05)<32);
+assert.equal(NPC_BODY.width,40);assert.equal(NPC_BODY.anchorX,20);
+console.log('OK | proporções, âncora, ritmo por tarefa, carga, cansaço e urgência.');

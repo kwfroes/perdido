@@ -2,7 +2,7 @@
 import fs from 'fs'; import { execSync } from 'child_process';
 const R = []; const ok = (n, c) => R.push([c, n]); const root = new URL('../', import.meta.url).pathname;
 const { VERSION, BUILD_DATE } = await import('../js/version.js');
-ok(`formato MAIOR.MENOR.CORREÇÃO[letra] (${VERSION})`, /^\d+\.\d+\.\d+(?:[a-z](?:[1-9]\d*)?)?$/.test(VERSION));
+ok(`formato MAIOR.MENOR.CORREÇÃO[letra] (${VERSION})`, /^\d+\.\d+\.\d+(?:[a-z](?:[1-9]\d*[a-z]?)?)?$/.test(VERSION));
 ok(`data da versão no formato AAAA-MM-DD (${BUILD_DATE})`, /^\d{4}-\d{2}-\d{2}$/.test(BUILD_DATE));
 ok('package.json tem a mesma versão', JSON.parse(fs.readFileSync(root + 'package.json', 'utf8')).version === VERSION);
 ok('o cache do service worker leva a versão (o celular descarta a cópia velha)', new RegExp(`const VERSION = ["']perdido-${VERSION.replace(/\./g, '\\.')}["'];`).test(fs.readFileSync(root + 'sw.js', 'utf8')));

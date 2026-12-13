@@ -874,3 +874,59 @@ Antes da 0.4.5, quatro perfis com orçamento igual de qualidades e XP, especiali
 - Motor local seleciona por voz/papel, condição real, vínculo e memória recente. Condições ainda não implementadas mantêm as falas reservadas; segurança tem prioridade, sem testemunhos ou acontecimentos inventados.
 - Conversas ambientais entre pares reais próximos do jogador, livres de modais, finalizadas quando o encontro é interrompido ou termina.
 - Próxima: 0.4.6c3 (Diário de Fauna, conquistas e primeira revisão comportamental). Lendas, ingredientes e curandeiro permanecem na c4.
+
+### 0.4.6c3 — Diário, conquistas e fauna
+- Lotes 07/08 integrados ao catálogo, condicionados a fatos reais; 40 réplicas pendentes.
+- Diário de 34 espécies, 102 fatos; E, alcance e linha de visão, sem obrigação de matar. Pesca e coleta registradas ao sucesso.
+- 21 conquistas em eventos verificados, inclusive travessias transacionais.
+- Saruê: imobilidade defensiva temporária quando encurralado, seguida de retomada da fuga; não é invulnerável. Demais aperfeiçoamentos de comportamento e medalhas visuais seguem no cronograma.
+
+### 0.4.6c4a–f — moradores, lendas e curandeiro
+Corpo de NPC renderizado em 40×64 (antes 48×64), com pé fixo no ponto de colisão; atlas original preservado. Ritmo base (px/s): passeio/social 20, carga 26, deslocamento normal 32, trabalho 38, urgência 60, fuga 95, ajustado por personalidade/cansaço e acelerado/desacelerado no agente ativo. Agenda distante utiliza a mesma base. Curandeiro com rotina, coleta finita, produção de cataplasma e serviço de lendas; ver LENDAS_E_CURANDEIROS.md. Próxima c4g: refinamento e revisão geral.
+
+
+## O Veterano — 0.4.8a2
+
+NPC raro, único por mundo e independente das rotinas de vila. Reutiliza física, navegação e colisão dos agentes, explora terreno conectado com destinos próprios e só encerra a presença fora de vista e longe do jogador. Agenda determinística e registro global no save. A personalidade não é procedural. Diálogo ramificado, memória e presentes serão integrados gradualmente conforme [VETERANO.md](VETERANO.md).
+
+
+### 0.4.8b — Diálogo interativo
+
+Motor reutilizável e catálogo próprio de 32 situações do Veterano, cada uma com três respostas e reações. Resolução única por encontro e histórico global persistente. A infraestrutura poderá ser aplicada aos moradores na 0.4.8e, sem misturar catálogos. A 0.4.8c acrescentará memória ativa, afinidade e presentes.
+
+
+### 0.4.8c — Memória, afinidade, presentes e vau
+
+40 novas situações do Veterano, com reconhecimento do último contato, relação individual e presentes opcionais de catálogo real. Resolução única com cooldown e estado global persistente. Correção da apresentação e do ritmo em água rasa/vau sem alterar a física dos moradores. Tesouros e pistas especiais ficam na 0.4.8d.
+
+
+### 0.4.8d — Conhecimento, tesouros e sinais de relacionamento
+
+32 situações adicionais do Veterano, 16 relacionadas a descobertas. A reserva só existe depois de uma pista aceita e validada, em caverna acessível da região atual; recompensas de catálogo fechadas, raras condicionadas à confiança e progressão. Coleta única, diário e persistência regional/global validados. Indicadores de relação em cinco rostos 16×16 durante 1,5 s depois da conversa, sem medidor numérico; a 0.4.8e reaproveitará a apresentação para moradores.
+
+
+### 0.4.8e — Relações individuais e respostas dos moradores
+
+O motor compartilha o diálogo com escolhas e os sinais de afinidade do Veterano, mas mantém catálogos próprios. A fala original é selecionada como antes, então as opções se adaptam ao assunto: urgência, clima, ofício, conselho, história, descoberta, reencontro ou reparação de uma conversa ruim. Cada morador possui afinidade persistente a partir da confiança anterior, modificada por postura e personalidade; uma alteração significativa por dia, sem spam. Despedida e cancelamento não penalizam. A relação afeta novas confidências, sem remover as existentes ou alterar serviços. Paginação preserva leitura de textos longos no celular.
+
+### 0.4.8f — Núcleo do Veterano concluído
+
+120 situações, 360 opções, catálogo de falas vistas além do histórico recente; conquista secreta após resposta confirmada e figura anônima na landing. Raridade, presentes, tesouros, travessias, água rasa, registros regionais, saves antigos e novos verificados em testes automatizados. Permanecem a validação física mobile e o balanceamento longo. Próximo: companheiros pessoais 0.4.8g1–g5.
+
+### 0.4.8g1–g5 — Companheiros pessoais do Veterano (g1–g5 implementadas)
+
+Quatro identidades: Eva (filhote brincalhona), Dolly (descanso observador), Marvel (afeto/proximidade), Marvin (cauteloso com estranhos). Até dois por encontro, Marvel e Marvin sempre juntos ou ausentes. Reusar física, navegação e estados de exploração/retorno sem incluir os memoriais no ciclo de caça ou no limite dos pets do jogador. O grupo entra e sai junto; saídas só fora de vista. O Veterano poderá ensinar, em conversa contextual aceita com relação cordial/confiança, a técnica ficcional “Paciência felina”: ganho ×2 por oferta aceita de filé de peixe ao gato-do-mato selvagem. Persistência global, sem duplicação, sem dispensar as regras originais de domesticação. Ver COMPANHEIROS_VETERANO.md e cronograma ROADMAP.md.
+
+
+
+**Entrega g1–g2:** Eva possui atlas próprio em oito direções, instância única vinculada ao encontro, movimento lúdico entre seguir, explorar, retornar e esperar, colisão e persistência. O dono espera/reagrupa se ela ficar distante. Não entra na fauna caçável; ambos saem somente fora da visão. G3–g5 foram entregues nas rodadas seguintes.
+
+**Entrega g3–g4:** interação especial, confiança individual sem farm social, evasão de ameaças e aprendizado permanente Paciência felina em diálogo contextual do Veterano. Apenas gato-do-mato selvagem: confiança por oferta aceita ×2, acumulável com o talento de Helena. Vaus incompatíveis são contornados; interiores não movem o grupo; travessia regional remove o encontro e conserva histórico global. G5 concluída na sequência abaixo.
+
+**Entrega g5:** quatro identidades fixas, composições com zero, um ou dois gatos, dupla Marvel/Marvin indivisível, descanso de Dolly e interação distinta dos irmãos. 125 cenas/375 escolhas no Veterano. H1 implantada; próxima h2: acampamento elevado portátil, desmontado e levado pelo dono ao sair; abrigo temporário autônomo e fogueira apenas quando apropriada.
+
+
+**0.4.8h1 — barraca com artes aprovadas:** atlas 96×104, aberta/fechada, mesma âncora, duas camadas no y-sort; corpo temporário, busca limitada por clareira, acesso e três posições internas reservadas. Terminal: `veterano chamar`, `veterano acampar`, `veterano fechar`, `veterano abrir`, `veterano recolher`. H2 permanece responsável pela montagem automática por clima, entrada física dos gatos/Veterano, fogueira, desmontagem autônoma e persistência. Teste isolado e teste de sessão aprovados; testes dos gatos adultos também aprovados. A suíte global parou em arquivo ausente na distribuição original (tests/estuary.test.mjs).
+
+
+**0.4.8h2 — acampamento autônomo:** inicia busca a partir das 18h, durante noite, chuva forte ou chuva sustentada por 8 s reais de simulação; tenta clareira em busca limitada, aproxima-se antes de montar, espera preparação, conduz cada integrante pela abertura até posição interna sem teleporte. Oculta ocupantes dentro da lona, fecha a porta e permanece até amanhecer/tempo seco por 10 s. Fogo visual opcional em noite seca e vento moderado, em ponto livre afastado da lona e vegetação; usa arte e luz existentes, sem combustível, carvão, calor de gameplay, loot ou objeto persistente do jogador. Chuva apaga imediatamente. Na partida, abre, conduz gatos e Veterano para fora, recolhe após pausa. Ameaças/inundação/obstrução abortam montagem e liberam grupo à IA existente. Save opcional registra fase, posição, progresso por integrante, abertura e fogo; restauração valida limites e ocupação, legado sem camp permanece válido. Transição regional encerra encontro sem resíduo. Testes de sessão: noite com Marvel/Marvin, entrada sem teleporte, fogo em clareira controlada, chuva, save/restore, saída ao amanhecer, transição regional e recusa de save inválido. Testes dos quatro gatos e região passaram. QA visual no Android físico permanece pendente. Próxima: 0.4.9a.

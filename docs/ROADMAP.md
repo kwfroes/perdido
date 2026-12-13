@@ -1,6 +1,9 @@
 # Roadmap / Cronograma — PERDIDO
 
 Documentos de referência (nesta pasta):
+- `EXPERIENCIA_INICIAL.md` — prólogo, chegada costeira e trégua climática.
+- `VETERANO.md` — NPC autoral raro, exploração autônoma, diálogos, presentes e descobertas.
+- `COMPANHEIROS_VETERANO.md` — Eva, Dolly, Marvel e Marvin: arte, comportamento, grupos, proteção e aprendizado felino.
 - `FERRAMENTAS_E_TIERS.md` — árvore de ferramentas, materiais e mineração (com as decisões tomadas).
 - `MUNDO_VILAS_CAVERNAS.md` — continentes, ilhas de vila, vilas autônomas, cavernas, casa do jogador e missões (com as decisões tomadas).
 - `GERADOR_V2.md` — gerador de mundo.
@@ -9,10 +12,10 @@ Documentos de referência (nesta pasta):
 - `PERDIDO_Rotinas_NPCs_6B.docx` e `PERDIDO_Relatorio_Correcoes_6B_A3.docx` — especificação da 6B e relatório de correções (guardar nesta pasta).
 - Este é o **único** roadmap do projeto (a versão antiga `ROADMAP atualizado.md` foi removida).
 
-## Estado atual (12/12/2026)
+## Estado atual (13/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.6c2` (2026-12-12).
-**Etapa ativa:** 0.4.6c2 (diálogos contextuais) concluída. Próxima: 0.4.6c3 (diário, conquistas e fauna).
+**Versão atual:** `0.4.8h2` (2026-12-13).
+**Etapa ativa:** 0.4.6c4g (refinamentos funcionais) e 0.4.7a–g (Identidade Viva IV-0–IV-6, revisão técnica e descobertas). 0.4.8a1–f (núcleo do Veterano, escolhas dos moradores, memória, afinidade, presentes, descobertas, sinais e cameo) implementadas. 0.4.8g1–g5 (quatro gatos, IA, interação, aprendizado felino, travessias e persistência) implementadas. 0.4.8h1–h2 (acampamento portátil) implementadas. Próxima: 0.4.9a (prólogo e adaptação); validar pistas em campo, ampliar os resolvedores, Android físico, balanceamento prolongado e fechamento de IV-6 seguem pendentes antes da sequência 0.5.x.
 
 **Narrativa:** briefing [DIRECAO_DIALOGOS_NPCS.md](DIRECAO_DIALOGOS_NPCS.md), produção em lotes; integração contextual na revisão 0.4.6c e missões/curandeiro nas fases já previstas.
 
@@ -104,8 +107,15 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.6b | Onça-pintada e onça-preta: variantes de Panthera onca e suçuarana (Puma concolor), IA compartilhada de grandes felinos, predação, território, percepção e observação | Concluída |
 | 0.4.6c1 | Modelo de identidade dos NPCs: personalidade, voz, vínculos, história, memória e identidade determinística/persistente | Concluída |
 | 0.4.6c2 | Diálogos contextuais, integração dos lotes de falas por perfil, relação e situação; continuidade e prevenção de repetição | Concluída |
-| 0.4.6c3 | Diário de Fauna: três curiosidades por espécie em encontros distintos; conquistas e primeira revisão comportamental guiada pela pesquisa | Próxima |
-| 0.4.6c4 | Dez lendas, aprendizado com líderes, trocas de ingredientes e curandeiro; revisão de balanceamento, desempenho, Android/PWA, memória, quota e migração | Pendente |
+| 0.4.6c3 | Diário de Fauna: três curiosidades por espécie em encontros distintos; conquistas e primeira revisão comportamental guiada pela pesquisa | Concluída |
+| 0.4.6c4a | Proporção dos seis corpos NPC, âncoras e sombras | Implementada |
+| 0.4.6c4b | Velocidade contextual, personalidade, carga, cansaço e desaceleração | Implementada |
+| 0.4.6c4c | Curandeiro, seis variantes visuais modulares, rotina e abastecimento | Implementada |
+| 0.4.6c4d | Dez lendas e efeitos; carne específica da garça | Implementada |
+| 0.4.6c4e | Ensino com líderes, condições, reputação, escambo inicial | Implementada |
+| 0.4.6c4f | Preparo assistido, autonomia após o primeiro, rituais, persistência | Implementada |
+| 0.4.6c4g | Mais escambo e falas condicionais, atendimento autônomo, balanceamento, desempenho, Android/PWA, memória, quota e migração | Funcional: escambo, argila, assistência e diálogo; validação física e conteúdo restante pendentes |
+| IV-0–IV-6 | Identidade Viva: catálogo de 1.000 perfis, integração incremental após auditoria; ver [IDENTIDADE_VIVA.md](IDENTIDADE_VIVA.md) | IV-0–IV-5 implementados incrementalmente; IV-6 técnica, campo pendente; não substitui a sequência 0.5.x |
 | 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas e distribuição de professores de lendas | Pendente |
 | 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Pendente |
 | 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce | Pendente |
@@ -362,3 +372,55 @@ Os que dava para corrigir sem arte e sem desenho novo foram **corrigidos nesta r
 ### Diretrizes da pesquisa de fauna
 - [DIARIO_FAUNA.md](DIARIO_FAUNA.md): pesquisa interna para orientar curiosidades e comportamento. Fontes permanecem apenas no documento, não no jogo. Priorizar jogabilidade, naturalidade e desempenho em vez de simulação científica exaustiva.
 - Revisão inicial na 0.4.6c, revisão final na 0.5.0h, incluindo todas as espécies novas e antigas. Preservar mecânicas existentes até o respectivo refinamento.
+
+## Mundo Vivo — Identidade Viva (12/12/2026)
+
+- Catálogo 1.0.0 disponível e validado isoladamente; integração ainda não iniciada.
+- Plano técnico, matriz de compatibilidade, migração de saves, fases IV-0–IV-6 e testes: [IDENTIDADE_VIVA.md](IDENTIDADE_VIVA.md).
+- Preservar papéis, nomes de saves antigos, IDs de entidade, fingerprint, identidade persistente, agenda, combate/fuga, diálogos, lendas e economia. Sem amputações, tremores ou novas adaptações de mobilidade.
+- Descobertas condicionadas ao conhecimento (0.4.7g): esconderijos de pertences em cavernas; pista permanente e coleta única. Próximas extensões: objetos perdidos com devolução, abrigos e locais ocultos, rotas verificadas, sinais de fauna rara, receitas e lendas com alvos válidos. Ver [IDENTIDADE_VIVA.md](IDENTIDADE_VIVA.md).
+- Versões: 0.4.7a (IV-0/1), 0.4.7b (IV-2), 0.4.7c (IV-3), 0.4.7d (IV-4), 0.4.7e (IV-5), 0.4.7f (IV-6); subrodadas conforme testes. Não cancela etapas anteriores.
+
+
+## Mundo Vivo — O Veterano (0.4.8)
+
+Planejamento aprovado em 12/12/2026: [VETERANO.md](VETERANO.md). Frente seguinte à 0.4.7g, sem cancelar as demais pendências.
+- 0.4.8a1 — ✔ atlas de oito direções, 40 quadros, correção frontal, contrato e testes de arte; marcha em cenário real na 0.4.8a2.
+- 0.4.8a2 — ✔ encontro raro e único, exploração autônoma por terra conectada, inspeção ambiental e saída apenas fora de vista, sem limite forçado enquanto acompanhado; versão inicial sem presentes, validação em campo pendente.
+- 0.4.8b — ✔ diálogo reutilizável com respostas, 32 situações autorais, escolha persistente e cancelamento sem resolução; teclado, mouse e toque.
+- 0.4.8c — ✔ memória, afinidade, presentes condicionais, 40 novas situações (72 acumuladas), correção visual e de ritmo no vau; sem alteração da personalidade fixa.
+- 0.4.8d — ✔ descobertas condicionadas do Veterano em cavernas verificadas, recompensas raras, coleta única, diário e cinco indicadores transitórios de afinidade.
+- 0.4.8e — ✔ escolhas contextuais e sinais dos moradores, voz individual, afinidade persistente, memória de resposta e paginação de falas longas; preservados os catálogos, histórias, ofícios e serviços.
+- 0.4.8f — ✔ catálogo final de 120 situações, memória de falas vistas, conquista secreta, cameo discreto sem identificação e revisão automatizada; balanceamento prolongado e Android físico pendentes.
+
+O Veterano não é um quinto personagem jogável, não recebe perfil procedural e não é companhia permanente. Atlas, presença física, integração com renderizador e persistência global implementados. Diagnóstico: `veterano chamar`, `veterano status`, `veterano cancelar`. 125 situações implementadas (120 no núcleo f, +5 sobre companheiros em g3–g5), com 375 escolhas, memória, presentes e afinidade persistente. Acampamento portátil h1–h2 implementado. Próxima rodada: 0.4.9a.
+
+### Companheiros pessoais do Veterano — 0.4.8g
+
+Decisão de 13/12/2026: integrar os gatos de Kevin como personagens especiais ligados ao Veterano, no máximo dois por encontro. Composições válidas com todos os assets aprovados: sozinho, Eva, Dolly, Eva + Dolly, Marvel + Marvin. Os irmãos nunca aparecem separados; cada gato conserva sua personalidade. Não são pets recrutáveis, não sofrem morte nem geram loot. A composição é determinística e persistida. A dica “Paciência felina”, ensinada em diálogo contextual com relação cordial ou confiança, duplica permanentemente o ganho de confiança por oferta aceita ao gato-do-mato selvagem.
+
+| Versão | Implementação | Situação |
+|---|---|---|
+| 0.4.8g1 | Revisão visual e normalização do atlas de Eva, catálogo, presença única e escala de filhote | Concluída |
+| 0.4.8g2 | Movimento autônomo, seguir/explorar/retornar, colisões e saída conjunta fora de visão | Concluída |
+| 0.4.8g3 | Proteção, interações, diálogo contextual e aprendizado felino persistente | Concluída |
+| 0.4.8g4 | Vaus, limites de cenas, transferência regional, restauração e QA | Concluída |
+| 0.4.8g5 | Dolly, Marvel e Marvin; dois simultâneos, dupla indivisível, personalidade/arte e testes de grupo | Implementada |
+
+Especificação em [COMPANHEIROS_VETERANO.md](COMPANHEIROS_VETERANO.md). As rodadas 0.4.8e–f fecharam o núcleo do Veterano. Segue o bloco g, antes da sequência 0.4.9 (prólogo).
+
+### Acampamento portátil do Veterano — aprovado 0.4.8h
+
+Ideia de 13/12/2026: barraca elevada portátil, verde-oliva, equipada com cobertura e entrada acessível para o Veterano e até dois companheiros. Acampamento temporário em clareira segura, com fogueira externa opcional em noite seca. A IA procura local, monta, abriga/descansa, reúne os gatos e desmonta; não cria base permanente nem item saqueável. Ver [VETERANO.md](VETERANO.md). Aprovado pelo criador: desmonta e guarda na mochila ao partir, sem estrutura fixa ou resíduos. Posterior à g5, antes do prólogo.
+
+| Versão | Implementação | Situação |
+|---|---|---|
+| 0.4.8h1 | Artes definitivas aberta/fechada, posições internas reservadas, implantação experimental, colisão e ordenação visual | Implementada; teste de sessão aprovado |
+| 0.4.8h2 | IA de acampamento por clima/horário, abrigo autônomo dos gatos, fogueira, desmontagem, persistência e QA | Implementada; sessão aprovada |
+
+## Primeira experiência — Prólogo e adaptação (proposta 0.4.9)
+
+Registrar após as rodadas do Veterano e antes da expansão 0.5.0, sem cancelar etapas anteriores. Detalhes: [EXPERIENCIA_INICIAL.md](EXPERIENCIA_INICIAL.md).
+- 0.4.9a — chegada à praia segura, sem alterar a geração dos mapas; 48 horas de jogo de trégua de precipitação para partidas novas e revisão do objetivo introdutório.
+- 0.4.9b — prólogo breve: mar revolto, fade, personagem à deriva agarrado a destroço, fade e início na praia real; pensamento do personagem ao despertar sugere uma primeira ação de sobrevivência, sem missão obrigatória; pulável, leve e sem consumo de tempo/vitais.
+- 0.4.9c — variantes dos quatro personagens, respeitando as biografias, acessibilidade, teste mobile/offline e balanceamento da chegada.

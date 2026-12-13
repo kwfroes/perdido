@@ -10,7 +10,7 @@ export class TideMixin {
  tideRisk(x,y){return !this.cave&&!this.harborWalkable?.(x,y)&&!!this.tide?.potential(this.tide.index(x,y));}
  tideMudAt(x,y){const raw=this.cave||this.boat.sailing||this.harborWalkable?.(x,y-1)?1:this.tide?.mud(this.tide.index(x,y-1))??1;
   const feet=this.equip?.feet,mult=feet&&this.items?.[feet]>0?VITALS.EQUIP[feet]?.mud??1:1;
-  return 1-(1-raw)*mult;}
+  return 1-(1-raw)*mult*(this.vitals?.legend?.mud??1);}
  tideNearby(){if(this.cave||!this.tide?.active)return false;const p=this.player,w=this.world,tx=Math.floor(p.x/T),ty=Math.floor((p.y-1)/T);
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=tx+dx,y=ty+dy;if(x>=0&&y>=0&&x<w.W&&y<w.H&&(w.mangrove[y*w.W+x]||w.brackish[y*w.W+x]))return true;}return false;}
  tideHud(){return this.tideNearby()?{...this.tide.info,next:tideForecast(this.tide.info)}:null;}

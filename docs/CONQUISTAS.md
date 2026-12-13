@@ -65,3 +65,10 @@ Planejamento aprovado para desenvolvimento incremental (0.4.3b). Não confundir 
 
 ## Revisão visual (0.4.4e-arte7)
 - Cinco conquistas implementadas da expansão receberam a moldura original do Diário em bronze/prata conforme o catálogo, com motivos próprios. Condições, XP, IDs, bloqueio e persistência inalterados.
+
+## Entregues na 0.4.6c3
+21 marcos novos: fauna (10 espécies), fauna_completa (34 × 3), comunidade_visita, comunidade_doacao, comunidade_troca, comunidade_amizade, animal_oferta, companheiro_gato, companheiro_cao, companhia_dupla, primeira_colheita, reforcar_canoa, veleiro, pier (construção; distinta do futuro porto atracado), estaleiro, reparo_porto, casa_ampliada, segundo_andar, navegar_primeira_regiao, navegar_retorno, atlas_completo. Os três últimos são gravados no save preparado da viagem; o checkpoint original não ganha XP no cancelamento. Os novos marcos sem sprite próprio usam marcação visual simples; medalhas e demais propostas ficam para refinamento. XP e nomes finais em js/systems/skills.js.
+
+### c4f
+- Sabedoria compartilhada: primeiro aprendizado real junto a líder (25 XP exploração).
+- Guardião das tradições: aprendizado efetivo das cinco receitas bloqueadas (50 XP exploração).

@@ -26,15 +26,16 @@ export class ActionMenu {
     const RH = touch ? 18 : 13, W = Math.min(vw - 20, Math.max(150, ...this.opts.map(o => ctx.measureText(`${9}. ${o.label}${o.hint ? '  ' + o.hint : ''}`).width + 24)));
     const H = 18 + this.opts.length * RH + 6, x = Math.round((vw - W) / 2), y = Math.max(2,Math.round(vh - H - 46));
     ctx.fillStyle = 'rgba(24,18,12,0.94)'; ctx.fillRect(x, y, W, H); ctx.strokeStyle = '#d9a066'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
-    ctx.font = 'bold 9px monospace'; ctx.fillStyle = '#d9a066'; ctx.fillText(this.title, x + 8, y + 12);
+    ctx.font = 'bold 9px monospace'; ctx.fillStyle = '#d9a066'; ctx.fillText(this.title, x + 8, y + 12, Math.max(1,W-(touch?16:Math.min(112,W*.46))));
     if (!touch) { ctx.font = '7px monospace'; ctx.fillStyle = '#8d8272'; const t = 'E escolhe · Esc fecha'; ctx.fillText(t, x + W - 8 - ctx.measureText(t).width, y + 12); }
     const rows = [];
     this.opts.forEach((o, i) => {
       const ry = y + 18 + i * RH; rows.push({ x, y: ry, w: W, h: RH });
       if (i === this.sel) { ctx.fillStyle = 'rgba(217,160,102,0.3)'; ctx.fillRect(x + 3, ry, W - 6, RH - 1); }
       ctx.font = '9px monospace'; ctx.fillStyle = o.disabled ? '#6f6455' : '#f3e9d8';
-      ctx.fillText(`${i + 1}. ${o.label}`, x + 8, ry + RH / 2 + 3);
-      if (o.hint) { ctx.font = '7px monospace'; ctx.fillStyle = o.disabled ? '#6f6455' : '#a89a86'; ctx.fillText(o.hint, x + W - 8 - ctx.measureText(o.hint).width, ry + RH / 2 + 3); }
+      const labelWidth=o.hint?Math.min(W*.55,ctx.measureText(`${i + 1}. ${o.label}`).width+2):W-16;
+      ctx.fillText(`${i + 1}. ${o.label}`, x + 8, ry + RH / 2 + 3,Math.max(1,labelWidth));
+      if (o.hint) { ctx.font = '7px monospace'; ctx.fillStyle = o.disabled ? '#6f6455' : '#a89a86'; const hintWidth=Math.min(ctx.measureText(o.hint).width,Math.max(1,W-labelWidth-22));ctx.fillText(o.hint, x + W - 8 - hintWidth, ry + RH / 2 + 3,hintWidth); }
     });
     this.hits = { box: { x, y, w: W, h: H }, rows };
   }

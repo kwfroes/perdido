@@ -58,7 +58,8 @@ export class Terminal {
       case 'save': {
         // Acesso explícito pelo terminal desbloqueado ou painel de comandos secreto.
         if (!(this.unlocked || s.cmd?.open)) return 'Abra o modo desenvolvedor para usar os comandos de save.';
-        if (!['validar','stats','teste','diagnostico','falha'].includes(a0)) return 'save validar | stats | teste | diagnostico | falha';
+        if (!['validar','stats','teste','diagnostico','falha'].includes(a0)) return 'veterano [status | chamar | cancelar] (teste de encontro)',
+          'save validar | stats | teste | diagnostico | falha';
         const data = s.serialize(), info = inspectSave(data, globalThis.__app?.store?.kind || 'local');
         if (a0==='validar' || a0==='stats' || !info.ok) return diagnosticLines(info);
         if (a0==='diagnostico') return downloadText('perdido-diagnostico.json',JSON.stringify(info,null,2))?'Diagnóstico exportado (não é um save).':'Não consegui baixar o diagnóstico.';
@@ -85,6 +86,7 @@ export class Terminal {
           'hora <hh[:mm]>   noite   manha   dia [+n]   estacao <chuvas|estiagem|seca|trovoadas|proxima>',
           'ir <inicio|canoa|ilhota|x y>   onde   limpar   fechar',
           'save validar | stats | teste | diagnostico | falha'].join('\n');
+      case 'veterano': return s.veteranDebug(a0);
       case 'itens': return ITEM_ORDER.join(', ');
       case 'dar': {
         if (!args.length) return 'uso: dar <item> [quantidade]';

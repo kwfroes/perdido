@@ -80,16 +80,16 @@ export function drawVitals(ctx, v, x, y, t = 0, legends = null, icons = null, ma
     }else{ctx.fillStyle = blink ? '#ffffff' : col; ctx.fillRect(bx, ry + 1, Math.round(W * Math.max(0, Math.min(1, f))), 4);}
     if(k!=='temperature'){ctx.fillStyle='#e4dfcc';ctx.font='8px monospace';ctx.fillText(Math.round(Math.max(0,Math.min(1,f))*100)+'%',bx+W+3,ry+6,22);}
     else {ctx.fillStyle=col;ctx.fillText(thermal.key==='comfort'?'OK':'!',bx+W+4,ry+6,22);}
-    const lg = legends && legends[k], im = lg && icons && icons[k];                 // L1: ícone da lenda ao lado do status
-    if (im && !(lg.frac < 0.1 && Math.sin(t * 6) > 0)) { const ix = x + panelW + 2, iy = ry - 3;
-      if (lg.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, im.width + 2, im.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, im.width, im.height); }
-      ctx.drawImage(im, ix, iy); }
+    const lk=k==='temperature'?'thermal':k, lg = legends && legends[lk], im = lg && icons && icons[lk];                 // L1: ícone da lenda ao lado do status
+    if (im && !(lg.frac < 0.1 && Math.sin(t * 6) > 0)) { const ix = x + panelW + 2, iy = ry - 3, w=Math.min(12,im.width), h=Math.min(12,im.height);
+      if (lg.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, w + 2, h + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, w, h); }
+      ctx.drawImage(im, ix, iy,w,h); }
   });
   { const sp = legends && legends.speed, si = sp && icons && icons.speed;                            // 0.2.1: lenda de velocidade (ícone ao lado do da energia)
     if (si && !(sp.frac < 0.1 && Math.sin(t * 6) > 0)) { const ei = rows.findIndex(r => r[0] === 'energy'), eg = legends.energy && icons.energy, ix = x + panelW + 2 + (eg ? icons.energy.width + 3 : 0), iy = y + 3 + ei * rowH - 3;
       if (sp.ritual) { ctx.fillStyle = '#e8c84a'; ctx.fillRect(ix - 1, iy - 1, si.width + 2, si.height + 2); ctx.fillStyle = 'rgba(24,18,12,0.9)'; ctx.fillRect(ix, iy, si.width, si.height); }
       ctx.drawImage(si, ix, iy); } }
-  const tags = []; if (v.poison > 0) tags.push(v.poultice > 0 ? 'envenenado · cataplasma' : 'envenenado'); if (Number.isFinite(v.water) && v.water < 20) tags.push(v.water <= 0 ? 'desidratado' : 'com sede'); if (v.tired) tags.push('cansado'); if (v.gearTag) tags.push(v.gearTag); if (v.warm&&(!thermal||v.temperature<60)) tags.push('aquecido'); if (v.sheltered) tags.push('abrigado da chuva'); if(thermal&&thermal.key!=='comfort')tags.push(thermal.label); if(Number.isFinite(v.res)&&v.res<=0)tags.push('resistência esgotada');
+  const tags = []; if(legends?.mud)tags.push('Força do mangue');if(legends?.stealth)tags.push('Passos de garça'); if (v.poison > 0) tags.push(v.poultice > 0 ? 'envenenado · cataplasma' : 'envenenado'); if (Number.isFinite(v.water) && v.water < 20) tags.push(v.water <= 0 ? 'desidratado' : 'com sede'); if (v.tired) tags.push('cansado'); if (v.gearTag) tags.push(v.gearTag); if (v.warm&&(!thermal||v.temperature<60)) tags.push('aquecido'); if (v.sheltered) tags.push('abrigado da chuva'); if(thermal&&thermal.key!=='comfort')tags.push(thermal.label); if(Number.isFinite(v.res)&&v.res<=0)tags.push('resistência esgotada');
   ctx.font = '8px monospace'; const lines=[];
   for(const tag of tags){const i=lines.length-1,combined=i>=0?lines[i]+' · '+tag:tag;
     if(i>=0&&ctx.measureText(combined).width+6<=maxTagW)lines[i]=combined;else lines.push(tag);}

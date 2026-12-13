@@ -10,10 +10,10 @@ export class FamiliarityMixin {
     const item=heldItem(this),calm=!this.cave&&!this.wreck&&!this.boat.sailing&&!p.swimming&&!p.wading&&!p.inWater&&!p.running&&!p.swing&&
       !this.sleeping&&!this.fishing&&!this.task&&!this.placing&&!this.menu.open&&!this.inventory.open&&!this.overview.open&&!this.dialog.isOpen&&!this.terminal.open&&!this.cmd.open&&
       !this.lanternOn()&&!(this.torch?.left>0)&&!this.fires.litNear(p.x,p.y,36);
-    return {player:p,item,calm,safe:calm&&!!item,trustMult:p.def?.talent?.trustGain ?? 1,
+    return {player:p,item,calm,safe:calm&&!!item,trustMult:p.def?.talent?.trustGain ?? 1,catLesson:!!this.veteran?.lessons?.catFamiliarity,
       consume:(a,offer)=>this.consumeFamiliarFood(a,offer),
       cancel:message=>this.toast(message,2),
-      accepted:a=>this.toast(a.def.label+' aceitou! Confiança: '+Math.round(a.familiarity.trust)+'% · '+familiarityStatus(a)+'.',3)};
+      accepted:a=>{this.mark?.('animal_oferta');this.toast(a.def.label+' aceitou! Confiança: '+Math.round(a.familiarity.trust)+'% · '+familiarityStatus(a)+'.',3);}};
   }
   familiarAction(a){
     const ctx=this.familiarContext(),status=familiarityStatus(a),trust=Math.round(a.familiarity?.trust||0);
@@ -52,7 +52,7 @@ export class FamiliarityMixin {
   companionBond(a){
     if(!canBond(this.fauna,a,this.familiarContext())){this.toast('O animal ainda não está pronto para criar vínculo.',2);return true;}
     this.menu.show('Criar vínculo?',[
-      {label:'Adotar companheiro',run:()=>{if(bond(this.fauna,a,this.familiarContext())){this.toast(a.def.label+' tornou-se seu companheiro!',3);this.companionMenu(a);}else this.toast('Vínculo indisponível.',2);}},
+      {label:'Adotar companheiro',run:()=>{if(bond(this.fauna,a,this.familiarContext())){this.mark?.(a.species==='gato'?'companheiro_gato':'companheiro_cao');const species=new Set(this.companionList().map(p=>p.species));if(species.has('gato')&&species.has('cachorro_do_mato'))this.mark?.('companhia_dupla');this.toast(a.def.label+' tornou-se seu companheiro!',3);this.companionMenu(a);}else this.toast('Vínculo indisponível.',2);}},
       {label:'Agora não',run:()=>{}}
     ]);this.menu.kind='companion';return true;
   }

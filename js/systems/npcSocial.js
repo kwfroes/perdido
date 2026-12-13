@@ -1,3 +1,4 @@
+import {socialAffinityDelta,socialPreference} from './npcPersonality.js';
 import {recordIdentityEvent} from './npcIdentity.js';
 // Encontros sociais: o vínculo é durável; a conversa corrente é efêmera.
 // Somente pares presentes, disponíveis e com linha de visão podem conversar.
@@ -27,7 +28,7 @@ function record(n, other, now) {
     const oldest = Object.keys(rels).sort((a,b) => rels[a].last - rels[b].last || a.localeCompare(b))[0];
     delete rels[oldest];
   }
-  rels[other.id] = { count: Math.min(999, (prev?.count || 0) + 1), last: now, affinity: clamp((prev?.affinity ?? (n.home === other.home ? 20 : 8)) + 5), ...(prev?.helped?{helped:prev.helped}:{}) };
+  rels[other.id] = { count: Math.min(999, (prev?.count || 0) + 1), last: now, affinity: clamp((prev?.affinity ?? (n.home === other.home ? 20 : 8)) + socialAffinityDelta(n)), ...(prev?.helped?{helped:prev.helped}:{}) };
   n.mind.needs.social = clamp(n.mind.needs.social - 12);
   recordIdentityEvent(n,'npc_encounter',now,other.id);
   trace(n.mind, 'social', 'conversou com ' + other.name, now);
@@ -40,7 +41,7 @@ export function recordAssistance(a,b,now){
     if(!prev&&Object.keys(rels).length>=SOCIAL.limit){
       const oldest=Object.keys(rels).sort((a,b)=>rels[a].last-rels[b].last||a.localeCompare(b))[0];delete rels[oldest];
     }
-    rels[other.id]={count:prev?.count||0,helped:Math.min(999,(prev?.helped||0)+1),last:now,affinity:clamp((prev?.affinity??(n.home===other.home?20:8))+4)};
+    rels[other.id]={count:prev?.count||0,helped:Math.min(999,(prev?.helped||0)+1),last:now,affinity:clamp((prev?.affinity??(n.home===other.home?20:8))+socialAffinityDelta(n,true))};
   }
 }
 export function talkWithPlayer(n, now) {
@@ -80,7 +81,7 @@ export function stepSocial(npcs, physics, dt, now, existing = []) {
     for (const body of physics.query({x:a.x-SOCIAL.radius,y:a.y-SOCIAL.radius,w:2*SOCIAL.radius,h:2*SOCIAL.radius})) {
       const b=body.agent;
       if(body.kind!=='npc'||!available.has(b)||String(a.id)>=String(b.id)||occupied.has(a)||occupied.has(b)||!near(a,b,physics)||!due(a,b,now))continue;
-      const score=(relation(a,b)?.affinity||0)+(relation(b,a)?.affinity||0)+(a.home===b.home?15:0)-distance(a,b);
+      const score=(relation(a,b)?.affinity||0)+(relation(b,a)?.affinity||0)+(a.home===b.home?15:0)-distance(a,b)+socialPreference(a,b)+socialPreference(b,a);
       edges.push({a,b,score});
     }
   }

@@ -88,7 +88,7 @@ export class PlacementMixin {
     else if (pl.type === 'forno') { const f = this.furnaces.add(pl.x, pl.y); this.attachFurnace(f); }
     else if (pl.type === 'canoe' || pl.type === 'canoe_reinforced') {                                                // a canoa antiga (se houver) é desmontada
       const old = !!this.canoeObj || this.boat.state !== 'none'; this.hideCanoe(); this.canoeObj = null; this.boat.state = 'none';
-      const reinforced=pl.type==='canoe_reinforced';this.makeBuiltCanoe(pl.x, pl.y, true, reinforced); const max = canoeBudget(this.world, true, reinforced);
+      const reinforced=pl.type==='canoe_reinforced';if(reinforced)this.mark?.('reforcar_canoa');this.makeBuiltCanoe(pl.x, pl.y, true, reinforced); const max = canoeBudget(this.world, true, reinforced);
       this.canoe = { max, dur: max, built: true, reinforced, repairs: 0, broken: false, warned: 0 };
       this.placing = null; this.interaction.target = null; this.toast(`${reinforced?'Canoa reforçada':'Canoa nova'} pronta! Aguenta bem mais que a velha.${old ? ' A antiga foi desmontada.' : ''}`, 3); return;
     }

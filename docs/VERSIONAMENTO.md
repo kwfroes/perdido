@@ -1,6 +1,6 @@
 # Versionamento do PERDIDO
 
-Formato: **MAIOR.MENOR.CORREÇÃO** com letra e subrodada numérica opcionais (`0.1.0`, `0.1.1`, `0.2.0a`, `0.4.6c1`). Uma só fonte: `js/version.js`.
+Formato: **MAIOR.MENOR.CORREÇÃO** com letra, subrodada numérica e letra de revisão opcionais (`0.1.0`, `0.1.1`, `0.2.0a`, `0.4.6c1`, `0.4.6c4f`). Uma só fonte: `js/version.js`.
 
 | Quando | Comando | Exemplo |
 |---|---|---|

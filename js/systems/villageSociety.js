@@ -8,14 +8,14 @@ import {clamp,trace} from './agentMind.js';
 import {cargoCount} from './npcWork.js';
 const dayOf=now=>Math.floor(Math.max(0,now)/1440)+1;
 const int=(x,min,max,def=min)=>Number.isFinite(x)?Math.max(min,Math.min(max,Math.floor(x))):def;
-const PROTECTED=new Set(['lider','guardiao']);
+const PROTECTED=new Set(['lider','guardiao','curandeiro']);
 const JOBS=['agricultor','pescador','cacador','artesao','morador'];
 export const activeResidents=(g,v)=>(g.npcs||[]).filter(n=>n.village===v&&!n.departed);
 export function pantryOf(v){return v.pantry ||= {food:Math.max(4,v.residents*2),water:Math.max(4,v.residents*3)};}
 export function societyOf(v,now=0){
   return v.society ||= {prosperity:50,reputation:0,scarcity:0,surplus:0,lastDay:dayOf(now),lastReviewDay:dayOf(now),donationDay:dayOf(now),donationRep:0,nextSerial:1,history:[],pending:null,lastEvent:''};
 }
-const validRole=r=>JOBS.includes(r);
+const validRole=r=>JOBS.includes(r)||r==='curandeiro';
 const capacity=v=>Math.min(10,Math.max(1,v.houses?.length||v.places?.houses?.length||1)*2);
 function vacantHome(g,v){
   const ns=activeResidents(g,v),homes=v.places?.houses||v.houses||[];
@@ -101,7 +101,7 @@ export function applySocietyChange(g,v,now,{absent=false}={}){
   if(p.kind==='arrival'){
     const home=vacantHome(g,v);if(ns.length>=capacity(v)||home===undefined||s.prosperity<65){s.pending=null;return false;}
     const role=pantryOf(v).water<pantryOf(v).food?'morador':'agricultor',a=makeMigrant(g,v,s.nextSerial++,role,home);
-    recordIdentityEvent(a,'arrived',now);g.npcs.push(a);s.lastEvent=a.name+' chegou à comunidade.';
+    recordIdentityEvent(a,'arrived',now);g.npcs.push(a);g.assignNpcProfile?.(a);s.lastEvent=a.name+' chegou à comunidade.';
   }else if(p.kind==='departure'){
     if(!n||PROTECTED.has(n.role)||ns.length<=Math.min(3,capacity(v))||s.prosperity>40){s.pending=null;return false;}
     // A carga permanece na comunidade; se não há espaço, espera.

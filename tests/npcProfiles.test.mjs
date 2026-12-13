@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {loadNpcProfiles,NpcProfileRegistry,validNpcRegistry,profileFactor,profileTraits,profileSenses} from '../js/systems/npcProfiles.js';
+import {npcPace} from '../js/systems/npcPace.js';
+import {HUMAN_SENSES} from '../js/engine/perception.js';
+const catalog=await loadNpcProfiles();assert.equal(catalog.byId.size,1000);
+for(const p of catalog.byId.values())assert(Object.isFrozen(p)&&Object.isFrozen(p.atributos));
+const world={W:400,H:400,code:'V5-E-1808-1997'};
+const n=()=>({id:'1:0',sex:'f',role:'lider',seed:10,name:'Nara'});
+const a=new NpcProfileRegistry(world,null,catalog),b=new NpcProfileRegistry(world,null,catalog);
+const x=n(),y=n();assert(a.assign(x));assert(b.assign(y));assert.equal(x.profileId,y.profileId);assert.equal(x.name,'Nara');
+assert.equal(x.profile.identidade.genero,'feminino');assert(x.profile.profissoes_compativeis.includes('lider_comunitario'));
+const raw={npcProfiles:a.toJSON(),atlas:{rootCode:world.code,active:'N'}};
+const r=new NpcProfileRegistry(world,raw,catalog);assert(r.assign(y));assert.notEqual(x.profileId,y.profileId);
+const rt=new NpcProfileRegistry(world,{...raw,npcProfiles:r.toJSON(),atlas:{...raw.atlas,active:'C'}},catalog);x.role='curandeiro';assert(rt.assign(x));assert.equal(x.profileId,a.toJSON().assignments['C|1:0']);
+assert.equal(rt.toJSON().assignments['N|1:0'],y.profileId);
+const noCatalog=new NpcProfileRegistry(world,{npcProfiles:rt.toJSON()},null);assert.equal(noCatalog.assign(x),null);assert.equal(x.profileId,rt.toJSON().assignments['C|1:0']);assert.deepEqual(noCatalog.toJSON(),rt.toJSON());
+assert.equal(new NpcProfileRegistry(world,{},catalog).assign(n()),null);
+assert.equal(new NpcProfileRegistry({...world,W:200,H:200},null,catalog).assign(n()),null);
+assert(!validNpcRegistry({version:'1.0.0',assignments:{'C|1:0':y.profileId,'N|2:0':y.profileId}}));
+assert(!validNpcRegistry({version:'1.0.0',assignments:{'C|1:0':'npc_99999'}}));
+const unknown=new NpcProfileRegistry(world,{npcProfiles:{version:'2.0.0',assignments:{'C|1:0':'future_1'}}},catalog);assert.equal(unknown.assign(x),null);assert.equal(x.profileId,'future_1');
+const crowd=new NpcProfileRegistry(world,null,catalog);let count=0;
+for(let i=0;i<100;i++){const q={...n(),id:'1:'+i};if(crowd.assign(q))count++;}
+assert.equal(count,5);assert(validNpcRegistry(crowd.toJSON()));
+const base={diligence:.6,sociability:.5};const neutral={seed:10,profile:{atributos:{velocidade:50,visao:50,audicao:50},personalidade:{disciplina:50,sociabilidade:50}}};
+assert.deepEqual(profileTraits(neutral,base),base);assert.deepEqual(profileSenses(neutral,HUMAN_SENSES),HUMAN_SENSES);
+assert.equal(npcPace(neutral),npcPace({seed:10}));neutral.profile.atributos.velocidade=100;assert.equal(profileFactor(neutral,'velocidade'),1.1);assert(npcPace(neutral)>npcPace({seed:10}));assert.equal(npcPace(neutral,{type:'avoid'}),npcPace({seed:10},{type:'avoid'}));
+console.log('OK | 1000 perfis imutáveis, seed, profissões, unicidade regional, promoção, reservas, fallback, escassez, neutralidade e urgência.');

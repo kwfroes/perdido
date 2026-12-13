@@ -15,7 +15,7 @@ export const HELP_PAGES = [
     ['T','Acender / apagar tocha ou lanterna'],
     ['P','Companheiros: seguir, esperar, chamar'],
     ['Esc','Cancelar ação ou fechar janela'],
-    ['1–9 / W S','Atalhos do menu contextual']
+    ['1–9 / W S / ↑↓','Escolher ação ou resposta de diálogo']
   ]},
   { title:'Mochila e mapa', rows:[
     ['I','Abrir / fechar mochila'],
@@ -41,6 +41,7 @@ export const HELP_PAGES = [
     ['Analógico','Andar; empurre até a borda para correr'],
     ['FURTIVO','Alternar entre as três posturas'],
     ['AGIR','Toque para interagir; segure para golpear'],
+    ['Diálogos com opções','Toque na resposta; Sair cancela'],
     ['MÃO','Selecionar item para carregar'],
     ['🐾','Abrir controle dos companheiros'],
     ['Mochila / mapa','Toque nos ícones; use abas, categorias e X'],

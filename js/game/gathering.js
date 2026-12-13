@@ -1,3 +1,5 @@
+import {claimDiscovery} from './discoveries.js';
+import {faunaObservation,observationAction} from "../systems/faunaDiary.js";
 import {isBigCat,canObserveCat} from '../systems/bigCats.js';
 import {oysterAction,harvestOysters} from './estuary.js';
 import {crabAction,captureCrab} from './crabCapture.js';
@@ -86,6 +88,7 @@ export class GatheringMixin {
     if (t?.def?.familiar) return this.familiarAction(t);
     if (t && HUNT.HP[t.species]) return this.huntActionFor(t);                    // 5C.1: lança, facão ou arco
     if (!t || !t.type) return null;
+    if(t.discoveryId)return this.litAt(t.x,t.y-6)?{kind:'discovery',label:'Recolher pertences'}:{kind:'dark',label:'Escuro demais'};
     if (t.type === 'trouxa') return { kind: 'bundle', label: 'Pegar a trouxa' };
     if (t.home) return this.homeActionFor(t);
     if (t.plot) return this.plotActionFor(t);                                                  // 5C.2: roça
@@ -132,7 +135,12 @@ export class GatheringMixin {
   // E sobre o alvo: devolve true se tratou (não abre o diálogo)
   fieldAction() {
     const t = this.interaction.target; if (t && t.pseudo) return this.pseudoAct(t);   // 5C.1: minhoca, arpão, vara, arco
-    return this.fieldActionWith(t, this.actionFor(t));
+    const a=this.actionFor(t),obs=faunaObservation(this,t);
+    if(obs){
+      if(observationAction(this,a,heldItem(this)))return this.observeFauna(t);
+      this.recordFauna(obs.k,obs.encounter);
+    }
+    return this.fieldActionWith(t,a);
   }
   fieldActionWith(t, a) {
     if (!a) return false;
@@ -190,6 +198,7 @@ export class GatheringMixin {
     if (a.kind === 'shoot') return this.shoot(t);
     if (a.kind === 'leafInfo' || a.kind === 'catchInfo') { this.toast(a.why, 2.5); return true; }
     if (a.kind === 'home') { this.homeAct(t, a); return true; }
+    if(a.kind==='discovery')return claimDiscovery(this,t);
     if (a.kind === 'dark') { this.toast('Está escuro demais para ver o que é. Acenda uma tocha (I).', 2.5); return true; }
     if (a.kind === 'cave') { this.enterCave(t.caveId); return true; }
     if (a.kind === 'exitCave') { this.leaveCave(); return true; }

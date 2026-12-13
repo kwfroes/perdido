@@ -161,7 +161,7 @@ export const ANIMALS = {
     label:'Cachorro-do-mato', sheet:'cachorro_do_mato', directionalOnly:true, behavior:'walker', activity:'twilight', flee:'run',
     habitat:{biomes:['FOREST','MEADOW','CLEARING','CAATINGA'],forestEdge:true,on:'land',mainOnly:true},
     density:1.2,min:{200:2,400:4},group:[1,1],speed:24,runSpeed:86,fear:95,home:420,foot:[16,5],
-    familiar:{foods:['carne_ave','carne_teiu','carne_sapo','carne_jabuti','carne_veado'],range:108,comfort:24,gain:22},
+    familiar:{foods:['carne_ave','garca_carne','carne_teiu','carne_sapo','carne_jabuti','carne_veado'],range:108,comfort:24,gain:22},
     anims:{walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['walk0','walk1','walk2','walk3'],fps:10},idle:{frames:['idle'],fps:1},rest:{frames:['idle'],fps:1}},
     idles:['idle'],
     text:'Um cachorro-do-mato de pelo cinza e focinho estreito. Investiga os arredores, atento a ruídos.',

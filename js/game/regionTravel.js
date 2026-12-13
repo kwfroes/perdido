@@ -1,3 +1,4 @@
+import {Skills} from "../systems/skills.js";
 // Travessia cardinal, sem gerar vizinhos durante a exploração normal.
 import {TILE as T,TERRAIN,WATER_KIND as WK} from '../world/constants.js';
 import {boundaryPlan,regionById} from '../world/regions.js';
@@ -84,6 +85,12 @@ export async function prepareTravel(save,offer,{generate,progress=()=>{},yieldFn
   const staged=stageRegionSave(save,p.to,worldFingerprint(world),arrival);
   if(!staged)throw Error('Histórico regional incompatível. Preserve o jogo original.');
   staged.save.boat.dir=offer.dx>0?2:offer.dx<0?6:offer.dy>0?4:0;
+  // Conquistas somente na cópia transacional; cancelamento mantém o save original.
+  const skills=new Skills(staged.save.skills);
+  for(const id of ['navegar_primeira_regiao', ...(save.atlas.regions[p.to]?['navegar_retorno']:[]), ...(Object.keys(staged.save.atlas.regions).length===9?['atlas_completo']:[])]){
+    const m=skills.mark(id);if(m)skills.add(m.skill,m.xp);
+  }
+  staged.save.skills=skills.toJSON();
   const valid=validateSave(staged.save);if(!valid.ok)throw Error(valid.error);
   return {world,arrival,save:staged.save};
 }

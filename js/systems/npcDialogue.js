@@ -1,4 +1,7 @@
 // Motor de seleção por contexto. Condições desconhecidas nunca são verdadeiras.
+import {playerResponseMemory} from './npcResponses.js';
+import {selectCatalogStory} from './npcStories.js';
+import {conversationalVoice,profileMood,profileVerbosity} from './npcPersonality.js';
 import {NPC_DIALOGUES} from '../data/npcDialogueCatalog.js';
 import {streamSeed} from '../world/seed.js';
 import {identityOf,narrativeOf,rememberDialogue,relationshipStage,identityLine} from './npcIdentity.js';
@@ -6,7 +9,7 @@ import {ZONE,TILE} from '../world/constants.js';
 import {phaseOf} from '../data/calendar.js';
 import {climateAt} from './thermal.js';
 import {dayKind} from './npcSchedule.js';
-import {cargoCount} from './npcWork.js';
+import {cargoCount,workOf,canProduce} from './npcWork.js';
 
 const index=new Map(), stories=new Map(), facts=new Map();
 for(const row of NPC_DIALOGUES){
@@ -37,7 +40,7 @@ export function biographyProfile(n){
 export function biographyOf(n){return n._dialogueBiography ||= biographyProfile(n);}
 export function contextFor(g,n,{known=false,previousContact=null,danger=null,other=null}={}){
  const now=g.clock.minutes,day=Math.floor(now/1440)+1, hour=now%1440/60;
- const env={known,reputation:known?relationshipStage(n,known):'stranger',biography_fact:biographyOf(n).facts, time:phaseOf(hour)};
+ const env={known,reputation:known?relationshipStage(n,known):'visitor',biography_fact:biographyOf(n).facts, time:phaseOf(hour)};
  if(hour>=12&&hour<17)env.time=[env.time,'afternoon'];
  const state=[], action=[], task=n.task, needs=n.mind?.needs||{};
  if(n.state==='WORKING'){state.push('working','busy');if(task?.type==='repair')action.push('repairing');}
@@ -49,7 +52,14 @@ export function contextFor(g,n,{known=false,previousContact=null,danger=null,oth
  if(n._help&&n._help.until>now)state.push('helping_neighbor');
  if(danger||Math.max(needs.hunger||0,needs.thirst||0,needs.fatigue||0)>=85)state.push('urgent_task');
  env.npc_state=state;env.current_action=action;
+ if(n.role==='curandeiro'&&!n.hidden&&!danger){
+  env.healer_available=!state.includes('urgent_task');
+  if(env.healer_available&&n.state==='WORKING'&&task?.place==='healer_station'&&canProduce(n,'healer_station',now))env.npc_action='preparing_poultice';
+  if(env.healer_available&&n.state==='WORKING'&&task?.place==='herb_grove'&&workOf(n).cargo.erva>0)env.npc_action='collecting_herbs';
+  if(env.healer_available&&n.state==='CARRYING'&&workOf(n).cargo.erva>0)env.npc_action='returning_from_collection';
+ }
  if(n._invite&&n._invite.until>now){env.meeting_status='pending';env.memory_event=['meeting_arranged'];}
+ if((n.narrative?.storyStage||0)===5)env.story_disclosed=biographyOf(n).story;
  if(known&&Number.isFinite(previousContact)&&now-previousContact>=1440*5)(env.memory_event ||= []).push('long_absence');
  if(n._knownStock&&now-n._knownStock.at>=0&&now-n._knownStock.at<60){
   env.stock=[];const low=Math.max(3,Math.ceil(n.village.residents*.6));
@@ -88,7 +98,7 @@ export function contextFor(g,n,{known=false,previousContact=null,danger=null,oth
  return env;
 }
 function rowsFor(n,contexts,env,{personal=false,other=null}={}){
- const i=identityOf(n),role=personal?i.originRole:n.role;
+ const base=identityOf(n),i=personal?base:{...base,voice:conversationalVoice(n,base.voice)},role=personal?base.originRole:n.role;
  return contexts.flatMap(c=>[...(index.get(c+':'+role)||[]),...(index.get(c+':any')||[])])
   .filter(r=>forVoice(r,i)&&matchesConditions(r,env)&&(!other||r.reply));
 }
@@ -99,17 +109,27 @@ function chooseRow(n,rows,now,other=null){
  // Prefer exact context/voice but allow variety among equally specific rows.
  const score=r=>(r.role==='any'?0:2)+(r.voice==='any'?0:1)+Math.min(3,Object.keys(r.when||{}).length);
  const max=Math.max(...options.map(score));
- return pick(options.filter(r=>score(r)>=max-1),n,'npc-line:'+Math.floor(now/60)+':'+recent.join('|'));
+ let best=options.filter(r=>score(r)>=max-1);
+ // Verbosidade ordena alternativas igualmente adequadas, sem cortar texto
+ // nem alterar condições, e deixa opções para antirrepetição.
+ const verbose=profileVerbosity(n);
+ if(verbose!==null&&best.length>=4&&(verbose<35||verbose>65)){
+  best=[...best].sort((a,b)=>(verbose<35?1:-1)*(a.text.length-b.text.length)||a.id.localeCompare(b.id)).slice(0,Math.ceil(best.length*.7));
+ }
+ return pick(best,n,'npc-line:'+Math.floor(now/60)+':'+recent.join('|'));
 }
 const render=(r,n,other)=>r.replace(/\{([^{}]+)\}/g,(_,k)=>({npc:n.name,village:n.village?.name,friend:other?.name})[k]||'');
 const resolvable=(r,n,other)=>[r.text,r.reply||''].every(s=>[...s.matchAll(/\{([^{}]+)\}/g)].every(m=>({npc:n.name,village:n.village?.name,friend:other?.name})[m[1]]));
-function utter(n,r){rememberDialogue(n,r.id);return render(r.text,n);}
+function utter(n,r){n._playerDialogueContext=r.context;rememberDialogue(n,r.id);return render(r.text,n);}
 export function selectPlayerDialogue(g,n,{known,encounter,previousContact,danger,urgentContexts=[]}){
  const now=g.clock.minutes,env=contextFor(g,n,{known,previousContact,danger}),mem=narrativeOf(n),day=Math.floor(now/1440)+1;
+ n._playerDialogueContext=null;
  const choose=(contexts,opts={})=>chooseRow(n,rowsFor(n,contexts,env,opts).filter(r=>resolvable(r,n)),now);
  if(danger){const r=choose(['danger','danger_witnessed','danger_reported']);return r?utter(n,r):null;}
  if(urgentContexts.length){const r=choose(urgentContexts);return r?utter(n,r):null;}
- if(!known){const r=choose(['first_meet']);return r?'Sou '+n.name+'. '+utter(n,r):identityLine(n,{known,encounter,now});}
+ if(!known){const r=choose(['first_meet','first_visit']);return r?'Sou '+n.name+'. '+utter(n,r):identityLine(n,{known,encounter,now});}
+ const remembered=playerResponseMemory(n,now,encounter.fresh);
+ if(remembered){n._playerDialogueContext=remembered.kind;return remembered.text;}
  const relation=relationshipStage(n,known),accepted=['accepted','trusted_friend'].includes(relation),bio=biographyOf(n);
  // One chapter at most per game day, fresh contact, deeper chapters require trust.
  const stage=(mem.storyStage||0)+1;
@@ -119,7 +139,18 @@ export function selectPlayerDialogue(g,n,{known,encounter,previousContact,danger
    mem.storyStage=stage;mem.storyDay=day;return utter(n,r);
   }
  }
- const contextual=['return_visit','advice','humor'];
+ // O arco antigo tem prioridade e seu último capítulo não é repetido.
+ // Histórias catalogadas são acrescentadas após a sua conclusão.
+ if(!bio.story||(mem.storyStage||0)===5){
+  const disclosure=selectCatalogStory(n,now,{fresh:encounter.fresh,accepted,trusted:relation==='trusted_friend',game:g});
+  if(disclosure){n._playerDialogueContext=disclosure.text.includes('A pista fica no seu diário')?'catalog_discovery':'catalog_story';rememberDialogue(n,disclosure.id);return disclosure.text;}
+ }
+ const mood=profileMood(n,now),contextual=['return_visit','advice'];
+ if(!mood||mood==='cheerful'||mood==='calm'||mood==='grateful')contextual.push('humor');
+ if(encounter.count===2)contextual.push('second_meeting');
+ if(relation==='accepted')contextual.push('accepted_greeting');
+ if(relation==='trusted_friend')contextual.push('trusted_greeting');
+ if(env.memory_event?.includes('long_absence'))contextual.push('long_absence');
  if(env.npc_state.includes('working'))contextual.push('work','busy');
  if(env.npc_state.includes('resting'))contextual.push('resting');
  if(env.npc_state.includes('resting')&&dayKind(n,day)==='D')contextual.push('day_off');
@@ -127,7 +158,7 @@ export function selectPlayerDialogue(g,n,{known,encounter,previousContact,danger
  for(const c of ['rain','post_rain','drought','cold','windy'])if(env.weather?.includes(c))contextual.push(c==='windy'?'wind':c);
  if(env.tide==='high')contextual.push('high_tide');
  const all=rowsFor(n,contextual,env).filter(r=>resolvable(r,n));
- if(accepted&&encounter.fresh)all.push(...rowsFor(n,['personal_story'],env,{personal:true}).filter(r=>!r.when?.story_stage&&r.when?.biography_fact&&resolvable(r,n)));
+ if(encounter.fresh)all.push(...rowsFor(n,['personal_story'],env,{personal:true}).filter(r=>!r.when?.story_stage&&r.when?.biography_fact&&(accepted||r.lot===7&&r.when.reputation==='visitor')&&resolvable(r,n)));
  const r=chooseRow(n,all,now);return r?utter(n,r):identityLine(n,{known,encounter,now});
 }
 export function selectSocialDialogue(g,pair){

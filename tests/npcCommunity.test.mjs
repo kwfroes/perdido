@@ -39,3 +39,10 @@ b.x=130;b.y=100;physics.sync(b);a._socialReady=b._socialReady=c._socialReady=tru
 let pairs=stepSocial([a,b,c],physics,0,401);assert.equal(pairs.length,1);assert.equal(a._socialPartner,b);
 pairs=stepSocial([a,b,c],physics,SOCIAL.duration,409,pairs);assert.equal(relation(a,b).count,1);stepCommunity(leisure,physics,410);assert(!a._invite&&!b._invite);
 console.log('OK | convite recíproco, alvo comum, conversa exclusiva, vínculo e conclusão');
+const careVillage={isle:3,residents:3,pantry:{food:12,water:8}};
+const healer=npc('3:h',500,500,'curandeiro',careVillage),patient=npc('3:p',530,500,'morador',careVillage);
+patient.mind.needs.thirst=90;const careFrames=[healer,patient].map(n=>({n,routine:{type:'work',place:'healer_station'}}));
+stepCommunity(careFrames,physics,600);assert.equal(patient.mind.needs.thirst,40);assert.equal(careVillage.pantry.water,7);assert.equal(relation(healer,patient).helped,1);
+patient.mind.needs.thirst=90;stepCommunity(careFrames,physics,601);assert.equal(careVillage.pantry.water,7);
+careVillage.pantry.water=6;stepCommunity(careFrames,physics,700);assert.equal(patient.mind.needs.thirst,90);
+console.log('OK | atendimento local, água real, intervalo e reserva comunitária.');

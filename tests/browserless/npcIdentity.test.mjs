@@ -15,10 +15,10 @@ n._help=null;n._invite=null;n._knownStock=null;n.mind=null;n.social=null;n.narra
 G.villageSaved.met.delete(n.id);
 const original=identityOf(n), xp=G.skills.xp.exploracao;
 G.talkTo(n);assert.ok(G.dialog.text.includes(n.name),G.dialog.text);assert.equal(narrativeOf(n).firstMetAt,720);G.dialog.close();
-assert.equal(G.skills.xp.exploracao,xp+3);
+assert.equal(G.skills.xp.exploracao,xp+13);assert.ok(G.skills.journal.includes('comunidade_visita'));
 const texts=new Set();
 for(let i=0;i<7;i++){G.talkTo(n);texts.add(G.dialog.text);G.dialog.close();}
-assert.equal(texts.size,7);assert.equal(n.social.player.count,1);assert.equal(G.skills.xp.exploracao,xp+3);
+assert.equal(texts.size,7);assert.equal(n.social.player.count,1);assert.equal(G.skills.xp.exploracao,xp+13);
 assert.equal(relationshipStage(n),'visitor');
 const before=snapshotIdentity(n);
 const raw=JSON.parse(JSON.stringify(G.serialize()));assert.ok(validateSave(raw).ok,validateSave(raw).error);

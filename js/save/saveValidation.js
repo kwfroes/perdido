@@ -1,3 +1,10 @@
+import {validNpcResponse} from '../data/npcResponses.js';
+import {VETERAN_DISCOVERY_ID} from '../systems/veteranDiscoveries.js';
+import {validVeteranState} from '../systems/veteran.js';
+import {validDiscoveries} from '../game/discoveries.js';
+import {validNpcRegistry} from '../systems/npcProfiles.js';
+import {FAUNA_DIARY} from "../data/faunaDiary.js";
+import {validCatalogStory} from '../systems/npcStories.js';
 import {EVENT_TYPES,IDENTITY_VERSION,IDENTITY_LIMITS} from '../systems/npcIdentity.js';
 import {ROLES} from '../data/npcRoutines.js';
 // Validação de contrato, antes de aplicar ou gravar um save. Não reproduz o
@@ -58,9 +65,11 @@ function agents(x,p,max,fp) {
     opt(v,'firstMetAt',t,(a,q)=>number(a,q,0,MAX_CLOCK));
     opt(v,'daysMet',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.days);for(const d of a)number(d,q,1,Math.floor(MAX_CLOCK/1440)+1,true);});
     opt(v,'events',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.events);for(const e of a){obj(e,q);if(!EVENT_TYPES.includes(e.kind))fail(q,'evento desconhecido');number(e.at,q+'.at',0,MAX_CLOCK);opt(e,'other',q,(z,r)=>text(z,r,100));}});
+    opt(v,'playerResponse',t,(a,q)=>{if(!validNpcResponse(a,MAX_CLOCK))fail(q,'resposta de morador inválida');});
     opt(v,'storyStage',t,(a,q)=>number(a,q,1,5,true));
     opt(v,'storyDay',t,(a,q)=>number(a,q,1,Math.floor(MAX_CLOCK/1440)+1,true));
     if((v.storyStage!=null)!==(v.storyDay!=null))fail(t,'progresso biográfico incompleto');
+    opt(v,'catalogStory',t,(a,q)=>{if(!validCatalogStory(a,Math.floor(MAX_CLOCK/1440)+1))fail(q,'progresso de história catalogada inválido');});
     opt(v,'recent',t,(a,q)=>{arr(a,q,IDENTITY_LIMITS.recent);for(const id of a){text(id,q,100);if(!/^[a-z0-9_:-]+$/i.test(id))fail(q,'ID de fala inválido');}});
   });});});
   let bonded=0;const species=new Set();
@@ -90,7 +99,7 @@ function region(s,p,max) {
   delta(s.delta,p+'.delta',max);
   opt(s,'agents',p,(v,q)=>agents(v,q,max,f));
   opt(s,'ecology',p,(v,q)=>{obj(v,q);opt(v,'fingerprint',q,(z,r)=>{fingerprint(z,r);if(z!==f)fail(r,'não corresponde ao mundo salvo');});opt(v,'pending',q,arr);});
-  opt(s,'caves',p,(v,q)=>{obj(v,q);opt(v,'visited',q,arr);opt(v,'deltas',q,(a,r)=>{obj(a,r);for(const [k,b] of Object.entries(a))delta(b,r+'.'+k,max);});});
+  opt(s,'caves',p,(v,q)=>{obj(v,q);opt(v,'discoveries',q,(a,r)=>{if(!validDiscoveries(a))fail(r,'descobertas inválidas');});opt(v,'visited',q,arr);opt(v,'deltas',q,(a,r)=>{obj(a,r);for(const [k,b] of Object.entries(a))delta(b,r+'.'+k,max);});});
   opt(s,'harbors',p,(a,q)=>{arr(a,q,1000);unique(a,q,(v,r)=>{point(v,r,max);if(v.kind==='walkway'){if(v.x%32!==16||v.y%32!==16||v.x<48||v.y<48||v.x>max-48||v.y>max-48||![0,1,2,3].includes(v.dir)||v.level!==1)fail(r,'passarela inválida');return;}if(v.kind!==undefined)fail(r,'estrutura náutica desconhecida');if(v.x%32||v.y%32||v.x<64||v.y<64||v.x>max-64||v.y>max-64||![0,1,2,3].includes(v.dir)||![1,2].includes(v.level))fail(r,'píer inválido');},true);const occupied=new Set();for(const h of a){const walk=h.kind==='walkway',w=walk?1:h.dir%2?4:2,n=walk?1:h.dir%2?2:4,x=(h.x-w*16)/32,y=(h.y-n*16)/32;for(let dy=0;dy<n;dy++)for(let dx=0;dx<w;dx++){const key=(x+dx)+','+(y+dy);if(occupied.has(key))fail(q,'plataformas sobrepostas');occupied.add(key);}}});
   opt(s,'homes',p,(a,q)=>{arr(a,q,16000);unique(a,q,(v,r)=>{point(v,r,max);type(v.type,r+'.type');opt(v,'items',r,quantities);opt(v,'insideDelta',r,(z,t)=>delta(z,t,max));opt(v,'upDelta',r,(z,t)=>delta(z,t,max));},true);});
   opt(s,'fires',p,(a,q)=>{arr(a,q,16000);unique(a,q,(v,r)=>{point(v,r,max);opt(v,'fuel',r,(z,t)=>number(z,t));opt(v,'lit',r,bool);});});
@@ -137,16 +146,40 @@ export function validateSemantics(s) {
       opt(v,'seen',p,(a,q)=>{arr(a,q,4096);for(const k of a)text(k,q,256);});});
     opt(s,'traits','save',(v,p)=>numericMap(v,p,0,100));
     opt(s,'vitals','save',(v,p)=>{obj(v,p);for(const k of ['hunger','energy','res','water','temperature'])opt(v,k,p,(z,q)=>number(z,q,0,100));opt(v,'wetness',p,(z,q)=>number(z,q,0,1));opt(v,'hp',p,(z,q)=>number(z,q,0,160));opt(v,'poison',p,(z,q)=>number(z,q,0,150));opt(v,'poultice',p,number);});
-    opt(s,'skills','save',(v,p)=>{obj(v,p);for(const k of ['xp','pending','gained'])opt(v,k,p,numericMap);for(const k of ['journal','explored'])opt(v,k,p,strings);});
-    opt(s,'legends','save',(v,p)=>{obj(v,p);opt(v,'rituals',p,strings);opt(v,'active',p,(a,q)=>{obj(a,q);for(const [k,z] of Object.entries(a)){if(!own(LEGENDS,k))fail(q,'lenda desconhecida');obj(z,q+'.'+k);if(z.tier!=null&&!own(TIERS,z.tier))fail(q+'.'+k,'ritual inválido');opt(z,'until',q+'.'+k,number);}});});
+    opt(s,'skills','save',(v,p)=>{obj(v,p);for(const k of ['xp','pending','gained'])opt(v,k,p,numericMap);for(const k of ['journal','explored'])opt(v,k,p,strings);opt(v,'fauna',p,(a,q)=>{obj(a,q);for(const [k,e] of Object.entries(a)){if(!own(FAUNA_DIARY,k))fail(q,'espécie desconhecida');obj(e,q+'.'+k);number(e.count,q+'.count',1,3,true);number(e.at,q+'.at',0,MAX_CLOCK);text(e.encounter,q+'.encounter',120);if(!e.encounter.length)fail(q,'encontro vazio');opt(e,'seen',q,(z,r)=>{arr(z,r,3);for(const v of z){text(v,r,120);if(!v.length)fail(r,'encontro vazio');}});}});});
+    opt(s,'legends','save',(v,p)=>{obj(v,p);for(const key of ['rituals','known','practiced'])opt(v,key,p,(a,q)=>{arr(a,q,10);for(const k of a)if(!own(LEGENDS,k))fail(q,'lenda desconhecida');});opt(v,'active',p,(a,q)=>{obj(a,q);for(const [k,z] of Object.entries(a)){if(!own(LEGENDS,k))fail(q,'lenda desconhecida');obj(z,q+'.'+k);if(z.tier!=null&&!own(TIERS,z.tier))fail(q+'.'+k,'ritual inválido');opt(z,'until',q+'.'+k,number);}});});
     opt(s,'boat','save',(v,p)=>{obj(v,p);if(v.state!==undefined&&!['none','beached','sailing','moored'].includes(v.state))fail(p+'.state','estado inválido');if(v.x!==undefined||v.y!==undefined)point(v,p,max);opt(v,'built',p,(z,q)=>point(z,q,max));opt(v,'cabin',p,bool);opt(v,'cargo',p,(z,q)=>{obj(z,q);quantities(z.items,q+'.items');opt(z,'dur',q,durability);if(Object.keys(z.items).length>20||Object.values(z.items).some(n=>n>50))fail(q,'carga excessiva');});if(v.cargo&&Object.keys(v.cargo.items).length&&!v.wear?.sailboat)fail(p,'carga sem veleiro');if(v.cabin&&(!v.wear?.sailboat||v.state!=='sailing'))fail(p,'cabine inválida');opt(v,'wear',p,(z,q)=>{obj(z,q);opt(z,'dur',q,number);opt(z,'max',q,(n,r)=>{number(n,r);if(n<=0||n>100000000||z.dur>n)fail(r,'capacidade inválida');});opt(z,'repairs',q,number);opt(z,'reinforced',q,bool);opt(z,'sailboat',q,bool);if(z.sailboat&&!z.reinforced)fail(q,'veleiro inválido');if(z.reinforced===true&&(z.built!==true||(!v.built&&!z.broken)))fail(q+'.reinforced','casco reforçado sem canoa fabricada');});});
     for(const k of ['torch','torchStub'])opt(s,k,'save',(v,p)=>{obj(v,p);opt(v,'left',p,number);});
     opt(s,'scene','save',(v,p)=>{obj(v,p);if(v.house==null&&v.cave==null)fail(p,'cena inválida');if(v.house!=null)id(v.house,p+'.house');if(v.cave!=null)id(v.cave,p+'.cave');});
+    opt(s,'veteran','save',(v,p)=>{if(!validVeteranState(v,max,s.code,s.clock.minutes))fail(p,'registro do viajante inválido');});
+    opt(s,'npcProfiles','save',(v,p)=>{if(max!==12800||!validNpcRegistry(v))fail(p,'registro de perfis inválido');});
     region(s,'save',max);
     const pets=new Set();let occupants=0;
     const checkPets=(r,active)=>{for(const q of r.agents?.animals||[]){if(transferredId(q.id)){if(pets.has(q.id))fail('agents','companheiro viajante duplicado');pets.add(q.id);}if(q.companion?.aboard&&(!active||++occupants>(s.boat?.wear?.sailboat?2:1)||s.boat?.state!=='sailing'||!s.boat?.wear?.reinforced))fail('agents','passageiro sem embarcação ou capacidade');if(q.companion?.cabin&&!s.boat?.wear?.sailboat)fail('agents','cabine ausente');if(q.companion?.shelter&&!r.homes?.some(h=>h.id===q.companion.shelter.house&&!h.inHouse))fail('agents','abrigo do companheiro não existe');}};
+    const discoveries=new Set();
+    const checkStories=(r,regionId,at)=>{
+      for(const entry of r.caves?.discoveries||[]){
+        if(discoveries.has(entry.id))fail('caves.discoveries','descoberta duplicada');
+        discoveries.add(entry.id);
+        if(VETERAN_DISCOVERY_ID.test(entry.id)){
+          const found=s.veteran?.discoveries?.find(e=>e.id===entry.id);
+          if(!found||found.region!==regionId||found.reward!==entry.reward||found.day>Math.floor(at/1440)+1||entry.source!=='Viajante')fail('caves.discoveries','pista do viajante incompatível');
+          continue;
+        }
+        const profile=entry.id.slice(0,9);
+        if(!Object.entries(s.npcProfiles?.assignments||{}).some(([k,v])=>k.startsWith(regionId+'|')&&v===profile))fail('caves.discoveries','perfil não pertence à região');
+        if(!(r.agents?.npcs||[]).some(n=>n.identity?.catalogStory?.profile===profile&&n.identity.catalogStory.secrets.includes(entry.id)))fail('caves.discoveries','segredo não revelado');
+      }
+      for(const n of r.agents?.npcs||[]){
+        if(n.identity?.playerResponse&&!validNpcResponse(n.identity.playerResponse,at))fail('agents.npcs.identity.playerResponse','resposta futura ou inválida');
+        const story=n.identity?.catalogStory;if(!story)continue;
+        if(!validCatalogStory(story,Math.floor(at/1440)+1)||s.npcProfiles?.assignments?.[regionId+'|'+n.id]!==story.profile)fail('agents.npcs.identity.catalogStory','história não pertence ao morador ou à data salva');
+      }
+    };
+    checkStories(s,s.atlas?.active||'C',s.clock.minutes);
     checkPets(s,true);
-    for(const [id,a] of Object.entries(s.atlas?.archives||{})){region(a.state,'atlas.archives.'+id+'.state',12800);checkPets(a.state,false);}
+    for(const [id,a] of Object.entries(s.atlas?.archives||{})){region(a.state,'atlas.archives.'+id+'.state',12800);checkPets(a.state,false);checkStories(a.state,id,a.at);}
+    for(const e of s.veteran?.discoveries||[])if(!discoveries.has(e.id))fail('caves.discoveries','pista do viajante ausente');
     return {ok:true};
   } catch(e) { return {ok:false,error:'Save inconsistente: '+e.message}; }
 }

@@ -429,6 +429,10 @@ export class Fauna {
     const def = a.def, beh = def.behavior, active = bonded(a)||this.isActive(def,a), pd = dist(a.x, a.y, px, py);
     if(this.physics&&Number.isFinite(this.minutes))advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting||a.state==='rest'||a.state==='den',moving:(['walk','flee','hop','fly'].includes(a.state)||(a.species==='graxaim_do_campo'||isBigCat(a))&&a.state==='hunt'||beh==='penguin'&&['swim','run'].includes(a.state))});
     a.animT += dt; a.resting = false;
+    if(a.species==='sarue'){
+      a._freezeCooldown=Math.max(0,(a._freezeCooldown||0)-dt);
+      if(a._freezeT>0){a._freezeT=Math.max(0,a._freezeT-dt);a.state='rest';a.anim='rest';a.resting=true;a.fleeT=0;return;}
+    }
     if(a._alertT>0)a._alertT=Math.max(0,a._alertT-dt);
     if(a._boaHeldUntil>this._t){a.state='idle';a.anim='idle';return;}
     if(beh==='bigcat'){bigCatStep(this,a,dt,px,py);return;}
@@ -557,12 +561,19 @@ export class Fauna {
         if (def.flee === 'hop') { if (a.state !== 'hop'||a.timer<=0) { a.state = 'hop'; a.anim = 'hop'; a.animT = 0; a.timer = 0.5; a.target = { x: tx, y: ty }; } a.timer-=dt;this.step(a,a.target.x,a.target.y,(def.hop||20)/.5,dt);return; }
         else { a.state = 'flee'; a.anim = def.anims.run ? 'run' : 'walk'; const sp = (def.runSpeed || def.speed * 2) * a.speedMul;
           // encurralado (parede de água, tronco): tenta escapar de lado em vez de ficar parado
-          if(beh==='walker'&&this.physics&&this.nav&&this.solid(a)){this.escapeStep(a,a.lastThreat||{x:px,y:py},sp,dt);return;}
+          if(beh==='walker'&&this.physics&&this.nav&&this.solid(a)){const threat=a.lastThreat||{x:px,y:py},moved=this.escapeStep(a,threat,sp,dt);
+            if(a.species==='sarue'){
+              a._cornerT=moved>.01?0:(a._cornerT||0)+dt;
+              if(a._cornerT>.75&&dist(a.x,a.y,threat.x,threat.y)<40&&!a._freezeCooldown){
+                a._freezeT=2.5+a.rng()*1.5;a._freezeCooldown=18;a._cornerT=0;a.fleeT=0;a._escape=null;a.state='rest';a.anim='rest';a.resting=true;
+              }
+            }return;}
           if (this.step(a, tx, ty, sp, dt) < 0.01) { a.stuck += dt; const ang = Math.atan2(ay, ax);
             for (const k of [1, -1, 2, -2]) { const b = ang + k * Math.PI / 3; if (this.step(a, a.x + Math.cos(b) * 80, a.y + Math.sin(b) * 80, sp, dt) > 0.01) { a.stuck = 0; break; } } }
           return; }
       }
     }
+    if(a.species==='sarue')a._cornerT=0;
     if(a.mind.goal!=='flee'){a._escape=null;a._escapeExtended=false;}
     if (a.alpha < 1 && a.timer <= 0) a.alpha = Math.min(1, a.alpha + dt);
     // ---- comportamento normal ----

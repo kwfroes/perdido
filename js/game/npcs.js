@@ -1,8 +1,14 @@
+import {npcResponseContext,npcResponseScene,resolveNpcResponse} from '../systems/npcResponses.js';
+import {makeRelationshipSignal,stepRelationshipSignal,drawRelationshipSignal} from '../ui/relationshipSignal.js';
+import {LEGENDS,LEARNED_LEGENDS,TIERS} from '../systems/legends.js';
+import {teachingQuote,learnFromLeader,ingredientOffers,ingredientQuote,exchangeIngredient} from '../systems/npcLegends.js';
+import {NPC_BODY,npcPace,easedNpcPace} from "../systems/npcPace.js";
 import {selectPlayerDialogue,selectSocialDialogue} from '../systems/npcDialogue.js';
-import {identityOf,npcMind,recordPlayerEncounter,recordIdentityEvent} from '../systems/npcIdentity.js';
+import {identityOf,npcMind,recordPlayerEncounter,recordIdentityEvent,relationshipStage} from '../systems/npcIdentity.js';
 import { societyOf,pantryOf,householdOf,reputationLabel,shareFamilyMeal } from '../systems/villageSociety.js';
 import { donationOptions,donate,recipes,tradeQuote,trade } from '../systems/villageTrade.js';
 import { ITEMS } from '../data/items.js';
+import {profileSenses} from '../systems/npcProfiles.js';
 import { stepCommunity,reportedDanger,helperTask,completeHelp } from '../systems/npcCommunity.js';
 import { GOODS, workOf, cargoCount, cargoLabel, workTask, workJob, workTool, workSeconds, canProduce, produce, canDeliver, deliver, repairWork, toolForJob, collectForNeed } from '../systems/npcWork.js';
 import { stepSocial, talkWithPlayer } from '../systems/npcSocial.js';
@@ -33,6 +39,15 @@ export function hasCompanion(physics,n){
 }
 export class NpcMixin {
   initNpcs() { this.npcs = []; for (const v of this.villages || []) this.populateVillage(v); this._npcActive = new Set(); this._npcT = 0; this._socialPairs = []; this._ambientPair=null;this._ambientAfter=0;this._npcRainSeen=null;this._npcRainEnded=null; }
+  ensureVillageHealers(){
+    for(const v of this.villages||[]){
+      const ns=this.npcs.filter(n=>n.village===v&&!n.departed);
+      if(ns.some(n=>n.role==='curandeiro')||ns.length<6)continue;
+      const candidates=ns.filter(n=>!['lider','guardiao'].includes(n.role)&&!cargoCount(n));
+      const n=candidates.find(n=>n.role==='morador')||[...candidates].reverse().find(n=>ns.filter(q=>q.role===n.role).length>1)||candidates.find(n=>n.role==='artesao');
+      if(n){identityOf(n);n.role='curandeiro';n._taskDay=null;n._tasks=null;n._goal=null;n._nav=null;}
+    }
+  }
   // ---------- geração (identidade e lugares) ----------
   populateVillage(v) {
     const W = this.world, isle = W.vilaIsles.find(q => q.id === v.isle), rng = mulberry32(streamSeed(W.key || W.code, 'moradores-' + v.isle));
@@ -69,6 +84,10 @@ export class NpcMixin {
       fishing_spot: place(pt(fishC), 24), dock: place(pt(dockC), 20), hunting_area: place(pt(far), 40), workbench: place({ x: lead.x + 70, y: lead.y + 26 }, 18),
       water_source: place(pt(pond.length ? nearest(pond) : fishC), 20), guard_post: place(pt(nearest(shore, { x: W.start.x, y: W.start.y })), 14) };
     for (const k of Object.keys(P)) if (k !== 'houses') for (const s of P[k].slots) if (!this.npcWalkable(s.x, s.y, id)) Object.assign(s, { x: P[k].x, y: P[k].y });
+    // Locais alcançáveis já validados, sem criar edifício ou mudar o gerador.
+    P.herb_grove=place(pt(farmCell.length?farmCell[Math.floor(farmCell.length*.65)]:far),24);
+    P.clay_bank=place({x:P.water_source.x,y:P.water_source.y},32);
+    P.healer_station=place({x:P.meeting_area.x,y:P.meeting_area.y},38,8);
     P.patrol = [P.guard_post, P.meeting_area, P.dock, P.fishing_spot];
     return P;
   }
@@ -151,6 +170,7 @@ export class NpcMixin {
     for(const n of this.npcs||[]){
       if(n.departed)continue;
       if(!this._npcActive.has(n.village.isle)||!n.seen||n._blockedSpawn)continue;
+      stepRelationshipSignal(n,dt);
       if(n.talking>0){
         n.talking-=dt;n.moving=false;frames.push({n,paused:true});
         // Conversar não cancela um compromisso de abastecimento válido.
@@ -172,11 +192,12 @@ export class NpcMixin {
       if(n._senseT<=0&&!n.hidden){
         n._senseT=0.4+(n.seed%5)*0.06;
         const env={dark:this.clock.isNight,rain:!!this.weather?.raining};
+        const senses=profileSenses(n,HUMAN_SENSES), radius=160+Math.max(0,Math.ceil((senses.vision-HUMAN_SENSES.vision)*1.25));
         let danger=null;
-        for(const b of physics.query({x:n.x-160,y:n.y-160,w:320,h:320})){
+        for(const b of physics.query({x:n.x-radius,y:n.y-radius,w:radius*2,h:radius*2})){
           const a=b.agent;if(b.kind!=='animal'||(!a.def?.ambush&&!['serpent','bigcat'].includes(a.def?.behavior)))continue;
           const serpent=a.def?.behavior==='serpent';
-          const p=perceive(physics.collision,n,a,serpent?{...HUMAN_SENSES,vision:92,touch:28}:HUMAN_SENSES,env);
+          const p=perceive(physics.collision,n,a,serpent?profileSenses(n,{...HUMAN_SENSES,vision:92,touch:28}):senses,env);
           if(p&&(!danger||p.distance<danger.distance))danger={...p,kind:a.species};
         }
         if(danger){
@@ -185,10 +206,10 @@ export class NpcMixin {
           remember(mind,'threat',danger,now,20);
         }
         if(this.player&&!this.boat?.sailing){
-          const p=perceive(physics.collision,n,this.player,HUMAN_SENSES,{...env,lit:!!(this.lanternOn?.()||this.torch?.left>0)});
+          const p=perceive(physics.collision,n,this.player,senses,{...env,lit:!!(this.lanternOn?.()||this.torch?.left>0)});
           if(p)remember(mind,'player',p,now,90);
         }
-        const heard=this.sounds?.hear(physics.collision,n,HUMAN_SENSES,{rain:env.rain,after:n._heardEvent||0,filter:e=>['tool','bow','impact','rattle','bee_alarm'].includes(e.kind)});
+        const heard=this.sounds?.hear(physics.collision,n,senses,{rain:env.rain,after:n._heardEvent||0,filter:e=>['tool','bow','impact','rattle','bee_alarm'].includes(e.kind)});
         if(heard){
           n._heardEvent=heard.event;
           if(heard.kind==='rattle'||heard.kind==='bee_alarm'){if(!danger)remember(mind,'threat',sensoryMemory(heard),now,16);}
@@ -319,7 +340,9 @@ export class NpcMixin {
       const d=Math.hypot(n._goal.x-n.x,n._goal.y-n.y);
       if(d>3){
         const ox=n.x,oy=n.y;
-        const moved=nav.move(n,n._goal,NPC.SPEED,dt,w,h,valid);
+        const targetSpeed=npcPace(n,task,{cargo:cargoCount(n),fatigue:mind.needs.fatigue,urgent:intention==='assist',danger:intention==='safety'});
+        n._pace=easedNpcPace(n.moving?n._pace:0,targetSpeed,d,dt);
+        const moved=nav.move(n,n._goal,n._pace,dt,w,h,valid);
         n.moving=moved>0.02;n.state=n.moving?((cargoCount(n)>0||(supply&&mind.carry[res]&&task.type!=='supply'))?'CARRYING':'WALKING'):'IDLE';
         n._produce=0;
         if(supply&&planStep(mind)==='collect'&&mind.plan.elapsed>0)mind.plan.elapsed=0;
@@ -348,7 +371,7 @@ export class NpcMixin {
             const job=workJob(n,task.place);
             if(job&&canProduce(n,job,now)){
               toolForJob(n,job);n._produce=(n._produce||0)+dt;
-              if(n._produce>=workSeconds(job)){n._produce=0;if(produce(n,job,now))trace(mind,'work',cargoLabel(n),now);}
+              if(n._produce>=workSeconds(job,n)){n._produce=0;if(produce(n,job,now))trace(mind,'work',cargoLabel(n),now);}
             }else if(job){n.state='IDLE';n._produce=0;}
           }
           if(Math.hypot(goal.x-n.x,goal.y-n.y)>4)n.face=[goal.x-n.x,goal.y-n.y];}
@@ -407,18 +430,27 @@ export class NpcMixin {
     const side=old&&n.moving?(horizontal?ax>=ay*.78:ax>ay*1.28):ax>ay;
     return n._drawDir=side?(dx>0?'right':'left'):(dy<0?'up':'down');
   }
+  drawHealerGear(ctx,n,dir,py){
+    const im=this.assets.npc_healer_gear;if(n.role!=='curandeiro'||!im)return;
+    const col=['indigena','quilombola','ribeirinho'].indexOf(n.village.povo)*2+(n.sex==='m'?1:0);
+    if(col<0)return;
+    const row=dir==='down'?0:dir==='up'?1:2, y=py+19, x=Math.round(n.x)-10;
+    if(dir==='right'){ctx.save();ctx.translate(Math.round(n.x)+10,y);ctx.scale(-1,1);ctx.drawImage(im,col*24,row*28,24,28,0,0,20,25);ctx.restore();}
+    else ctx.drawImage(im,col*24,row*28,24,28,x,y,20,25);
+  }
   drawNpc(ctx, n) {
-    const a = this.assets, S = NPC_SPRITES, [cw, ch] = S.cell, [ax, ay] = S.anchor, px = Math.round(n.x - ax), py = Math.round(n.y - ay);
+    const a = this.assets, S = NPC_SPRITES, [cw, ch] = S.cell, [ax, ay] = S.anchor, {width:dw,height:dh,anchorX,anchorY}=NPC_BODY, px = Math.round(n.x - anchorX), py = Math.round(n.y - anchorY);
     const sig=n._communitySignal;
+    if(!this.dialog?.isOpen)drawRelationshipSignal(ctx,n._relationshipSignal,n.x,py-(sig&&sig.until>this.clock.minutes?12:0));
     if(sig&&sig.until>this.clock.minutes){ctx.save();ctx.fillStyle='rgba(27,22,14,.9)';ctx.fillRect(Math.round(n.x)-6,py-12,12,11);ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillStyle=sig.label==='!'?'#ffbf73':'#e0eccf';ctx.fillText(sig.label,Math.round(n.x),py-3);ctx.restore();}
-    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(n.x, n.y - 2, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(n.x, n.y - 2, NPC_BODY.shadowX, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     const place = n.task ? n.task.place.replace(/:\d+/, '') : '', row0 = ACTIVITY_ANIM[place];
     if (n.state === 'WORKING' && row0 !== undefined && (CAN_ANIM[n.role] || []).includes(place)) { const im = a[`npc_${n.sheet}_work`]; if (im) { const row = row0, f = Math.floor(n.animT * 4) % 3, left = n.face[0] < 0;
-      if (left) { ctx.save(); ctx.translate(px + cw, py); ctx.scale(-1, 1); ctx.drawImage(im, f * cw, row * ch, cw, ch, 0, 0, cw, ch); ctx.restore(); } else ctx.drawImage(im, f * cw, row * ch, cw, ch, px, py, cw, ch); return; } }
+      if (left) { ctx.save(); ctx.translate(px + dw, py); ctx.scale(-1, 1); ctx.drawImage(im, f * cw, row * ch, cw, ch, 0, 0, dw, dh); ctx.restore(); } else ctx.drawImage(im, f * cw, row * ch, cw, ch, px, py, dw, dh); this.drawHealerGear(ctx,n,left?'left':'right',py);return; } }
     const im = a[`npc_${n.sheet}_walk`]; if (!im) return; const row = S.walk.rows[this.npcDir(n)];
     const sd = (this.npcDir(n) === 'left' || this.npcDir(n) === 'right') ? 9.5 : 10.5;                           // px por quadro da sequência (mesmos valores do jogador)
-    const col = n.state === 'WALKING' || n.state === 'CARRYING' ? S.walk.steps[Math.floor((n.stepAcc || 0) / sd) % 4] : S.walk.idle;
-    ctx.drawImage(im, col * cw, row * ch, cw, ch, px, py, cw, ch);
+    const col = n.moving !== false && (n.state === 'WALKING' || n.state === 'CARRYING') ? S.walk.steps[Math.floor((n.stepAcc || 0) / sd) % 4] : S.walk.idle;
+    ctx.drawImage(im, col * cw, row * ch, cw, ch, px, py, dw, dh);this.drawHealerGear(ctx,n,this.npcDir(n),py);
     if (cargoCount(n)||n.state === 'CARRYING') { ctx.fillStyle = '#8a5a2b'; ctx.fillRect(Math.round(n.x) - 6, py + 22, 12, 8); ctx.fillStyle = '#c99a5b'; ctx.fillRect(Math.round(n.x) - 5, py + 22, 10, 2);
       const good=Object.keys(workOf(n).cargo)[0], icon=a.itemIcons?.[GOODS[good]?.icon];if(icon)ctx.drawImage(icon,Math.round(n.x)-4,py+17,8,8);
     }else if(n.state==='WALKING'||n.state==='WORKING'){
@@ -430,14 +462,57 @@ export class NpcMixin {
   npcNear(x, y, r) { let best = null, bd = r; for (const n of this.npcs || []) { if (n.departed || n.hidden || n._blockedSpawn || !this._npcActive.has(n.village.isle)) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best ? { target: best, dist: bd } : null; }
   npcLabel(n) { return `${n.name}, ${n.sex === 'f' ? ROLES[n.role].fem : ROLES[n.role].label}`; }
   villageContact(n){return !n.departed&&!n.hidden&&!n._blockedSpawn&&!this.cave&&this._npcActive.has(n.village.isle)&&Math.hypot(this.player.x-n.x,this.player.y-n.y)<=44&&lineOfSight(this.collision,this.player.x,this.player.y-10,n.x,n.y-2);}
-  interactNpc(n){if(n.role!=='lider'||!this.villageContact(n))return this.talkTo(n);return this.villageMenu(n);}
+  interactNpc(n){if(!this.villageContact(n))return this.talkTo(n);if(n.role==='lider')return this.villageMenu(n);if(n.role==='curandeiro')return this.healerMenu(n);if(ingredientOffers(n).length)return this.professionMenu(n);return this.talkTo(n);}
+  healerAvailable(n){return this.villageContact(n)&&!['FLEEING','ALERT','FIGHTING'].includes(n.state)&&(!n.mind||!reportedDanger(n,this.clock.minutes))&&(n.role==='curandeiro'||n.role==='lider'&&!this.npcs.some(x=>x.village===n.village&&x.role==='curandeiro'&&!x.departed));}
+  legendTeachingMenu(n,page=0){
+    if(!this.villageContact(n)||n.role!=='lider')return false;
+    const list=LEARNED_LEGENDS, pages=Math.ceil(list.length/3);page=(page+pages)%pages;
+    const opts=list.slice(page*3,page*3+3).map(k=>({label:LEGENDS[k].label, hint:this.legends.knows(k)?'Conhecida':'Ver condições',run:()=>this.legendTeachingDetail(n,k,page)}));
+    opts.push({label:'Mais →',hint:(page+1)+'/'+pages,run:()=>this.legendTeachingMenu(n,page+1)},{label:'Voltar',run:()=>this.villageMenu(n)});
+    this.menu.show('Aprender lendas',opts);this.menu.kind='village';return true;
+  }
+  legendTeachingDetail(n,k,page){
+    if(!this.villageContact(n))return false;const q=teachingQuote(this,n,k);
+    const price=q.ok?Object.entries(q.give).map(([it,a])=>a+' '+ITEMS[it].label).join(' + ')||'Sem cobrança':q.why;
+    this.menu.show(LEGENDS[k].label,[{label:price,disabled:true},{label:'Aprender',disabled:!q.ok,run:()=>{if(!this.villageContact(n))return;const r=learnFromLeader(this,n,k);if(r.ok){this.mark('lenda_ensinada');if(LEARNED_LEGENDS.every(x=>this.legends.knows(x)))this.mark('lendas_todas');this.handSync();this.toast('Aprendeu: '+LEGENDS[k].label,3);}else this.toast(r.why,3);this.legendTeachingMenu(n,page);}},{label:'Voltar',run:()=>this.legendTeachingMenu(n,page)}]);this.menu.kind='village';return true;
+  }
+  professionMenu(n){
+    if(!this.villageContact(n))return false;
+    this.menu.show(this.npcLabel(n),[{label:'Conversar',run:()=>this.talkTo(n)},{label:'Ingredientes do ofício',run:()=>this.ingredientMenu(n)}]);this.menu.kind='village';return true;
+  }
+  ingredientMenu(n){
+    if(!this.villageContact(n))return false;
+    const opts=ingredientOffers(n).map(o=>{const q=ingredientQuote(n,this.items,o);return {label:'Receber '+ITEMS[o.item].label.toLowerCase(),hint:q.ok?o.qty+' '+ITEMS[o.pay].label:q.why,disabled:!q.ok,run:()=>{if(!this.villageContact(n))return;const r=exchangeIngredient(n,this.items,o);if(r.ok){this.mark('comunidade_troca');recordIdentityEvent(n,'trade_completed',this.clock.minutes);this.handSync();}this.toast(r.ok?'Troca concluída.':r.why,2);this.ingredientMenu(n);}};});
+    opts.push({label:'Voltar',run:()=>n.role==='curandeiro'?this.healerMenu(n):this.professionMenu(n)});this.menu.show('Ingredientes do ofício',opts);this.menu.kind='village';return true;
+  }
+  healerMenu(n){
+    if(!this.healerAvailable(n)){this.toast('O curandeiro está indisponível.',2);return false;}
+    const opts=[{label:'Conversar',run:()=>this.talkTo(n)},{label:'Preparar uma lenda',run:()=>this.healerLegendMenu(n) }];
+    if(n.role==='curandeiro')opts.push({label:'Ingredientes do ofício',run:()=>this.ingredientMenu(n)});
+    opts.push({label:'Aplicar cataplasma (1 da mochila)',disabled:!(this.vitals.poison>0&&this.items.cataplasma>0),run:()=>{if(!this.healerAvailable(n)||!(this.items.cataplasma>0)||!this.vitals.applyPoultice())return;if(--this.items.cataplasma===0)delete this.items.cataplasma;this.handSync();this.toast('Cataplasma aplicado.',2);}});
+    if(n.role==='lider')opts.push({label:'Voltar',run:()=>this.villageMenu(n)});
+    this.menu.show(this.npcLabel(n),opts);this.menu.kind='village';return true;
+  }
+  healerLegendMenu(n,page=0){
+    if(!this.healerAvailable(n))return false;const list=Object.keys(LEGENDS).filter(k=>this.legends.knows(k)),pages=Math.ceil(list.length/4);page=(page+pages)%pages;
+    const opts=list.slice(page*4,page*4+4).map(k=>({label:LEGENDS[k].label,run:()=>this.healerTierMenu(n,k,page)}));
+    if(pages>1)opts.push({label:'Mais →',hint:(page+1)+'/'+pages,run:()=>this.healerLegendMenu(n,page+1)});
+    opts.push({label:'Voltar',run:()=>this.healerMenu(n)});this.menu.show('Preparação assistida',opts);this.menu.kind='village';return true;
+  }
+  healerTierMenu(n,k,page){
+    if(!this.healerAvailable(n))return false;
+    const opts=Object.keys(TIERS).map(t=>{const q=this.legendCan(k,t,n);return {label:TIERS[t].label,hint:q.ok?'Preparar':q.why,disabled:!q.ok,run:()=>{if(this.makeLegend(k,t,n))return;this.healerTierMenu(n,k,page);}};});
+    opts.push({label:'Voltar',run:()=>this.healerLegendMenu(n,page)});this.menu.show(LEGENDS[k].label,opts);this.menu.kind='village';return true;
+  }
   villageMenu(n){
     if(!this.villageContact(n))return false;
     this.menu.show(n.village.name,[
       {label:'Conversar',run:()=>this.talkTo(n)},
       {label:'Situação da vila',run:()=>this.villageReport(n)},
       {label:'Doar recursos',run:()=>this.villageDonationMenu(n)},
-      {label:'Trocar recursos',run:()=>this.villageTradeMenu(n)}
+      {label:'Trocar recursos',run:()=>this.villageTradeMenu(n)},
+      {label:'Aprender lendas',run:()=>this.legendTeachingMenu(n)},
+      ...(this.healerAvailable(n)?[{label:'Preparo assistido (apoio)',run:()=>this.healerMenu(n)}]:[])
     ]);this.menu.kind='village';return true;
   }
   villageReport(n){
@@ -449,7 +524,7 @@ export class NpcMixin {
   villageDonationMenu(n,page=0){
     if(!this.villageContact(n))return false;
     const list=donationOptions(n.village,this.items),pages=Math.max(1,Math.ceil(list.length/4));page=(page+pages)%pages;
-    const opts=list.slice(page*4,page*4+4).map(o=>({label:ITEMS[o.item].label,disabled:!o.enabled,run:()=>{if(!this.villageContact(n))return;const r=donate(n.village,this.items,o.item,this.clock.minutes);if(r.ok){recordIdentityEvent(n,'donation_received',this.clock.minutes);this.handSync();this.toast('Doação entregue'+(r.rep?' · reputação +'+r.rep:'')+'.',2);}else this.toast(r.why,2);this.villageDonationMenu(n,page);}}));
+    const opts=list.slice(page*4,page*4+4).map(o=>({label:ITEMS[o.item].label,disabled:!o.enabled,run:()=>{if(!this.villageContact(n))return;const r=donate(n.village,this.items,o.item,this.clock.minutes);if(r.ok){this.mark?.('comunidade_doacao');recordIdentityEvent(n,'donation_received',this.clock.minutes);this.handSync();this.toast('Doação entregue'+(r.rep?' · reputação +'+r.rep:'')+'.',2);}else this.toast(r.why,2);this.villageDonationMenu(n,page);}}));
     if(!opts.length)opts.push({label:'Sem itens para doar',disabled:true});
     if(pages>1)opts.push({label:'Mais →',hint:(page+1)+'/'+pages,run:()=>this.villageDonationMenu(n,page+1)});
     opts.push({label:'Voltar',run:()=>this.villageMenu(n)});this.menu.show('Doar 1 unidade',opts);this.menu.kind='village';return true;
@@ -458,7 +533,7 @@ export class NpcMixin {
     if(!this.villageContact(n))return false;
     const opts=recipes(n.village,this.clock.minutes).map(r=>{
       const q=tradeQuote(n.village,this.items,r.id,this.clock.minutes);
-      return {label:r.label,hint:q.ok?Object.entries(r.give).map(([k,v])=>v+' '+ITEMS[k].label.toLowerCase()).join(' + '):q.why,disabled:!q.ok,run:()=>{if(!this.villageContact(n))return;const t=trade(n.village,this.items,r.id,this.clock.minutes);if(t.ok)recordIdentityEvent(n,'trade_completed',this.clock.minutes);this.handSync();this.toast(t.ok?'Troca concluída.':t.why,2);this.villageTradeMenu(n);}};
+      return {label:r.label,hint:q.ok?Object.entries(r.give).map(([k,v])=>v+' '+ITEMS[k].label.toLowerCase()).join(' + '):q.why,disabled:!q.ok,run:()=>{if(!this.villageContact(n))return;const t=trade(n.village,this.items,r.id,this.clock.minutes);if(t.ok){this.mark?.('comunidade_troca');recordIdentityEvent(n,'trade_completed',this.clock.minutes);}this.handSync();this.toast(t.ok?'Troca concluída.':t.why,2);this.villageTradeMenu(n);}};
     });
     opts.push({label:'Voltar',run:()=>this.villageMenu(n)});this.menu.show('Trocas da vila',opts);this.menu.kind='village';return true;
   }
@@ -493,13 +568,28 @@ export class NpcMixin {
       else if(mind.needs.thirst>75){urgentContexts=['thirsty'];line='Preciso buscar água daqui a pouco.';}
       else if(mind.needs.hunger>75){urgentContexts=['hungry'];line='Preciso passar em casa para comer.';}
       else if(mind.needs.fatigue>75){urgentContexts=['tired'];line='Preciso descansar um pouco.';}
+      else if(n.role==='curandeiro'&&n._careAgain>now&&n._careAgain-now>=18){urgentContexts=['care_just_completed'];line='Acabei de oferecer água a um morador que estava com sede.';}
       else if(cargoCount(n)){urgentContexts=['carrying_resources'];line='Estou levando '+cargoLabel(n)+' para a comunidade.';}
       else if(n._knownStock&&now-n._knownStock.at<60&&n._knownStock.food<3&&n.village.pantry?.food<3){urgentContexts=['food_stock_low'];line='Estamos com pouco alimento guardado.';}
       else if(n._knownStock&&now-n._knownStock.at<60&&n._knownStock.water<3&&n.village.pantry?.water<3){urgentContexts=['water_stock_low'];line='Estamos com pouca água guardada.';}
     }
     line=selectPlayerDialogue(this,n,{known:recognized,encounter,previousContact,danger,urgentContexts})||line;
-    this.dialog.show(this.npcLabel(n)+' — '+n.village.name,line);
-    if(!known){met.add(n.id);this.gain('exploracao',3);}
+    const title=this.npcLabel(n)+' — '+n.village.name;
+    // Aviso urgente continua disponível sem travar o jogador numa resposta.
+    if(danger)this.dialog.show(title,line);
+    else{
+      const kind=npcResponseContext({known:recognized,danger,urgentContexts,selectedContext:n._playerDialogueContext,line});
+      const scene=npcResponseScene(n,kind,line,now);
+      this.dialog.showChoices(title,scene,choice=>{
+        // Um diálogo aberto pela interação real só resolve no mesmo morador.
+        if(n.departed||!this.npcs.includes(n))return false;
+        const result=resolveNpcResponse(n,scene,choice,this.clock.minutes);if(!result)return false;
+        n._relationshipSignal=makeRelationshipSignal(result.affinity);
+        if(relationshipStage(n,true)==='trusted_friend')this.mark?.('comunidade_amizade');
+        return result.reply;
+      });
+    }
+    if(!known){met.add(n.id);this.gain('exploracao',3);this.mark?.('comunidade_visita');}if(relationshipStage(n,true)==='trusted_friend')this.mark?.('comunidade_amizade');
     return true;
   }
 }

@@ -51,7 +51,7 @@ export class CanoeMixin {
     for(const [k,q] of Object.entries(CANOE.UPGRADE)){this.items[k]-=q;if(!this.items[k])delete this.items[k];}
     this.hideCanoe();this.makeBuiltCanoe(old.x,old.y,state==='beached',true);Object.assign(b,{x,y,dir,state});
     c.reinforced=true;c.max=Math.min(100000000,c.max*2);c.dur=Math.min(c.max,c.max*(frac+.25));c.warned=CANOE.WARN.filter(t=>this.canoeFrac<t).length;
-    this.gain('construcao',10);this.toast('Canoa reforçada pronta!',3);return true;
+    this.gain('construcao',10);this.mark?.('reforcar_canoa');this.toast('Canoa reforçada pronta!',3);return true;
   }
   get canoeFrac() { return this.canoe.max ? this.canoe.dur / this.canoe.max : 0; }
   repairProfile(atSea=this.boat.sailing){const R=CANOE.REPAIR,h=!atSea&&this.portForBoat?.();return {...R,place:atSea?'mar':h?h.level===2?'estaleiro':'píer':'praia',cost:{madeira:h?1:2,corda:1},frac:h?.level===2?.5:.25,minutes:atSea?60:(h?h.level===2?10:15:30)*(this.player?.def?.talent?.landRepairTime??1)};}
@@ -102,7 +102,7 @@ export class CanoeMixin {
     if(!Object.entries(R.cost).every(([it,q])=>(this.items[it]||0)>=q)){this.toast('Reparo cancelado: faltam materiais.');return;}
     for (const [it, q] of Object.entries(R.cost)) { this.items[it] -= q; if (!this.items[it]) delete this.items[it]; }
     if (k.sea && (this.rng || Math.random)() < this.repairRisk()) { this.toast('O conserto no mar não deu certo. A madeira e a corda se perderam.', 3); return; }
-    const g = this.repairGain(R); c.dur = Math.min(c.max, c.dur + g); c.repairs++; this.gain('navegacao', 8); c.warned = CANOE.WARN.filter(t => this.canoeFrac < t).length;
+    const g = this.repairGain(R); c.dur = Math.min(c.max, c.dur + g); c.repairs++; this.gain('navegacao', 8); if(['píer','estaleiro'].includes(R.place))this.mark?.('reparo_porto'); c.warned = CANOE.WARN.filter(t => this.canoeFrac < t).length;
     this.toast(`${this.canoeName} ${c.sailboat?'consertado':'consertada'}: +${Math.round(g / c.max * 100)}% (agora ${Math.round(this.canoeFrac * 100)}%).${c.built ? '' : ' A madeira velha aguenta cada vez menos.'}`, 3);
   }
   wearCanoe(d, rowDistance=d) {

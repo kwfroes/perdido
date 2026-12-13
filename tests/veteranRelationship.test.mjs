@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {VETERAN_STANCE,newVeteranRelationship,veteranRelation,validVeteranRelationship,veteranRelationshipContext,planVeteranGift,planVeteranResolution,veteranGiftCandidates,VETERAN_GIFTS} from '../js/systems/veteranRelationship.js';
+import {VETERAN_DIALOGUE_BY_ID as byId,VETERAN_DIALOGUES as scenes} from '../js/data/veteranDialogues.js';
+import {newVeteranState,validVeteranState} from '../js/systems/veteran.js';
+import {recordVeteranChoice,selectVeteranDialogue} from '../js/systems/veteranDialogues.js';
+import {ITEMS} from '../js/data/items.js';
+import {DialogueFlow} from '../js/systems/dialogueChoices.js';
+assert(scenes.every(s=>s.choices.every(c=>Object.hasOwn(VETERAN_STANCE,c.stance))));
+assert(VETERAN_GIFTS.every(g=>Object.hasOwn(ITEMS,g.item)));
+assert(!VETERAN_GIFTS.some(g=>/kit_|platina|ferro|ouro/.test(g.item)));
+assert.equal(veteranRelation(-50),'desconfiança');assert.equal(veteranRelation(-15),'reservado');assert.equal(veteranRelation(0),'neutro');assert.equal(veteranRelation(25),'cordial');assert.equal(veteranRelation(60),'confiança');
+const s=newVeteranState(),scene=byId['gift-neutral'],accept=scene.choices[0],decline=scene.choices[1],demand=scene.choices[2];
+const st=()=>({...newVeteranState(),encounters:1});
+const context={thirst:true,hunger:true,hurt:true,poisoned:true,constructionLevel:2};let counts={common:0,uncommon:0,none:0};
+for(let i=0;i<10000;i++){
+ const state=st(),key='test-'+i,day=20;
+ const result=planVeteranResolution(state,key,accept,day,'C',context,{});
+ assert.deepEqual(result,planVeteranResolution(state,key,accept,day,'C',context,{}));
+ assert.equal(result.relationship.affinity,5);
+ counts[result.gift?.tier||'none']++;
+ if(result.gift)assert(result.reply.includes(ITEMS[result.gift.item].label));
+ assert.equal(planVeteranResolution(state,key,decline,day,'C',context,{}).gift,null);
+ assert.equal(planVeteranResolution(state,key,demand,day,'C',context,{}).gift,null);
+ assert.equal(planVeteranResolution(state,key,demand,day,'C',context,{}).relationship.affinity,-12);
+}
+assert(counts.common>4200&&counts.common<4800,JSON.stringify(counts));assert(counts.uncommon>850&&counts.uncommon<1150,JSON.stringify(counts));
+const exhausted=Object.fromEntries(VETERAN_GIFTS.map(g=>[g.item,g.max]));
+assert.equal(veteranGiftCandidates(context,exhausted,20).length,0);
+assert(!veteranGiftCandidates({...context,constructionLevel:0},{},20).some(g=>g.kind==='tool'));
+assert(!veteranGiftCandidates(context,{},7).some(g=>g.kind==='tool'));
+assert(!veteranGiftCandidates(context,{machado_ferro:1},20).some(g=>g.item==='machado_pedra'));
+assert(!veteranGiftCandidates({}, {},20).some(g=>g.kind==='medicine'));
+const state=st();state.relationship.affinity=-90;
+assert.equal(planVeteranResolution(state,'k',demand,1,'C',context,{}).relationship.affinity,-100);
+state.relationship.affinity=98;assert.equal(planVeteranResolution(state,'k',accept,1,'C',context,{}).relationship.affinity,100);
+state.relationship.affinity=-90;for(let i=0;i<100;i++)assert.equal(planVeteranResolution(state,'k'+i,accept,20,'C',context,{}).gift,null);
+// Deterministic choose a seed with a real gift, then establish valid contact in save.
+state.relationship=newVeteranRelationship();state.active={code:'C',fingerprint:'test',x:50,y:50,dir:'down',heading:0,seq:0,talked:false,pause:0,mode:'explore',route:[],dialogueId:scene.id};
+let result,key;
+for(let i=0;i<100;i++){key='gift-'+i;result=planVeteranResolution(state,key,accept,20,'C',context,{});if(result.gift)break;}
+assert(result.gift);assert(recordVeteranChoice(state,state.active,scene,accept.id));state.relationship=result.relationship;
+assert(validVeteranState(state));assert(!recordVeteranChoice(state,state.active,scene,accept.id));
+assert.equal(state.relationship.giftCount,1);assert.equal(state.relationship.lastContact.encounter,1);
+const memory=veteranRelationshipContext(state,35,'N',context,{});
+assert(memory.lastGift&&memory.longBreak&&memory.otherRegion);
+const bad=structuredClone(state);bad.relationship.lastGift.qty=999;assert(!validVeteranState(bad));
+const bad2=structuredClone(state);bad2.relationship.affinity=101;assert(!validVeteranState(bad2));
+const bad3=structuredClone(state);bad3.relationship.lastContact.encounter=2;assert(!validVeteranState(bad3));
+const next={...state,encounters:2};
+for(let i=0;i<1000;i++)assert.equal(planVeteranGift(next,'test-'+i,accept,60,24,context,{}),null);
+const rare={...next,relationship:{...state.relationship,lastUncommonDay:20}};
+for(let i=0;i<1000;i++)assert.notEqual(planVeteranGift(rare,'test-'+i,accept,60,27,context,{})?.tier,'uncommon');
+const old=structuredClone(state);delete old.relationship;assert(validVeteranState(old));assert.equal(planVeteranResolution(old,'test',decline,20,'C',context,{}).relationship.affinity,0);
+const flow=new DialogueFlow(scene,()=>result.reply);assert.equal(flow.choose(0),result.reply);assert.equal(flow.choose(0),null);
+console.log('OK | 10 mil sorteios de presentes, afinidade, recusa, hostilidade, progressão, limites, cooldown, memória e legado.');

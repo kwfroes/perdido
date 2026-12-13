@@ -120,3 +120,14 @@ Após aprovar o piloto, substituir «lote piloto» por uma categoria e o interva
 | Total | 928 | 120 | 1.048 linhas faladas |
 
 Todos possuem IDs exclusivos e estrutura válida. As 70 sequências têm cinco etapas e uma única voz e função de origem. A 0.4.6c2 compila os seis lotes e ativa as entradas apenas quando seus disparadores existem e são satisfeitos. Algumas falas têm condições adicionais revisadas no compilador. Para os próximos lotes, priorizar interações factuais que o motor já mede (trabalho genérico, clima, visitas, folga, necessidades e conversas espontâneas), ampliar vozes por papel/bioma, e escrever as cadeias de lendas com pré-requisitos explícitos. Não confundir catálogo recebido com a quantidade de falas elegíveis em cada encontro.
+
+## Recepção dos lotes 07 e 08 (0.4.6c3)
+| Lote | Registros | Observação |
+|---|---:|---|
+| 07 | 360 | 280 complementos biográficos, 80 vínculos |
+| 08 | 360 | Curandeiro, lendas, negociação; 40 aberturas sociais sem réplica |
+| Total acumulado | 1648 | 120 pares completos, 1768 linhas faladas |
+Originais arquivados sem reescrita; condições sem suporte do motor permanecem fechadas. Para completar as 40 aberturas, escrever somente a réplica da voz/função interlocutora, mantendo ID e contexto.
+
+### c4f — integração parcial do lote 08
+Ações de curandeiro conferidas na rotina e estoque; falas de coleta/retorno de ervas e preparo de cataplasma dependem de ação real e disponibilidade. Ensino e preparo são menus funcionais; diálogo narrativo específico e ofertas adicionais ficam na c4g. Não usar frases que afirmem atendimento ou coleta inexistentes.

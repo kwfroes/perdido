@@ -15,7 +15,7 @@ docs/ROADMAP.md ("Versão atual") e docs/CHANGELOG.md (uma linha nova no topo). 
 import argparse, datetime, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
-RX = re.compile(r'^(\d+)\.(\d+)\.(\d+)([a-z](?:[1-9]\d*)?|)$')
+RX = re.compile(r'^(\d+)\.(\d+)\.(\d+)([a-z](?:[1-9]\d*[a-z]?)?|)$')
 SW = re.compile(r"""const VERSION = (['"])perdido-([^'"]*)\1;""")
 
 def read(path): return open(path, encoding='utf-8', newline='').read()
@@ -64,7 +64,7 @@ def main():
         if k == 'patch': new = fmt(x, y, z + 1)
         elif k == 'minor': new = fmt(x, y + 1, 0)
         elif k == 'major': new = fmt(x + 1, 0, 0)
-        elif k == 'pre': new = fmt(x, y, z, 'a' if not l else l[0] + str(int(l[1:]) + 1) if len(l) > 1 else chr(ord(l) + 1))
+        elif k == 'pre': new = fmt(x, y, z, 'a' if not l else l[:-1]+chr(ord(l[-1])+1) if len(l)>2 and l[-1].isalpha() else l[0] + str(int(l[1:]) + 1) if len(l) > 1 else chr(ord(l) + 1))
         elif k == 'release': new = fmt(x, y, z)
         else: sys.exit('use: bump patch|minor|major|pre|release')
     apply(new, a.msg); print(f'{v} -> {new}'); [print(f"  {'OK ' if c else 'DIFERENTE'} {n}") for n, c in checks(new)]; print(f'zip sugerido: perdido_{new}.zip')

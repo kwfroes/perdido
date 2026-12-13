@@ -5,8 +5,8 @@ import {identityOf,npcMind,narrativeOf,snapshotIdentity,restoreIdentity,recordPl
 import {talkWithPlayer} from '../js/systems/npcSocial.js';
 import {clockInfo} from '../js/data/calendar.js';
 const counts=NPC_DIALOGUES.reduce((a,r)=>(a[r.lot]=(a[r.lot]||0)+1,a),{});
-assert.deepEqual(counts,{1:40,2:80,3:88,4:120,5:240,6:360});
-assert.equal(new Set(NPC_DIALOGUES.map(r=>r.id)).size,928);
+assert.deepEqual(counts,{1:40,2:80,3:88,4:120,5:240,6:360,7:360,8:360});
+assert.equal(new Set(NPC_DIALOGUES.map(r=>r.id)).size,1648);
 assert.equal(NPC_DIALOGUES.filter(r=>r.reply).length,120);
 assert.ok(!matchesConditions({when:{memory_event:'made_up'}},{}));
 assert.ok(!matchesConditions({when:{known:false}},{}));
@@ -18,7 +18,7 @@ const g={clock:{minutes:720,get info(){return clockInfo(this.minutes);}},world:{
 const ids=new Set();
 for(let k=0;k<100;k++)for(const role of ['lider','agricultor','pescador','cacador','artesao','guardiao','morador']){
  const n=make(k,role),b=biographyProfile(n);assert.ok(b.story);ids.add(b.story);
- const lines=NPC_DIALOGUES.filter(r=>r.when?.biography_fact===b.story);
+ const lines=NPC_DIALOGUES.filter(r=>r.when?.biography_fact===b.story&&r.when.story_stage);
  assert.deepEqual(lines.map(r=>r.when.story_stage),[1,2,3,4,5]);
  assert.ok(lines.every(r=>r.voice===identityOf(n).voice&&r.role===role));
  n.role='morador';assert.deepEqual(b,biographyProfile(n));
@@ -57,7 +57,7 @@ for(let i=0;i<100&&!pair;i++){
  const d=selectSocialDialogue(g,{a,b});if(d){pair=d;assert.ok([a,b].includes(d.a));assert.ok([a,b].includes(d.b));assert.notEqual(d.a,d.b);assert.ok(a.narrative.recent.includes(d.id)&&b.narrative.recent.includes(d.id));}
 }
 assert.ok(pair);
-console.log('OK | 928 entradas, 70 histórias, 120 pares; voz, papel, fatos, sequência, dias, ameaça, save e condições fechadas.');
+console.log('OK | 1648 entradas, 70 histórias, 120 pares; voz, papel, fatos, sequência, dias, ameaça, save e condições fechadas.');
 
 // Ambient dialogue is tied to an active, visible encounter; no fictional pairs.
 const {NpcMixin}=await import('../js/game/npcs.js');

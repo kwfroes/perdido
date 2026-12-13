@@ -90,7 +90,7 @@ export class Vitals {
     if(!env||minutes<=0)return;
     // Subpassos limitam o erro de exposição/dano durante descansos longos.
     for(let left=minutes;left>0;){
-      const d=Math.min(left,5),old=this.temperature,r=evolveThermal(old,this.wetness,d,env,act,this.gear,this.traits.hardiness);
+      const d=Math.min(left,5),old=this.temperature,r=evolveThermal(old,this.wetness,d,env,act,this.gear,this.traits.hardiness,this.legend?.coldLoss??1);
       this.temperature=r.value;this.wetness=r.wet;this.thermalTarget=r.target;
       const mean=(old+r.value)/2;
       if(mean<20||mean>=80){
@@ -120,7 +120,7 @@ export class Vitals {
       if (env) { if (env.dry) wm *= M.DRY; if (!env.thermal && env.heat) wm *= 1 + (M.HEAT - 1) * this.gear.heat; if(env.thermal&&this.temperature>=60)wm*=1+Math.min(1,(this.temperature-60)/40)*(this.temperature>=80?1.3:.6); if (env.night) wm *= M.NIGHT; if (env.rain || env.storm) wm *= M.RAIN; }
       let dw = gameMin * (100 / (V.WATER_DAYS * 1440)) * wm;
       if (act.running) dw += V.RUN_W * dt; if (act.rowing) dw += V.ROW_W * rowLoad * dt;
-      this.water = clamp(this.water - dw, 0, 100);
+      this.water = clamp(this.water - dw*(this.legend?.waterLoss??1), 0, 100);
     }
     let de = 0;
     if (act.running) de -= V.RUN_E * em * dt;
@@ -159,7 +159,7 @@ export class Vitals {
   // dormir (home.js): o tempo passa de uma vez. Dormir não mata: a vida para em 1 (o veneno e a sede continuam, mas dormindo a cura é a melhor)
   rest(mins, home = false) {
     const V = VITALS, P = V.POISON; if (!(mins > 0)) return;
-    this.water = clamp(this.water - mins * (100 / (V.WATER_DAYS * 1440)) * V.WATER_MULT.REST, 0, 100);
+    this.water = clamp(this.water - mins * (100 / (V.WATER_DAYS * 1440)) * V.WATER_MULT.REST*(this.legend?.waterLoss??1), 0, 100);
     if (this.water <= 0) this.hp = Math.max(1, this.hp - mins * V.DEHYDRATE_HP_PER_MIN * 0.5);
     if (this.poison > 0) {
       let mult = P.SLEEP_REST * (home ? 1.2 : 1) * (this.hunger > 50 ? P.FED_MULT : 1), left = mins;
@@ -176,7 +176,7 @@ export class Vitals {
     this.water = clamp(this.water + d, 0, 100); return this.water - w0;
   }
   applyPoultice() { if (this.poison <= 0) return false; this.poultice = VITALS.POISON.POULTICE_MIN; return true; }
-  strike() { this.energy = clamp(this.energy - VITALS.HIT_E * this.effortMult, 0, 100); this.hunger = clamp(this.hunger - VITALS.HIT_H, 0, 100); this.water = clamp(this.water - VITALS.HIT_W, 0, 100); if (this.poison > 0) this.poison = clamp(this.poison + VITALS.POISON.EFFORT_HIT, 0, VITALS.POISON.MAX); if (this.energy < VITALS.TIRED) this.tired = true; }
+  strike() { this.energy = clamp(this.energy - VITALS.HIT_E * this.effortMult, 0, 100); this.hunger = clamp(this.hunger - VITALS.HIT_H, 0, 100); this.water = clamp(this.water - VITALS.HIT_W*(this.legend?.waterLoss??1), 0, 100); if (this.poison > 0) this.poison = clamp(this.poison + VITALS.POISON.EFFORT_HIT, 0, VITALS.POISON.MAX); if (this.energy < VITALS.TIRED) this.tired = true; }
   eat(food) {
     if (this.hunger >= 98) return null;
     const k = this.foodMult, g = { hunger: (food.hunger || 0) * k, energy: food.energy || 0, hp: food.hp || 0, water: food.water || 0 };

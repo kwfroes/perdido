@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {Legends,LEGENDS,LEARNED_LEGENDS} from '../js/systems/legends.js';
+import {teachingQuote,learnFromLeader,ingredientOffers,ingredientQuote,exchangeIngredient} from '../js/systems/npcLegends.js';
+import {produce,deliver,workOf,materialStock} from '../js/systems/npcWork.js';
+import {societyOf} from '../js/systems/villageSociety.js';
+import {LegendsMixin} from '../js/game/legendsGame.js';
+const v={residents:8,pantry:{food:20,water:20},materials:{fibra:10,corda:10,erva:5,argila:1}};
+const n={role:'lider',village:v,x:0,y:0}, fish={role:'pescador',village:v}, healer={role:'curandeiro',village:v};
+const g={legends:new Legends(),items:{file_peixe:8,cabaca_cheia:5,madeira:8,corda:4,peixe_assado:10},clock:{minutes:720},world:{W:1,zone:[0]},npcs:[n,fish,healer],skills:{level:()=>3}};
+assert.equal(Object.keys(LEGENDS).length,10);assert.equal(g.legends.known.size,5);
+assert.equal(teachingQuote(g,n,'peixe_fundo').ok,false);
+societyOf(v,720).reputation=100;
+for(const k of LEARNED_LEGENDS){assert.ok(learnFromLeader(g,n,k).ok,k);const snapshot=JSON.stringify(g.items);assert.equal(learnFromLeader(g,n,k).ok,false);assert.equal(JSON.stringify(g.items),snapshot);}
+assert.equal(g.items.cabaca,5);assert.equal(v.pantry.food,38);assert.equal(v.pantry.water,25);assert.equal(v.materials.madeira,8);
+assert.equal(g.legends.known.size,10);assert.equal(new Legends(g.legends.toJSON()).known.size,10);
+assert.equal(new Legends({active:{peixe_fundo:{until:1500,tier:'simples'}}}).knows('peixe_fundo'),true);
+const game=Object.assign(Object.create(LegendsMixin.prototype),g,{nearFire:()=>true,healerAvailable:x=>x===healer,toast:()=>{},applyLegends:()=>{},gain:()=>{},mark:()=>{}});
+Object.assign(g.items,{umbu:8,figo_india:4,mel:2,adaga:1,sal:1});
+assert.equal(game.legendCan('caldo_sertao','simples').ok,false);
+assert.equal(game.makeLegend('caldo_sertao','simples',healer),true);assert.equal(g.items.umbu,4);assert.equal(game.legends.effects(720).waterLoss,.7);
+assert.equal(game.makeLegend('caldo_sertao','curada'),true);assert.equal(game.legends.practiced.has('caldo_sertao'),true);
+assert.equal(game.legendCan('caldo_sapo','ritual').ok,false);
+const offer=ingredientOffers(healer)[0];g.items.argila=1;
+assert.ok(exchangeIngredient(healer,g.items,offer).ok);assert.equal(g.items.erva,1);assert.equal(v.materials.argila,2);
+assert.equal(ingredientQuote(healer,g.items,offer).ok,false);
+assert.ok(produce(healer,'healer_station',720));assert.equal(v.materials.erva,2);assert.equal(v.materials.argila,1);assert.equal(workOf(healer).cargo.cataplasma,1);assert.equal(deliver(healer),1);assert.equal(v.materials.cataplasma,1);
+assert.equal(produce(healer,'healer_station',720),true);assert.equal(produce(healer,'healer_station',720),false);
+assert.ok(produce(fish,'fishing_spot',720));g.items.fibra=1;assert.ok(exchangeIngredient(fish,g.items,ingredientOffers(fish)[0]).ok);assert.equal(g.items.file_peixe,1);assert.equal(workOf(fish).cargo.peixe,undefined);
+console.log('OK: dez lendas, ensino atômico, estoque, legado, primeiro preparo, efeitos, escambo e produção de remédio.');
+const clayVillage={residents:5,pantry:{food:10,water:10},materials:{erva:5,argila:0},places:{clay_bank:{x:1,y:1}}};
+const h2={role:'curandeiro',village:clayVillage};
+for(let i=0;i<4;i++){assert(produce(h2,'clay_bank',100));assert.equal(deliver(h2),1);}
+assert(!produce(h2,'clay_bank',100));assert(produce(h2,'clay_bank',280));assert.equal(deliver(h2),1);assert.equal(clayVillage.materials.argila,5);
+assert(produce(h2,'healer_station',280));assert.equal(clayVillage.materials.argila,4);
+assert.equal(clayVillage.materials.erva,3);
+console.log('OK | argila finita, renovação e consumo real em remédios.');

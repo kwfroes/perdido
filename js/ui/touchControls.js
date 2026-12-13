@@ -120,7 +120,7 @@ export class TouchControls {
   // chamado a cada quadro pelo main.js
   sync() {
     if (!this.enabled) return;
-    const app = this.app, s = app.session, show = app.mode === 'playing' && !!s && !app.blocked && !s.help?.open;
+    const app = this.app, s = app.session, show = app.mode === 'playing' && !!s && !app.blocked && !s.help?.open && !s.dialog?.branching;
     if (show !== this.visible) { this.visible = show; this.root.hidden = !show; if (!show) this.state.releaseAll(); }
     if (!show) return;
     const cb = s.hudHits && s.hudHits.clockBottom, top = cb ? Math.round(cb * (this.renderer.uiScale || 1)) + 6 : 48; if (top !== this._barTop) { this._barTop = top; this.bar.style.top = top + 'px'; }   // abaixo do relógio (que fica maior no toque)

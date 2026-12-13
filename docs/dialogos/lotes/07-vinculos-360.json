@@ -1,0 +1,4198 @@
+[
+  {
+    "id": "lider_personal_story_escuta_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "reputation": "visitor"
+    },
+    "text": "Prefiro não tirar conclusões enquanto alguém ainda está falando."
+  },
+  {
+    "id": "lider_personal_story_escuta_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "reputation": "accepted",
+      "story_disclosed": "lider_escuta"
+    },
+    "text": "Às vezes você percebe uma dúvida que eu deixaria passar."
+  },
+  {
+    "id": "lider_personal_story_escuta_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_escuta"
+    },
+    "text": "É bom conversar sem disputar quem responde primeiro."
+  },
+  {
+    "id": "lider_personal_story_escuta_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_escuta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_escuta",
+      "memory_event": "personal_story_discussed_lider_escuta"
+    },
+    "text": "Com você, consigo admitir quando preciso pensar mais."
+  },
+  {
+    "id": "lider_personal_story_duvida_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "reputation": "visitor"
+    },
+    "text": "Mudar de ideia não é tão simples quanto parece."
+  },
+  {
+    "id": "lider_personal_story_duvida_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "reputation": "accepted",
+      "story_disclosed": "lider_duvida"
+    },
+    "text": "Você já me viu reconsiderar um assunto sem esconder isso."
+  },
+  {
+    "id": "lider_personal_story_duvida_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_duvida"
+    },
+    "text": "Gosto de saber que posso rever uma decisão em voz alta."
+  },
+  {
+    "id": "lider_personal_story_duvida_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_duvida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_duvida",
+      "memory_event": "personal_story_discussed_lider_duvida"
+    },
+    "text": "Não preciso fingir certeza quando conversamos."
+  },
+  {
+    "id": "lider_personal_story_estoques_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "reputation": "visitor"
+    },
+    "text": "Contagens incompletas me deixam desconfortável."
+  },
+  {
+    "id": "lider_personal_story_estoques_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "reputation": "accepted",
+      "story_disclosed": "lider_estoques"
+    },
+    "text": "Se perguntar pelos recursos, vou dizer o que foi conferido."
+  },
+  {
+    "id": "lider_personal_story_estoques_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_estoques"
+    },
+    "text": "Você entende por que prefiro verificar antes de prometer."
+  },
+  {
+    "id": "lider_personal_story_estoques_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_estoques",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_estoques",
+      "memory_event": "personal_story_discussed_lider_estoques"
+    },
+    "text": "Posso dividir minhas dúvidas sobre a organização sem receio."
+  },
+  {
+    "id": "lider_personal_story_pausas_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "reputation": "visitor"
+    },
+    "text": "Uma conversa pode mudar de assunto sem perder o valor."
+  },
+  {
+    "id": "lider_personal_story_pausas_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "reputation": "accepted",
+      "story_disclosed": "lider_pausas"
+    },
+    "text": "Você já percebeu que eu demoro para encerrar uma história."
+  },
+  {
+    "id": "lider_personal_story_pausas_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_pausas"
+    },
+    "text": "Com sua companhia, até uma pausa rende boas perguntas."
+  },
+  {
+    "id": "lider_personal_story_pausas_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pausas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_pausas",
+      "memory_event": "personal_story_discussed_lider_pausas"
+    },
+    "text": "Posso admitir que gosto mais dessas conversas do que planejava."
+  },
+  {
+    "id": "lider_personal_story_conflito_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "reputation": "visitor"
+    },
+    "text": "Quando há desacordo, tento escutar o que ficou sem resposta."
+  },
+  {
+    "id": "lider_personal_story_conflito_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "reputation": "accepted",
+      "story_disclosed": "lider_conflito"
+    },
+    "text": "Você sabe que não considero silêncio uma solução."
+  },
+  {
+    "id": "lider_personal_story_conflito_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_conflito"
+    },
+    "text": "Gosto quando conseguimos falar de diferenças sem aumentar o problema."
+  },
+  {
+    "id": "lider_personal_story_conflito_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_conflito",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_conflito",
+      "memory_event": "personal_story_discussed_lider_conflito"
+    },
+    "text": "Posso contar minhas próprias dúvidas sobre como aproximar as pessoas."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "reputation": "visitor"
+    },
+    "text": "Uma lista longa não significa que tudo precise ser feito agora."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "reputation": "accepted",
+      "story_disclosed": "lider_trabalho"
+    },
+    "text": "Você já me ouviu reorganizar prioridades mais de uma vez."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_trabalho"
+    },
+    "text": "Gosto quando alguém pergunta se a ordem das tarefas faz sentido."
+  },
+  {
+    "id": "lider_personal_story_trabalho_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "lider_trabalho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_trabalho",
+      "memory_event": "personal_story_discussed_lider_trabalho"
+    },
+    "text": "Com você, não preciso fingir que consigo acompanhar tudo sozinho."
+  },
+  {
+    "id": "lider_personal_story_companhia_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "reputation": "visitor"
+    },
+    "text": "Nem toda visita precisa trazer um assunto urgente."
+  },
+  {
+    "id": "lider_personal_story_companhia_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "reputation": "accepted",
+      "story_disclosed": "lider_companhia"
+    },
+    "text": "Sua presença já me lembra de fazer uma pausa nas decisões."
+  },
+  {
+    "id": "lider_personal_story_companhia_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_companhia"
+    },
+    "text": "Gosto de conversar sobre pequenas coisas quando você aparece."
+  },
+  {
+    "id": "lider_personal_story_companhia_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_companhia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_companhia",
+      "memory_event": "personal_story_discussed_lider_companhia"
+    },
+    "text": "Posso deixar as pendências quietas por um instante e só conversar."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "reputation": "visitor"
+    },
+    "text": "Às vezes faço perguntas porque ainda estou procurando as palavras."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "reputation": "accepted",
+      "story_disclosed": "lider_pergunta"
+    },
+    "text": "Você já conhece meu costume de responder devagar."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_pergunta"
+    },
+    "text": "Se eu devolver outra pergunta, pode me lembrar de responder a primeira."
+  },
+  {
+    "id": "lider_personal_story_pergunta_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "lider_pergunta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_pergunta",
+      "memory_event": "personal_story_discussed_lider_pergunta"
+    },
+    "text": "Com você, consigo rir da minha mania de perguntar demais."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "reputation": "visitor"
+    },
+    "text": "Não gosto de afirmar que uma passagem está segura sem saber."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "reputation": "accepted",
+      "story_disclosed": "lider_caminhos"
+    },
+    "text": "Você sabe que prefiro ouvir relatos com hora e lugar."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_caminhos"
+    },
+    "text": "Podemos comparar informações sem transformar dúvida em certeza."
+  },
+  {
+    "id": "lider_personal_story_caminhos_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "lider_caminhos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_caminhos",
+      "memory_event": "personal_story_discussed_lider_caminhos"
+    },
+    "text": "Confio em poder dizer que desconheço um caminho, sem parecer indiferente."
+  },
+  {
+    "id": "lider_personal_story_descanso_l07_01",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "reputation": "visitor"
+    },
+    "text": "Ainda me custa deixar uma tarefa para depois."
+  },
+  {
+    "id": "lider_personal_story_descanso_l07_02",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "reputation": "accepted",
+      "story_disclosed": "lider_descanso"
+    },
+    "text": "Você já me viu tentar descansar e pensar no trabalho."
+  },
+  {
+    "id": "lider_personal_story_descanso_l07_03",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_descanso"
+    },
+    "text": "É bom ter companhia que não confunde pausa com descuido."
+  },
+  {
+    "id": "lider_personal_story_descanso_l07_04",
+    "role": "lider",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "lider_descanso",
+      "reputation": "trusted_friend",
+      "story_disclosed": "lider_descanso",
+      "memory_event": "personal_story_discussed_lider_descanso"
+    },
+    "text": "Com você, consigo falar sobre o cansaço sem precisar justificar tudo."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "reputation": "visitor"
+    },
+    "text": "Algumas sementes me ensinaram a observar antes de separar."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_sementes"
+    },
+    "text": "Você sabe que prefiro olhar duas vezes antes de guardar."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_sementes"
+    },
+    "text": "Posso mostrar como penso sem fingir que nunca me engano."
+  },
+  {
+    "id": "agricultor_personal_story_sementes_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_sementes",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_sementes",
+      "memory_event": "personal_story_discussed_agricultor_sementes"
+    },
+    "text": "Gosto de conversar sobre meus erros antigos sem ficar constrangido."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "reputation": "visitor"
+    },
+    "text": "O cheiro da terra molhada sempre me faz parar."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_chuva"
+    },
+    "text": "Você já sabe por que às vezes fico olhando o chão depois da chuva."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_chuva"
+    },
+    "text": "É bom dividir esse instante sem precisar falar de colheita."
+  },
+  {
+    "id": "agricultor_personal_story_chuva_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_chuva",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_chuva",
+      "memory_event": "personal_story_discussed_agricultor_chuva"
+    },
+    "text": "Posso contar como essa pequena preferência acompanha meus dias."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "reputation": "visitor"
+    },
+    "text": "O mato costuma trabalhar mesmo quando eu descanso."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_mato"
+    },
+    "text": "Você já ouviu minhas reclamações sobre a roça."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_mato"
+    },
+    "text": "Agora posso rir disso sem sentir que perdi o dia."
+  },
+  {
+    "id": "agricultor_personal_story_mato_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_mato",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_mato",
+      "memory_event": "personal_story_discussed_agricultor_mato"
+    },
+    "text": "Com você, até minhas derrotas para o mato viram assunto."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "reputation": "visitor"
+    },
+    "text": "Aprendi que contar direito faz parte da colheita."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_colheita"
+    },
+    "text": "Você entende por que não gosto de números ditos às pressas."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_colheita"
+    },
+    "text": "Posso explicar o que aprendi com o desperdício sem dar sermão."
+  },
+  {
+    "id": "agricultor_personal_story_colheita_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_colheita",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_colheita",
+      "memory_event": "personal_story_discussed_agricultor_colheita"
+    },
+    "text": "Gosto de saber que posso admitir onde errei na organização."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "reputation": "visitor"
+    },
+    "text": "Há um canto onde gosto de descansar depois do trabalho."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_sombra"
+    },
+    "text": "Você já sabe que às vezes prefiro a sombra à conversa."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_sombra"
+    },
+    "text": "Se estivermos sem pressa, podemos aproveitar o silêncio."
+  },
+  {
+    "id": "agricultor_personal_story_sombra_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_sombra",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_sombra",
+      "memory_event": "personal_story_discussed_agricultor_sombra"
+    },
+    "text": "Não costumo falar muito desse lugar, mas gosto que você saiba."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "reputation": "visitor"
+    },
+    "text": "Tenho motivos para desconfiar de tarefas feitas correndo."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_pressa"
+    },
+    "text": "Você sabe que já precisei refazer trabalho por impaciência."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_pressa"
+    },
+    "text": "Hoje consigo falar disso sem me culpar tanto."
+  },
+  {
+    "id": "agricultor_personal_story_pressa_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_pressa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_pressa",
+      "memory_event": "personal_story_discussed_agricultor_pressa"
+    },
+    "text": "Com você, posso admitir que ainda sinto vontade de apressar tudo."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "reputation": "visitor"
+    },
+    "text": "Guardar ferramentas virou um hábito importante para mim."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_ferramenta"
+    },
+    "text": "Você já conhece minha preocupação com a organização."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_ferramenta"
+    },
+    "text": "Posso rir do tempo que perdi procurando o que estava perto."
+  },
+  {
+    "id": "agricultor_personal_story_ferramenta_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "agricultor_ferramenta",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_ferramenta",
+      "memory_event": "personal_story_discussed_agricultor_ferramenta"
+    },
+    "text": "Não tenho vergonha de dizer que aprendi arrumação errando."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "reputation": "visitor"
+    },
+    "text": "Separar sementes fica mais leve com uma boa conversa."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_conversa"
+    },
+    "text": "Você já percebeu que também preciso de momentos quietos."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_conversa"
+    },
+    "text": "Gosto quando respeitamos o ritmo um do outro."
+  },
+  {
+    "id": "agricultor_personal_story_conversa_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "agricultor_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_conversa",
+      "memory_event": "personal_story_discussed_agricultor_conversa"
+    },
+    "text": "Com você, não preciso escolher entre companhia e concentração."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "reputation": "visitor"
+    },
+    "text": "Nem sempre acerto quando tento entender o tempo."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_tentativa"
+    },
+    "text": "Você já conhece minhas histórias sobre planos que mudaram."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_tentativa"
+    },
+    "text": "É bom poder rir quando o céu não combina comigo."
+  },
+  {
+    "id": "agricultor_personal_story_tentativa_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "agricultor_tentativa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_tentativa",
+      "memory_event": "personal_story_discussed_agricultor_tentativa"
+    },
+    "text": "Posso admitir que ainda olho as nuvens esperando alguma resposta."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l07_01",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "reputation": "visitor"
+    },
+    "text": "A terra continua me ensinando coisas inesperadas."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l07_02",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "reputation": "accepted",
+      "story_disclosed": "agricultor_aprendizado"
+    },
+    "text": "Você sabe que não trato uma boa colheita como garantia."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l07_03",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_aprendizado"
+    },
+    "text": "Posso falar das dúvidas sem sentir que preciso saber tudo."
+  },
+  {
+    "id": "agricultor_personal_story_aprendizado_l07_04",
+    "role": "agricultor",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "agricultor_aprendizado",
+      "reputation": "trusted_friend",
+      "story_disclosed": "agricultor_aprendizado",
+      "memory_event": "personal_story_discussed_agricultor_aprendizado"
+    },
+    "text": "Gosto de dividir descobertas pequenas com quem escuta de verdade."
+  },
+  {
+    "id": "pescador_personal_story_rede_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "reputation": "visitor"
+    },
+    "text": "Minha rede ainda consegue me surpreender com um nó novo."
+  },
+  {
+    "id": "pescador_personal_story_rede_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_rede"
+    },
+    "text": "Você já sabe que nem sempre venço essa disputa."
+  },
+  {
+    "id": "pescador_personal_story_rede_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_rede"
+    },
+    "text": "Posso rir do tempo que passo desembaraçando o equipamento."
+  },
+  {
+    "id": "pescador_personal_story_rede_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_rede",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_rede",
+      "memory_event": "personal_story_discussed_pescador_rede"
+    },
+    "text": "Com você, até um nó difícil rende uma história boa."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "reputation": "visitor"
+    },
+    "text": "A corrente não muda só porque tenho pressa."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_corrente"
+    },
+    "text": "Você sabe por que às vezes prefiro esperar na margem."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_corrente"
+    },
+    "text": "É bom conversar com alguém que não chama cautela de medo."
+  },
+  {
+    "id": "pescador_personal_story_corrente_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_corrente",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_corrente",
+      "memory_event": "personal_story_discussed_pescador_corrente"
+    },
+    "text": "Posso admitir que a espera ainda me incomoda de vez em quando."
+  },
+  {
+    "id": "pescador_personal_story_margem_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "reputation": "visitor"
+    },
+    "text": "Tenho um trecho da margem onde gosto de pensar."
+  },
+  {
+    "id": "pescador_personal_story_margem_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_margem"
+    },
+    "text": "Você já conhece minha preferência por aquele sossego."
+  },
+  {
+    "id": "pescador_personal_story_margem_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_margem"
+    },
+    "text": "Gosto de companhia que não exige conversa o tempo todo."
+  },
+  {
+    "id": "pescador_personal_story_margem_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_margem",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_margem",
+      "memory_event": "personal_story_discussed_pescador_margem"
+    },
+    "text": "Posso dividir o silêncio daquele lugar sem sentir que o perdi."
+  },
+  {
+    "id": "pescador_personal_story_vento_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "reputation": "visitor"
+    },
+    "text": "O vento já mudou meus planos mais de uma vez."
+  },
+  {
+    "id": "pescador_personal_story_vento_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_vento"
+    },
+    "text": "Você sabe por que observo antes de preparar a saída."
+  },
+  {
+    "id": "pescador_personal_story_vento_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_vento"
+    },
+    "text": "Gosto de poder explicar uma decisão sem parecer indeciso."
+  },
+  {
+    "id": "pescador_personal_story_vento_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_vento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_vento",
+      "memory_event": "personal_story_discussed_pescador_vento"
+    },
+    "text": "Com você, posso confessar que ainda fico contrariado com o vento."
+  },
+  {
+    "id": "pescador_personal_story_historias_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "reputation": "visitor"
+    },
+    "text": "Contar histórias enquanto cuido da rede nem sempre ajuda."
+  },
+  {
+    "id": "pescador_personal_story_historias_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_historias"
+    },
+    "text": "Você já conhece meu talento para perder a conta dos nós."
+  },
+  {
+    "id": "pescador_personal_story_historias_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_historias"
+    },
+    "text": "Se eu me calar de repente, talvez tenha encontrado trabalho."
+  },
+  {
+    "id": "pescador_personal_story_historias_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "pescador_historias",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_historias",
+      "memory_event": "personal_story_discussed_pescador_historias"
+    },
+    "text": "Gosto que você saiba quando preciso escolher entre falar e consertar."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "reputation": "visitor"
+    },
+    "text": "Penso bastante no caminho de volta."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_retorno"
+    },
+    "text": "Você sabe que já demorei mais do que queria para retornar."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_retorno"
+    },
+    "text": "Posso conversar sobre isso sem transformar a experiência em aventura."
+  },
+  {
+    "id": "pescador_personal_story_retorno_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_retorno",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_retorno",
+      "memory_event": "personal_story_discussed_pescador_retorno"
+    },
+    "text": "Com você, não preciso disfarçar o quanto valorizo chegar bem."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "reputation": "visitor"
+    },
+    "text": "O som da água me ajuda a organizar as ideias."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_silencio"
+    },
+    "text": "Você já percebeu que às vezes prefiro só escutar."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_silencio"
+    },
+    "text": "É bom ficar perto de alguém sem obrigação de preencher a pausa."
+  },
+  {
+    "id": "pescador_personal_story_silencio_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_silencio",
+      "memory_event": "personal_story_discussed_pescador_silencio"
+    },
+    "text": "Gosto que você entenda esse meu jeito de descansar."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "reputation": "visitor"
+    },
+    "text": "Aprendi a não ignorar desgaste pequeno no equipamento."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_equipamento"
+    },
+    "text": "Você sabe por que examino as partes mais usadas."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_equipamento"
+    },
+    "text": "Posso contar meus descuidos antigos sem parecer descuidado hoje."
+  },
+  {
+    "id": "pescador_personal_story_equipamento_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "pescador_equipamento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_equipamento",
+      "memory_event": "personal_story_discussed_pescador_equipamento"
+    },
+    "text": "Com você, até falar de reparos deixa de ser só trabalho."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "reputation": "visitor"
+    },
+    "text": "Nem toda saída termina com o que eu esperava."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_paciencia"
+    },
+    "text": "Você sabe que tento valorizar também o que observo."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_paciencia"
+    },
+    "text": "É bom poder admitir quando volto frustrado."
+  },
+  {
+    "id": "pescador_personal_story_paciencia_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "pescador_paciencia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_paciencia",
+      "memory_event": "personal_story_discussed_pescador_paciencia"
+    },
+    "text": "Com você, não preciso inventar uma história de sucesso para conversar."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l07_01",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de ouvir o que aconteceu enquanto eu estava fora."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l07_02",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "reputation": "accepted",
+      "story_disclosed": "pescador_companhia"
+    },
+    "text": "Você já sabe que não quero ser a única pessoa contando histórias."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l07_03",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_companhia"
+    },
+    "text": "É bom trocar novidades sem disputar quem viveu mais coisas."
+  },
+  {
+    "id": "pescador_personal_story_companhia_l07_04",
+    "role": "pescador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "pescador_companhia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "pescador_companhia",
+      "memory_event": "personal_story_discussed_pescador_companhia"
+    },
+    "text": "Com você, uma conversa simples já torna a volta melhor."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "reputation": "visitor"
+    },
+    "text": "Uma marca no chão nem sempre revela quem passou."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_rastros"
+    },
+    "text": "Você sabe que não gosto de inventar respostas sobre rastros."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_rastros"
+    },
+    "text": "Posso explicar minha dúvida sem precisar parecer especialista em tudo."
+  },
+  {
+    "id": "cacador_personal_story_rastros_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_rastros",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_rastros",
+      "memory_event": "personal_story_discussed_cacador_rastros"
+    },
+    "text": "Com você, consigo deixar uma pergunta sem resposta por enquanto."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "reputation": "visitor"
+    },
+    "text": "Caminhar em silêncio me ajuda a perceber mais."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_silencio"
+    },
+    "text": "Você já conhece minhas pausas durante o caminho."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_silencio"
+    },
+    "text": "Gosto quando podemos estar juntos sem conversar o tempo inteiro."
+  },
+  {
+    "id": "cacador_personal_story_silencio_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_silencio",
+      "memory_event": "personal_story_discussed_cacador_silencio"
+    },
+    "text": "É bom que você entenda que meu silêncio não é distância."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "reputation": "visitor"
+    },
+    "text": "Já aprendi a importância de reparar no caminho de volta."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_retorno"
+    },
+    "text": "Você sabe por que observo os pontos por onde passo."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_retorno"
+    },
+    "text": "Posso contar sobre aquela dificuldade sem transformá-la em façanha."
+  },
+  {
+    "id": "cacador_personal_story_retorno_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_retorno",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_retorno",
+      "memory_event": "personal_story_discussed_cacador_retorno"
+    },
+    "text": "Com você, não preciso esconder que já fiquei sem direção por um momento."
+  },
+  {
+    "id": "cacador_personal_story_passos_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "reputation": "visitor"
+    },
+    "text": "Meu estômago já fez mais barulho que meus passos."
+  },
+  {
+    "id": "cacador_personal_story_passos_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_passos"
+    },
+    "text": "Você já ouviu minha história de confundir fome com movimento."
+  },
+  {
+    "id": "cacador_personal_story_passos_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_passos"
+    },
+    "text": "Hoje consigo rir disso e lembrar de fazer pausas."
+  },
+  {
+    "id": "cacador_personal_story_passos_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_passos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_passos",
+      "memory_event": "personal_story_discussed_cacador_passos"
+    },
+    "text": "Se eu parar para comer, você já sabe parte do motivo."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "reputation": "visitor"
+    },
+    "text": "Nem todo movimento que vejo ganha explicação."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_observacao"
+    },
+    "text": "Você sabe que prefiro observar antes de concluir."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_observacao"
+    },
+    "text": "Gosto de poder compartilhar dúvidas sem causar preocupação."
+  },
+  {
+    "id": "cacador_personal_story_observacao_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_observacao",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_observacao",
+      "memory_event": "personal_story_discussed_cacador_observacao"
+    },
+    "text": "Com você, consigo admitir que algumas coisas continuam misteriosas."
+  },
+  {
+    "id": "cacador_personal_story_limites_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "reputation": "visitor"
+    },
+    "text": "Já precisei encerrar uma saída por cansaço."
+  },
+  {
+    "id": "cacador_personal_story_limites_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_limites"
+    },
+    "text": "Você sabe que aprendi a prestar atenção aos meus limites."
+  },
+  {
+    "id": "cacador_personal_story_limites_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_limites"
+    },
+    "text": "Posso falar de frustração sem fingir que não senti nada."
+  },
+  {
+    "id": "cacador_personal_story_limites_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_limites",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_limites",
+      "memory_event": "personal_story_discussed_cacador_limites"
+    },
+    "text": "É bom ter companhia que entende por que escolhi voltar."
+  },
+  {
+    "id": "cacador_personal_story_vento_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "reputation": "visitor"
+    },
+    "text": "O vento pode mudar a maneira como um som chega."
+  },
+  {
+    "id": "cacador_personal_story_vento_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_vento"
+    },
+    "text": "Você sabe por que não confio na primeira direção que escuto."
+  },
+  {
+    "id": "cacador_personal_story_vento_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_vento"
+    },
+    "text": "Gosto de explicar minhas observações sem transformá-las em certezas."
+  },
+  {
+    "id": "cacador_personal_story_vento_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "cacador_vento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_vento",
+      "memory_event": "personal_story_discussed_cacador_vento"
+    },
+    "text": "Com você, posso admitir quando o ambiente me confunde."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "reputation": "visitor"
+    },
+    "text": "Uma folha já conseguiu me assustar de verdade."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_folhas"
+    },
+    "text": "Você conhece a história do meu susto com a árvore."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_folhas"
+    },
+    "text": "Agora rio antes mesmo de terminar de contar."
+  },
+  {
+    "id": "cacador_personal_story_folhas_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "cacador_folhas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_folhas",
+      "memory_event": "personal_story_discussed_cacador_folhas"
+    },
+    "text": "Se uma folha cair perto de nós, talvez eu lembre disso outra vez."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de perguntas que me fazem observar melhor."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_aprendiz"
+    },
+    "text": "Você sabe que não tenho todas as respostas sobre sinais."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_aprendiz"
+    },
+    "text": "Podemos aprender juntos sem disputar quem sabe mais."
+  },
+  {
+    "id": "cacador_personal_story_aprendiz_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "cacador_aprendiz",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_aprendiz",
+      "memory_event": "personal_story_discussed_cacador_aprendiz"
+    },
+    "text": "Com você, sinto liberdade para perguntar também."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l07_01",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "reputation": "visitor"
+    },
+    "text": "Não gosto de espalhar histórias sobre sons desconhecidos."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l07_02",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "reputation": "accepted",
+      "story_disclosed": "cacador_cautela"
+    },
+    "text": "Você sabe que prefiro dizer apenas o que ouvi."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l07_03",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_cautela"
+    },
+    "text": "É bom conversar sem transformar uma dúvida em ameaça."
+  },
+  {
+    "id": "cacador_personal_story_cautela_l07_04",
+    "role": "cacador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "cacador_cautela",
+      "reputation": "trusted_friend",
+      "story_disclosed": "cacador_cautela",
+      "memory_event": "personal_story_discussed_cacador_cautela"
+    },
+    "text": "Com você, consigo falar da minha preocupação sem exagerá-la."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "reputation": "visitor"
+    },
+    "text": "Minha primeira peça útil não ficou tão bonita quanto eu queria."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_primeira_peca"
+    },
+    "text": "Você já conhece essa lembrança do meu começo."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_primeira_peca"
+    },
+    "text": "Hoje consigo olhar os defeitos sem esquecer o que funcionou."
+  },
+  {
+    "id": "artesao_personal_story_primeira_peca_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_primeira_peca",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_primeira_peca",
+      "memory_event": "personal_story_discussed_artesao_primeira_peca"
+    },
+    "text": "Gosto de poder contar a história inteira sem esconder os erros."
+  },
+  {
+    "id": "artesao_personal_story_medida_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "reputation": "visitor"
+    },
+    "text": "Já cortei material antes de conferir direito a medida."
+  },
+  {
+    "id": "artesao_personal_story_medida_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_medida"
+    },
+    "text": "Você sabe por que faço uma segunda verificação."
+  },
+  {
+    "id": "artesao_personal_story_medida_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_medida"
+    },
+    "text": "Posso rir do meu antigo excesso de confiança."
+  },
+  {
+    "id": "artesao_personal_story_medida_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_medida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_medida",
+      "memory_event": "personal_story_discussed_artesao_medida"
+    },
+    "text": "Com você, não preciso fingir que sempre fui cuidadoso."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "reputation": "visitor"
+    },
+    "text": "Os veios da madeira me fazem mudar de ideia às vezes."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_madeira"
+    },
+    "text": "Você sabe que observo a peça antes de decidir o formato."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_madeira"
+    },
+    "text": "Gosto de explicar uma mudança de plano sem parecer indeciso."
+  },
+  {
+    "id": "artesao_personal_story_madeira_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_madeira",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_madeira",
+      "memory_event": "personal_story_discussed_artesao_madeira"
+    },
+    "text": "Com você, posso falar de detalhes que quase ninguém pergunta."
+  },
+  {
+    "id": "artesao_personal_story_corda_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "reputation": "visitor"
+    },
+    "text": "Um nó já tomou uma manhã inteira do meu trabalho."
+  },
+  {
+    "id": "artesao_personal_story_corda_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_corda"
+    },
+    "text": "Você conhece a história daquela corda teimosa."
+  },
+  {
+    "id": "artesao_personal_story_corda_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_corda"
+    },
+    "text": "Ainda acho engraçado ter discutido com um pedaço de fibra."
+  },
+  {
+    "id": "artesao_personal_story_corda_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_corda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_corda",
+      "memory_event": "personal_story_discussed_artesao_corda"
+    },
+    "text": "Com você, posso rir sem precisar defender minha paciência."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "reputation": "visitor"
+    },
+    "text": "Já perdi tempo demais procurando ferramentas."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_ferramentas"
+    },
+    "text": "Você sabe por que gosto de manter a bancada em ordem."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_ferramentas"
+    },
+    "text": "Posso admitir que minha organização veio de muitos tropeços."
+  },
+  {
+    "id": "artesao_personal_story_ferramentas_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "artesao_ferramentas",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_ferramentas",
+      "memory_event": "personal_story_discussed_artesao_ferramentas"
+    },
+    "text": "É bom que você conheça o trabalho por trás desse hábito."
+  },
+  {
+    "id": "artesao_personal_story_erro_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "reputation": "visitor"
+    },
+    "text": "Uma pergunta já me ajudou a mudar o encaixe de uma peça."
+  },
+  {
+    "id": "artesao_personal_story_erro_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_erro"
+    },
+    "text": "Você sabe que escuto opiniões mesmo quando estou concentrado."
+  },
+  {
+    "id": "artesao_personal_story_erro_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_erro"
+    },
+    "text": "Gosto de conversar sobre o que não funcionou na primeira tentativa."
+  },
+  {
+    "id": "artesao_personal_story_erro_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_erro",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_erro",
+      "memory_event": "personal_story_discussed_artesao_erro"
+    },
+    "text": "Com você, consigo admitir quando outra ideia é melhor que a minha."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "reputation": "visitor"
+    },
+    "text": "Fibras parecidas nem sempre aguentam o mesmo uso."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_fibra"
+    },
+    "text": "Você sabe que prefiro testar antes de escolher."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_fibra"
+    },
+    "text": "Posso falar de materiais sem fingir que conheço todos."
+  },
+  {
+    "id": "artesao_personal_story_fibra_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_fibra",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_fibra",
+      "memory_event": "personal_story_discussed_artesao_fibra"
+    },
+    "text": "Com você, até uma dúvida sobre resistência vira conversa interessante."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "reputation": "visitor"
+    },
+    "text": "Um reparo já interrompeu meu descanso planejado."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_reparo"
+    },
+    "text": "Você conhece minha história de negociar com uma peça difícil."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_reparo"
+    },
+    "text": "Hoje consigo fazer uma pausa antes de perder a paciência."
+  },
+  {
+    "id": "artesao_personal_story_reparo_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "artesao_reparo",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_reparo",
+      "memory_event": "personal_story_discussed_artesao_reparo"
+    },
+    "text": "Gosto de contar isso a alguém que entende meu humor."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "reputation": "visitor"
+    },
+    "text": "Gosto quando alguém quer observar uma etapa do meu trabalho."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_ensino"
+    },
+    "text": "Você sabe que às vezes preciso me concentrar antes de explicar."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_ensino"
+    },
+    "text": "Podemos conversar sobre o que estou fazendo sem apressar a peça."
+  },
+  {
+    "id": "artesao_personal_story_ensino_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "artesao_ensino",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_ensino",
+      "memory_event": "personal_story_discussed_artesao_ensino"
+    },
+    "text": "Com você, sinto liberdade para dizer que também estou aprendendo."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l07_01",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "reputation": "visitor"
+    },
+    "text": "Já dei importância demais à aparência de uma peça."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l07_02",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "reputation": "accepted",
+      "story_disclosed": "artesao_acabamento"
+    },
+    "text": "Você sabe por que confiro as junções antes do acabamento."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l07_03",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_acabamento"
+    },
+    "text": "Posso contar o erro sem tentar torná-lo bonito."
+  },
+  {
+    "id": "artesao_personal_story_acabamento_l07_04",
+    "role": "artesao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "artesao_acabamento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "artesao_acabamento",
+      "memory_event": "personal_story_discussed_artesao_acabamento"
+    },
+    "text": "Com você, não preciso esconder as marcas de um reparo honesto."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "reputation": "visitor"
+    },
+    "text": "Minha primeira ronda me ensinou a observar por partes."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_primeira_ronda"
+    },
+    "text": "Você sabe que já tentei prestar atenção em tudo de uma vez."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_primeira_ronda"
+    },
+    "text": "Posso falar daquela confusão sem fingir experiência desde sempre."
+  },
+  {
+    "id": "guardiao_personal_story_primeira_ronda_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_primeira_ronda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_primeira_ronda",
+      "memory_event": "personal_story_discussed_guardiao_primeira_ronda"
+    },
+    "text": "Com você, consigo admitir quanto precisei aprender."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "reputation": "visitor"
+    },
+    "text": "Já investiguei um galho como se fosse um grande mistério."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_barulho"
+    },
+    "text": "Você conhece a história do barulho que era só vento."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_barulho"
+    },
+    "text": "Hoje rio disso, mas ainda prefiro verificar."
+  },
+  {
+    "id": "guardiao_personal_story_barulho_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_barulho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_barulho",
+      "memory_event": "personal_story_discussed_guardiao_barulho"
+    },
+    "text": "Com você, posso contar meus sustos sem parecer descuidado."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "reputation": "visitor"
+    },
+    "text": "Sempre procuro separar observação de relato."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_relatos"
+    },
+    "text": "Você sabe que já recebi versões diferentes de uma passagem."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_relatos"
+    },
+    "text": "Gosto de esclarecer a origem das informações sem acusar ninguém."
+  },
+  {
+    "id": "guardiao_personal_story_relatos_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_relatos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_relatos",
+      "memory_event": "personal_story_discussed_guardiao_relatos"
+    },
+    "text": "Com você, posso explicar minhas dúvidas sem criar alarme."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de saber quando alguém retorna em segurança."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_caminho"
+    },
+    "text": "Você sabe que presto atenção tanto na ida quanto na volta."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_caminho"
+    },
+    "text": "É bom conversar sobre isso sem transformar tudo em perigo."
+  },
+  {
+    "id": "guardiao_personal_story_caminho_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_caminho",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_caminho",
+      "memory_event": "personal_story_discussed_guardiao_caminho"
+    },
+    "text": "Com você, posso dizer que uma ronda tranquila também me alegra."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "reputation": "visitor"
+    },
+    "text": "Já percebi que o cansaço prejudica minha atenção."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_cansaco"
+    },
+    "text": "Você sabe por que não ignoro mais a necessidade de pausa."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_cansaco"
+    },
+    "text": "Posso admitir que nem sempre reconheço o limite cedo."
+  },
+  {
+    "id": "guardiao_personal_story_cansaco_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_cansaco",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_cansaco",
+      "memory_event": "personal_story_discussed_guardiao_cansaco"
+    },
+    "text": "É bom que você não confunda meu descanso com falta de cuidado."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "reputation": "visitor"
+    },
+    "text": "Nem toda pessoa que passa tem um problema para relatar."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_conversa"
+    },
+    "text": "Você já sabe que gosto de ouvir notícias simples do dia."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_conversa"
+    },
+    "text": "Podemos conversar sem que eu transforme tudo em verificação."
+  },
+  {
+    "id": "guardiao_personal_story_conversa_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_conversa",
+      "memory_event": "personal_story_discussed_guardiao_conversa"
+    },
+    "text": "Com você, consigo deixar a ronda fora do assunto por um momento."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "reputation": "visitor"
+    },
+    "text": "Costumo reparar em pequenas mudanças no caminho."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_detalhes"
+    },
+    "text": "Você sabe que nem toda marca diferente significa perigo."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_detalhes"
+    },
+    "text": "Gosto de poder observar sem espalhar preocupação."
+  },
+  {
+    "id": "guardiao_personal_story_detalhes_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "guardiao_detalhes",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_detalhes",
+      "memory_event": "personal_story_discussed_guardiao_detalhes"
+    },
+    "text": "Com você, posso falar da curiosidade que existe por trás da cautela."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "reputation": "visitor"
+    },
+    "text": "Já perdi a conta dos passos por causa de um cumprimento."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_passos"
+    },
+    "text": "Você conhece minha história de contar durante a ronda."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_passos"
+    },
+    "text": "Hoje prefiro uma boa conversa a terminar a contagem."
+  },
+  {
+    "id": "guardiao_personal_story_passos_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "guardiao_passos",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_passos",
+      "memory_event": "personal_story_discussed_guardiao_passos"
+    },
+    "text": "Se me interromper, prometo não começar tudo de novo."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "reputation": "visitor"
+    },
+    "text": "Já precisei admitir que não sabia se uma passagem estava livre."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_duvida"
+    },
+    "text": "Você sabe que informação antiga não me basta."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_duvida"
+    },
+    "text": "Posso dizer que ainda preciso verificar sem parecer indiferente."
+  },
+  {
+    "id": "guardiao_personal_story_duvida_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "guardiao_duvida",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_duvida",
+      "memory_event": "personal_story_discussed_guardiao_duvida"
+    },
+    "text": "Com você, não preciso inventar certeza para tranquilizar."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l07_01",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "reputation": "visitor"
+    },
+    "text": "Ainda estou aprendendo a descansar sem vigiar tudo."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l07_02",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "reputation": "accepted",
+      "story_disclosed": "guardiao_folga"
+    },
+    "text": "Você já percebeu que olho ao redor até nos dias de folga."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l07_03",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_folga"
+    },
+    "text": "Gosto quando podemos falar de coisas sem urgência."
+  },
+  {
+    "id": "guardiao_personal_story_folga_l07_04",
+    "role": "guardiao",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "guardiao_folga",
+      "reputation": "trusted_friend",
+      "story_disclosed": "guardiao_folga",
+      "memory_event": "personal_story_discussed_guardiao_folga"
+    },
+    "text": "Com você, até olhar as nuvens parece uma boa ocupação."
+  },
+  {
+    "id": "morador_personal_story_caneca_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "reputation": "visitor"
+    },
+    "text": "Já procurei uma caneca que estava bem na minha frente."
+  },
+  {
+    "id": "morador_personal_story_caneca_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "reputation": "accepted",
+      "story_disclosed": "morador_caneca"
+    },
+    "text": "Você conhece essa pequena vergonha do meu dia."
+  },
+  {
+    "id": "morador_personal_story_caneca_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_caneca"
+    },
+    "text": "Hoje conto a história antes que alguém precise me lembrar."
+  },
+  {
+    "id": "morador_personal_story_caneca_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_caneca",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_caneca",
+      "memory_event": "personal_story_discussed_morador_caneca"
+    },
+    "text": "Com você, posso rir da minha distração sem me explicar."
+  },
+  {
+    "id": "morador_personal_story_manha_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de manhãs em que consigo pensar em silêncio."
+  },
+  {
+    "id": "morador_personal_story_manha_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "reputation": "accepted",
+      "story_disclosed": "morador_manha"
+    },
+    "text": "Você sabe que falo pouco quando o dia está começando."
+  },
+  {
+    "id": "morador_personal_story_manha_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_manha"
+    },
+    "text": "É bom conversar com alguém que não exige animação imediata."
+  },
+  {
+    "id": "morador_personal_story_manha_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_manha",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_manha",
+      "memory_event": "personal_story_discussed_morador_manha"
+    },
+    "text": "Com você, posso aproveitar a quietude sem parecer distante."
+  },
+  {
+    "id": "morador_personal_story_conversa_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de guardar detalhes de conversas simples."
+  },
+  {
+    "id": "morador_personal_story_conversa_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "reputation": "accepted",
+      "story_disclosed": "morador_conversa"
+    },
+    "text": "Você sabe que algumas frases ficam comigo por muito tempo."
+  },
+  {
+    "id": "morador_personal_story_conversa_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_conversa"
+    },
+    "text": "É bom ouvir histórias sem precisar escolher a mais importante."
+  },
+  {
+    "id": "morador_personal_story_conversa_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_conversa",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_conversa",
+      "memory_event": "personal_story_discussed_morador_conversa"
+    },
+    "text": "Com você, até uma novidade pequena merece atenção."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "reputation": "visitor"
+    },
+    "text": "Já me atrapalhei tentando fazer tudo ao mesmo tempo."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "reputation": "accepted",
+      "story_disclosed": "morador_organizacao"
+    },
+    "text": "Você sabe por que prefiro uma tarefa de cada vez."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_organizacao"
+    },
+    "text": "Posso contar essa dificuldade sem fingir que nunca me distraio."
+  },
+  {
+    "id": "morador_personal_story_organizacao_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_organizacao",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_organizacao",
+      "memory_event": "personal_story_discussed_morador_organizacao"
+    },
+    "text": "Com você, consigo rir da confusão sem perder o rumo."
+  },
+  {
+    "id": "morador_personal_story_silencio_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "reputation": "visitor"
+    },
+    "text": "Ficar quieto perto de alguém também pode ser companhia."
+  },
+  {
+    "id": "morador_personal_story_silencio_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "reputation": "accepted",
+      "story_disclosed": "morador_silencio"
+    },
+    "text": "Você sabe que minhas pausas não significam desinteresse."
+  },
+  {
+    "id": "morador_personal_story_silencio_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_silencio"
+    },
+    "text": "Gosto quando podemos escutar sem preencher cada intervalo."
+  },
+  {
+    "id": "morador_personal_story_silencio_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "morador_silencio",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_silencio",
+      "memory_event": "personal_story_discussed_morador_silencio"
+    },
+    "text": "Com você, o silêncio não precisa ser explicado."
+  },
+  {
+    "id": "morador_personal_story_historia_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "reputation": "visitor"
+    },
+    "text": "Já comecei uma história pelo final e perdi todo mundo."
+  },
+  {
+    "id": "morador_personal_story_historia_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "reputation": "accepted",
+      "story_disclosed": "morador_historia"
+    },
+    "text": "Você conhece meu talento para confundir a ordem dos fatos."
+  },
+  {
+    "id": "morador_personal_story_historia_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_historia"
+    },
+    "text": "Hoje tento lembrar do começo antes de contar."
+  },
+  {
+    "id": "morador_personal_story_historia_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_historia",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_historia",
+      "memory_event": "personal_story_discussed_morador_historia"
+    },
+    "text": "Com você, até a confusão pode virar parte da graça."
+  },
+  {
+    "id": "morador_personal_story_descanso_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "reputation": "visitor"
+    },
+    "text": "Tenho um canto onde gosto de parar depois das tarefas."
+  },
+  {
+    "id": "morador_personal_story_descanso_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "reputation": "accepted",
+      "story_disclosed": "morador_descanso"
+    },
+    "text": "Você sabe que gosto de ouvir a comunidade sem participar de tudo."
+  },
+  {
+    "id": "morador_personal_story_descanso_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_descanso"
+    },
+    "text": "É bom dividir esse sossego sem transformar a pausa em obrigação."
+  },
+  {
+    "id": "morador_personal_story_descanso_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_descanso",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_descanso",
+      "memory_event": "personal_story_discussed_morador_descanso"
+    },
+    "text": "Com você, consigo descansar sem procurar assunto."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "reputation": "visitor"
+    },
+    "text": "Já demorei demais para pedir ajuda numa tarefa."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "reputation": "accepted",
+      "story_disclosed": "morador_ajuda"
+    },
+    "text": "Você sabe que hoje tento explicar melhor quando preciso de companhia."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_ajuda"
+    },
+    "text": "Gosto de dividir o esforço sem transformar isso em dívida."
+  },
+  {
+    "id": "morador_personal_story_ajuda_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "morador_ajuda",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_ajuda",
+      "memory_event": "personal_story_discussed_morador_ajuda"
+    },
+    "text": "Com você, consigo admitir quando não dou conta sozinho."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "reputation": "visitor"
+    },
+    "text": "Gosto de falar sobre pequenas coisas depois do trabalho."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "reputation": "accepted",
+      "story_disclosed": "morador_preferencias"
+    },
+    "text": "Você sabe que nem sempre tenho grandes novidades."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_preferencias"
+    },
+    "text": "É bom conversar sem sentir que preciso impressionar."
+  },
+  {
+    "id": "morador_personal_story_preferencias_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "morador_preferencias",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_preferencias",
+      "memory_event": "personal_story_discussed_morador_preferencias"
+    },
+    "text": "Com você, até uma história de ferramenta perdida tem lugar."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l07_01",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "reputation": "visitor"
+    },
+    "text": "Já esqueci o que fui buscar antes de chegar ao destino."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l07_02",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "reputation": "accepted",
+      "story_disclosed": "morador_esquecimento"
+    },
+    "text": "Você conhece meu jeito de dar voltas para lembrar."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l07_03",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_esquecimento"
+    },
+    "text": "Hoje consigo rir disso antes de ficar irritado."
+  },
+  {
+    "id": "morador_personal_story_esquecimento_l07_04",
+    "role": "morador",
+    "context": "personal_story",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "morador_esquecimento",
+      "reputation": "trusted_friend",
+      "story_disclosed": "morador_esquecimento",
+      "memory_event": "personal_story_discussed_morador_esquecimento"
+    },
+    "text": "Com você, posso admitir que minha memória também precisa de pausa."
+  },
+  {
+    "id": "any_first_visit_l07_01",
+    "role": "any",
+    "context": "first_visit",
+    "voice": "reserved",
+    "when": {
+      "known": false,
+      "reputation": "visitor"
+    },
+    "text": "Não conheço você ainda. Podemos conversar sem pressa."
+  },
+  {
+    "id": "any_first_visit_l07_02",
+    "role": "any",
+    "context": "first_visit",
+    "voice": "warm",
+    "when": {
+      "known": false,
+      "reputation": "visitor"
+    },
+    "text": "Que bom receber uma visita. Quer contar como foi o caminho?"
+  },
+  {
+    "id": "any_first_visit_l07_03",
+    "role": "any",
+    "context": "first_visit",
+    "voice": "practical",
+    "when": {
+      "known": false,
+      "reputation": "visitor"
+    },
+    "text": "Ainda não sei o que você procura por aqui."
+  },
+  {
+    "id": "any_first_visit_l07_04",
+    "role": "any",
+    "context": "first_visit",
+    "voice": "playful",
+    "when": {
+      "known": false,
+      "reputation": "visitor"
+    },
+    "text": "Se veio só conversar, não precisa preparar discurso."
+  },
+  {
+    "id": "any_second_meeting_l07_01",
+    "role": "any",
+    "context": "second_meeting",
+    "voice": "reserved",
+    "when": {
+      "known": true,
+      "reputation": "visitor"
+    },
+    "text": "Lembro do seu rosto, mas ainda temos muito a conhecer."
+  },
+  {
+    "id": "any_second_meeting_l07_02",
+    "role": "any",
+    "context": "second_meeting",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "reputation": "visitor"
+    },
+    "text": "Bom encontrar você outra vez. Como tem passado?"
+  },
+  {
+    "id": "any_second_meeting_l07_03",
+    "role": "any",
+    "context": "second_meeting",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "reputation": "visitor"
+    },
+    "text": "Já nos vimos antes; podemos retomar a conversa."
+  },
+  {
+    "id": "any_second_meeting_l07_04",
+    "role": "any",
+    "context": "second_meeting",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "reputation": "visitor"
+    },
+    "text": "Olha só, a visita já está virando conhecida."
+  },
+  {
+    "id": "any_accepted_greeting_l07_01",
+    "role": "any",
+    "context": "accepted_greeting",
+    "voice": "reserved",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Agora conversamos com um pouco mais de facilidade."
+  },
+  {
+    "id": "any_accepted_greeting_l07_02",
+    "role": "any",
+    "context": "accepted_greeting",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "É bom encontrar alguém que já conhece nossa rotina."
+  },
+  {
+    "id": "any_accepted_greeting_l07_03",
+    "role": "any",
+    "context": "accepted_greeting",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Podemos falar do que ficou pendente da outra vez."
+  },
+  {
+    "id": "any_accepted_greeting_l07_04",
+    "role": "any",
+    "context": "accepted_greeting",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Você já conhece meus assuntos repetidos. Foi avisado."
+  },
+  {
+    "id": "any_trusted_greeting_l07_01",
+    "role": "any",
+    "context": "trusted_greeting",
+    "voice": "reserved",
+    "when": {
+      "known": true,
+      "reputation": "trusted_friend"
+    },
+    "text": "Posso falar com mais franqueza quando estamos a sós."
+  },
+  {
+    "id": "any_trusted_greeting_l07_02",
+    "role": "any",
+    "context": "trusted_greeting",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "reputation": "trusted_friend"
+    },
+    "text": "Sua companhia tornou essas conversas mais fáceis."
+  },
+  {
+    "id": "any_trusted_greeting_l07_03",
+    "role": "any",
+    "context": "trusted_greeting",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "reputation": "trusted_friend"
+    },
+    "text": "Se eu não souber responder, vou dizer sem rodeios."
+  },
+  {
+    "id": "any_trusted_greeting_l07_04",
+    "role": "any",
+    "context": "trusted_greeting",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "reputation": "trusted_friend"
+    },
+    "text": "Já posso contar a versão menos elegante das minhas histórias."
+  },
+  {
+    "id": "any_listening_l07_01",
+    "role": "any",
+    "context": "listening",
+    "voice": "reserved",
+    "when": {
+      "social_event": "player_listened"
+    },
+    "text": "Nem sempre preciso de resposta; às vezes basta ser ouvido."
+  },
+  {
+    "id": "any_listening_l07_02",
+    "role": "any",
+    "context": "listening",
+    "voice": "warm",
+    "when": {
+      "social_event": "player_listened"
+    },
+    "text": "Obrigado por reservar um momento para escutar."
+  },
+  {
+    "id": "any_listening_l07_03",
+    "role": "any",
+    "context": "listening",
+    "voice": "practical",
+    "when": {
+      "social_event": "player_listened"
+    },
+    "text": "Prefiro terminar o pensamento antes de ouvir sugestões."
+  },
+  {
+    "id": "any_listening_l07_04",
+    "role": "any",
+    "context": "listening",
+    "voice": "playful",
+    "when": {
+      "social_event": "player_listened"
+    },
+    "text": "Prometo chegar ao assunto principal antes do fim do dia."
+  },
+  {
+    "id": "any_respecting_silence_l07_01",
+    "role": "any",
+    "context": "respecting_silence",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "player_respected_silence"
+    },
+    "text": "Foi bom não precisar explicar meu silêncio."
+  },
+  {
+    "id": "any_respecting_silence_l07_02",
+    "role": "any",
+    "context": "respecting_silence",
+    "voice": "warm",
+    "when": {
+      "memory_event": "player_respected_silence"
+    },
+    "text": "Gostei da companhia, mesmo sem muita conversa."
+  },
+  {
+    "id": "any_respecting_silence_l07_03",
+    "role": "any",
+    "context": "respecting_silence",
+    "voice": "practical",
+    "when": {
+      "memory_event": "player_respected_silence"
+    },
+    "text": "A pausa me ajudou a organizar o que queria dizer."
+  },
+  {
+    "id": "any_respecting_silence_l07_04",
+    "role": "any",
+    "context": "respecting_silence",
+    "voice": "playful",
+    "when": {
+      "memory_event": "player_respected_silence"
+    },
+    "text": "Conseguimos conversar sem palavras. Uma façanha discreta."
+  },
+  {
+    "id": "any_shared_laughter_l07_01",
+    "role": "any",
+    "context": "shared_laughter",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "shared_laughter"
+    },
+    "text": "Ainda lembro do que nos fez rir naquele dia."
+  },
+  {
+    "id": "any_shared_laughter_l07_02",
+    "role": "any",
+    "context": "shared_laughter",
+    "voice": "warm",
+    "when": {
+      "memory_event": "shared_laughter"
+    },
+    "text": "Foi bom rir junto sem precisar de um motivo enorme."
+  },
+  {
+    "id": "any_shared_laughter_l07_03",
+    "role": "any",
+    "context": "shared_laughter",
+    "voice": "practical",
+    "when": {
+      "memory_event": "shared_laughter"
+    },
+    "text": "A conversa ficou mais leve depois daquela brincadeira."
+  },
+  {
+    "id": "any_shared_laughter_l07_04",
+    "role": "any",
+    "context": "shared_laughter",
+    "voice": "playful",
+    "when": {
+      "memory_event": "shared_laughter"
+    },
+    "text": "Acho que nossa piada vai durar mais que o assunto."
+  },
+  {
+    "id": "any_trust_after_help_l07_01",
+    "role": "any",
+    "context": "trust_after_help",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "player_helped_task",
+      "reputation": "accepted"
+    },
+    "text": "Não esqueci sua ajuda, embora eu fale pouco disso."
+  },
+  {
+    "id": "any_trust_after_help_l07_02",
+    "role": "any",
+    "context": "trust_after_help",
+    "voice": "warm",
+    "when": {
+      "memory_event": "player_helped_task",
+      "reputation": "accepted"
+    },
+    "text": "Sua ajuda me deixou mais à vontade para conversar."
+  },
+  {
+    "id": "any_trust_after_help_l07_03",
+    "role": "any",
+    "context": "trust_after_help",
+    "voice": "practical",
+    "when": {
+      "memory_event": "player_helped_task",
+      "reputation": "accepted"
+    },
+    "text": "A tarefa terminou melhor porque dividimos o esforço."
+  },
+  {
+    "id": "any_trust_after_help_l07_04",
+    "role": "any",
+    "context": "trust_after_help",
+    "voice": "playful",
+    "when": {
+      "memory_event": "player_helped_task",
+      "reputation": "accepted"
+    },
+    "text": "Da próxima vez, prometo reclamar menos durante o trabalho."
+  },
+  {
+    "id": "any_boundary_l07_01",
+    "role": "any",
+    "context": "boundary",
+    "voice": "reserved",
+    "when": {
+      "biography_fact": "private_about_past"
+    },
+    "text": "Prefiro não entrar nesse assunto agora."
+  },
+  {
+    "id": "any_boundary_l07_02",
+    "role": "any",
+    "context": "boundary",
+    "voice": "warm",
+    "when": {
+      "biography_fact": "private_about_past"
+    },
+    "text": "Obrigado por entender que algumas lembranças são pessoais."
+  },
+  {
+    "id": "any_boundary_l07_03",
+    "role": "any",
+    "context": "boundary",
+    "voice": "practical",
+    "when": {
+      "biography_fact": "private_about_past"
+    },
+    "text": "Podemos deixar essa conversa para outro momento."
+  },
+  {
+    "id": "any_boundary_l07_04",
+    "role": "any",
+    "context": "boundary",
+    "voice": "playful",
+    "when": {
+      "biography_fact": "private_about_past"
+    },
+    "text": "Minha história está em pausa. Não perdeu nenhuma parte."
+  },
+  {
+    "id": "any_curiosity_l07_01",
+    "role": "any",
+    "context": "curiosity",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "player_asked_personal_question"
+    },
+    "text": "Ainda estou pensando na pergunta que você fez."
+  },
+  {
+    "id": "any_curiosity_l07_02",
+    "role": "any",
+    "context": "curiosity",
+    "voice": "warm",
+    "when": {
+      "memory_event": "player_asked_personal_question"
+    },
+    "text": "Gosto quando alguém pergunta sem exigir uma resposta pronta."
+  },
+  {
+    "id": "any_curiosity_l07_03",
+    "role": "any",
+    "context": "curiosity",
+    "voice": "practical",
+    "when": {
+      "memory_event": "player_asked_personal_question"
+    },
+    "text": "Posso responder melhor depois de organizar as ideias."
+  },
+  {
+    "id": "any_curiosity_l07_04",
+    "role": "any",
+    "context": "curiosity",
+    "voice": "playful",
+    "when": {
+      "memory_event": "player_asked_personal_question"
+    },
+    "text": "Sua pergunta me deu mais trabalho que minhas tarefas."
+  },
+  {
+    "id": "any_misunderstanding_l07_01",
+    "role": "any",
+    "context": "misunderstanding",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "misunderstanding_unresolved"
+    },
+    "text": "Acho que não consegui explicar direito da primeira vez."
+  },
+  {
+    "id": "any_misunderstanding_l07_02",
+    "role": "any",
+    "context": "misunderstanding",
+    "voice": "warm",
+    "when": {
+      "memory_event": "misunderstanding_unresolved"
+    },
+    "text": "Podemos tentar conversar de novo sem pressa?"
+  },
+  {
+    "id": "any_misunderstanding_l07_03",
+    "role": "any",
+    "context": "misunderstanding",
+    "voice": "practical",
+    "when": {
+      "memory_event": "misunderstanding_unresolved"
+    },
+    "text": "Prefiro esclarecer antes que a confusão aumente."
+  },
+  {
+    "id": "any_misunderstanding_l07_04",
+    "role": "any",
+    "context": "misunderstanding",
+    "voice": "playful",
+    "when": {
+      "memory_event": "misunderstanding_unresolved"
+    },
+    "text": "Nossa conversa deu uma volta maior que o caminho."
+  },
+  {
+    "id": "any_clarification_l07_01",
+    "role": "any",
+    "context": "clarification",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "misunderstanding_resolved"
+    },
+    "text": "Agora entendo melhor o que você quis dizer."
+  },
+  {
+    "id": "any_clarification_l07_02",
+    "role": "any",
+    "context": "clarification",
+    "voice": "warm",
+    "when": {
+      "memory_event": "misunderstanding_resolved"
+    },
+    "text": "Que bom termos conseguido esclarecer aquilo."
+  },
+  {
+    "id": "any_clarification_l07_03",
+    "role": "any",
+    "context": "clarification",
+    "voice": "practical",
+    "when": {
+      "memory_event": "misunderstanding_resolved"
+    },
+    "text": "A informação ficou mais clara depois da conversa."
+  },
+  {
+    "id": "any_clarification_l07_04",
+    "role": "any",
+    "context": "clarification",
+    "voice": "playful",
+    "when": {
+      "memory_event": "misunderstanding_resolved"
+    },
+    "text": "Finalmente nossas palavras resolveram caminhar juntas."
+  },
+  {
+    "id": "any_long_absence_l07_01",
+    "role": "any",
+    "context": "long_absence",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "long_absence",
+      "known": true
+    },
+    "text": "Já fazia tempo desde nossa última conversa."
+  },
+  {
+    "id": "any_long_absence_l07_02",
+    "role": "any",
+    "context": "long_absence",
+    "voice": "warm",
+    "when": {
+      "memory_event": "long_absence",
+      "known": true
+    },
+    "text": "Senti falta das nossas conversas tranquilas."
+  },
+  {
+    "id": "any_long_absence_l07_03",
+    "role": "any",
+    "context": "long_absence",
+    "voice": "practical",
+    "when": {
+      "memory_event": "long_absence",
+      "known": true
+    },
+    "text": "Podemos retomar de onde paramos, se você quiser."
+  },
+  {
+    "id": "any_long_absence_l07_04",
+    "role": "any",
+    "context": "long_absence",
+    "voice": "playful",
+    "when": {
+      "memory_event": "long_absence",
+      "known": true
+    },
+    "text": "Você demorou tanto que quase preparei outra história."
+  },
+  {
+    "id": "any_short_visit_l07_01",
+    "role": "any",
+    "context": "short_visit",
+    "voice": "reserved",
+    "when": {
+      "npc_state": "available",
+      "known": true
+    },
+    "text": "Se tiver pouco tempo, não precisamos prolongar."
+  },
+  {
+    "id": "any_short_visit_l07_02",
+    "role": "any",
+    "context": "short_visit",
+    "voice": "warm",
+    "when": {
+      "npc_state": "available",
+      "known": true
+    },
+    "text": "Mesmo uma visita curta pode ser boa."
+  },
+  {
+    "id": "any_short_visit_l07_03",
+    "role": "any",
+    "context": "short_visit",
+    "voice": "practical",
+    "when": {
+      "npc_state": "available",
+      "known": true
+    },
+    "text": "Podemos deixar o restante para outra ocasião."
+  },
+  {
+    "id": "any_short_visit_l07_04",
+    "role": "any",
+    "context": "short_visit",
+    "voice": "playful",
+    "when": {
+      "npc_state": "available",
+      "known": true
+    },
+    "text": "Prometo uma história curta. Não garanto que consiga."
+  },
+  {
+    "id": "any_shared_task_l07_01",
+    "role": "any",
+    "context": "shared_task",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "shared_task_completed"
+    },
+    "text": "Lembro que dividimos uma tarefa, não apenas uma conversa."
+  },
+  {
+    "id": "any_shared_task_l07_02",
+    "role": "any",
+    "context": "shared_task",
+    "voice": "warm",
+    "when": {
+      "memory_event": "shared_task_completed"
+    },
+    "text": "Foi bom trabalhar junto naquele dia."
+  },
+  {
+    "id": "any_shared_task_l07_03",
+    "role": "any",
+    "context": "shared_task",
+    "voice": "practical",
+    "when": {
+      "memory_event": "shared_task_completed"
+    },
+    "text": "A parte que combinamos foi concluída."
+  },
+  {
+    "id": "any_shared_task_l07_04",
+    "role": "any",
+    "context": "shared_task",
+    "voice": "playful",
+    "when": {
+      "memory_event": "shared_task_completed"
+    },
+    "text": "Daquela vez até o trabalho pareceu querer colaborar."
+  },
+  {
+    "id": "any_personal_preference_l07_01",
+    "role": "any",
+    "context": "personal_preference",
+    "voice": "reserved",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Nem sempre gosto de falar de mim."
+  },
+  {
+    "id": "any_personal_preference_l07_02",
+    "role": "any",
+    "context": "personal_preference",
+    "voice": "warm",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Gosto quando alguém pergunta pelas pequenas preferências."
+  },
+  {
+    "id": "any_personal_preference_l07_03",
+    "role": "any",
+    "context": "personal_preference",
+    "voice": "practical",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Posso contar o que gosto sem transformar isso em conselho."
+  },
+  {
+    "id": "any_personal_preference_l07_04",
+    "role": "any",
+    "context": "personal_preference",
+    "voice": "playful",
+    "when": {
+      "known": true,
+      "reputation": "accepted"
+    },
+    "text": "Minhas preferências são simples, mas discutem entre si."
+  },
+  {
+    "id": "any_gentle_refusal_l07_01",
+    "role": "any",
+    "context": "gentle_refusal",
+    "voice": "reserved",
+    "when": {
+      "npc_state": "unwilling_to_disclose"
+    },
+    "text": "Hoje prefiro guardar essa lembrança."
+  },
+  {
+    "id": "any_gentle_refusal_l07_02",
+    "role": "any",
+    "context": "gentle_refusal",
+    "voice": "warm",
+    "when": {
+      "npc_state": "unwilling_to_disclose"
+    },
+    "text": "Agradeço por perguntar, mas podemos falar de outra coisa?"
+  },
+  {
+    "id": "any_gentle_refusal_l07_03",
+    "role": "any",
+    "context": "gentle_refusal",
+    "voice": "practical",
+    "when": {
+      "npc_state": "unwilling_to_disclose"
+    },
+    "text": "Não tenho vontade de continuar esse assunto agora."
+  },
+  {
+    "id": "any_gentle_refusal_l07_04",
+    "role": "any",
+    "context": "gentle_refusal",
+    "voice": "playful",
+    "when": {
+      "npc_state": "unwilling_to_disclose"
+    },
+    "text": "Minha memória pediu folga desse assunto."
+  },
+  {
+    "id": "any_support_received_l07_01",
+    "role": "any",
+    "context": "support_received",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "player_offered_support"
+    },
+    "text": "Foi importante ter alguém por perto naquele momento."
+  },
+  {
+    "id": "any_support_received_l07_02",
+    "role": "any",
+    "context": "support_received",
+    "voice": "warm",
+    "when": {
+      "memory_event": "player_offered_support"
+    },
+    "text": "Obrigado pela companhia quando precisei conversar."
+  },
+  {
+    "id": "any_support_received_l07_03",
+    "role": "any",
+    "context": "support_received",
+    "voice": "practical",
+    "when": {
+      "memory_event": "player_offered_support"
+    },
+    "text": "A situação ficou mais fácil depois que conversamos."
+  },
+  {
+    "id": "any_support_received_l07_04",
+    "role": "any",
+    "context": "support_received",
+    "voice": "playful",
+    "when": {
+      "memory_event": "player_offered_support"
+    },
+    "text": "Você ouviu até minhas frases pela metade. Isso conta."
+  },
+  {
+    "id": "any_changed_opinion_l07_01",
+    "role": "any",
+    "context": "changed_opinion",
+    "voice": "reserved",
+    "when": {
+      "memory_event": "opinion_changed_after_conversation"
+    },
+    "text": "Mudei de ideia depois de pensar melhor."
+  },
+  {
+    "id": "any_changed_opinion_l07_02",
+    "role": "any",
+    "context": "changed_opinion",
+    "voice": "warm",
+    "when": {
+      "memory_event": "opinion_changed_after_conversation"
+    },
+    "text": "Nossa conversa me ajudou a ver outro lado."
+  },
+  {
+    "id": "any_changed_opinion_l07_03",
+    "role": "any",
+    "context": "changed_opinion",
+    "voice": "practical",
+    "when": {
+      "memory_event": "opinion_changed_after_conversation"
+    },
+    "text": "A decisão ficou mais clara depois de rever os motivos."
+  },
+  {
+    "id": "any_changed_opinion_l07_04",
+    "role": "any",
+    "context": "changed_opinion",
+    "voice": "playful",
+    "when": {
+      "memory_event": "opinion_changed_after_conversation"
+    },
+    "text": "Minhas certezas resolveram trocar de lugar."
+  },
+  {
+    "id": "any_quiet_friendship_l07_01",
+    "role": "any",
+    "context": "quiet_friendship",
+    "voice": "reserved",
+    "when": {
+      "reputation": "trusted_friend",
+      "known": true
+    },
+    "text": "Não preciso contar tudo para gostar da companhia."
+  },
+  {
+    "id": "any_quiet_friendship_l07_02",
+    "role": "any",
+    "context": "quiet_friendship",
+    "voice": "warm",
+    "when": {
+      "reputation": "trusted_friend",
+      "known": true
+    },
+    "text": "É bom poder estar junto sem grandes novidades."
+  },
+  {
+    "id": "any_quiet_friendship_l07_03",
+    "role": "any",
+    "context": "quiet_friendship",
+    "voice": "practical",
+    "when": {
+      "reputation": "trusted_friend",
+      "known": true
+    },
+    "text": "Podemos conversar quando houver assunto e descansar quando não houver."
+  },
+  {
+    "id": "any_quiet_friendship_l07_04",
+    "role": "any",
+    "context": "quiet_friendship",
+    "voice": "playful",
+    "when": {
+      "reputation": "trusted_friend",
+      "known": true
+    },
+    "text": "Nossa amizade não exige histórias novas todo dia."
+  }
+]

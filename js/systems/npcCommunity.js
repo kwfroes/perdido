@@ -1,5 +1,6 @@
 // Comunidade local: testemunhas, pedidos ou convites só passam entre
 // moradores presentes, próximos e com comunicação desobstruída.
+import {helpPreference,socialPreference} from './npcPersonality.js';
 import {lineOfSight} from '../engine/perception.js';
 import {recall,remember,trace} from './agentMind.js';
 import {relation,recordAssistance,SOCIAL} from './npcSocial.js';
@@ -78,6 +79,16 @@ export function stepCommunity(frames,physics,now,rain=false){
     }
   }
   if(rain)return;
+  // Atendimento local: água real da despensa; não cria vida ou remédios.
+  for(const f of active){
+    const h=f.n,v=h.village;
+    if(h.role!=='curandeiro'||!['work','social'].includes(f.routine.type)||urgent(h,now)||cargoCount(h)||h._help||h._invite||now<(h._careAgain??0)||!present(h,physics)||v.pantry.water<=Math.max(4,v.residents*2))continue;
+    const patient=all.filter(n=>n.mind.needs.thirst>=75&&!n.mind.carry?.water&&!danger(n,now)&&contact(h,n,physics,36)).sort((a,b)=>b.mind.needs.thirst-a.mind.needs.thirst||String(a.id).localeCompare(String(b.id)))[0];
+    if(!patient)continue;
+    v.pantry.water--;patient.mind.needs.thirst=Math.max(0,patient.mind.needs.thirst-50);
+    h._careAgain=now+25;recordAssistance(h,patient,now);signal(h,'+',now);
+    trace(h.mind,'care','ofereceu água a '+patient.name,now);
+  }
   // Pedir ajuda é uma interação local; cada recurso tem um único compromisso
   // adicional por vila. Quem está em tarefa urgente, levando carga ou de folga
   // não recebe ordem. O pedido não cria produtos nem reserva a despensa.
@@ -88,7 +99,7 @@ export function stepCommunity(frames,physics,now,rain=false){
     for(const res of low){
       const key=v.isle+':'+res;if(claimed.has(key))continue;
       const options=active.filter(f=>!f.n._help&&freeToHelp(f,now)&&contact(a,f.n,physics,radius)).map(f=>({f,place:helperPlace(f.n,res,now)})).filter(q=>q.place&&q.f.routine.place!==q.place);
-      options.sort((p,q)=>dist(a,p.f.n)-dist(a,q.f.n)||String(p.f.n.id).localeCompare(String(q.f.n.id)));
+      options.sort((p,q)=>dist(a,p.f.n)-helpPreference(p.f.n)-dist(a,q.f.n)+helpPreference(q.f.n)||String(p.f.n.id).localeCompare(String(q.f.n.id)));
       const selected=options[0];if(!selected)continue;
       const n=selected.f.n;n._help={from:a.id,resource:res,place:selected.place,until:now+150,startDelivered:workOf(n).delivered};
       claimed.set(key,n);signal(n,'+',now);signal(a,'?',now);trace(n.mind,'help','pedido de '+a.name+': '+resourceName(res),now);issued=true;
@@ -100,7 +111,7 @@ export function stepCommunity(frames,physics,now,rain=false){
   for(const f of active){
     const a=f.n;if(a._invite||a._socialPartner||!freeToVisit(f,now)||!present(a,physics)||now<(a._inviteAgain??-Infinity))continue;
     const options=active.filter(g=>{const b=g.n;return !b._invite&&!b._socialPartner&&freeToVisit(g,now)&&contact(a,b,physics,100)&&(relation(a,b)?.affinity||0)>=18&&(relation(b,a)?.affinity||0)>=18&&now-Math.max(relation(a,b).last,relation(b,a).last)>=SOCIAL.cooldown&&now>=(b._inviteAgain??-Infinity);});
-    options.sort((p,q)=>(relation(a,q.n).affinity-relation(a,p.n).affinity)||dist(a,p.n)-dist(a,q.n)||String(p.n.id).localeCompare(String(q.n.id)));
+    options.sort((p,q)=>(relation(a,q.n).affinity+socialPreference(a,q.n)-relation(a,p.n).affinity-socialPreference(a,p.n))||dist(a,p.n)-dist(a,q.n)||String(p.n.id).localeCompare(String(q.n.id)));
     const b=options[0]?.n;if(!b)continue;
     // Duas vagas ao redor do mesmo ponto, resolvidas pelo sistema de reservas.
     const point={x:a.x,y:a.y};const base={point,at:now,until:now+70};

@@ -89,3 +89,6 @@ Ficha de pesquisa e proposta de design • base 0.4.3f • 11/12/2026
 - Fontes ficam neste documento, não no Diário do jogador.
 
 > Pesquisa do autor incorporada na 0.4.3f; Diário de Fauna e novas espécies ainda não implementados.
+
+## Implementação 0.4.6c3
+34 espécies presentes, 102 fatos (três por entrada), disponíveis em Mochila → Hab. → Fauna. E em alcance real e linha de visão registra uma curiosidade. Se existe ação útil (coleta/oferta), a ação continua normalmente; captura de peixe e minhoca registra no sucesso. Mesmo indivíduo não repete no mesmo dia, indivíduos distintos exigem 30 minutos de jogo de intervalo no mesmo dia; dia posterior permite reencontro. A onça-preta compartilha a entrada da espécie, mas sua conquista é secreta e separada. Save guarda os fatos globalmente; partidas anteriores começam com diário de fauna vazio.

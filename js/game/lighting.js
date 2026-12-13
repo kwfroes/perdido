@@ -14,6 +14,7 @@ export class LightingMixin {
     const scene = this.cave ? this.cave.id : null;
     for (const f of this.fires.list) if (f.lit && (f.scene || null) === scene) out.push({ x: f.x, y: f.y, s: f.kind === 'fogao' ? 0.75 : 1, tint: WARM, flicker: 1 });
     if (!this.cave) {
+      const campFire=this._veteranCamp?.fire;if(campFire)out.push({x:campFire.x,y:campFire.y,s:.7,tint:WARM,flicker:1});
       for (const f of this.furnaces.list) if (this.furnaces.lit(f)) out.push({ x: f.x, y: f.y, s: 0.7, tint: WARM, flicker: 1 });
     }
     const near = this.index.near(camX - RX, camY - RY, camX + vw + RX, camY + vh + RY + 40, this._lbuf || (this._lbuf = []));
