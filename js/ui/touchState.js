@@ -43,6 +43,7 @@ export function actLabel(s) {
     const cur = s.inventory.listFor(s.items)[s.inventory.sel]; return cur && ITEMS[cur[0]].place ? 'Colocar' : cur && ITEMS[cur[0]].use ? 'Usar' : cur && ITEMS[cur[0]].food ? 'Comer' : '';
   }
   if (s.overview && s.overview.open) return '';
+  if (s.isResting) return 'Levantar';
   const t = s.interaction && s.interaction.target;
   if (!t) { const h=s.handInfo?.().key;return h==='tocha'||h==='lanterna'?(s.lanternOn?.()||s.torch?.left>0?'Apagar':'Acender'):''; }
   if (/embarcar/i.test(t.label || '')) return 'Embarcar';

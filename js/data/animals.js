@@ -13,6 +13,12 @@ import { TADPOLE_SEASONS, FROG_CALL_SEASONS } from './calendar.js';
 // flee: como reage ao jogador: 'hide' (recolhe e fica parado), 'run' (corre para longe), 'hop', 'fly' (voa e pousa longe), 'dive' (afunda)
 // density: animais por 10.000 tiles de terra no mapa (200x200 tem ~16 mil tiles de terra; 400x400 ~60 mil)
 // anims: nome -> { frames: [nomes de quadro], fps } (quadros de js/data/animalSprites.js)
+// Pose em terra, voo de quatro fases, entrada na água e secagem.
+function riverBirdAnims(){return {
+ idle:{frames:['idle'],fps:1},rest:{frames:['idle'],fps:1},alert:{frames:['alert'],fps:1},
+ walk:{frames:['idle'],fps:1},run:{frames:['idle'],fps:1},fly:{frames:['fly0','fly1','fly2','fly3'],fps:8},
+ dive:{frames:['dive'],fps:1},swim:{frames:['swim0','swim1'],fps:5},eat:{frames:['eat'],fps:1},dry:{frames:['dry'],fps:1}
+};}
 export const ANIMALS = {
   jabuti: {
     label: 'Jabuti-piranga', sheet: 'jabuti', behavior: 'walker', activity: 'twilight', flee: 'hide',
@@ -245,6 +251,54 @@ export const ANIMALS = {
     habitat:{on:'land',biomes:['FOREST','CLEARING','MEADOW','CAATINGA','ROCKY']},density:0,group:[1,1],
     speed:35,runSpeed:124,fear:120,home:500,foot:[22,9],anims:{idle:{frames:['idle'],fps:1}},idles:['idle'],
     text:'Um felino ágil de pelagem parda e cauda longa. Desloca-se silenciosamente e caça pequenas e médias presas.'
+  },
+  // Acrescentada por último: preserva IDs da fauna anterior.
+  capivara:{
+    label:'Capivara',sheet:'capivara',behavior:'capybara',activity:'any',flee:'run',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,5],speed:23,runSpeed:92,swimSpeed:63,fear:120,home:260,foot:[22,8],
+    young:{sheet:'capivara_f',label:'Filhote de capivara',chance:0,speed:18,runSpeed:68,swimSpeed:48,foot:[14,6],hp:2},
+    anims:{idle:{frames:['idle'],fps:1},look:{frames:['look'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},
+      run:{frames:['run0','run1','run2','run3'],fps:10},eat:{frames:['eat','idle'],fps:1.5},rest:{frames:['rest'],fps:1},
+      swim:{frames:['swim0','swim1','swim2','swim3'],fps:6}},
+    idles:['look','idle'],text:'Uma capivara de pelo castanho. Pastam em grupos nas margens e procuram abrigo na água doce quando ameaçadas.',
+    restText:'Uma capivara repousa perto da água, em companhia do grupo.'
+  },
+  jacare:{
+    label:'Jacaré-de-papo-amarelo',sheet:'jacare',behavior:'caiman',activity:'any',flee:'run',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,4],speed:20,runSpeed:75,swimSpeed:70,fear:85,home:350,foot:[34,10],
+    young:{sheet:'jacare_f',label:'Filhote de jacaré',chance:0,speed:16,runSpeed:55,swimSpeed:52,foot:[20,6],hp:3},
+    anims:{idle:{frames:['idle'],fps:1},alert:{frames:['alert'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},
+      run:{frames:['run0','run1','run2','run3'],fps:9},bite:{frames:['bite'],fps:1},rest:{frames:['rest'],fps:1},
+      swim:{frames:['swim0','swim1','swim2','swim3'],fps:5}},
+    idles:['idle'],text:'Um jacaré de focinho largo e dorso escamoso. Observe de longe, principalmente na água.',
+    restText:'Um jacaré repousa na margem.'
+  },
+  sucuri:{
+    label:'Sucuri-verde',sheet:'sucuri',behavior:'anaconda',activity:'any',flee:'run',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,3],speed:15,runSpeed:39,swimSpeed:56,fear:65,home:360,foot:[20,7],
+    young:{sheet:'sucuri_f',label:'Filhote de sucuri',chance:0,speed:13,runSpeed:31,swimSpeed:42,foot:[12,5],hp:3},
+    anims:{idle:{frames:['idle'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['walk0','walk1','walk2','walk3'],fps:9},
+      swim:{frames:['walk0','walk1','walk2','walk3'],fps:6},alert:{frames:['alert'],fps:1},constrict:{frames:['constrict'],fps:1},digest:{frames:['digest'],fps:1},rest:{frames:['idle'],fps:1}},
+    idles:['idle'],text:'Uma sucuri-verde de manchas escuras. Nada em água doce e captura presas por constrição, sem peçonha.'
+  },
+  lontra:{
+    label:'Lontra-neotropical',sheet:'lontra',behavior:'riverHunter',activity:'any',flee:'run',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,3],speed:26,runSpeed:70,swimSpeed:64,fear:85,home:360,foot:[14,6],
+    young:{sheet:'lontra_f',label:'Filhote de lontra',chance:0,speed:20,runSpeed:48,swimSpeed:42,foot:[9,4],hp:2},
+    anims:{idle:{frames:['idle'],fps:1},rest:{frames:['idle'],fps:1},walk:{frames:['walk0','walk1','walk2','walk3'],fps:6},run:{frames:['walk0','walk1','walk2','walk3'],fps:10},swim:{frames:['swim0','swim1','swim2','swim3'],fps:7},dive:{frames:['swim1'],fps:1},alert:{frames:['alert'],fps:1},eat:{frames:['eat'],fps:1},drink:{frames:['drink'],fps:1}},
+    idles:['idle'],text:'Uma lontra de pelagem castanha e cauda longa, procurando peixes na água doce.'
+  },
+  martim_pescador:{
+    label:'Martim-pescador-verde',sheet:'martim_pescador',behavior:'riverHunter',activity:'day',flee:'fly',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,3],speed:8,runSpeed:18,swimSpeed:15,flySpeed:115,alt:34,fear:74,home:310,foot:[5,3],
+    young:{sheet:'martim_pescador_f',label:'Filhote de martim-pescador',chance:0,speed:6,runSpeed:13,swimSpeed:12,flySpeed:80,foot:[4,2],hp:1},
+    anims:riverBirdAnims(),idles:['idle'],text:'Uma pequena ave de bico comprido, que mergulha rapidamente para pescar e retorna à margem.'
+  },
+  biguatinga:{
+    label:'Biguatinga',sheet:'biguatinga',behavior:'riverHunter',activity:'day',flee:'fly',swims:true,herd:true,
+    habitat:{on:'land',freshwater:true},density:0,group:[3,3],speed:12,runSpeed:22,swimSpeed:40,flySpeed:85,alt:42,fear:82,home:360,foot:[8,3],
+    young:{sheet:'biguatinga_f',label:'Filhote de biguatinga',chance:0,speed:9,runSpeed:15,swimSpeed:29,flySpeed:60,foot:[6,2],hp:1},
+    anims:riverBirdAnims(),idles:['idle'],text:'Uma ave de pescoço longo. Nada, mergulha para pescar e estende as asas para secá-las.'
   },
 };
 

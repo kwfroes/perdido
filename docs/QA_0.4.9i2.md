@@ -1,0 +1,2 @@
+# QA 0.4.9i2 — controlador visual
+RestPose (js/entities/restPose.js) mantém estado efêmero e frames 6→5→4→3 (sentar), 3→4→5→6 (levantar), com espelhamento e cancelamento imediato; reutiliza a escala/âncora da 9i1. Não altera posição, física, relógio, vitais, saves nem input. O controlador ainda não está ligado à sessão jogável; integração 9i3. Os quadros usados são os de levantar/sentar, não os deitados/molhados; arte seca dedicada pode ser refinada depois. Testes de unidade e npm run test:prologue aprovados (8 cenários, cache 25/25); dispositivo físico pendente.

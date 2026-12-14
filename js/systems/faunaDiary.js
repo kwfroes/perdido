@@ -2,6 +2,7 @@ import {FAUNA_DIARY,FAUNA_KEYS} from '../data/faunaDiary.js';
 import {CONFIG} from '../core/config.js';
 import {canObserveCat,isBigCat} from './bigCats.js';
 import {lineOfSight,occluders} from '../engine/perception.js';
+import {isRiverHunter} from './riverHunters.js';
 import {penguinSubmerged} from './penguins.js';
 const own=k=>Object.hasOwn(FAUNA_DIARY,k);
 const day=t=>Math.floor(t/1440);
@@ -28,7 +29,7 @@ export function canObserveFauna(g,t){
  if(isBigCat(t))return canObserveCat(g,t);
  const p=g.player,animal=g.fauna.animals.includes(t);
  if(animal){
-  if(!g.fauna.present(t)||t.sheltered||t._blockedSpawn||t.companion?.aboard||t.companion?.shelter||t.alt>4||t.lift>12||penguinSubmerged(t)||t.alpha<.45||t.def.ambush?.hidden&&t.state==='rest')return false;
+  if(!g.fauna.present(t)||t.sheltered||t._blockedSpawn||t.companion?.aboard||t.companion?.shelter||t.alt>4||t.lift>12||penguinSubmerged(t)||isRiverHunter(t)&&t.state==='dive'||t.alpha<.45||t.def.ambush?.hidden&&t.state==='rest')return false;
   return Math.hypot(t.x-p.x,t.y-p.y)<=CONFIG.INTERACT_RANGE+6&&lineOfSight(g.fauna.collision,p.x,p.y-2,t.x,t.y-2);
  }
  if(t.kind==='oyster_bed')return g.fauna.props.includes(t)&&!t.hidden&&!g.tideDepthAt?.(t.x,t.y)&&Math.hypot(t.x-p.x,t.y-p.y)<=28&&lineOfSight(g.collision,p.x,p.y-2,t.x,t.y-2);

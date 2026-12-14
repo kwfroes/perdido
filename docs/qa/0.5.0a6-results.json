@@ -1,0 +1,174 @@
+{
+  "root": "V8-E-1808-1997",
+  "largeRegions": 9,
+  "ponds": 23,
+  "villages": 12,
+  "freshVillages": 11,
+  "regions": [
+    {
+      "region": "NO",
+      "code": "V8-E-REG-NO-1H87F1V-M",
+      "biome": "manguezal",
+      "lakeTiles": 6586,
+      "maxLake": 1691,
+      "communityPonds": 4,
+      "fingerprint": "8f288800"
+    },
+    {
+      "region": "N",
+      "code": "V8-E-REG-N-1H87F1V-X",
+      "biome": "mata",
+      "lakeTiles": 5156,
+      "maxLake": 1046,
+      "communityPonds": 5,
+      "fingerprint": "263e7a25"
+    },
+    {
+      "region": "NE",
+      "code": "V8-E-REG-NE-1H87F1V-X",
+      "biome": "mata",
+      "lakeTiles": 6054,
+      "maxLake": 1317,
+      "communityPonds": 1,
+      "fingerprint": "46ff332b"
+    },
+    {
+      "region": "O",
+      "code": "V8-E-REG-O-1H87F1V-D",
+      "biome": "caatinga",
+      "lakeTiles": 8015,
+      "maxLake": 1440,
+      "communityPonds": 1,
+      "fingerprint": "1f20b8f7"
+    },
+    {
+      "region": "C",
+      "code": "V8-E-1808-1997",
+      "biome": "mata",
+      "lakeTiles": 4941,
+      "maxLake": 1370,
+      "communityPonds": 2,
+      "fingerprint": "22bb473e"
+    },
+    {
+      "region": "L",
+      "code": "V8-E-REG-L-1H87F1V-X",
+      "biome": "mata",
+      "lakeTiles": 4671,
+      "maxLake": 1184,
+      "communityPonds": 1,
+      "fingerprint": "3f20deac"
+    },
+    {
+      "region": "SO",
+      "code": "V8-E-REG-SO-1H87F1V-F",
+      "biome": "gelo",
+      "lakeTiles": 12322,
+      "maxLake": 2550,
+      "communityPonds": 2,
+      "fingerprint": "cb0ea32c"
+    },
+    {
+      "region": "S",
+      "code": "V8-E-REG-S-1H87F1V-X",
+      "biome": "mata",
+      "lakeTiles": 7991,
+      "maxLake": 1090,
+      "communityPonds": 3,
+      "fingerprint": "00fe99ad"
+    },
+    {
+      "region": "SE",
+      "code": "V8-E-REG-SE-1H87F1V-X",
+      "biome": "mata",
+      "lakeTiles": 6092,
+      "maxLake": 1394,
+      "communityPonds": 4,
+      "fingerprint": "90ce0396"
+    }
+  ],
+  "alternateRoot": "V8-E-QKTB-3QQP",
+  "alternateRegions": [
+    {
+      "region": "NO",
+      "code": "V8-E-REG-NO-MMHB0C-X",
+      "biome": "mata",
+      "lakeTiles": 7001,
+      "maxLake": 2614,
+      "communityPonds": 2,
+      "fingerprint": "0ea793d4"
+    },
+    {
+      "region": "N",
+      "code": "V8-E-REG-N-MMHB0C-X",
+      "biome": "mata",
+      "lakeTiles": 9893,
+      "maxLake": 2014,
+      "communityPonds": 2,
+      "fingerprint": "29645c0f"
+    },
+    {
+      "region": "NE",
+      "code": "V8-E-REG-NE-MMHB0C-F",
+      "biome": "gelo",
+      "lakeTiles": 8202,
+      "maxLake": 1263,
+      "communityPonds": 3,
+      "fingerprint": "3b7a224e"
+    },
+    {
+      "region": "O",
+      "code": "V8-E-REG-O-MMHB0C-X",
+      "biome": "mata",
+      "lakeTiles": 4480,
+      "maxLake": 943,
+      "communityPonds": 4,
+      "fingerprint": "1b69f02e"
+    },
+    {
+      "region": "C",
+      "code": "V8-E-QKTB-3QQP",
+      "biome": "mata",
+      "lakeTiles": 6302,
+      "maxLake": 1642,
+      "communityPonds": 2,
+      "fingerprint": "74211338"
+    },
+    {
+      "region": "L",
+      "code": "V8-E-REG-L-MMHB0C-X",
+      "biome": "mata",
+      "lakeTiles": 4699,
+      "maxLake": 1274,
+      "communityPonds": 5,
+      "fingerprint": "f9747ca7"
+    },
+    {
+      "region": "SO",
+      "code": "V8-E-REG-SO-MMHB0C-X",
+      "biome": "mata",
+      "lakeTiles": 8069,
+      "maxLake": 2040,
+      "communityPonds": 3,
+      "fingerprint": "0350ee35"
+    },
+    {
+      "region": "S",
+      "code": "V8-E-REG-S-MMHB0C-M",
+      "biome": "manguezal",
+      "lakeTiles": 5822,
+      "maxLake": 2355,
+      "communityPonds": 5,
+      "fingerprint": "e06280c3"
+    },
+    {
+      "region": "SE",
+      "code": "V8-E-REG-SE-MMHB0C-D",
+      "biome": "caatinga",
+      "lakeTiles": 6990,
+      "maxLake": 1702,
+      "communityPonds": 3,
+      "fingerprint": "c99ca583"
+    }
+  ]
+}

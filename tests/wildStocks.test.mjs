@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {TERRAIN as TR,WATER_KIND as WK} from '../js/world/constants.js';
+import {stockKey,stockAvailable,takeStock,stockState} from '../js/systems/wildStocks.js';
+const W=400,w={W,H:W,version:9,terrain:new Uint8Array(W*W).fill(TR.GRASS),waterKind:new Uint8Array(W*W),brackish:new Uint8Array(W*W)};
+const at=(x,y)=>y*W+x,p=(x,y)=>({x:x*32+16,y:y*32+16});
+for(const [x,y] of [[1,1],[2,1],[4,1],[5,1],[6,1],[9,1]]){w.terrain[at(x,y)]=TR.WATER;w.waterKind[at(x,y)]=WK.LAKE;}
+w.brackish[at(6,1)]=1;
+const g={world:w,clock:{minutes:360},delta:{harvest:new Map()}};
+const a=p(1,1),b=p(2,1),c=p(4,1),d=p(6,1),e=p(9,1);
+assert.equal(stockKey(w,'fish',a),stockKey(w,'fish',b));
+for(const q of [c,d,e])assert.notEqual(stockKey(w,'fish',q),stockKey(w,'fish',a));
+assert.notEqual(stockKey(w,'fish',d),stockKey(w,'fish',c));
+for(let i=0;i<6;i++)assert(takeStock(g,'fish',a));
+assert(!takeStock(g,'fish',b));assert(stockAvailable(g,'fish',c));assert(stockAvailable(g,'fish',e));assert(!takeStock(g,'fish',p(1,4)));
+const saved=JSON.parse(JSON.stringify([...g.delta.harvest]));g.delta.harvest=new Map(saved);
+assert.equal(stockState(g,'fish',a).available,0);g.clock.minutes+=719;assert(!stockAvailable(g,'fish',a));g.clock.minutes++;assert(takeStock(g,'fish',b));assert(!takeStock(g,'fish',a));
+g.clock.minutes+=14400;assert.equal(stockState(g,'fish',a).available,6);
+for(let i=0;i<3;i++)assert(takeStock(g,'worm',p(1,4)));assert(!takeStock(g,'worm',p(2,4)));assert(stockAvailable(g,'worm',p(10,4)));
+g.clock.minutes+=1440;assert(takeStock(g,'worm',p(1,4)));
+w.version=7;for(let i=0;i<20;i++)assert(takeStock(g,'fish',a));
+console.log('OK | cardumes por componente e setor, salinidade, esgotamento, regeneração, solo, save, versões antigas.');

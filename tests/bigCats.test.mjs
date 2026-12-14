@@ -47,6 +47,13 @@ function setup(){
  const {a,f}=setup();const g={fauna:f,player:{x:145,y:100}};assert.ok(canObserveCat(g,a));f.collision.query=()=>[{x:120,y:70,w:5,h:80}];assert.ok(!canObserveCat(g,a));
  a._cat={phase:'stalk'};a.variant='melanistic';assert.ok(catVisibility(a,true)<catVisibility(a,false));
 }
+{
+ const {a,q,f,tick}=setup();
+ f.onPredation=p=>{p._predated=true;f.animals=f.animals.filter(x=>x!==p);return true;};
+ tick(30);assert(q._predated);assert(!f.animals.includes(q));assert.equal(a.mealUntil,500+20*60);
+ const next={...q,id:3,x:a.x+20,y:a.y,_predated:false};f.animals.push(next);a.mind.needs.hunger=100;
+ tick(900);assert(!next._predated,'saciedade impede nova caça');
+}
 const w=await generateWorld({version:5,size:'E',seed:'1808-1997'}),f=placeFauna(w);
 const cats=f.animals.filter(a=>ANIMALS[a.species].behavior==='bigcat');
 assert.ok(cats.some(a=>a.species==='onca')&&cats.some(a=>a.species==='sucuarana'));

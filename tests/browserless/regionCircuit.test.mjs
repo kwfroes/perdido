@@ -7,7 +7,7 @@ import {travelOffer,prepareTravel} from '../../js/game/regionTravel.js';
 import {generateWorld} from '../../js/world/index.js';
 import {regionById,REGIONS} from '../../js/world/regions.js';
 import {transferredId} from '../../js/save/regionState.js';
-process.env.CODE='V5-E-1808-1997';process.env.W='800';process.env.H='450';
+process.env.CODE||='V5-E-1808-1997';process.env.W='800';process.env.H='450';
 const {G}=await import('./harness.mjs');
 const copy=s=>JSON.parse(JSON.stringify(s.serialize()));
 const close=s=>{s.terminal.dispose();s.cmd.dispose();};

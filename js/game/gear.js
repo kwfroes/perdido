@@ -1,3 +1,4 @@
+import {cancelBroodAt} from '../systems/ecology.js';
 import { allowsHand } from './activeHand.js';
 // 0.2.1 — Equipamento (cabeça e corpo), ninho de calango (cavar ovos enterrados) e a caveira de boi.
 //   Cabeça: capacete de caveira (caveira + corda + 2 folhas): o calor da Caatinga pesa metade (+15% de sede em vez de +30%) e a chuva tira 15% menos de resistência.
@@ -39,6 +40,7 @@ export class GearMixin {
   takeOwlEgg(p) {
     if (p.empty) return true;
     p.taken = (p.taken || 0) + 1; p.empty = p.taken >= (p.n || 1); this.delta.harvest.set(`ovos:${Math.round(p.x)}:${Math.round(p.y)}`, String(p.taken));
+    if(p.empty)cancelBroodAt(this,p);
     this.give('ovo_coruja', 1); this.gain('coleta', 6);
     this.toast(p.empty ? 'Pegou o último ovo do ninho. Vai na Gemada de coruja.' : `Pegou um ovo de coruja (restam ${p.n - p.taken} no ninho). Vai na Gemada de coruja.`, 3.2);
     if (p.empty) this.interaction.target = null; return true;
@@ -55,6 +57,7 @@ export class GearMixin {
     const tool = this.hasSpade(); if (!tool || p.dug) return true;
     this.player.swing = { t: 0, tool }; this.wearTool(tool, 1);
     this.delta.harvest.set(this.nestKey(p), String(this.clock.info.day + 112));
+    cancelBroodAt(this,p);
     p.dug = true; p.imgKey = p.v % 2 ? 'prop_calango_cova_b' : 'prop_calango_cova_a';
     const n = p.n || 4; this.give('ovo_calango', n); this.gain('coleta', 4);
     this.toast(`+${n} ovos de calango  (total ${this.items.ovo_calango}). Crus fazem mal: asse na fogueira.`, 3.4); return true;

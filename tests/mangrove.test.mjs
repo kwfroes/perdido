@@ -11,7 +11,7 @@ import {OBJECT_DEFS} from '../js/data/objects.js';
 import {targetKind} from '../js/data/items.js';
 import {HydrationMixin} from '../js/game/hydration.js';
 const root='V4-E-1808-1997';
-assert.equal(GENERATOR_VERSION,5);
+assert.equal(GENERATOR_VERSION,9);
 const gen=c=>generateWorld(parseCode(c).code);
 const w=await gen(root),copy=await gen(root),legacy=await gen('V3-E-1808-1997');
 assert.ok(w.mangroveInfo.land>100&&w.mangroveInfo.water>100&&w.mangroveInfo.trees>10);

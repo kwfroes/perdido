@@ -46,3 +46,16 @@ Simples 1 dia; curada 3 dias com sal; ritual com poção, vitalício e metade do
 - Primeiro preparo das lendas ensinadas assistido; depois simples/curada na fogueira com adaga, ou assistido. Ritual assistido sempre. Conhecimento, prática e bônus salvos; receita anteriormente ativa preservada.
 - Sabedoria compartilhada e Guardião das tradições registram ensino efetivo. Falas de trabalho do lote 08 ativadas quando há ação e material confirmados; demais falas e serviços (unguentos, atendimento entre NPCs, caçador/coletor, missões e negociação ampliada) ficam para 0.4.6c4g/0.5.2. A programação anterior de 0.5.1 a–f permanece.
 - Validação visual no jogo real e em Android físico ainda pendente.
+
+## Direção visual incremental — 0.5.0a3
+
+- Reutilizar NPCs adultos/idosos e a folha RGBA de acessórios `assets/npcs/healer_gear.png` (144×84, seis colunas de 24×28, três vistas; a direita é espelhada). O renderizador já combina acessórios com caminhada e trabalho.
+- Reconhecível pelo ofício: bolsa de ervas, cesto, recipientes e ferramentas de preparo, variando materiais/cores conforme a comunidade, clima e perfil. Não vincular habilidade a idade, gênero ou origem; não criar caricaturas culturais.
+- 0.5.0a4: conferir distribuição e acesso aos professores utilizando arte existente. 0.5.2: elaborar sprites apenas quando a nova ação for implementada e testada (coleta, pilão/preparo, atendimento, ensino/ritual); preservar âncoras, escala e direção de luz. Sem exigência de um NPC novo completo a cada rodada.
+
+## Comunidades, tradição local e alternativas — 0.5.0a4
+- Em V7, avaliar os tiles terrestres da ilha da vila (não o tile momentâneo do líder nem o bioma predominante regional).
+- Caldo do sertão, Força do mangue e Caldo da araucária têm preferência pelas respectivas comunidades. Peixe do fundo favorece comunidade de mangue ou com pescador; Passos de garça, comunidade com caçador. Toda liderança mantém as cinco receitas ensináveis, com +10 de reputação fora da preferência, demais custos e habilidade preservados.
+- O menu prioriza tradições locais, mas identifica alternativas. Não ensinar durante fuga, combate ou alerta. Não conceder receita por distância/sem contato.
+- O curandeiro continua sendo a primeira opção de preparo assistido; se não houver especialista disponível (ausente, recolhido, bloqueado ou ameaçado), o líder pode apoiar quando seguro e em contato. Não há duplicação de materiais, dispensa de ingredientes ou ritual gratuito.
+- Não gerar novos NPCs, mudar povo, casa, identidade ou profissão por conta do ambiente. A arte existente continua adequada; sprites especializados ficam para 0.5.2.

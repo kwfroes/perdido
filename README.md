@@ -27,6 +27,7 @@ Abra http://localhost:8000
 ## Semente e mundo
 Ao abrir, o menu pede uma semente (texto livre ou o botão Aleatória) e o tamanho: **Grande 200x200** ou **Enorme 400x400**.
 - Mesmo código => mesmo mundo, sempre. O **código do mundo** tem o formato `V2-E-K7QM-3XZP` (versão do gerador - tamanho - semente).
+- Geradores ativos: V9 (novos mundos) e V8 (compatibilidade). V1–V7 permanecem disponíveis como legado congelado; a janela de manutenção avança junto da versão atual. A expansão regional V6–V9 é para 400×400. V7 introduz biomas predominantes por região e ilha; V8 amplia lagos doces naturais e comunitários; V9 amplia rios, vegetação aquática e habitats. Desde a 0.5.0b, V7/V8/V9 permitem atravessar a pé a costura continental seca, mantendo embarcações na região onde foram deixadas.
 - Colar um código completo no campo ajusta a semente e o tamanho sozinho. Texto qualquer vira semente (maiúsculas, espaços extras ignorados).
 - Link para compartilhar: `jogar.html#seed=V2-E-K7QM-3XZP` (links antigos com `index.html#seed=` são redirecionados) (o endereço do navegador já é atualizado ao jogar).
 - **Versões do gerador.** Mundos novos usam a v2. A **v1** (tamanhos 100/150/200, sem rios) continua disponível e **congelada**:

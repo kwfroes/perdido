@@ -1,6 +1,10 @@
+import {stockAvailable,takeStock} from '../systems/wildStocks.js';
+import {lifeProfile} from '../systems/populationLife.js';
+import {isRiverHunter} from '../systems/riverHunters.js';
+import {nearFreshwaterPlant} from '../world/freshwater.js';
 import {fishSpecies,faunaEncounter} from "../systems/faunaDiary.js";
 import {fishAt} from './estuary.js';
-import {scheduleRenewal} from '../systems/ecology.js';
+import {scheduleRenewal,removeWildlife} from '../systems/ecology.js';
 import { allowsHand, heldItem } from './activeHand.js';
 // 5C.1 — Caça e pesca.
 //   Caça: teiú e aves têm vida; captura furtiva de aves com adaga; lança (de perto: pedra 1, ferro 2) ou facão (1); arco atira flecha na direção do bicho (até ~6 tiles;
@@ -42,7 +46,7 @@ export class HuntMixin {
   arrowKind() { return Object.keys(HUNT.ARROW).find(k => this.items[k]) || null; }
   huntingAllowed(){return !this.cave&&!this.wreck&&!this.boat?.sailing&&!this.player.swimming;}
   huntable(a,melee=false){
-    if(!a||!HUNTABLE.has(a.species)||!this.fauna.animals.includes(a)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0)return false;
+    if(!a||!HUNTABLE.has(a.species)||!this.fauna.animals.includes(a)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0||isRiverHunter(a)&&a.state==='dive')return false;
     const bird=HUNT.BIRDS[a.species];
     if(!bird)return true;
     if(melee)return a.state!=='fly'&&a.state!=='circle'&&(a.alt||0)<=2&&(a.lift||0)<=2;
@@ -50,7 +54,7 @@ export class HuntMixin {
   }
   huntPoint(a){
     const bird=HUNT.BIRDS[a.species];
-    const game=HUNT.GAME?.[a.species];return {x:a.x,y:a.y-(bird?bird.hitY+(a.alt||0)+(a.lift||0):game?.hitY||6),r:bird?.hitRadius||game?.hitRadius||12};
+    const game=a.species==='sucuri'&&a.young?{hitY:4,hitRadius:9}:a.species==='jacare'&&a.young?{hitY:7,hitRadius:12}:a.species==='capivara'&&a.young?{hitY:9,hitRadius:8}:HUNT.GAME?.[a.species];return {x:a.x,y:a.y-(bird?bird.hitY*(a.renderScale||1)+(a.alt||0)+(a.lift||0):(game?.hitY||6)*(a.renderScale||1)),r:(bird?.hitRadius||game?.hitRadius||12)*(a.renderScale||1)};
   }
   wallTime(ax,ay,bx,by){
     let hit=Infinity;
@@ -64,7 +68,7 @@ export class HuntMixin {
       !(t.fleeT>0)&&!(t._alertT>0)&&dist(t.x,t.y,p.x,p.y)<=b.capture&&lineOfSight(this.collision,p.x,p.y-2,t.x,t.y-2));
   }
   huntActionFor(t) {
-    const label=t.def.label, bird=HUNT.BIRDS[t.species], info=why=>({kind:'catchInfo',label,why});
+    const label=t.young&&t.def.young?t.def.young.label:t.def.label, bird=HUNT.BIRDS[t.species], info=why=>({kind:'catchInfo',label,why});
     if (!this.items.adaga) return info('Sem a adaga não dá para aproveitar a caça. Faça uma na bancada.');
     if(!this.huntingAllowed()||!this.huntable(t))return info('Fora do alcance.');
     if(this.canCaptureBird(t))return {kind:'birdCapture',label:'Capturar furtivamente'};
@@ -80,24 +84,25 @@ export class HuntMixin {
   }
   hurtAnimal(a,dmg,origin=null) {
     if(!this.huntable(a)||!Number.isFinite(dmg)||dmg<=0)return false;
-    if (a.hp == null) a.hp = HUNT.HP[a.species] || 1;
+    if (a.hp == null) a.hp = lifeProfile(a)&&a.young?lifeProfile(a).juvenileHP: ['jacare','sucuri'].includes(a.species)&&a.young?3:a.species==='capivara'&&a.young?2:HUNT.HP[a.species] || 1;
     a.hp = Math.max(0,a.hp-dmg); a.fleeT = 4; a.hitT = 0.3;
     if(!this.cave)this.sounds?.emit(this.player,'impact',a.x,a.y);
     a.lastThreat=origin||{x:this.player.x,y:this.player.y};
-    if (a.hp > 0) { this.toast(`Acertou! ${a.def.label} fugiu ferido.`,2); return false; }
+    if (a.hp > 0) { this.toast(`Acertou! ${a.young&&a.def.young?a.def.young.label:a.def.label} fugiu ferido.`,2); return false; }
     this.agentPhysics?.remove(a);
-    const bird=HUNT.BIRDS[a.species],game=HUNT.GAME?.[a.species],meat=HUNT.MEAT[a.species],count=bird?.meat||game?.meat||1;
+    const speciesBird=HUNT.BIRDS[a.species],bird=speciesBird&&lifeProfile(a)&&a.young?{...speciesBird,meat:1,feathers:1}:speciesBird,game=lifeProfile(a)&&a.young&&HUNT.GAME?.[a.species]?{meat:1,hide:0}:HUNT.GAME?.[a.species],meat=HUNT.MEAT[a.species],count=bird?.meat||game?.meat||1;
+    const removed=removeWildlife(this,a);
     if(bird){
       // Uma nova ave ocupa o território depois do intervalo, inclusive após save.
-      a._predated=true;a._returnAt=this.clock.minutes+bird.returnDays*1440;
+      if(!removed){a._predated=true;a._returnAt=this.clock.minutes+bird.returnDays*1440;}
       a.flight=null;a.alt=0;a.lift=0;
       this.give('pena',bird.feathers);
-    }else{
+    }else if(!removed){
       this.fauna.animals=this.fauna.animals.filter(x=>x!==a);(this.caught ||= new Set()).add(a.id);scheduleRenewal(this,a);
     }
     if (this.interaction.target === a) this.interaction.target = null;
     this.give(meat,count);if(game?.hide)this.give('couro_cru',game.hide);this.gain('caca',20);this.mark('caca');
-    this.toast(`Caçou: ${a.def.label.toLowerCase()}! +${count} ${ITEMS[meat].label.toLowerCase()}${bird?' e +'+bird.feathers+' pena(s)':game?.hide?' e +'+game.hide+' couro':''}.`,3);return true;
+    this.toast(`Caçou: ${(a.young&&a.def.young?a.def.young.label:a.def.label).toLowerCase()}! +${count} ${ITEMS[meat].label.toLowerCase()}${bird?' e +'+bird.feathers+' pena(s)':game?.hide?' e +'+game.hide+' couro':''}.`,3);return true;
   }
   melee(t,a){
     const bird=HUNT.BIRDS[t?.species],p=this.player;
@@ -128,7 +133,7 @@ export class HuntMixin {
       let first=this.wallTime(ax,ay,bx,by),hit=null;
       for(const a of this.fauna.animals){
         if(!HUNTABLE.has(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0)continue;
-        if(HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
+        if(isRiverHunter(a)&&a.state==='dive'||HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
         const q=this.huntPoint(a),t=segmentCircleT(ax,ay,bx,by,q.x,q.y,q.r);
         if(t<first){first=t;hit=a;}
       }
@@ -149,7 +154,7 @@ export class HuntMixin {
     if (!this.items.arco || !allowsHand(this,'arco') || !this.arrowKind() || !this.items.adaga || !this.huntingAllowed()) return null;
     const p = this.player, [fx, fy] = p.facingVec; let best = null, bd = HUNT.BOW_RANGE;
     for (const a of this.fauna.animals) {
-      if(!HUNTABLE.has(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0||HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
+      if(!HUNTABLE.has(a.species)||!this.fauna.present(a)||a.sheltered||a._blockedSpawn||a.hp===0||isRiverHunter(a)&&a.state==='dive'||HUNT.BIRDS[a.species]&&(a.alt||0)+(a.lift||0)>HUNT.LOW_FLIGHT)continue;
       const dx = a.x - p.x, dy = a.y - p.y, d = Math.hypot(dx, dy); if (d > bd || d < 8) continue;
       if ((dx * fx + dy * fy) / d < 0.55) continue; const q=this.huntPoint(a);if(this.wallTime(p.x,this.bowY(),q.x,q.y)<1)continue;bd=d;best=a;
     }
@@ -178,13 +183,14 @@ export class HuntMixin {
   fishTarget() {
     if (!this.items.vara || !allowsHand(this,'vara')) return null; const s = this.waterInFront(); if (!s) return null;
     const hook = FISH.HOOK.find(k => this.items[k]), bait = FISH.BAIT.find(k => this.items[k]);
-    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : fishAt(this,s).estuary?'Pescar no estuário':fishAt(this,s).cold?'Pescar em água fria':'Pescar', text: '', x: s.x, y: s.y };
+    return { pseudo: 'fish', spot: s, label: !hook ? 'Pescar (falta anzol)' : !bait ? 'Pescar (falta isca)' : !stockAvailable(this,'fish',s)?'Cardume se recuperando':fishAt(this,s).estuary?'Pescar no estuário':fishAt(this,s).cold?'Pescar em água fria':'Pescar', text: '', x: s.x, y: s.y };
   }
   startFishing(t) {
     if(!this.items.vara||!allowsHand(this,'vara')){this.toast('Equipe a vara para pescar.',2);return true;}
     const hook = FISH.HOOK.find(k => this.items[k]), bait = FISH.BAIT.find(k => this.items[k]);
     if (!hook) { this.toast('Falta um anzol (de osso ou de ferro).', 2.5); return true; }
     if (!bait) { this.toast('Falta isca. Depois da chuva aparecem minhocas no chão.', 3); return true; }
+    if(!stockAvailable(this,'fish',t.spot)){this.toast('Cardume em recuperação. Procure outro ponto ou volte mais tarde.',2.5);return true;}
     this.items[bait]--; if (!this.items[bait]) delete this.items[bait]; this.wearTool('rod', 1);
     const F = fishAt(this,t.spot), wait = F.wait[0] + this.rand() * (F.wait[1] - F.wait[0]);
     this.fishing = { spot: t.spot, t: 0, bite: wait, window: F.window * (1 + 2 * this.sb('pesca')), hook, F };
@@ -196,6 +202,7 @@ export class HuntMixin {
     if (!act) return;
     if (f.t < f.bite) { this.fishing = null; this.toast('Puxou cedo demais: a isca se perdeu.', 2.2); return; }
     if (f.t <= f.bite + f.window) {                                     // fisgou!
+      if(!takeStock(this,'fish',f.spot)){this.fishing=null;this.toast('O cardume se dispersou. Tente outro ponto.',2.5);return;}
       const n = f.F.meat; this.give('file_peixe', n); this.gain('pesca', 12); this.mark('peixe'); this.recordFauna?.(fishSpecies(f.F),faunaEncounter(this,{kind:'fish',x:f.spot.x,y:f.spot.y})); this.fishing = null;
       this.catchFx = { img: f.F.img, t: 1.4 }; this.toast(`Pegou ${f.F.article||'uma'} ${f.F.label}! +${n} filé${n > 1 ? 's' : ''} de peixe.`, 2.8); return;
     }
@@ -221,22 +228,23 @@ export class HuntMixin {
   groundStep(dt) {
     if (this.cave) return; const w = this.weather, p = this.player, W = this.world;
     if (w.wet < 0.2 && this.worms.length) this.worms = [];
+    else this.worms=this.worms.filter(q=>stockAvailable(this,'worm',q));
     this._wormT -= dt;
     if (w.wet >= 0.35 && !w.raining && this.worms.length < WORM_MAX && this._wormT <= 0) {
       this._wormT = 1.5;
       for (let k = 0; k < 6; k++) { const x = p.x + (this.rand() - 0.5) * 520, y = p.y + (this.rand() - 0.5) * 300, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
         if (tx < 1 || ty < 1 || tx >= W.W - 1 || ty >= W.H - 1) continue; const t = W.terrain[ty * W.W + tx];
-        if ((t === TR.GRASS || t === TR.DIRT) && this.footFree(x, y) && dist(x, y, p.x, p.y) > 60) { this.worms.push({ x: Math.round(x), y: Math.round(y), ph: this.rand() * 6 }); break; } }
+        if ((t === TR.GRASS || t === TR.DIRT) && this.footFree(x, y) && dist(x, y, p.x, p.y) > 60 && stockAvailable(this,'worm',{x,y})) { this.worms.push({ x: Math.round(x), y: Math.round(y), ph: this.rand() * 6 }); break; } }
     }
-    this._shadowT -= dt; this.shadows = this.shadows.filter(s => (s.life -= dt) > 0);
+    this._shadowT -= dt; this.shadows = this.shadows.filter(s => (s.life -= dt) > 0&&stockAvailable(this,'fish',s));
     if (this.items.arpao && this.shadows.length < SHADOW_MAX && this._shadowT <= 0) {
       this._shadowT = 2; const F = this.fauna.fields;
       for (let k = 0; k < 10; k++) { const x = p.x + (this.rand() - 0.5) * 520, y = p.y + (this.rand() - 0.5) * 300, tx = Math.floor(x / TS), ty = Math.floor(y / TS);
         if (tx < 1 || ty < 1 || tx >= W.W - 1 || ty >= W.H - 1) continue; const i = ty * W.W + tx;
-        if (this.shadowFits(x, y) && F && F.dLand[i] <= 3) { const kind = W.waterKind[i]; this.shadows.push({ x: Math.round(x), y: Math.round(y), kind, life: 18 + this.rand() * 10, vx: (this.rand() - 0.5) * 10, vy: (this.rand() - 0.5) * 6 }); break; } }
+        if (this.shadowFits(x, y) && F && F.dLand[i] <= 3 && stockAvailable(this,'fish',{x,y})) { const kind = W.waterKind[i]; this.shadows.push({ x: Math.round(x), y: Math.round(y), kind, life: 18 + this.rand() * 10, vx: (this.rand() - 0.5) * 10, vy: (this.rand() - 0.5) * 6 }); break; } }
     }
     for (const s of this.shadows) { const nx = s.x + s.vx * dt, ny = s.y + s.vy * dt, i = Math.floor(ny / TS) * W.W + Math.floor(nx / TS);
-      if (this.shadowFits(nx, ny)) { s.x = nx; s.y = ny; } else { s.vx = -s.vx; s.vy = -s.vy; } }
+      if (this.shadowFits(nx, ny)&&stockAvailable(this,'fish',{x:nx,y:ny})) { s.x = nx; s.y = ny; s.kind=W.waterKind[i]||s.kind; } else { s.vx = -s.vx; s.vy = -s.vy; } }
   }
   // abelhas de uruçu: 10 por colmeia ocupada, 4 de casa e 6 campeiras que procuram flores num raio (js/game/bees.js)
   drawBees(ctx, camX, camY, vw, vh) { drawBeeSwarm(this, ctx, camX, camY, vw, vh); }
@@ -253,15 +261,23 @@ export class HuntMixin {
   // alvos que não são objetos do mundo: minhoca, sombra de peixe (arpão), água (vara), bicho longe (arco)
   pseudoTarget() {
     const p = this.player, R = 26;
-    const w = this.worms.find(o => dist(o.x, o.y, p.x, p.y) < R); if (w) return { pseudo: 'worm', ref: w, label: 'Pegar minhoca', text: '', x: w.x, y: w.y };
-    if (this.items.arpao&&allowsHand(this,'arpao')) { const s = this.shadows.find(o => dist(o.x, o.y, p.x, p.y) < 56); if (s) return { pseudo: 'harpoon', ref: s, label: 'Arpoar', text: '', x: s.x, y: s.y }; }
+    const w = this.worms.find(o => dist(o.x, o.y, p.x, p.y) < R&&stockAvailable(this,'worm',o)); if (w) return { pseudo: 'worm', ref: w, label: 'Pegar minhoca', text: '', x: w.x, y: w.y };
+    if (this.items.arpao&&allowsHand(this,'arpao')) { const s = this.shadows.find(o => dist(o.x, o.y, p.x, p.y) < 56&&stockAvailable(this,'fish',o)); if (s) return { pseudo: 'harpoon', ref: s, label: 'Arpoar', text: '', x: s.x, y: s.y }; }
     return null;
   }
   pseudoAct(t) {
-    if (t.pseudo === 'worm') { if(this.worms.includes(t.ref)&&dist(t.ref.x,t.ref.y,this.player.x,this.player.y)<=28)this.recordFauna?.('minhoca',faunaEncounter(this,{kind:'worm',x:t.ref.x,y:t.ref.y})); this.worms = this.worms.filter(o => o !== t.ref); const n = 1 + this.extra('coleta'); this.give('minhoca', n); this.gain('coleta', 1);
+    if(t.pseudo==='freshwaterPlant'){
+      const q=!this.cave&&!this.wreck&&!this.boat.sailing&&nearFreshwaterPlant(this.world,this.player);
+      if(q&&q.plantIndex===t.plantIndex)this.dialog.show(q.name,q.text);
+      return true;
+    }
+    if (t.pseudo === 'worm') { if(!this.worms.includes(t.ref)||dist(t.ref.x,t.ref.y,this.player.x,this.player.y)>28)return true;
+      if(!takeStock(this,'worm',t.ref)){this.worms=this.worms.filter(o=>o!==t.ref);this.toast('Solo em recuperação.',1.8);return true;}
+      this.recordFauna?.('minhoca',faunaEncounter(this,{kind:'worm',x:t.ref.x,y:t.ref.y})); this.worms = this.worms.filter(o => o !== t.ref); const n = 1 + this.extra('coleta'); this.give('minhoca', n); this.gain('coleta', 1);
       this.toast(`+${n} minhoca${n > 1 ? 's' : ''} (isca)  (total ${this.items.minhoca})`, 1.8); return true; }
-    if (t.pseudo === 'harpoon') { if(!this.items.arpao||!allowsHand(this,'arpao'))return true; const s = t.ref; this.shadows = this.shadows.filter(o => o !== s); this.wearTool('harpoon', 1); this.player.swing = { t: 0, tool: 'harpoon' };
-      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')) { const F = fishAt(this,s); this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe'); this.recordFauna?.(fishSpecies(F),faunaEncounter(this,{kind:'fish',x:s.x,y:s.y}));
+    if (t.pseudo === 'harpoon') { if(!this.items.arpao||!allowsHand(this,'arpao'))return true; const s = t.ref;if(!this.shadows.includes(s)||dist(s.x,s.y,this.player.x,this.player.y)>=56||!stockAvailable(this,'fish',s))return true;
+      this.shadows = this.shadows.filter(o => o !== s); this.wearTool('harpoon', 1); this.player.swing = { t: 0, tool: 'harpoon' };
+      if (this.rand() < FISH.HARPOON_CHANCE + this.sb('pesca')&&takeStock(this,'fish',s)) { const F = fishAt(this,s); this.give('file_peixe', F.meat); this.gain('pesca', 10); this.mark('peixe'); this.recordFauna?.(fishSpecies(F),faunaEncounter(this,{kind:'fish',x:s.x,y:s.y}));
         this.catchFx = { img: F.img, t: 1.4 }; this.toast(`Arpoou ${F.article||'uma'} ${F.label}! +${F.meat} filé${F.meat > 1 ? 's' : ''}.`, 2.5); }
       else { this.gain('pesca', 2); this.toast('Errou: o peixe sumiu na água.', 2); }
       return true; }

@@ -19,7 +19,9 @@ export class WorldAtlasView{
  image(id){
    const revision=id===this.atlas.active?this.atlas.revision:0,old=this.cache.get(id);
    if(old?.revision===revision)return old.canvas;
-   const canvas=exploredCanvas(this.atlas.charts[id],{id});this.cache.set(id,{revision,canvas});return canvas;
+   const visited=this.atlas.charts[id],birth=id==='C'?this.atlas.birthChart:null;
+   const chart=birth?Uint8Array.from(birth,(c,i)=>visited?.[i]||c):visited;
+   const canvas=exploredCanvas(chart,{id});this.cache.set(id,{revision,canvas});return canvas;
  }
  move(dx,dy){const i=REGIONS.findIndex(r=>r.id===this.selected),x=Math.max(0,Math.min(2,i%3+dx)),y=Math.max(0,Math.min(2,Math.floor(i/3)+dy));this.selected=REGIONS[y*3+x].id;}
  canRoute(){return !!regionalDirection(this.atlas.active,this.selected);}
@@ -51,7 +53,7 @@ export class WorldAtlasView{
    const selected=REGIONS.find(r=>r.id===this.selected),known=!!atlas.charts[selected.id],status=known?atlas.percent(selected.id).toFixed(1).replace('.',',')+'% explorado':'Não explorada · território desconhecido';
    const by=y+size+6;
    ctx.font='bold 9px monospace';ctx.fillStyle='#ead6b7';ctx.fillText(selected.label+' — '+status,vw/2,by+7,vw-10);
-   const guide=this.guide(player),message=guide?'Rota: '+guide.name+' · '+guide.tiles+' tiles até a faixa marítima':this.canRoute()?'Marcar rumo com E ou botão Rota':'Selecione uma região vizinha cardinal';
+   const guide=this.guide(player),message=guide?'Rota: '+guide.name+' · '+guide.tiles+' tiles até a borda regional':this.canRoute()?'Marcar rumo com E ou botão Rota':'Selecione uma região vizinha cardinal';
    ctx.font='8px monospace';ctx.fillStyle=guide?'#75dbef':'#a89c88';ctx.fillText(message,vw/2,by+19,vw-10);
    const button=(label,bx,bw,enabled=true)=>{ctx.fillStyle=enabled?'#392d20':'#282725';ctx.fillRect(bx,by+25,bw,16);ctx.strokeStyle=enabled?'#d9a066':'#615b51';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+25.5,bw-1,15);ctx.fillStyle=enabled?'#f5e9d6':'#8d8272';ctx.font='bold 9px monospace';ctx.fillText(label,bx+bw/2,by+36,bw-8);return {x:bx,y:by+25,w:bw,h:16};};
    const bw=Math.min(98,Math.floor((vw-24)/3)),bx=Math.round((vw-(bw*3+8))/2);

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {collectForNeed,produce,deliver,siteCapacity,restoreVillageWork,supplyTargets,workTask,abstractWork} from '../js/systems/npcWork.js';
+import {dayStates} from '../js/data/weather.js';
+const key='V7-E-1808-1997',v={residents:10,houses:Array.from({length:6},()=>({})),ecology:{key,biome:'caatinga',water:'rain'},pantry:{food:20,water:0}},n={role:'morador',village:v};
+let dry,wet;
+for(let d=1;d<100;d++)for(let i=0;i<8;i++){const t=((d-1)*8+i)*180,st=dayStates(key,d)[i];if(st<2&&dry===undefined)dry=t;if(st>=2&&wet===undefined)wet=t;}
+assert(siteCapacity(v,'water_source')>500);
+assert.deepEqual(supplyTargets(v),{water:50,food:30});
+for(let i=0;i<14;i++)assert(collectForNeed(n,'water_source',dry));
+assert(!collectForNeed(n,'water_source',dry+179));
+v.workSites.water_source={units:0,at:wet};
+assert(collectForNeed(n,'water_source',wet+179));assert(v.workSites.water_source.units>14);
+const snapshot=JSON.parse(JSON.stringify({sites:v.workSites}));restoreVillageWork(v,snapshot,wet+179);
+assert.deepEqual(v.workSites,snapshot.sites);
+v.residents=6;assert.equal(siteCapacity(v,'water_source'),840);
+restoreVillageWork(v,{sites:{water_source:{units:2,at:dry}}},dry);
+assert(produce(n,'water_source',dry));assert.equal(v.pantry.water,0);assert.equal(deliver(n),1);assert.equal(v.workSites.water_source.units,1);
+assert(collectForNeed(n,'water_source',dry));assert(!collectForNeed(n,'water_source',dry));
+assert.equal(workTask({role:'guardiao',village:v},{type:'work',place:'guard_post'},dry).place,'guard_post');
+assert.equal(workTask(n,{type:'social',place:'meeting_area'},dry).type,'social');
+assert.equal(workTask({role:'pescador',village:v},{type:'work',place:'fishing_spot'},dry).place,'water_source');
+const old={residents:10,houses:v.houses,pantry:{food:20,water:0}};
+assert.equal(siteCapacity(old,'water_source'),14);assert.deepEqual(supplyTargets(old),{water:30,food:20});
+abstractWork(n,{type:'work',place:'water_source'},dry+60,60,true,true);assert.equal(v.pantry.water,1);
+console.log('OK | V7: cisterna finita, chuva, save sem reposição, capacidade por casas, trabalho e V6 legado.');

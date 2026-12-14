@@ -252,3 +252,9 @@ html.playing .app-version { display: none; }
 #menu .new-confirm{padding:10px;border:1px solid #91604c;border-radius:6px;margin-top:10px;color:#f6c3a6;font-size:13px;line-height:1.5;}
 #menu .new-confirm p{margin:0 0 8px;}
 #menu .new-confirm button{font-size:12px;margin:2px 4px 2px 0;}
+
+/* Descanso contextual: acima do botão de mão, apenas sob copa elegível. */
+.tc-rest { position:absolute; right:calc(120px + env(safe-area-inset-right)); bottom:calc(140px + env(safe-area-inset-bottom)); width:80px; min-height:40px; border-radius:11px; pointer-events:auto; }
+.tc-rest b {font-size:9px;color:#b2e5bd;}
+.tc-rest[hidden] {display:none !important;}
+@media (max-width: 400px) and (orientation: landscape) {.tc-rest {right:calc(88px + env(safe-area-inset-right));}}

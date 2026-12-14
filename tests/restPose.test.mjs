@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {RestPose} from '../js/entities/restPose.js';
+const p=new RestPose(),atlas={width:448,height:64},calls=[];
+const ctx={drawImage:(...a)=>calls.push(a),save(){calls.push('save')},restore(){calls.push('restore')},translate(){},scale(x,y){assert.equal(x,-1);assert.equal(y,1)}};
+assert(!p.active);assert(!p.draw(ctx,atlas,100,200));assert(p.start());assert(!p.start());
+assert.equal(p.frame,6);p.step(.16);assert.equal(p.frame,5);p.step(.16);assert.equal(p.frame,4);p.step(.16);assert(p.seated);assert.equal(p.frame,3);
+p.step(30);assert(p.seated);assert(p.draw(ctx,atlas,100,200));assert.equal(calls.at(-1)[1],192);
+assert(p.rise());assert(!p.rise());p.step(.16);assert.equal(p.frame,4);p.step(.5);assert(!p.active);
+assert(p.start(true));p.step(.16);assert(p.draw(ctx,atlas,100,200));assert.equal(calls.at(-1),'restore');assert(!p.draw(ctx,null,0,0));p.rise();p.step(.16);assert(!p.active);
+p.start();p.step(NaN);assert.equal(p.frame,6);p.cancel();assert(!p.active);assert.equal(p.frame,6);
+console.log('OK | sentado, descida, subida, espelho, interrupção, atlas ausente, tempos e âncora');

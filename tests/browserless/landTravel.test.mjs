@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {travelOffer,landTravelOffers} from '../../js/game/regionTravel.js';
+import {REGIONS} from '../../js/world/regions.js';
+import {geographyPlan,geographyToken} from '../../js/world/geography6.js';
+import {validateSave} from '../../js/save/saveData.js';
+import {makePortableExport,parsePortableImport} from '../../js/save/portableSave.js';
+const root=process.env.LAND_ROOT||'V8-E-1808-1997';
+process.env.CODE=root;process.env.W='800';process.env.H='480';
+const {G,step,tap}=await import('./harness.mjs');
+const app=G.app;app.slot=1;
+const cur=()=>app.session;
+const tick=async(condition,limit=15000)=>{for(let i=0;i<limit;i++){if(condition())return;step(1);await new Promise(r=>setTimeout(r,1));}throw Error('timeout: '+app.status);};
+const link=geographyPlan(geographyToken(root)).link;
+const side=REGIONS.find(r=>[link.a,link.b].includes(r.id)&&Math.abs(r.x)+Math.abs(r.y)===1),dest=link.a===side.id?link.b:link.a;
+G.items.madeira=19;G.items.remo=1;G.vitals.energy=100;G.vitals.water=100;
+G.hideCanoe();G.makeBuiltCanoe(100,100,false,true,true);G.canoe={max:100000,dur:80000,built:true,reinforced:true,sailboat:true,broken:false,repairs:2,warned:0};
+G.boat.state='sailing';G.boat.cargo.items.madeira=9;
+let off;
+for(let n=128;n<12672;n+=32){Object.assign(G.boat,{x:side.x?(side.x>0?12700:100):n,y:side.y?(side.y>0?12700:100):n});Object.assign(G.player,{x:G.boat.x,y:G.boat.y});off=travelOffer(G,side.id);if(off&&!off.blocked)break;}
+assert(off&&!off.blocked);
+step(1);tap('KeyE');assert(G.menu.open);const ix=G.menu.opts.findIndex(o=>o.label.includes(side.label));assert(ix>=0);G.menu.choose(ix);step(1);assert.equal(app.mode,'traveling');await tick(()=>app.mode==='playing');
+const A=cur();assert.equal(A.regionAtlas.active,side.id,A.state.toast?.text);
+A.boat.state='moored';A.boat.cabin=false;const parked={x:A.boat.x,y:A.boat.y,dur:A.canoe.dur,cargo:A.boat.cargo.items.madeira};
+const edge=(s,to)=>{const e=s.world.geography.edges.find(e=>e.to===to);assert(e);const d=80,parallel=e.center*32+16;const p=s.player;Object.assign(p,{x:e.side==='E'?12800-d:e.side==='W'?d:parallel,y:e.side==='S'?12800-d:e.side==='N'?d:parallel,swimming:false,wading:false,inWater:false});s.vitals.energy=100;s.vitals.water=100;assert(s.footFreeOnLand(p.x,p.y));return landTravelOffers(s)[0];};
+off=edge(A,dest);assert.equal(off?.mode,'land');assert.equal(off.blocked,null);
+A.vitals.water=19;assert.match(landTravelOffers(A)[0].blocked,/Hidratação/);A.vitals.water=100;
+const pet=A.fauna.animals.find(a=>a.species==='gato'||a.species==='cachorro_do_mato');assert(pet);
+Object.assign(pet,{x:A.player.x+24,y:A.player.y,homeX:A.player.x+24,homeY:A.player.y,_blockedSpawn:false,sheltered:false,fleeT:0});
+pet.companion={bonded:true,name:'Caju',mode:'follow',anchor:{x:pet.x,y:pet.y},last:{x:pet.x,y:pet.y}};
+pet.familiarity={trust:80,day:0,feeds:2,lastFed:A.clock.minutes};
+assert.equal(landTravelOffers(A)[0].blocked,null);assert.deepEqual(landTravelOffers(A)[0].companions,[pet.id]);
+const before=A.serialize(),original=app.store.save.bind(app.store);
+const choose=()=>{step(1);assert(cur().interaction.target?.landTravel,'alvo terrestre');tap('KeyE');assert.equal(cur().menu.kind,'travel');tap('KeyE');assert.equal(app.mode,'traveling');};
+choose();tap('Escape');await tick(()=>app.mode==='playing');assert.equal(cur(),A);
+let count=0;app.store.save=async(...args)=>++count===2?{ok:false,error:'quota simulada'}:original(...args);
+choose();await tick(()=>app.mode==='playing');assert.equal(cur(),A);assert.equal((await app.store.load(1)).data.atlas.active,side.id);app.store.save=original;
+choose();await tick(()=>app.mode==='playing');const B=cur();assert.equal(B.regionAtlas.active,dest,B.state.toast?.text);assert.equal(B.boat.state,'none');assert(!B.canoeObj);assert.equal(B.items.madeira,19);assert.equal(B.companionList().length,1);
+const saved=B.serialize();assert(validateSave(saved).ok);assert.equal(saved.atlas.archives[side.id].state.parkedBoat.cargo.items.madeira,9);assert(!saved.atlas.archives[side.id].state.agents.animals.some(q=>q.id===pet.id));
+for(const invalid of [null,{state:'sailing',x:100,y:100},{state:'moored',x:-1,y:100}]){
+ const bad=JSON.parse(JSON.stringify(saved));bad.atlas.archives[side.id].state.parkedBoat=invalid;assert(!validateSave(bad).ok);
+}
+const packed=await makePortableExport(saved);assert.deepEqual((await parsePortableImport(packed.bytes)).data,JSON.parse(JSON.stringify(saved)));
+B.items.madeira=25;B.clock.minutes+=180;
+edge(B,side.id);const follower=B.companionList()[0];Object.assign(follower,{x:B.player.x+24,y:B.player.y,fleeT:0,_blockedSpawn:false,sheltered:false});assert.equal(landTravelOffers(B)[0].blocked,null);
+choose();await tick(()=>app.mode==='playing');const A2=cur();assert.equal(A2.regionAtlas.active,side.id,A2.state.toast?.text);assert.equal(A2.items.madeira,25);assert.equal(A2.boat.state,'moored');assert.equal(A2.boat.x,parked.x);assert.equal(A2.boat.y,parked.y);assert.equal(A2.canoe.dur,parked.dur);assert.equal(A2.boat.cargo.items.madeira,parked.cargo);assert.equal(A2.companionList().length,1);assert.equal(A2.companionList()[0].id,follower.id);assert(!A2.regionAtlas.pendingCatchup);
+assert(validateSave(A2.serialize()).ok);
+console.log('OK |',root,'continente',side.id,dest,'ida/volta, pet único, veleiro estacionado, rollback, relógio, carga, portable save.');

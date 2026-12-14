@@ -119,9 +119,9 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeou
 const copyText = (t) => navigator.clipboard.writeText(t);
 
 async function startTravel(request){
-  const origin=app.session,offer=travelOffer(origin,request?.plan?.to);
-  if(app.mode!=='playing'||!offer?.plan||offer.blocked||offer.plan.to!==request?.plan?.to){origin?.toast('Rota indisponível. Aproxime-se da borda marítima.',3);return;}
-  if(!app.slot||!app.store){origin.toast('Escolha um espaço salvo para navegar entre regiões.',4);return;}
+  const origin=app.session,offer=origin&&travelOffer(origin,request?.plan?.to);
+  if(app.mode!=='playing'||!offer?.plan||offer.blocked||offer.plan.to!==request?.plan?.to){origin?.toast('Rota indisponível. Aproxime-se da passagem segura.',3);return;}
+  if(!app.slot||!app.store){origin.toast('Escolha um espaço salvo para viajar entre regiões.',4);return;}
   const voyage=app.travel={name:offer.name,cancelable:true,cancelled:false};
   app.mode='traveling';app.progress=.03;app.status='Salvando região de origem...';app.error='';input.reset();
   const check=()=>{if(voyage.cancelled)throw Error('Travessia cancelada.');};
@@ -137,8 +137,18 @@ async function startTravel(request){
     const staged=await prepareTravel(snapshot,offer,{generate:globalThis.__generateOverride||generateWorld,check,yieldFn:nextFrame,progress:(t,f)=>{app.status=t;app.progress=.12+.65*f;}});
     app.status='Validando chegada e histórico...';app.progress=.80;await nextFrame();check();
     candidate=new Session({world:staged.world,assets:origin.assets,renderer,input,onCopy:copyText,save:staged.save,deferBindings:true});
-    if(!candidate.boat.sailing||!candidate.boat.fits(candidate.boat.x,candidate.boat.y)||candidate.regionAtlas.active!==offer.plan.to||candidate.regionAtlas.pendingCatchup||candidate.boat.x!==staged.arrival.x||candidate.boat.y!==staged.arrival.y)throw Error('Chegada regional não confirmada.');
+    const land=staged.mode==='land';
+    const arrived=land?!candidate.boat.sailing&&candidate.player.x===staged.arrival.x&&candidate.player.y===staged.arrival.y&&candidate.footFreeOnLand(candidate.player.x,candidate.player.y)&&staged.companions.every(q=>{const a=candidate.companionList().find(a=>a.id===q.id);return a&&a.x===q.x&&a.y===q.y&&candidate.fauna.traversable(a,a.x,a.y)&&candidate.agentPhysics.free(a,a.x,a.y,...a.def.foot,(x,y)=>candidate.fauna.traversable(a,x,y));}):candidate.boat.sailing&&candidate.boat.fits(candidate.boat.x,candidate.boat.y)&&candidate.boat.x===staged.arrival.x&&candidate.boat.y===staged.arrival.y;
+    if(!arrived||candidate.regionAtlas.active!==offer.plan.to||candidate.regionAtlas.pendingCatchup)throw Error('Chegada regional não confirmada.');
     const doc=candidate.serialize(),valid=validateSave(doc);if(!valid.ok)throw Error(valid.error);
+    if(land){
+      const prior=staged.save.boat,recovered=doc.boat;
+      if(prior.state!==recovered.state||(['moored','beached'].includes(prior.state)&&(
+        prior.state==='moored'&&(prior.x!==recovered.x||prior.y!==recovered.y)||
+        prior.wear?.dur!==recovered.wear?.dur||prior.wear?.max!==recovered.wear?.max||
+        JSON.stringify(prior.built)!==JSON.stringify(recovered.built)||
+        JSON.stringify(prior.cargo)!==JSON.stringify(recovered.cargo))))throw Error('Embarcação local não pôde ser restaurada com segurança.');
+    }
     check();voyage.cancelable=false;app.status='Gravando chegada...';app.progress=.94;await nextFrame();
     const committed=await persist(app.slot,doc);
     if(!committed.ok)throw Error('Não foi possível gravar a chegada: '+committed.error);

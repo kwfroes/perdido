@@ -70,6 +70,21 @@ export class HydrationMixin {
   faunaEvents() {
     for (const ev of this.fauna.drainEvents()) {
       const A = ev.a.def.ambush, safe = this.boat.sailing || this.player.swimming || this.wreck || this.sleeping;
+      if(!safe&&['warn','bite','catWarn','catStrike','boaWarn','boaBite'].includes(ev.kind))this.cancelRest();
+      if(ev.kind==='anacondaWarn'||ev.kind==='anacondaBite'){
+        if(!this.boat.sailing&&!this.wreck&&!this.sleeping&&!this.cave){
+          this.cancelRest();
+          if(ev.kind==='anacondaWarn')this.toast('A sucuri ergueu a cabeça. Afaste-se!',3);
+          else{this.vitals.hp=Math.max(0,this.vitals.hp-16);if(this.vitals.dead)this.vitals.cause='sucuri';this.hitFx={x:this.player.x,y:this.player.y-12,t:.25};this.toast('A sucuri mordeu para se defender. Não há veneno.',3);}
+        }continue;
+      }
+      if(ev.kind==='caimanWarn'||ev.kind==='caimanBite'){
+        if(!this.boat.sailing&&!this.wreck&&!this.sleeping&&!this.cave){
+          this.cancelRest();
+          if(ev.kind==='caimanWarn')this.toast('Jacaré em posição de ataque! Afaste-se da margem.',3);
+          else{this.vitals.hp=Math.max(0,this.vitals.hp-24);if(this.vitals.dead)this.vitals.cause='jacare';this.hitFx={x:this.player.x,y:this.player.y-12,t:.25};this.toast('O jacaré deu um bote!',3);}
+        }continue;
+      }
       if(ev.kind==='catWarn'){if(!safe)this.toast('O felino está acuado. Afaste-se devagar!',3);continue;}
       if(ev.kind==='catStrike'){if(!safe){this.vitals.hp=Math.max(0,this.vitals.hp-22);if(this.vitals.dead)this.vitals.cause='felino';this.hitFx={x:this.player.x,y:this.player.y-12,t:.25};this.toast('O felino atacou para se defender!',3);}continue;}
       if(ev.kind==='boaWarn'){if(!safe)this.toast('A jiboia ergueu a cabeça. Afaste-se com cuidado.',3);continue;}
@@ -90,5 +105,5 @@ export class HydrationMixin {
     if (v.cured) { v.cured = false; this.toast('O veneno passou.', 3); }
     const hi = v.poison >= 90; if (hi && !this._warnP) this.toast('O veneno está forte! Pare de se esforçar: só andar, descanse e coma.', 4); this._warnP = hi;
   }
-  deathCause() { const c = this.vitals.cause; return c === 'felino' ? 'Um grande felino derrubou você.' : c === 'jiboia' ? 'A mordida da jiboia derrubou você.' : c === 'hipotermia' ? 'O frio extremo derrubou você.' : c === 'hipertermia' ? 'O calor extremo derrubou você.' : c === 'abelhas' ? 'As ferroadas do enxame derrubaram você.' : c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
+  deathCause() { const c = this.vitals.cause; return c === 'sucuri' ? 'Uma sucuri derrubou você.' : c === 'jacare' ? 'Um jacaré derrubou você.' : c === 'felino' ? 'Um grande felino derrubou você.' : c === 'jiboia' ? 'A mordida da jiboia derrubou você.' : c === 'hipotermia' ? 'O frio extremo derrubou você.' : c === 'hipertermia' ? 'O calor extremo derrubou você.' : c === 'abelhas' ? 'As ferroadas do enxame derrubaram você.' : c === 'veneno' ? 'O veneno venceu suas forças.' : c === 'sede' ? 'A sede e o calor derrubaram você.' : c === 'fome' ? 'A fome derrubou você.' : ''; }
 }

@@ -3,7 +3,7 @@ import {FAUNA_DIARY,FAUNA_KEYS} from '../js/data/faunaDiary.js';
 import {ANIMALS} from '../js/data/animals.js';
 import {Skills,MILESTONES} from '../js/systems/skills.js';
 import {diarySpecies,fishSpecies,faunaObservation,restoreFaunaDiary} from '../js/systems/faunaDiary.js';
-assert.equal(FAUNA_KEYS.length,34);
+assert.equal(FAUNA_KEYS.length,40);
 for(const k of FAUNA_KEYS)assert.equal(FAUNA_DIARY[k].facts.length,3);
 for(const species of Object.keys(ANIMALS))assert.ok(FAUNA_KEYS.includes(diarySpecies({species})),species);
 assert.equal(diarySpecies({species:'onca',variant:'melanistic'}),'onca');
@@ -26,4 +26,4 @@ assert.ok(faunaObservation(g,animal));assert.equal(Object.keys(s.fauna).length,1
 animal.x=100;assert.equal(faunaObservation(g,animal),null);
 animal.x=10;animal.sheltered=true;assert.equal(faunaObservation(g,animal),null);
 animal.sheltered=false;g.fauna.collision.query=()=>[{x:3,y:-4,w:2,h:8}];assert.equal(faunaObservation(g,animal),null);
-console.log('OK | 34 espécies, 102 curiosidades, encontro, distância, visão, variantes, persistência e marcos idempotentes.');
+console.log('OK | 40 espécies, 120 curiosidades, encontro, distância, visão, variantes, persistência e marcos idempotentes.');

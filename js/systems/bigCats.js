@@ -1,10 +1,11 @@
+import {consumePrey,canHunt} from './predation.js';
 // Predadores solitários: busca local, ataque curto com aviso, repouso e território.
 // Não caçam pessoas nem companheiros; humanos só causam defesa/fuga.
 import {animalSenses,perceive,lineOfSight} from '../engine/perception.js';
 import {OBJECT_DEFS} from '../data/objects.js';
 export const isBigCat=a=>a?.def?.behavior==='bigcat';
 export const bigCatPrey=(hunter,q)=>!!q&&(
-  hunter.species==='onca'?['sarue','teiu','tatu_bola','jabuti','veado_campeiro'].includes(q.species):
+  hunter.species==='onca'?['sarue','teiu','tatu_bola','jabuti','veado_campeiro','capivara'].includes(q.species):
   ['sarue','teiu','tatu_bola','calango','veado_campeiro'].includes(q.species));
 export const melanismChance=biome=>({CAATINGA:.407,CERRADO:.17,PANTANAL:0,FOREST:.146,MEADOW:.146,CLEARING:.146})[biome]??.146;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -80,7 +81,7 @@ export function bigCatStep(f,a,dt,px,py){
     if(range<=30){
       // Revalidação no instante do bote; sem captura através de obstáculo.
       if(c.phase!=='strike'){c.phase='strike';c.t=.55;pose(a,'idle','strike','hunt');return;}
-      if(c.t<=0){p._predated=true;p._returnAt=now+4320;f.physics?.remove(p);a.mind.needs.hunger=0;c.prey=null;c.phase='rest';c.t=12+a.rng()*15;pose(a,'rest','rest','rest');}
+      if(c.t<=0){consumePrey(f,a,p,now);c.prey=null;c.phase='rest';c.t=12+a.rng()*15;pose(a,'rest','rest','rest');}
       return;
     }
     if(c.phase==='strike'){reset(a,c);return;}
@@ -89,7 +90,7 @@ export function bigCatStep(f,a,dt,px,py){
   }
   if(c.scan<=0){
     c.scan=.55;let best=null,bd=125;
-    if(a.mind.needs.hunger>=48)for(const q of f.animals){
+    if(canHunt(a,now)&&a.mind.needs.hunger>=48)for(const q of f.animals){
       if(!ready(f,a,q)||d(a,q)>=bd||d(q,home)>a.def.home)continue;
       if(perceive(f.collision,a,q,senses,env)){best=q;bd=d(a,q);}
     }

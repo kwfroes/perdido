@@ -297,6 +297,7 @@ export const FAUNA_DIARY = Object.freeze({
       "Sobe correntes de rios para desovar."
     ]
   },
+  "capivara": {"label":"Capivara","scientific":"Hydrochoerus hydrochaeris","facts":["É o maior roedor vivo.","Vive em grupos perto de ambientes de água doce.","Nada bem e se refugia na água quando ameaçada."]},
   "pinguim_magalhaes": {
     "label": "Pinguim-de-magalhães",
     "scientific": "Spheniscus magellanicus",
@@ -305,6 +306,12 @@ export const FAUNA_DIARY = Object.freeze({
       "A plumagem ajuda a camuflar-se no mar.",
       "Migra da Patagônia para o litoral brasileiro."
     ]
-  }
+  } ,
+  "jacare":{"label":"Jacaré-de-papo-amarelo","scientific":"Caiman latirostris","facts":["Focinho largo e corpo protegido por escamas.","Habita margens e água doce no Perdido.","Aguarda presas perto da superfície e pode atacar quando ameaçado."]},
+  "sucuri":{"label":"Sucuri-verde","scientific":"Eunectes murinus","facts":["Serpente sem peçonha, captura por constrição.","O corpo alongado e robusto se desloca por ondulação.","No Perdido, vive em água doce e margens quentes."]}
+,
+  "lontra":{"label":"Lontra-neotropical","scientific":"Lontra longicaudis","facts":["Tem corpo alongado e cauda musculosa.","Procura peixes e outros pequenos animais aquáticos.","No Perdido, filhotes acompanham adultos da margem."]},
+  "martim_pescador":{"label":"Martim-pescador-verde","scientific":"Chloroceryle amazona","facts":["O bico comprido facilita a captura de peixes.","Mergulha brevemente e volta a um ponto de apoio.","No Perdido, disputa manchas de pesca com outras espécies."]},
+  "biguatinga":{"label":"Biguatinga","scientific":"Anhinga anhinga","facts":["O pescoço alongado ajuda a alcançar peixes.","Nada e mergulha em busca de alimento.","Depois do mergulho, pode estender as asas para secar a plumagem."]}
 });
 export const FAUNA_KEYS=Object.keys(FAUNA_DIARY);

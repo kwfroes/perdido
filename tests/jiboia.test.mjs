@@ -58,6 +58,11 @@ const setup=()=>{
 
 
 {
+ const {a,q,f,tick}=setup();f.onPredation=p=>{p._predated=true;f.animals=f.animals.filter(x=>x!==p);return true;};
+ tick(73);assert(q._predated);assert(!f.animals.includes(q));assert.equal(a.boaDigestUntil,1200+8*60);
+}
+
+{
  const a=snake();a.anim='walk';
  const directions=[[2,0,'right',2,false],[2,2,'downRight',4,false],[0,2,'down',0,false],[-2,2,'downLeft',4,true],[-2,0,'left',2,true],[-2,-2,'upLeft',3,true],[0,-2,'up',1,false],[2,-2,'upRight',3,false]];
  for(const [dx,dy,dir,row,flip] of directions){

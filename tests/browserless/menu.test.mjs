@@ -29,8 +29,8 @@ ok('semente inicial aleatória XXXX-XXXX, tamanho E (400x400 é o principal), se
 // ---- validações do campo ----
 input.value = '   '; click(dom['btn-play']); await sleep(20);
 ok('semente vazia: erro e continua no menu', err.hidden === false && /semente/i.test(err.textContent) && menuShown()&&dom['advanced-options'].open, err.textContent);
-input.value = 'v9-g-aaaa'; click(dom['btn-play']); await sleep(20);
-ok('versão inexistente: erro claro com as versões disponíveis', /v9/.test(err.textContent) && /v1, v2/.test(err.textContent) && menuShown(), err.textContent);
+input.value = 'v10-g-aaaa'; click(dom['btn-play']); await sleep(20);
+ok('versão inexistente: erro claro com as versões disponíveis', /v10/.test(err.textContent) && /v1, v2/.test(err.textContent) && menuShown(), err.textContent);
 input.value = 'v2-p-aaaa'; click(dom['btn-play']); await sleep(20);
 ok('tamanho que a versão não tem: erro claro', /tamanho "P"/.test(err.textContent) && menuShown(), err.textContent);
 
@@ -46,7 +46,7 @@ click(dom['btn-play']);
 ok('falha ao montar a partida (mundo inválido): também volta ao menu com mensagem', await until(() => menuShown() && /Não foi possível criar este mundo/.test(err.textContent)), err.textContent);
 // erro some ao tentar de novo com sucesso
 globalThis.__generateOverride = null; input.value = 'ILHA CERTA'; setSize('G'); click(dom['btn-play']);
-ok('tentar de novo com gerador normal funciona e o menu some', await playing('V5-G-ILHA CERTA') && dom.menu.hidden === true);
+ok('tentar de novo com gerador normal funciona e o menu some', await playing('V9-G-ILHA CERTA') && dom.menu.hidden === true);
 ok('o erro anterior não fica "grudado" no menu seguinte', await F2() && err.hidden === true && err.textContent === '', err.textContent);
 
 // ---- demais fluxos ----
@@ -56,8 +56,8 @@ input.value = 'V1-P-ILHA'; (input.l.paste || []).forEach(f => f()); await sleep(
 ok('colar código v1: vira código completo, sem tamanho marcado e com aviso da versão', input.value === 'V1-P-ILHA' && curSize() === null && note.hidden === false && /v1/.test(note.textContent));
 click(dom['btn-play']); ok('jogar recria o mundo v1 (100x100) exato', await playing('V1-P-ILHA') && globalThis.__game.world.W === 100);
 ok('F2 volta ao menu', await F2());
-input.value = 'v5-e-aaaa-bbbb'; (input.l.paste || []).forEach(f => f()); await sleep(20);
-ok('colar código v5 enorme: semente e tamanho nos controles', input.value === 'AAAA-BBBB' && curSize() === 'E' && note.hidden === true);
+input.value = 'v9-e-aaaa-bbbb'; (input.l.paste || []).forEach(f => f()); await sleep(20);
+ok('colar código v9 enorme: semente e tamanho nos controles', input.value === 'AAAA-BBBB' && curSize() === 'E' && note.hidden === true);
 
 console.log(R.map(([c, n, e]) => `${c ? 'OK   ' : 'FALHA'} | ${n}${e ? ' | ' + e : ''}`).join('\n'));
 const fails = R.filter(r => !r[0]).length; console.log(`\n${R.length - fails} de ${R.length} verificações passaram${fails ? ` | ${fails} FALHAS` : ''}.`); process.exit(fails ? 1 : 0);

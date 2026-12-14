@@ -1,3 +1,4 @@
+import {removeWildlife} from '../systems/ecology.js';
 import {claimDiscovery} from './discoveries.js';
 import {faunaObservation,observationAction} from "../systems/faunaDiary.js";
 import {isBigCat,canObserveCat} from '../systems/bigCats.js';
@@ -40,9 +41,10 @@ export class GatheringMixin {
   // ação disponível para o alvo atual (ou null): define o rótulo do balão
   // ---- L1: pegar animais com a mão (sapo, jabuti) e o ovo da coruja ----
   catchAnimal(t, a) {
-    if (a.young) { this.toast('É só um filhote. Melhor deixar crescer.', 2.5); return true; }
+    if(t.kind!=='owl_egg'&&(!this.fauna.animals.includes(t)||!this.fauna.present(t)))return true;
+    if (a.young || t.young) { this.toast('É só um filhote. Melhor deixar crescer.', 2.5); return true; }
     if (t.kind === 'owl_egg') { this.delta.removed.add(`ovo:${Math.round(t.x)}:${Math.round(t.y)}`); this.fauna.props = this.fauna.props.filter(p => p !== t); }
-    else { const f = this.fauna; f.animals = f.animals.filter(x => x !== t); (this.caught ||= new Set()).add(t.id); }
+    else if(!removeWildlife(this,t)) { const f = this.fauna; f.animals = f.animals.filter(x => x !== t); (this.caught ||= new Set()).add(t.id); }
     this.interaction.target = null; this.give(a.item, 1); this.gain('coleta', 6);
     this.toast(t.kind === 'owl_egg' ? 'Pegou um ovo de coruja. Vai na Gemada de coruja.' : `Abateu com a adaga: +1 ${ITEMS[a.item].label.toLowerCase()}. Assada, alimenta; também vai numa lenda.`, 3.2); return true;
   }
@@ -82,6 +84,7 @@ export class GatheringMixin {
     if (t && t.kind === 'owl_egg') return t.empty ? { kind: 'leafInfo', label: 'Ninho vazio', why: 'O ninho já está vazio.' } : { kind: 'owlEgg', label: t.n > 1 ? `Pegar um ovo (${t.n - (t.taken || 0)} no ninho)` : 'Pegar o ovo' };                                  // L1
     // AD: abater pede a adaga (a carne serve de comida e de lenda); o ovo se pega com a mão
     const noBlade = this.items.adaga?'Equipe a adaga (H / Mão).':'Sem uma lâmina de ritual não dá para aproveitar o animal. Faça uma adaga na bancada.';
+    if (t?.species==='cururu'&&t.young) return {kind:'catchInfo',label:t.label,why:t.life?.stage==='larva'?'Os girinos ainda estão crescendo na água doce.':'É um sapo jovem. Melhor deixar crescer.'};
     if (t && t.species === 'cururu' && !t.young) return this.items.adaga && allowsHand(this,'adaga') ? { kind: 'catch', item: 'carne_sapo', label: 'Abater o sapo' } : { kind: 'catchInfo', label: 'Sapo-cururu', why: noBlade };
     if (t && t.species === 'jabuti') return t.young ? { kind: 'catchInfo', label: 'Filhote de jabuti', why: 'É só um filhote. Melhor deixar crescer.' }
       : this.items.adaga && allowsHand(this,'adaga') ? { kind: 'catch', item: 'carne_jabuti', label: 'Abater o jabuti' } : { kind: 'catchInfo', label: 'Jabuti', why: noBlade };
@@ -188,7 +191,7 @@ export class GatheringMixin {
     if (a.kind === 'resin') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 3)); const n = 1 + this.extra('coleta'); this.give('resina', n); this.gain('coleta', 3);
       this.toast(`+${n} resina (a árvore fica; volta a escorrer em 3 dias)  (total ${this.items.resina})`, 2.6); return true; }
     if(a.kind==='defensiveHoney')return collectDefensiveHoney(this,t);
-    if (a.kind === 'honey') { this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
+    if (a.kind === 'honey') { if(!this.objects.includes(t)||!this.leafOk(t)?.ok)return true; this.delta.harvest.set(this.leafKey(t), String(this.clock.info.day + 4)); const n = 1 + this.extra('coleta'); this.give('mel', n); this.gain('coleta', 4);
       this.toast(`+${n} mel de uruçu (abelhas sem ferrão: não picam)  (total ${this.items.mel})`, 2.5); return true; }
     if (a.kind === 'catch') { if(!this.items.adaga||!allowsHand(this,'adaga'))return true; return this.catchAnimal(t,a); }
     if (a.kind === 'oysterHarvest') return harvestOysters(this,t);

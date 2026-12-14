@@ -19,6 +19,7 @@ import { ITEMS } from '../data/items.js';
 import { SWING_SPRITES } from '../data/swingSprites.js';
 
 const FILES = {
+  freshwaterPlants: 'assets/environment/freshwater_plants.png',
   pierAtlas:'assets/harbor/pier_atlas.png', walkwayAtlas:'assets/harbor/walkway_atlas.png', yardMarker:'assets/harbor/yard.png', sailHull:'assets/harbor/sail_hull.png', sailTop:'assets/harbor/sail_top.png',
   reinforcedHull: 'assets/boat/reinforced_hull.png',
   ground:     'assets/tilesets/ground_32.png',

@@ -1,6 +1,14 @@
+import {applyLife,populationEnabled,LIFE_PROFILES} from './populationLife.js';
+import {juvenileMammalStep} from './juvenileMammals.js';
+import {riverHunterStep,riverTerrain,riverWater,trackOtter,drawRiverHunter} from './riverHunters.js';
+import {consumePrey,canHunt,sustainMeal} from './predation.js';
+import {caimanStep,caimanTerrain,caimanWater} from './caimans.js';
+import {freshwaterDirection,freshwaterFrame,FRESHWATER_VERTICAL} from '../data/freshwaterDirections.js';
+import {capybaraStep,capybaraTerrain,capybaraWater} from './capybaras.js';
 import {bigCatStep,isBigCat,bigCatPrey,catVisibility} from './bigCats.js';
 import {coldActivity,trackColdActivity} from './coldActivity.js';
 import {penguinStep,penguinPhase,penguinWater,penguinLand,penguinDiveStep,penguinSubmerged} from './penguins.js';
+import {anacondaStep,anacondaTerrain,anacondaWater,trackAnaconda,drawAnaconda,anacondaPrey} from './anacondas.js';
 import {boaStep,isBoaPrey,boaVisibility,trackSerpent,drawSerpent} from './serpents.js';
 import {crabStep} from './crabs.js';
 import { findEscapeRoute } from '../engine/escapeRoute.js';
@@ -32,11 +40,11 @@ const FRAME = {};                                   // quadro (nome) -> índice 
 for (const [k, m] of Object.entries(ANIMAL_SPRITES)) FRAME[k] = Object.fromEntries(m.frames.map((f, i) => [f, i]));
 // Os pequenos pássaros no solo não têm corpo sólido; a caça natural
 // deve testá-los sem introduzir colisão artificial nem capturar em voo.
-const ediblePrey=(hunter,q)=>!!q&&(
+const ediblePrey=(hunter,q)=>!!q&&!(hunter.young&&hunter.life)&&(
   (['gato','cachorro_do_mato'].includes(hunter.species)&&['calango','cururu'].includes(q.species))||
   (hunter.species==='graxaim_do_campo'&&['gralha_azul','sanhaco','calango','cururu'].includes(q.species))
 );
-const onGround=q=>q.state!=='fly'&&q.state!=='circle'&&q.alt<=2&&q.lift<=2&&!q.sheltered&&!q._predated&&!q._blockedSpawn&&!q.companion;
+const onGround=q=>q.life?.stage!=='larva'&&q.state!=='fly'&&q.state!=='circle'&&q.alt<=2&&q.lift<=2&&!q.sheltered&&!q._predated&&!q._blockedSpawn&&!q.companion;
 const isBird=a=>['garca','sanhaco','gralha_azul'].includes(a.species);
 const birdSeedFood=(a,o)=>a.species==='gralha_azul'?(o.pinhaoN>0||/^(tree_araucaria|bush_frio|plant_campo_frio)/.test(o.type)):o.fruit==='ripe'&&o.fruitN>0;
 const resourceKey=(food,target)=>food?'food:'+String(target.id??target.x+','+target.y):'water:'+target.x+','+target.y;
@@ -60,7 +68,7 @@ export class Animal {
   }
   get label() { return this.actionLabel || (this.young ? this.def.young.label : this.variant==='melanistic'?'Onça-preta':this.def.label); }   // L1: com ação (pegar), o balão mostra a ação
   get sortY() { return this.y; }
-  get text() { return this.variant==='melanistic'?'Uma onça-pintada melânica. As rosetas continuam presentes sob a pelagem escura.':this.resting && this.def.restText ? this.def.restText : this.def.text; }
+  get text() { if(this.species==='sucuri'&&this.young)return 'Uma sucuri jovem, menor e mais esguia que um adulto.'; if(this.species==='jacare'&&this.young)return 'Um jacaré jovem, de faixa escura na cauda e olhos atentos.'; if(this.species==='capivara'&&this.young)return 'Um filhote de capivara que acompanha o grupo e procura a água quando ameaçado.'; return this.variant==='melanistic'?'Uma onça-pintada melânica. As rosetas continuam presentes sob a pelagem escura.':this.resting && this.def.restText ? this.def.restText : this.def.text; }
   get cell() { return QUADRUPED_WALK[this.species]?.cell||ANIMAL_SPRITES[this.sheet].cell; }
   // caixa de interação/depuração (em volta dos pés)
   get collider() { const [fw, fh] = this.def.foot; return { x: this.x - fw / 2 - 4, y: this.y - fh - 6 - this.lift, w: fw + 8, h: fh + 8 }; }
@@ -79,6 +87,7 @@ export class Fauna {
     const placed = placeFauna(world); this.fields = placed.fields;
     this.spawnById=new Map(placed.animals.map(s=>[s.id,s]));
     this.animals = placed.animals.map((s) => new Animal(s, world, placed.fields, (s.id * 2654435761 + 12345) >>> 0));
+    if(populationEnabled(world))for(const a of this.animals)if(a.species==='jabuti'&&a.young)applyLife(a,{origin:'initial',stage:'juvenile',bornAt:0,matureAt:LIFE_PROFILES.jabuti.maturityDays*1440});
     this.props = placed.props.map((p, i) => ({ ...p, id: i, def: FAUNA_PROPS[p.kind], label: FAUNA_PROPS[p.kind].label, text: FAUNA_PROPS[p.kind].text,
       get sortY() { return this.y; }, get collider() { return { x: this.x - 8, y: this.y - 8, w: 16, h: 10 }; } }));
     this.events = [];                                  // 0.2.0: avisos e picadas dos animais perigosos (a partida lê e esvazia a cada quadro)
@@ -92,25 +101,25 @@ export class Fauna {
   isActive(def,individual=null,hour=this.hour) { const specific=individual?coldActivity(individual,hour):null;if(specific!==null)return specific; const a = def.activity; return a === 'any' || (a === 'night' ? this.night : a === 'day' ? !this.night : a === 'twilight' && this.hour != null ? (this.hour >= 5 && this.hour < 8 || this.hour >= 16.5 && this.hour < 19.5) : true); }
 
   addTransferred(q) { const a=new Animal(q,this.world,this.fields,(q.id*2654435761+12345)>>>0);this.animals.push(a);return a; }
-  solid(a) { return this.present(a) && !a.companion?.aboard && !a.companion?.shelter && !a.sheltered && a.state !== 'fly' && a.state !== 'circle' && a.alt <= 2 && a.lift <= 2 && a.def.foot[0] >= 8 && !(a.def.ambush?.hidden && (a.state === 'rest'||a.state==='idle')); }
+  solid(a) { return this.present(a) && !a.companion?.aboard && !a.companion?.shelter && !a.sheltered && a.state !== 'fly' && a.state !== 'circle' && !(a.def.behavior==='riverHunter'&&a.state==='dive') && a.alt <= 2 && a.lift <= 2 && a.def.foot[0] >= 8 && !(a.def.ambush?.hidden && (a.state === 'rest'||a.state==='idle')); }
   inRange(a, x0,y0,x1,y1) { const R=this.radius; return a.x>=x0-R&&a.x<=x1+R&&a.y>=y0-R&&a.y<=y1+R; }
   prepareBodies(physics, nav, camX,camY,vw,vh) {
     this.physics=physics;this.nav=nav;
     for(const a of this.animals){
       if(!this.solid(a)||!bonded(a)&&!this.inRange(a,camX,camY,camX+vw,camY+vh))continue;
       const [w,h]=a.def.foot, valid=(x,y)=>this.traversable(a,x,y);
-      const at=physics.materialize(a,a.x,a.y,w,h,valid,this._t||0,48,(a.def.behavior==='penguin'||isBigCat(a))?r=>r.owner!=='water':null);
+      const at=physics.materialize(a,a.x,a.y,w,h,valid,this._t||0,48,(a.def.behavior==='penguin'||a.def.behavior==='capybara'||a.def.behavior==='caiman'||a.def.behavior==='anaconda'||a.def.behavior==='riverHunter'||isBigCat(a))?r=>r.owner!=='water':null);
       if(at){a.x=at.x;a.y=at.y;physics.set(a,w,h,'animal');a._blockedSpawn=false;}
       else a._blockedSpawn=true;
     }
   }
   // ---------------- movimento ----------------
-  tileOk(a, x, y) { if(a.def.behavior==='penguin')return penguinLand(this,x,y)||penguinWater(this,x,y); const tx = Math.floor(x / T), ty = Math.floor((y - 1) / T); return habitatOk(this.world, this.fields, a.def, tx, ty) || (a.def.swims && this.freshAt(tx, ty)); }
+  tileOk(a, x, y) { if(a.life?.stage==='larva'&&!this.freshAt(Math.floor(x/T),Math.floor((y-1)/T)))return false; if(a.def.behavior==='riverHunter')return riverTerrain(this,x,y); if(a.def.behavior==='anaconda')return anacondaTerrain(this,x,y); if(a.def.behavior==='caiman')return caimanTerrain(this,x,y); if(a.def.behavior==='capybara')return capybaraTerrain(this,x,y); if(a.def.behavior==='penguin')return penguinLand(this,x,y)||penguinWater(this,x,y); const tx = Math.floor(x / T), ty = Math.floor((y - 1) / T); return habitatOk(this.world, this.fields, a.def, tx, ty) || (a.def.swims && this.freshAt(tx, ty)); }
   // Habitats são preferência; terra firme pode ser cruzada por animais
   // terrestres durante busca de recursos/fuga. Especialistas aquáticos e
   // de margem mantêm suas restrições.
   traversable(a,x,y,restoring=false){
-    if(a.def.behavior==='crab'||a.def.behavior==='penguin'||a.def.behavior==='serpent')return this.tileOk(a,x,y);
+    if(a.def.behavior==='crab'||a.def.behavior==='penguin'||a.def.behavior==='capybara'||a.def.behavior==='caiman'||a.def.behavior==='anaconda'||a.def.behavior==='riverHunter'||a.def.behavior==='serpent')return this.tileOk(a,x,y);
     if(this.harborWalkable?.(x,y-1))return true;
     const W=this.world,tx=Math.floor(x/T),ty=Math.floor((y-1)/T);
     if(tx<1||ty<1||tx>=W.W-1||ty>=W.H-1)return false;
@@ -344,7 +353,7 @@ export class Fauna {
       choose(m,[
         {id:'routine',score:43,reason:'exploração habitual'},
         {id:'flee',score:100,urgent:true,available:!!danger&&dist(a.x,a.y,danger.x,danger.y)<170,reason:'predador percebido'},
-        needAction('hunt',n.hunger,{weight:a.species==='graxaim_do_campo'?1.08:1,available:!!recall(m,'prey',now),reason:'presa percebida ou último rastro'}),
+        needAction('hunt',n.hunger,{weight:a.species==='graxaim_do_campo'?1.08:1,available:canHunt(a,now)&&!!recall(m,'prey',now),reason:'presa percebida ou último rastro'}),
         needAction('forage',n.hunger,{available:!!a._food,reason:'alimento localizado'}),
         needAction('drink',n.thirst,{available:!!a._water,reason:'água doce localizada'}),
         needAction('rest',n.fatigue,{reason:'cansaço'})
@@ -377,13 +386,14 @@ export class Fauna {
       return true;
     }
     if(m.goal==='hunt'){
+      if(!canHunt(a,now)){delete m.memory.prey;finishPlan(m,now);return false;}
       const last=recall(m,'prey',now);if(!last){finishPlan(m,now);return false;}
       ensurePlan(m,'hunt',['approach','search'],now,String(last.id));
       // Captura exige contato/visão atual, não apenas lembrança ou audição.
       const nearby=a.species==='graxaim_do_campo'?this.animals:[...this.physics.query({x:a.x-18,y:a.y-18,w:36,h:36})].map(b=>b.agent);
       const close=nearby.find(q=>q.id===last.id&&ediblePrey(a,q)&&onGround(q)&&this.present(q)&&dist(a.x,a.y,q.x,q.y)<18&&this.perceived(a,q.x,q.y));
       if(close){
-        close._predated=true;close._returnAt=now+4320;this.physics.remove(close);n.hunger=Math.max(0,n.hunger-65);delete m.memory.prey;finishPlan(m,now);this.startIdle(a,3,5);if(a.species==='graxaim_do_campo')a.anim='eat';return true;
+        consumePrey(this,a,close,now,65);delete m.memory.prey;finishPlan(m,now);this.startIdle(a,3,5);if(a.species==='graxaim_do_campo')a.anim='eat';return true;
       }
       if(dist(a.x,a.y,last.x,last.y)<5){
         // procura no ponto lembrado por um instante antes de desistir
@@ -427,7 +437,8 @@ export class Fauna {
   }
   updateAnimal(a, dt, px, py) {
     const def = a.def, beh = def.behavior, active = bonded(a)||this.isActive(def,a), pd = dist(a.x, a.y, px, py);
-    if(this.physics&&Number.isFinite(this.minutes))advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting||a.state==='rest'||a.state==='den',moving:(['walk','flee','hop','fly'].includes(a.state)||(a.species==='graxaim_do_campo'||isBigCat(a))&&a.state==='hunt'||beh==='penguin'&&['swim','run'].includes(a.state))});
+    if(this.physics&&Number.isFinite(this.minutes))advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting||a.state==='rest'||a.state==='den',moving:(['walk','flee','hop','fly'].includes(a.state)||(a.species==='graxaim_do_campo'||isBigCat(a))&&a.state==='hunt'||(beh==='penguin'||beh==='capybara'||beh==='caiman'||beh==='anaconda'||beh==='riverHunter')&&['swim','run'].includes(a.state))});
+    sustainMeal(a,this.minutes);
     a.animT += dt; a.resting = false;
     if(a.species==='sarue'){
       a._freezeCooldown=Math.max(0,(a._freezeCooldown||0)-dt);
@@ -435,8 +446,13 @@ export class Fauna {
     }
     if(a._alertT>0)a._alertT=Math.max(0,a._alertT-dt);
     if(a._boaHeldUntil>this._t){a.state='idle';a.anim='idle';return;}
+    if(juvenileMammalStep(this,a,dt,px,py,active))return;
     if(beh==='bigcat'){bigCatStep(this,a,dt,px,py);return;}
+    if(beh==='riverHunter'){riverHunterStep(this,a,dt,px,py);return;}
+    if(beh==='anaconda'){anacondaStep(this,a,dt,px,py);return;}
     if(beh==='serpent'){boaStep(this,a,dt,px,py);return;}
+    if(beh==='caiman'){caimanStep(this,a,dt,px,py);return;}
+    if(beh==='capybara'){capybaraStep(this,a,dt,px,py);return;}
     if(beh==='penguin'){penguinStep(this,a,dt,px,py);penguinDiveStep(this,a,dt);return;}
     if(beh==='crab'){crabStep(this,a,dt,this._player||{x:px,y:py});return;}
     if(beh==='walker'&&this.tideEscape(a,dt))return;
@@ -474,12 +490,12 @@ export class Fauna {
         const heard=this.sounds?.hear(this.collision,a,profile,{rain:this.rain,after:a._playerHeard||0,filter:e=>e.source===this._player});
         if(heard)a._playerHeard=heard.event;
         sensed=a.def.familiar&&heard&&['tool','bow','impact','run'].includes(heard.kind)?heard:sight||heard;
-        if(!sensed&&isBoaPrey(a)){
+        if(!sensed&&(isBoaPrey(a)||anacondaPrey({young:false},a))){
           const reach=Math.min(62,profile.vision);
           for(const b of this.physics.query({x:a.x-reach,y:a.y-reach,w:reach*2,h:reach*2})){
             const q=b.agent;
-            if(q?.species!=='jiboia'||q.boaDigestUntil>this.minutes||!onGround(q))continue;
-            const threat=perceive(this.collision,a,{x:q.x,y:q.y,visualFactor:boaVisibility(q)},{...profile,vision:reach},{dark:this.night,rain:this.rain});
+            if(!q||!onGround(q)||!(q?.species==='jiboia'&&isBoaPrey(a)&&!(q.boaDigestUntil>this.minutes)||q?.species==='sucuri'&&anacondaPrey(q,a)&&!(q.mealUntil>this.minutes)))continue;
+            const threat=perceive(this.collision,a,{x:q.x,y:q.y,visualFactor:q.species==='sucuri'?.55:boaVisibility(q)},{...profile,vision:reach},{dark:this.night,rain:this.rain});
             if(threat){sensed={...threat,predator:true};break;}
           }
         }
@@ -695,6 +711,8 @@ export class Fauna {
       if(a._predated&&Number.isFinite(this.minutes)&&this.minutes>=a._returnAt){
         a._predated=false;a._escape=null;a._escapeExtended=false;a.x=a.homeX;a.y=a.homeY;a.hp=null;a.fleeT=0;a._alertT=0;a.flight=null;a.alt=0;
         a.mind.plan=null;a.mind.goal='routine';a.mind.hold=0;a.mind.memory={};a._birdFood=null;a._birdWater=null;a._thinkT=0;a._birdThinkT=0;
+        if(a.def.behavior==='caiman'){a._caiman=null;a._nav=null;a._avoid=null;}
+        if(a.def.behavior==='capybara'){a._capy=null;a._capyPlan=null;a._nav=null;a._avoid=null;}
         this.startIdle(a);
       }
       if (!bonded(a)&&(a.x < x0 || a.x > x1 || a.y < y0 || a.y > y1)) continue;
@@ -704,6 +722,8 @@ export class Fauna {
       const ox=a.x,oy=a.y;
       if(!this.companionShelterStep?.(a,dt))this.updateAnimal(a,dt,player.x,player.y);else if(!a.companion?.shelter)advanceMind(a.mind,dt*1440/CONFIG.CLOCK.DAY_SECONDS,{rest:a.resting,moving:a.state==='walk'});
       trackColdActivity(a,dt,dist(ox,oy,a.x,a.y));
+      if(a.species==='lontra')trackOtter(a,ox,oy);
+      if(a.def.behavior==='anaconda')trackAnaconda(a,ox,oy);
       if(a.def.behavior==='serpent')trackSerpent(a,ox,oy);
       if(QUADRUPED_WALK[a.species]){
         const dx=a.x-ox,dy=a.y-oy,d=Math.hypot(dx,dy);
@@ -711,7 +731,7 @@ export class Fauna {
         if(a.walkMoving){a.walkDir=quadrupedDirection(dx,dy,a.walkDir);a.walkDistance=(a.walkDistance||0)+d;}
         else if(a._senseFace)a.walkDir=quadrupedDirection(...a._senseFace,a.walkDir);
       }
-      if(this.sounds&&!a.sheltered&&!a._predated&&a.def.behavior!=='serpent'){
+      if(this.sounds&&!a.sheltered&&!a._predated&&a.def.behavior!=='serpent'&&a.def.behavior!=='anaconda'){
         if(this.solid(a))this.sounds.moved(a,a.x-ox,a.y-oy,a.state==='flee'||a.state==='hunt'?'run':'step',8,a.state==='flee'?80:a._cat?.phase==='stalk'?12:45);
         if(a.state==='rattle'||a.anim==='call'){
           a._callT=(a._callT||0)-dt;if(a._callT<=0){a._callT=.8;this.sounds.emit(a,a.state==='rattle'?'rattle':'call',a.x,a.y);}
@@ -720,7 +740,7 @@ export class Fauna {
       if(this.physics){
         const [w,h]=a.def.foot;
         if(this.solid(a)){
-          const p=this.physics.materialize(a,a.x,a.y,w,h,(x,y)=>this.traversable(a,x,y),this._t,48,(a.def.behavior==='penguin'||isBigCat(a))?r=>r.owner!=='water':null);
+          const p=this.physics.materialize(a,a.x,a.y,w,h,(x,y)=>this.traversable(a,x,y),this._t,48,(a.def.behavior==='penguin'||a.def.behavior==='capybara'||a.def.behavior==='caiman'||a.def.behavior==='anaconda'||a.def.behavior==='riverHunter'||isBigCat(a))?r=>r.owner!=='water':null);
           if(p){a.x=p.x;a.y=p.y;this.physics.set(a,w,h,'animal');}
           else{this.physics.remove(a);a._blockedSpawn=true;}
         }else this.physics.remove(a);
@@ -733,7 +753,7 @@ export class Fauna {
   visible(x0, y0, x1, y1, out = this._vis) {
     out.length = 0;
     for (const a of this.animals) { if (!this.present(a) || a.companion?.aboard || a.companion?.shelter || a.sheltered || a._blockedSpawn) continue; const [cw, ch] = a.cell, top = a.y - a.lift - a.alt - ch - (a.def.behavior==='serpent'?20:0);
-      if (a.x + cw / 2 + (a.def.behavior==='serpent'?48:0) >= x0 && a.x - cw / 2 - (a.def.behavior==='serpent'?48:0) <= x1 && top <= y1 && a.y + (a.def.behavior==='serpent'?48:4) >= y0) out.push(a); }
+      if (a.x + cw / 2 + (a.def.behavior==='serpent'?48:0) >= x0 && a.x - cw / 2 - (a.def.behavior==='serpent'?48:0) <= x1 && top <= y1 && a.y + (['serpent','anaconda'].includes(a.def.behavior)?48:a.def.behavior==='riverHunter'?16:4) >= y0) out.push(a); }
     for (const p of this.props) if (!p.hidden && !(['uca_burrow','guaiamum_burrow','oyster_bed'].includes(p.kind)&&this.tide?.flooded(this.tide.index(p.x,p.y-1))) && p.x + 24 >= x0 && p.x - 24 <= x1 && p.y - 20 <= y1 && p.y + 4 >= y0) out.push(p);
     out.sort((a, b) => a.sortY - b.sortY || a.id - b.id);
     return out;
@@ -742,13 +762,21 @@ export class Fauna {
   // alvo de interação: animal ou sinal mais perto dos pés (até range px)
   nearest(px, py, range) {
     let best = null, bd = range;
-    for (const a of this.animals) { if (a.companion?.aboard || a.companion?.shelter || a.sheltered || a._blockedSpawn || penguinSubmerged(a) || a.alt > 4 || a.lift > 12 || !this.present(a) || (a.def.ambush && a.def.ambush.hidden && a.state === 'rest')) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
+    for (const a of this.animals) { if (a.companion?.aboard || a.companion?.shelter || a.sheltered || a._blockedSpawn || penguinSubmerged(a) || a.def.behavior==='riverHunter'&&a.state==='dive' || a.alt > 4 || a.lift > 12 || !this.present(a) || (a.def.ambush && a.def.ambush.hidden && a.state === 'rest')) continue; const d = dist(a.x, a.y, px, py); if (d < bd) { bd = d; best = a; } }
     for (const p of this.props) { if (p.hidden || p.sheltered || (['uca_burrow','guaiamum_burrow','oyster_bed'].includes(p.kind)&&this.tide?.flooded(this.tide.index(p.x,p.y-1))||best?.def.behavior==='crab'&&best.id===p.animalId)) continue; const d = dist(p.x, p.y, px, py); if (d < bd) { bd = d; best = p; } }
     return best ? { target: best, dist: bd } : null;
   }
 
   // ---------------- desenho ----------------
-  drawEntity(ctx, e, assets) {
+  drawEntity(ctx,e,assets){
+    const scale=e.renderScale||1;
+    if(scale===1)return this.drawEntityNative(ctx,e,assets);
+    // Transforma apenas o render, mantendo o mesmo atlas e o ponto de apoio.
+    const x=e.x,y=e.y-(e.lift||0)-(e.alt||0);
+    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.translate(-x,-y);
+    try{return this.drawEntityNative(ctx,e,assets);}finally{ctx.restore();}
+  }
+  drawEntityNative(ctx, e, assets) {
     if (e.kind && (e.imgKey || e.def.img)) {                         // 0.2.1: sinal com imagem própria (ninho de calango, toca)
       const im = assets[e.imgKey || e.def.img]; if (im) ctx.drawImage(im, Math.round(e.x - im.width / 2), Math.round(e.y - im.height)); return;
     }
@@ -778,10 +806,34 @@ export class Fauna {
       }else ctx.drawImage(im,frame*cw,row*ch,cw,ch,-ax,-ay,cw,ch);
       ctx.restore();return;
     }
+    if(a.def.behavior==='riverHunter')return drawRiverHunter(ctx,a,assets,riverWater(this,a.x,a.y));
+    if(a.def.behavior==='anaconda')return drawAnaconda(ctx,a,assets,anacondaWater(this,a.x,a.y));
     if(a.def.behavior==='serpent'&&drawSerpent(ctx,a,assets.serpentWalk))return;
     if(a.def.directionalOnly)return; // atlas obrigatório na versão completa
+    const direction=freshwaterDirection(a),vertical=direction&&assets.animals[a.sheet+'_'+direction];
+    if(vertical){
+      const [cw,ch]=FRESHWATER_VERTICAL[a.sheet],gx=Math.round(a.x),gy=Math.round(a.y),
+        wet=a.species==='jacare'?caimanWater(this,a.x,a.y):capybaraWater(this,a.x,a.y),
+        fi=freshwaterFrame(a,wet),surface=Math.round(ch*.76),
+        h=wet&&fi>=8?surface:ch,
+        anchor=a.species==='jacare'?Math.round(h*(wet?.65:direction==='n'?.70:.88)):h;
+      if(wet){ctx.save();ctx.strokeStyle='rgba(220,240,255,.32)';ctx.beginPath();ctx.ellipse(gx,gy,cw*.34,2,0,0,Math.PI*2);ctx.stroke();}
+      else{ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(gx,gy-1,cw*.31,2,0,0,Math.PI*2);ctx.fill();}
+      ctx.drawImage(vertical,fi*cw,0,cw,h,gx-cw/2,gy-anchor+(wet?2:0),cw,h);
+      if(wet)ctx.restore();return;
+    }
     const [cw,ch]=ANIMAL_SPRITES[a.sheet].cell,fi=a.frameIndex(),img=(a.facing<0?assets.animalsFlipped:assets.animals)[a.sheet];
     const gx = Math.round(a.x), gy = Math.round(a.y);
+    if(a.def.behavior==='caiman'&&caimanWater(this,a.x,a.y)){
+      const warning=['alert','bite'].includes(a.anim),h=warning?ch:Math.round(ch*22/34),frame=warning?fi:a.state==='idle'?12:12+Math.floor(a.animT*5)%4;
+      ctx.save();ctx.strokeStyle='rgba(220,240,255,.32)';ctx.beginPath();ctx.ellipse(gx,gy,cw*.43,2,0,0,Math.PI*2);ctx.stroke();
+      ctx.drawImage(img,frame*cw,0,cw,h,gx-cw/2,gy-h+2,cw,h);ctx.restore();return;
+    }
+    if (a.def.behavior==='capybara'&&capybaraWater(this,a.x,a.y)){
+      const h=Math.round(ch*22/34),frame=12+Math.floor(a.animT*6)%4;
+      ctx.save();ctx.strokeStyle='rgba(220,240,255,.48)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(gx,gy,cw*.43,3,0,0,Math.PI*2);ctx.stroke();
+      ctx.drawImage(img,frame*cw,0,cw,h,gx-cw/2,gy-h+2,cw,h);ctx.restore();return;
+    }
     if (a.def.behavior==='penguin'&&penguinWater(this,a.x,a.y)){
       const depth=a._penguinDepth||.30,sub=Math.round(depth*22),keep=ch-sub;
       const swimFrame=8+Math.floor(a.animT*8)%4;

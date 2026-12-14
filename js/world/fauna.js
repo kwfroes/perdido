@@ -4,6 +4,8 @@ import { TERRAIN as TR, BIOME as BI, WATER_KIND as WK, TILE as T } from './const
 import { mulberry32 } from './noise.js';
 import { streamSeed } from './seed.js';
 import { OBJECT_DEFS } from '../data/objects.js';
+import {FRESH} from './freshwater.js';
+import {components} from './algo.js';
 import {TideField} from './tides.js';
 import { ANIMALS, FAUNA_PROPS } from '../data/animals.js';
 import {melanismChance} from '../systems/bigCats.js';
@@ -34,6 +36,7 @@ export function faunaFields(world) {
   return {
     dFresh: distField(W, H, isFresh, 10), dWater: distField(W, H, isWater, 10),
     dLand: distField(W, H, (i) => !isWater(i), world.coldInfo?.land?12:4),
+    dCapy: world.version===9&&world.freshwater?distField(W,H,i=>!!(world.freshwater[i]&(FRESH.SHALLOW|FRESH.DEEP))&&!(world.freshwater[i]&(FRESH.COLD|FRESH.RAPID)),10):null,
     dOpen: distField(W, H, (i) => world.biome[i] === BI.MEADOW || world.biome[i] === BI.CLEARING, 6),
   };
 }
@@ -42,6 +45,7 @@ export function faunaFields(world) {
 export function habitatOk(world, F, def, tx, ty) {
   const { W, H } = world; if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) return false;
   const i = ty * W + tx, t = world.terrain[i], hb = def.habitat, wk = world.waterKind;
+  if(hb.freshwater)return world.version===9&&!!(world.freshwater?.[i]&FRESH.BANK)&&!(world.freshwater[i]&FRESH.COLD)&&t!==TR.WATER;
   if (hb.on === 'water') return t === TR.WATER && !!wk && (wk[i] === WK.LAKE || wk[i] === WK.FORD) && F.dLand[i] <= 2;
   if (t === TR.WATER) return false;
   if(hb.cold&&!hb.cold.includes(world.cold?.[i]))return false;
@@ -75,6 +79,92 @@ export function placeFauna(world) {
     if(def.habitat.cold&&!world.coldInfo?.land)continue;
     const hb = def.habitat;
     const centers = [];
+    if(name==='capivara'){
+      if(world.version!==9||!world.freshwater||W!==400)continue;
+      const cr=mulberry32(streamSeed(world.key||world.code,'capivara-v1')),cells=[];
+      for(let i=0;i<W*H;i++){
+        if(world.reserved?.[i]||!(world.freshwater[i]&FRESH.VEGETATED)||!habitatOk(world,F,def,i%W,Math.floor(i/W)))continue;
+        if(F.dCapy[i]!==1||tide?.potential(i))continue;
+        cells.push(i);
+      }
+      const count=Math.min(6,Math.max(1,Math.floor(cells.length/65)));
+      for(let tries=0;tries<Math.min(1200,cells.length*4)&&centers.length<count;tries++){
+        const i=cells[Math.floor(cr()*cells.length)],cx=i%W,cy=Math.floor(i/W),x=cx*T+16,y=cy*T+22;
+        if(Math.hypot(x-sx,y-sy)<200||centers.some(q=>Math.hypot(x-q.x,y-q.y)<440))continue;
+        const options=[];
+        for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+          const tx=cx+dx,ty=cy+dy,j=ty*W+tx,px=tx*T+16,py=ty*T+22;
+          if(!habitatOk(world,F,def,tx,ty)||F.dCapy[j]>2||world.reserved?.[j]||tide?.potential(j)||!free(px,py,...def.foot)||
+            animals.some(q=>Math.hypot(q.x-px,q.y-py)<27))continue;
+          options.push({x:px,y:py,score:Math.hypot(dx,dy)+cr()});
+        }
+        const n=3+Math.floor(cr()*3),group=options.sort((a,b)=>a.score-b.score).slice(0,n);
+        if(group.length<3)continue;
+        const herd=id;for(const p of group)animals.push({id:id++,species:name,x:p.x,y:p.y,herd});
+        centers.push({x,y});
+      }
+      continue;
+    }
+    if(name==='jacare'||name==='sucuri'){
+      const snake=name==='sucuri';
+      if(world.version!==9||W!==400||!world.freshwater)continue;
+      const cr=mulberry32(streamSeed(world.key||world.code,name+'-v1')),cells=[];
+      const villages=world.objects.filter(o=>/^(house_|hut_|oca_|casa_|village_)/.test(o.type));
+      const valid=(i)=>!world.reserved?.[i]&&F.dCapy[i]===1&&!tide?.potential(i)&&habitatOk(world,F,def,i%W,Math.floor(i/W));
+      const mask=new Uint8Array(W*H);
+      for(let i=0;i<W*H;i++){
+        if(valid(i))cells.push(i);
+        const h=world.freshwater[i],k=world.waterKind[i];
+        mask[i]=world.terrain[i]===TR.WATER?+([WK.LAKE,WK.RIVER,WK.FORD].includes(k)&&!world.brackish?.[i]&&!!(h&(FRESH.SHALLOW|FRESH.DEEP))&&!(h&(FRESH.COLD|FRESH.RAPID))&&F.dLand[i]<=4):+(F.dCapy[i]<=3&&!world.mangrove?.[i]&&!tide?.potential(i)&&!(h&FRESH.COLD));
+      }
+      const labels=components(mask,W,H,1).lab;
+      const count=Math.min(snake?3:4,Math.max(1,Math.floor(cells.length/(snake?180:100))));
+      for(let k=0;k<Math.min(1000,cells.length*4)&&centers.length<count;k++){
+        const i=cells[Math.floor(cr()*cells.length)],cx=i%W,cy=Math.floor(i/W),x=cx*T+16,y=cy*T+22;
+        if(Math.hypot(x-sx,y-sy)<(snake?750:650)||centers.some(q=>Math.hypot(x-q.x,y-q.y)<(snake?850:700)))continue;
+        const opts=[];
+        for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){
+          const tx=cx+dx,ty=cy+dy,j=ty*W+tx,px=tx*T+16,py=ty*T+22;
+          if(tx<1||ty<1||tx>=W-1||ty>=H-1||!valid(j)||labels[i]<0||labels[j]!==labels[i]||Math.hypot(px-sx,py-sy)<450||
+             villages.some(q=>Math.hypot(q.x-px,q.y-py)<300)||!free(px,py,...def.foot)||animals.some(q=>Math.hypot(q.x-px,q.y-py)<(snake&&q.species==='jacare'?140:45)))continue;
+          opts.push({x:px,y:py,score:Math.hypot(dx,dy)+cr()*3});
+        }
+        const group=[],n=snake?3:3+Math.floor(cr()*2);
+        for(const q of opts.sort((a,b)=>a.score-b.score)){if(group.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>=(snake?110:78)))group.push(q);if(group.length===n)break;}
+        if(group.length<3)continue;
+        const herd=id;for(const p of group)animals.push({id:id++,species:name,x:p.x,y:p.y,herd});
+        centers.push({x,y});
+      }
+      continue;
+    }
+    if(def.behavior==='riverHunter'){
+      if(world.version!==9||W!==400||!world.freshwater)continue;
+      const cr=mulberry32(streamSeed(world.key||world.code,name+'-v1')),cells=[];
+      const valid=i=>!world.reserved?.[i]&&F.dCapy[i]===1&&!tide?.potential(i)&&habitatOk(world,F,def,i%W,Math.floor(i/W));
+      const mask=new Uint8Array(W*H);
+      for(let i=0;i<W*H;i++){
+        if(valid(i))cells.push(i);
+        const h=world.freshwater[i],k=world.waterKind[i];
+        mask[i]=world.terrain[i]===TR.WATER?+([WK.LAKE,WK.RIVER,WK.FORD].includes(k)&&!world.brackish?.[i]&&!!(h&(FRESH.SHALLOW|FRESH.DEEP))&&!(h&(FRESH.COLD|FRESH.RAPID))&&F.dLand[i]<=4):+(F.dCapy[i]<=3&&!world.mangrove?.[i]&&!tide?.potential(i)&&!(h&FRESH.COLD));
+      }
+      const labels=components(mask,W,H,1).lab,count=Math.min(name==='martim_pescador'?4:3,Math.max(1,Math.floor(cells.length/100)));
+      for(let k=0;k<Math.min(1300,cells.length*4)&&centers.length<count;k++){
+        const i=cells[Math.floor(cr()*cells.length)],cx=i%W,cy=Math.floor(i/W),x=cx*T+16,y=cy*T+22;
+        if(Math.hypot(x-sx,y-sy)<200||centers.some(q=>Math.hypot(x-q.x,y-q.y)<600))continue;
+        const opts=[];
+        for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+          const tx=cx+dx,ty=cy+dy,j=ty*W+tx,px=tx*T+16,py=ty*T+22;
+          if(tx<1||ty<1||tx>=W-1||ty>=H-1||!valid(j)||labels[i]<0||labels[i]!==labels[j]||!free(px,py,...def.foot)||animals.some(q=>Math.hypot(q.x-px,q.y-py)<(['jacare','sucuri'].includes(q.species)?110:35)))continue;
+          opts.push({x:px,y:py,score:Math.hypot(dx,dy)+cr()*3});
+        }
+        const group=[];
+        for(const q of opts.sort((a,b)=>a.score-b.score)){if(group.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>=85))group.push(q);if(group.length===3)break;}
+        if(group.length<3)continue;
+        const herd=id;for(const q of group)animals.push({id:id++,species:name,x:q.x,y:q.y,herd});
+        centers.push({x,y});
+      }
+      continue;
+    }
     if(def.behavior==='bigcat'){
       const cr=mulberry32(streamSeed(world.key||world.code,name+'-v1')),cells=[];
       for(let i=0;i<W*H;i++)if(!world.reserved?.[i]&&habitatOk(world,F,def,i%W,Math.floor(i/W)))cells.push(i);

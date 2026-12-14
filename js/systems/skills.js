@@ -37,6 +37,7 @@ export const MILESTONES = {
   reforcar_canoa:{text:'Casco de Ferro',hint:'Construa ou reforce sua canoa.',skill:'construcao',xp:35},
   veleiro:{text:'Ao Sabor do Vento',hint:'Construa um veleiro.',skill:'navegacao',xp:50},
   pier:{text:'Primeiro Píer',hint:'Construa um píer.',skill:'construcao',xp:20},
+  explorar_travessia_terrestre:{text:'Além da Fronteira',hint:'Atravesse uma fronteira continental a pé.',skill:'exploracao',xp:30},
   navegar_primeira_regiao:{text:'Além do Horizonte',hint:'Conclua uma travessia regional.',skill:'navegacao',xp:30},
   navegar_retorno:{text:'O Caminho de Volta',hint:'Retorne a uma região visitada.',skill:'navegacao',xp:25},
   atlas_completo:{text:'Cartógrafo dos Nove Mares',hint:'Visite as nove regiões por travessias.',skill:'exploracao',xp:60},

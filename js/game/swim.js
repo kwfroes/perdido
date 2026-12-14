@@ -6,6 +6,7 @@
 // A cor da água escurece com a profundidade (camada por cima da água, em 4 tons).
 import { CONFIG } from '../core/config.js';
 import { TILE as TS, TERRAIN as TR, WATER_KIND as WK } from '../world/constants.js';
+import {wetTile} from '../world/shoreVisual.js';
 import { DEPTH } from '../world/depth.js';
 import { SWIM_SPRITES } from '../data/swimSprites.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -58,20 +59,36 @@ export class SwimMixin {
   // para ficar com cara de pixel art). Negativo = clareia (rasa); positivo = escurece (funda).
   drawWaterDepth(ctx, camX, camY, vw, vh) {
     if (this.cave || !this.depth) return; const w = this.world, T = TS, S = 8, N = T / S;
-    const fv = this._fa > 0.5 && this._fv ? this._fv : null, terr = fv ? fv.terrain : w.terrain, dep = fv ? fv.depth : this.depth, wkd = fv ? fv.waterKind : w.waterKind;   // cheia: a margem alagada também é água rasa
+    const fv = this._fa > 0.5 && this._fv ? this._fv : null, dep = fv ? fv.depth : this.depth, wkd = fv ? fv.waterKind : w.waterKind;   // cheia: a margem alagada também é água rasa
     const x0 = Math.max(0, Math.floor(camX / T)), y0 = Math.max(0, Math.floor(camY / T)), x1 = Math.min(w.W - 1, Math.floor((camX + vw) / T)), y1 = Math.min(w.H - 1, Math.floor((camY + vh) / T));
-    const val = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return TONE[7]; const i = ty * w.W + tx; return terr[i] !== TR.WATER ? TONE[0] : TONE[Math.min(7, dep[i])]; };
-    const edgeFree = (tx, ty) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= w.W || ny >= w.H || terr[ny * w.W + nx] !== TR.WATER) return false; } return true; };
+    const wet=i=>wetTile(fv||w,this.tide,i), depth=i=>this.tide?.depth(i)||dep[i];
+    const val = (tx, ty) => { if (tx < 0 || ty < 0 || tx >= w.W || ty >= w.H) return TONE[7]; const i = ty * w.W + tx; return !wet(i) ? TONE[0] : TONE[Math.min(7, depth(i))]; };
+    const edgeFree = (tx, ty) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= w.W || ny >= w.H || !wet(ny * w.W + nx)) return false; } return true; };
     const corner = (cx, cy) => (val(cx - 1, cy - 1) + val(cx, cy - 1) + val(cx - 1, cy) + val(cx, cy)) / 4;
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      const i = ty * w.W + tx; if (terr[i] !== TR.WATER || (wkd && wkd[i] === WK.FORD)) continue;
+      const i = ty * w.W + tx; if (!wet(i) || (wkd && wkd[i] === WK.FORD)) continue;
       if (fv && wkd[i] === WK.FLOOD && !edgeFree(tx, ty)) continue;   // cheia: o tile de borda tem grama e areia dentro; a cor de profundidade (tile inteiro) clarearia a terra. Só o miolo da cheia recebe
+      // Na margem salobra a tonalidade de profundidade não deve pintar
+      // a lama/areia que aparece na parte seca do autotile.
+      const anim=fv?this.waterF:this.water, maskEdge=!!(w.brackish?.[i]||this.tide?.flooded(i))&&!edgeFree(tx,ty);
+      let target=ctx,ox=tx*T,oy=ty*T,idx;
+      if(maskEdge){
+        if(!anim?.mask)continue;
+        idx=anim.tileIndex(tx,ty);
+        if(!this._depthTile){this._depthTile=document.createElement('canvas');this._depthTile.width=this._depthTile.height=T;}
+        target=this._depthTile.getContext('2d');target.globalCompositeOperation='source-over';target.clearRect(0,0,T,T);ox=oy=0;
+      }
       const a = corner(tx, ty), b = corner(tx + 1, ty), c = corner(tx, ty + 1), d = corner(tx + 1, ty + 1);
       for (let sy = 0; sy < N; sy++) for (let sx = 0; sx < N; sx++) {
         const u = (sx + 0.5) / N, v = (sy + 0.5) / N, t = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
         const q = Math.round(t / 0.04) * 0.04; if (Math.abs(q) < 0.02) continue;
-        ctx.fillStyle = q < 0 ? `rgba(225,250,245,${(-q).toFixed(2)})` : `rgba(4,26,54,${q.toFixed(2)})`;
-        ctx.fillRect(tx * T + sx * S, ty * T + sy * S, S, S);
+        target.fillStyle = q < 0 ? `rgba(225,250,245,${(-q).toFixed(2)})` : `rgba(4,26,54,${q.toFixed(2)})`;
+        target.fillRect(ox + sx * S, oy + sy * S, S, S);
+      }
+      if(maskEdge){
+        target.globalCompositeOperation='destination-in';
+        target.drawImage(anim.mask,(idx%8)*T,Math.floor(idx/8)*T,T,T,0,0,T,T);
+        target.globalCompositeOperation='source-over';ctx.drawImage(this._depthTile,tx*T,ty*T);
       }
     }
   }

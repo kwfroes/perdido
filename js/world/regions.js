@@ -1,5 +1,7 @@
 // Grade lógica. A região central usa o código raiz; V4 codifica elegibilidade climática nas regiões.
 import {parseCode,formatCode,streamSeed} from './seed.js';
+import {biomePlan7} from './biomes7.js';
+import {geographyToken} from './geography6.js';
 import {regionProfile,biomeCandidates} from './regionProfiles.js';
 export const REGION_SIZE=400, CENTER='C', REGION_SCHEMA=1;
 export const REGIONS=Object.freeze([
@@ -16,9 +18,9 @@ export function regionCode(root,id){
  if(id===CENTER)return canonical;
  const p=parseCode(canonical).code;
  // ID no texto evita colisões entre regiões até se o hash coincidir.
- const hash=streamSeed(canonical,'region:'+r.x+','+r.y).toString(36).toUpperCase();
+ const hash=p.version>=6?geographyToken(canonical):streamSeed(canonical,'region:'+r.x+','+r.y).toString(36).toUpperCase();
  const profile=regionProfile(canonical,id);
- const climate=p.version>=5&&profile.dominant==='gelo'?'-F':p.version>=4?(biomeCandidates(regionProfile(canonical,id),{coast:true,estuary:true,salinity:.35,altitude:.1}).includes('manguezal')?'-M':'-X'):'';
+ const climate=p.version>=7?({gelo:"-F",caatinga:"-D",manguezal:"-M",mata:"-X"}[biomePlan7(hash)[id]]):p.version>=5&&profile.dominant==='gelo'?'-F':p.version>=4?(biomeCandidates(regionProfile(canonical,id),{coast:true,estuary:true,salinity:.35,altitude:.1}).includes('manguezal')?'-M':'-X'):'';
  return formatCode({...p,seed:'REG-'+id+'-'+hash+climate});
 }
 export function adjacentRegion(id,dx,dy){

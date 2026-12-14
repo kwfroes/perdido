@@ -1,3 +1,4 @@
+import {wetTile,brackishCorners,drawBrackishTile} from './shoreVisual.js';
 import {drawMarineTint} from './marine.js';
 import { CONFIG } from '../core/config.js';
 import { TERRAIN as TR, WATER_KIND as WK, TILE as T } from './constants.js';
@@ -13,6 +14,10 @@ export class ChunkedGround {
     this.cols = Math.ceil(world.W / chunkTiles); this.rows = Math.ceil(world.H / chunkTiles);
     this.cache = new Map(); this.built = 0; this.wet = false;     // wet: a Caatinga está na chuva (brotos); troca por estação
   }
+  setTide(tide) {
+    const active=tide?.active?tide:null,stage=active?.info.stage||0;
+    if(this.tide!==active||this.tideStage!==stage){this.tide=active;this.tideStage=stage;this.cache.clear();}
+  }
   // chuva na Caatinga: refaz os pedaços (só quando a estação muda de seca para chuva ou o contrário)
   setWet(v) { v = !!v; if (v !== this.wet) { this.wet = v; this.cache.clear(); } }
   // Desenha os tiles [tx0,tx1) x [ty0,ty1) com o canto (tx0,ty0) em (ox,oy) do ctx.
@@ -25,7 +30,8 @@ export class ChunkedGround {
     const isMangue=(x,y)=>!!world.mangrove&&world.zone?.[Math.min(Math.max(y,0),H-1)*W+Math.min(Math.max(x,0),W-1)]===2;
     const isDirt = (x, y) => getB(x, y) === TR.DIRT && !isZn(x, y) && !isMangue(x,y);          // 0.2.1: trilha dentro da Caatinga não tem contorno de grama (vira terra rachada)
     const isSand = (x, y) => (getB(x, y) === TR.SAND && !isMangue(x,y)) || getB(x, y) === TR.WATER;
-    const isWater = (x, y) => get(x, y) === TR.WATER;
+    const tide=this.tide;
+    const isWater = (x, y) => wetTile(world,tide,Math.min(Math.max(y,0),H-1)*W+Math.min(Math.max(x,0),W-1));
     const hash = (x, y) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
     for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++)
       ctx.drawImage(assets.ground, (hash(x, y) % 3) * T, 0, T, T, ox + (x - tx0) * T, oy + (y - ty0) * T, T, T);
@@ -67,8 +73,13 @@ export class ChunkedGround {
       for (let y = ty0; y < ty1; y++) for (let x = tx0; x < tx1; x++) {
         if (!isB(x, y)) continue;
         // vau: mesma forma da água, desenhada com a folha mais clara (água rasa: dá para ver o leito)
-        const sh = isB===isWater&&world.brackishShade?.[y*W+x]&&assets.sand_water_brackish?assets.sand_water_brackish[world.brackishShade[y*W+x]]:(isB === isWater && wk && wk[y * W + x] === WK.FORD && assets.sand_water_shallow) ? assets.sand_water_shallow : sheet;
-        drawBlob(ctx, sh, blobIndex(isB, x, y), ox + (x - tx0) * T, oy + (y - ty0) * T, T);
+        const i=y*W+x,idx=blobIndex(isB,x,y),dx=ox+(x-tx0)*T,dy=oy+(y-ty0)*T;
+        const sh=isB===isWater&&wk?.[i]===WK.FORD&&assets.sand_water_shallow?assets.sand_water_shallow:sheet;
+        if(isB===isWater&&world.brackishShade&&wk?.[i]!==WK.FORD){
+          const corners=brackishCorners(world,tide,x,y);
+          if(corners.some(Boolean)){drawBrackishTile(ctx,assets.sand_water,idx,dx,dy,corners,assets.sand_water_brackish?.[tide?.flooded(i)?4:world.brackishShade[i]]);continue;}
+        }
+        drawBlob(ctx,sh,idx,dx,dy,T);
       }
     }
     drawMarineTint(ctx,this.marine,tx0,ty0,tx1,ty1,ox,oy);

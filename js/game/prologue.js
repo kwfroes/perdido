@@ -62,9 +62,9 @@ export class Prologue{
  // Apenas um vulto e uma barbatana em passagem, fora da rota do náufrago.
  // Sem entidade, colisão, dano, RNG ou alteração da fauna do mundo.
  shark(ctx,w,h,t){
-  if(t<8.5||t>14.5)return;
-  const u=(t-8.5)/6,x=Math.round(-35+(w+70)*u),y=Math.round(h*.30+Math.sin(u*Math.PI)*4);
-  const opacity=Math.min(1,u*8,(1-u)*8);
+  if(t<7||t>15.8)return;
+  const u=(t-7)/8.8,x=Math.round(w*(.18+.64*u)),y=Math.round(h*.30+Math.sin(u*Math.PI)*6);
+  const opacity=Math.min(1,u*5,(1-u)*4);
   ctx.save();ctx.translate(x,y);ctx.globalAlpha=opacity*.42;
   // Silhueta submersa pixelada: cauda, corpo e focinho.
   ctx.fillStyle='#132b38';

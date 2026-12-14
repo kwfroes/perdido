@@ -41,6 +41,8 @@ export function worldFingerprint(world) {
   const t = world.terrain; for (let i = 0; i < t.length; i += 1) { h ^= t[i]; h = Math.imul(h, 16777619) >>> 0; }
   if(world.version>=4&&world.mangrove)for(let i=0;i<world.mangrove.length;i++)mix(world.mangrove[i]);
   if(world.version>=5&&world.cold)for(let i=0;i<world.cold.length;i++){mix(world.cold[i]);mix(world.coldAltitude[i]);}
+  if(world.version>=7&&world.zone)for(let i=0;i<world.zone.length;i++)mix(world.zone[i]);
+  if(world.version>=9&&world.freshwater)for(let i=0;i<world.freshwater.length;i++){mix(world.waterKind[i]);mix(world.flow[i]);mix(world.freshwater[i]);mix(world.freshwaterPlants[i]);}
   mix(world.objects.length);
   for (const o of world.objects) { mix(o.x); mix(o.y); for (let k = 0; k < o.type.length; k++) { h ^= o.type.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; } }
   mix(world.start.x); mix(world.start.y);

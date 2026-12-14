@@ -123,10 +123,11 @@ function distanceField(W, H, isSource, limit) {
   return d;
 }
 
-async function buildAttempt(code, attempt, onProgress, yieldFn) {
+async function buildAttempt(code, attempt, onProgress, yieldFn, geography=null) {
   const W = SIZES_BY_VERSION[VERSION][code.size], H = W, N = W * H;
   const key = attempt === 0 ? formatCode(code) : `${formatCode(code)}#${attempt}`;
   const progress = async (txt, f) => { onProgress(txt, f); await yieldFn(); };
+  const landMin=geography?.landMin??P2.LAND_MIN,landMax=geography?.landMax??P2.LAND_MAX;
   const reasons = [];
   const fail = (score, why) => ({ valid: false, score, reasons: [why] });
 
@@ -139,9 +140,10 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const nx = ((x + 0.5) / W * 2 - 1) * sxs, ny = ((y + 0.5) / H * 2 - 1) * sys;
     const wx = nx + P2.WARP * nWx(x * P2.WARP_F, y * P2.WARP_F), wy = ny + P2.WARP * nWy(x * P2.WARP_F + 31.7, y * P2.WARP_F + 17.3);
-    const m = 1 - smoothstep(P2.MASK_IN, P2.MASK_OUT, Math.sqrt(wx * wx + wy * wy));
+    const m = 1 - smoothstep(geography?.maskIn??P2.MASK_IN, P2.MASK_OUT, Math.sqrt(wx * wx + wy * wy)/(geography?.maskRadius??1));
     let e = P2.E_N * fbm01(nElev, x * P2.ELEV_F, y * P2.ELEV_F, 5) + P2.E_M * m;
     if (x < P2.EDGE_SEA || y < P2.EDGE_SEA || x >= W - P2.EDGE_SEA || y >= H - P2.EDGE_SEA) e = Math.min(e, P2.SEA - 0.02);   // a borda do mapa é sempre mar
+    if(geography)e=geography.elevation(e,x,y,W,H);
     elev[y * W + x] = e;
   }
 
@@ -159,7 +161,27 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   for (let i = 0; i < N; i++) if (isLand[i] && lc.lab[i] !== main) isLand[i] = 0;
   let landCount = 0; for (let i = 0; i < N; i++) landCount += isLand[i];
   const landShare = landCount / N;
-  if (landShare < P2.LAND_MIN || landShare > P2.LAND_MAX) return fail(1 - Math.abs(landShare - 0.5), `terra ${(landShare * 100).toFixed(0)}% fora de ${P2.LAND_MIN * 100}-${P2.LAND_MAX * 100}%`);
+  if (landShare < landMin || landShare > landMax) return fail(1 - Math.abs(landShare - 0.5), `terra ${(landShare * 100).toFixed(0)}% fora de ${P2.LAND_MIN * 100}-${P2.LAND_MAX * 100}%`);
+
+  // Exclusivo do V8: uma depressao continental ampla e irregular, longe
+  // do mar e da costura. A drenagem normal preenche a bacia; sem agua artificial.
+  if(geography?.largeLakes){
+    const d=distanceField(W,H,i=>!isLand[i],60),rngL=mulberry32(streamSeed(key,'large-lake-v8'));
+    const radius=18+Math.floor(rngL()*12),nL=makeNoise2D(streamSeed(key,'large-lake-shape-v8'));
+    let center=-1,best=Infinity;
+    if(rngL()<.85)for(let y=radius+18;y<H-radius-18;y+=3)for(let x=radius+18;x<W-radius-18;x+=3){
+      const i=y*W+x;if(d[i]<radius+12||d[i]===255&& !isLand[i])continue;
+      const score=elev[i]+rngL()*.075;if(score<best){best=score;center=i;}
+    }
+    if(center>=0){
+      const cx=center%W,cy=(center/W)|0;
+      for(let y=cy-radius-5;y<=cy+radius+5;y++)for(let x=cx-radius-5;x<=cx+radius+5;x++){
+        const i=y*W+x;if(!isLand[i]||geography.fixedLand(x,y,W,H))continue;
+        const q=Math.hypot((x-cx)/radius,(y-cy)/(radius*.83))+(fbm01(nL,x*.12,y*.12,3)-.5)*.28;
+        if(q<1)elev[i]=Math.min(elev[i],.495+.055*smoothstep(.45,1,q));
+      }
+    }
+  }
 
   // ---------- 3. drenagem: preenche depressões a partir do mar e acumula o fluxo ----------
   await progress('Calculando para onde a água escorre...', 0.24);
@@ -190,11 +212,12 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   const waterKind = new Uint8Array(N);
   for (let i = 0; i < N; i++) if (!isLand[i]) waterKind[i] = WK.SEA;
   const depth = new Float32Array(N), cand = new Uint8Array(N);
-  for (let i = 0; i < N; i++) if (isLand[i]) { depth[i] = filled[i] - elev[i]; if (depth[i] > P2.LAKE_DEPTH) cand[i] = 1; }
+  for (let i = 0; i < N; i++) if (isLand[i]) { depth[i] = filled[i] - elev[i]; if (depth[i] > P2.LAKE_DEPTH && !geography?.fixedLand(i%W,(i/W)|0,W,H)) cand[i] = 1; }
+  const maxLake=geography?.largeLakes?2600:P2.MAX_LAKE;
   const cc = components(cand, W, H, 1), byComp = new Map();
-  for (let i = 0; i < N; i++) if (cand[i] && cc.sizes[cc.lab[i]] > P2.MAX_LAKE) { const l = cc.lab[i]; (byComp.get(l) || byComp.set(l, []).get(l)).push(i); }
+  for (let i = 0; i < N; i++) if (cand[i] && cc.sizes[cc.lab[i]] > maxLake) { const l = cc.lab[i]; (byComp.get(l) || byComp.set(l, []).get(l)).push(i); }
   for (const cells of byComp.values()) {                   // lago grande demais: só as células mais fundas continuam água
-    const ds = cells.map(i => depth[i]).sort((a, b) => b - a), thr = ds[P2.MAX_LAKE];
+    const ds = cells.map(i => depth[i]).sort((a, b) => b - a), thr = ds[maxLake];
     for (const i of cells) if (depth[i] <= thr) cand[i] = 0;
   }
   const lk = components(cand, W, H, 1);
@@ -205,14 +228,19 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   const flow = new Uint8Array(N), owner = new Float32Array(N), ownerCell = new Int32Array(N).fill(-1);
   const TH = P2.RIVER_TH, STEPS = P2.RIVER_STEPS;
   const dirOf = (dx, dy) => { for (let d = 0; d < 8; d++) if (FLOW_DIRS[d][0] === dx && FLOW_DIRS[d][1] === dy) return d + 1; return 0; };
-  const spanOf = (a) => a >= TH * STEPS[2] ? [-2, 3] : a >= TH * STEPS[1] ? [-2, 2] : a >= TH * STEPS[0] ? [-1, 2] : [-1, 1];   // larguras 6, 5, 4, 3
+  // V9: leito maior nos cursos médios/baixos, conservando a cabeceira e os vaus estreitos.
+  // A mesma drenagem e os mesmos testes de conectividade continuam a decidir a tentativa.
+  const spanOf = (a) => geography?.wideRivers && a>=TH*STEPS[2] ? [-5,5] :
+    geography?.wideRivers && a>=TH*8 ? [-4,4] :
+    geography?.wideRivers && a>=TH*STEPS[1] ? [-3,3] :
+    a >= TH * STEPS[2] ? [-2, 3] : a >= TH * STEPS[1] ? [-2, 2] : a >= TH * STEPS[0] ? [-1, 2] : [-1, 1];   // larguras 6, 5, 4, 3
   // pinta o bloco [lo..hi]x[lo..hi] em volta da célula de canal i. kind = RIVER (fundo) ou FORD (raso); lago e mar nunca são sobrescritos.
   const paint = (i, lo, hi, kind) => {
     const x = i % W, y = (i / W) | 0, a = acc[i], r = recv[i];
     const dir = r >= 0 ? dirOf(Math.sign((r % W) - x), Math.sign(((r / W) | 0) - y)) : 0;
     for (let dy = lo; dy <= hi; dy++) for (let dx = lo; dx <= hi; dx++) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
-      const j = ny * W + nx; if (!isLand[j]) continue;
+      const j = ny * W + nx; if (!isLand[j]||geography?.fixedLand(nx,ny,W,H)) continue;
       const cur = waterKind[j];
       if (cur === WK.LAKE || cur === WK.SEA) continue;
       if (cur === WK.FORD && kind === WK.RIVER) continue;      // vau já pintado não volta a ser fundo
@@ -314,7 +342,7 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
     landCount -= n; return n;
   };
   for (let iter = 0, again = true; again && iter < 10; iter++) { const a0 = trimSpurs(), a1 = closePinches(), a2 = dropIslets(); again = a0 > 0 || a1 > 0 || a2 > 0; }
-  if (landCount / N < P2.LAND_MIN) return fail(0.9, `terra ${(landCount / N * 100).toFixed(0)}% depois dos rios`);
+  if (landCount / N < landMin) return fail(0.9, `terra ${(landCount / N * 100).toFixed(0)}% depois dos rios`);
   const lc3 = components(landArr, W, H, 1);                // a terra continua toda conectada? (guarda para o teste de alcance)
   const bigParts = lc3.sizes.filter(s => s > landCount * P2.ISLET_FRAC).length;
   if (bigParts > 1) return fail(0.8, `os rios dividiram a terra em ${bigParts} partes`);
@@ -330,7 +358,7 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   const islet = new Uint8Array(N), islets = [];
   {
     const rngI = mulberry32(streamSeed(key, 'islets')), nIs = makeNoise2D(streamSeed(key, 'isletShape'));
-    const big = W >= 400, want = big ? 3 + Math.floor(rngI() * 2) : 1 + Math.floor(rngI() * 2);      // 400: 3 a 4;  200: 1 a 2
+    const big = W >= 400, defaultWant = big ? 3 + Math.floor(rngI() * 2) : 1 + Math.floor(rngI() * 2),want=geography?.smallIsletsCount??defaultWant;      // 400: 3 a 4;  200: 1 a 2
     const [r0, r1] = big ? P2.ISLET_R[1] : P2.ISLET_R[0], gapMain = big ? P2.ISLET_GAP[1] : P2.ISLET_GAP[0];
     const dLandI = distanceField(W, H, i => terrain[i] !== TR.WATER, 250);
     for (let tries = 0; tries < 4000 && islets.length < want; tries++) {
@@ -342,7 +370,7 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
       const id = islets.length + 1, box = Math.ceil(R * 1.5), cells = [];
       for (let y = cy - box; y <= cy + box; y++) for (let x = cx - box; x <= cx + box; x++) {
         const d = dist(x, y, cx, cy) / R, v = 1 - d + 0.45 * (fbm01(nIs, x * 0.18 + id * 31, y * 0.18, 3) - 0.5);
-        if (v > 0 && waterKind[y * W + x] === WK.SEA && dLandI[y * W + x] >= gapMain) cells.push(y * W + x);
+        if (v > 0 && waterKind[y * W + x] === WK.SEA && dLandI[y * W + x] >= gapMain && (!geography||Math.min(x,y,W-1-x,H-1-y)>=12)) cells.push(y * W + x);
       }
       if (cells.length < P2.ISLET_MIN) continue;
       for (const i of cells) { terrain[i] = TR.GRASS; waterKind[i] = WK.NONE; flow[i] = 0; islet[i] = id; }
@@ -372,13 +400,18 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   if (W >= 400) {
     const rngV = mulberry32(streamSeed(key, 'ilhas-vila')), nV = makeNoise2D(streamSeed(key, 'ilhas-vila-forma'));
     const want = 2 + Math.floor(rngV() * 3), sizes = [3800 + rngV() * 1400]; while (sizes.length < want) sizes.push(1600 + rngV() * 2200);
-    const GAP = 14, SPACE = 18, EDGE = P2.EDGE_SEA + 6, taken = new Uint8Array(N);
+    if(geography?.islandSizes)sizes.splice(0,sizes.length,...geography.islandSizes);
+    const GAP = 14, SPACE = 18, EDGE = geography?18:P2.EDGE_SEA + 6, taken = new Uint8Array(N);
     let dFree = distanceField(W, H, i => terrain[i] !== TR.WATER, 250);
     const edgeD = (i) => { const x = i % W, y = (i / W) | 0; return Math.min(x, y, W - 1 - x, H - 1 - y); };
-    for (const A of sizes) {
+    for (const wantedArea of sizes) {
+      let A=wantedArea;
       const cand = []; for (let i = 0; i < N; i++) { if (waterKind[i] !== WK.SEA) continue; const f = Math.min(dFree[i] - GAP, edgeD(i) - EDGE); if (f >= 8) cand.push([f + rngV() * 6, i]); }
       if (!cand.length) break; cand.sort((p, q) => q[0] - p[0]); const c0 = cand[Math.floor(rngV() * Math.min(12, cand.length))][1];
       const id = 101 + vilaIsles.length, cx = c0 % W, cy = (c0 / W) | 0, stretch = 0.7 + rngV() * 0.6;
+      // V6: limitar a área pelo raio realmente livre. A ilha cresce organicamente
+      // sem encostar no retângulo da região ou preencher um canto artificial.
+      if(geography){const radius=Math.min(dFree[c0]-GAP,edgeD(c0)-EDGE)*.85;A=Math.min(A,Math.floor(Math.PI*radius*radius));if(A<900)continue;}
       const ROT = [[1, 0], [0.8, 0.6], [0.6, 0.8], [0, 1], [-0.6, 0.8], [-0.8, 0.6]][Math.floor(rngV() * 6)], rc = ROT[0], rs = ROT[1];
       const prio = (i) => { const x = i % W, y = (i / W) | 0, dx = x - cx, dy = y - cy, u = (dx * rc + dy * rs) * stretch, w2 = (-dx * rs + dy * rc) / stretch;
         return Math.sqrt(u * u + w2 * w2) * (1 + 0.55 * (fbm01(nV, x * 0.06 + id * 13, y * 0.06, 4) - 0.5)); };
@@ -405,16 +438,34 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
         const cells = []; for (let i = 0; i < N; i++) if (islet[i] === v.id) cells.push(i);
         const dIn = distanceField(W, H, i => islet[i] !== v.id, 30); let deep = cells[0]; for (const i of cells) if (dIn[i] > dIn[deep]) deep = i;
         const px = deep % W, py = (deep / W) | 0;
-        if (v.size >= 2400 && dIn[deep] >= 9) { const r = 2.2 + (v.size > 3800 ? 1.3 : 0.4);
+        if(geography?.largeLakes&&v.size>=1100&&dIn[deep]>=10&&streamSeed(key,'community-lake:'+v.id)%5!==0){
+          const r=Math.min(13,Math.max(3,Math.floor(dIn[deep]*.52)),Math.floor(Math.sqrt((v.size-900)/4)));
+          for(let y=py-r-2;y<=py+r+2;y++)for(let x=px-r-2;x<=px+r+2;x++){
+            const i=y*W+x;if(islet[i]!==v.id)continue;
+            const q=Math.hypot((x-px)/r,(y-py)/(r*.82))+(fbm01(nV,x*.21,y*.21,2)-.5)*.26;
+            if(q<=1){terrain[i]=TR.WATER;waterKind[i]=WK.LAKE;islet[i]=0;}
+          }
+          v.pond={tx:px,ty:py};
+        }else if (v.size >= 2400 && dIn[deep] >= 9) { const r = 2.2 + (v.size > 3800 ? 1.3 : 0.4);
           for (let y = py - 5; y <= py + 5; y++) for (let x = px - 5; x <= px + 5; x++) { const i = y * W + x; if (islet[i] === v.id && Math.sqrt((x - px) * (x - px) + (y - py) * (y - py) * 1.44) <= r + 0.6 * (fbm01(nV, x * 0.5, y * 0.5, 2) - 0.5)) { terrain[i] = TR.WATER; waterKind[i] = WK.LAKE; islet[i] = 0; } }
           v.pond = { tx: px, ty: py }; }
         const ring = cells.filter(i => islet[i] === v.id && dIn[i] >= 6 && dIn[i] <= 9 && ((i % W) - px) * ((i % W) - px) + (((i / W) | 0) - py) * (((i / W) | 0) - py) >= 36);
-        const s = ring.length ? ring[Math.floor(rngV() * ring.length)] : deep; v.site = { tx: s % W, ty: (s / W) | 0 };
+        const fallback=geography?.largeLakes?cells.find(i=>islet[i]===v.id&&dIn[i]>=5)??cells.find(i=>islet[i]===v.id):deep;
+        const s = ring.length ? ring[Math.floor(rngV() * ring.length)] : fallback;
+        if(geography?.largeLakes)v.size=cells.filter(i=>islet[i]===v.id).length; v.site = { tx: s % W, ty: (s / W) | 0 };
       }
       for (let k = vilaIsles.length - 1; k >= 0; k--) if (vilaIsles[k].size < 900) { const id = vilaIsles[k].id; for (let i = 0; i < N; i++) if (islet[i] === id) { islet[i] = 0; terrain[i] = TR.WATER; waterKind[i] = WK.SEA; } vilaIsles.splice(k, 1); }
       vilaIsles.sort((a, b) => b.size - a.size); const maxV = Math.max(1, Math.floor(vilaIsles.length / 2)); let nv = 0;
       vilaIsles.forEach((v, k) => { v.village = nv < maxV && (k === 0 || rngV() < 0.5); if (v.village) nv++; v.R = Math.round(v.R); });   // ao menos 1, no máximo metade
     }
+  }
+
+  if(geography){
+    if(!vilaIsles.some(v=>v.village))return fail(.75,"sem ilha comunitária viável");
+    // As ilhas acrescentadas após a drenagem também recebem relevo acima do mar.
+    const dIsland=distanceField(W,H,i=>terrain[i]===TR.WATER,32);
+    for(let i=0;i<N;i++)if(islet[i]&&terrain[i]!==TR.WATER)elev[i]=Math.max(elev[i],P2.SEA+.018+Math.min(24,dIsland[i])*.004);
+    if(!geography.check(terrain,waterKind,W,H))return fail(.85,"costura continental ou corredor marítimo inválido");
   }
 
   // ---------- 7. areia (praias, margens de lagos e rios) e clareiras ----------
@@ -526,6 +577,7 @@ async function buildAttempt(code, attempt, onProgress, yieldFn) {
   for (const f of fords) for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
     const nx = f.tx + dx, ny = f.ty + dy; if (nx >= 0 && ny >= 0 && nx < W && ny < H && dx * dx + dy * dy <= 42) reserved[ny * W + nx] = 1;
   }
+  if(geography)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(geography.reserve(x,y,W,H))reserved[y*W+x]=1;
   const bad = [];                                          // terra batida nunca encosta em areia/água (as camadas de transição não combinam)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (terrain[i] !== TR.DIRT) continue;
@@ -798,7 +850,7 @@ export async function generateWorld(code, opts = {}) {
   const { onProgress = () => {}, yieldFn = async () => {} } = opts;
   const t0 = now(); let best = null; const log = [];
   for (let attempt = 0; attempt < P2.MAX_ATTEMPTS; attempt++) {
-    const r = await buildAttempt(code, attempt, onProgress, yieldFn);
+    const r = await buildAttempt(code, attempt, onProgress, yieldFn, opts.geography);
     log.push(r.reasons.join('; ') || 'ok');
     if (r.valid) { best = { ...r, attempt }; break; }
   }

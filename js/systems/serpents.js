@@ -1,6 +1,8 @@
+import {consumePrey} from './predation.js';
 // Jiboia: caça de emboscada, sem veneno. O alvo só existe enquanto presente e
 // percebido; a imobilização tem concessão curta, nunca sobrevive fora da simulação.
-import {quadrupedDirection,quadrupedWalkFrame} from '../data/quadrupedSprites.js';
+import {quadrupedWalkFrame} from '../data/quadrupedSprites.js';
+import {trackSerpentMotion} from './serpentMotion.js';
 import {SERPENT_WALK} from '../data/serpentSprites.js';
 import {animalSenses,perceive,lineOfSight} from '../engine/perception.js';
 import {OBJECT_DEFS} from '../data/objects.js';
@@ -15,7 +17,7 @@ const landPrey=(f,q)=>{
   if(x<0||y<0||x>=w.W||y>=w.H)return false;
   return w.terrain[y*w.W+x]!==TERRAIN.WATER;
 };
-const available=(f,a,q)=>ground(q)&&landPrey(f,q)&&f.present(q)&&(!(q._boaHeldUntil>(f._t||0))||q._boaHeldBy===a.id);
+const available=(f,a,q)=>ground(q)&&(!a.young||['calango','sanhaco'].includes(q.species))&&landPrey(f,q)&&f.present(q)&&(!(q._boaHeldUntil>(f._t||0))||q._boaHeldBy===a.id);
 const face=(a,q)=>{a.facing=q.x>=a.x?1:-1;a._senseFace=[q.x-a.x,q.y-a.y];};
 function pose(a,state,anim,goal){a.state=state;a.anim=anim;a.mind.goal=goal;a.resting=state==='rest';}
 function release(a,b){if(b.prey?._boaHeldBy===a.id){delete b.prey._boaHeldBy;delete b.prey._boaHeldUntil;}b.prey=null;}
@@ -131,7 +133,7 @@ export function boaStep(f,a,dt,px,py){
       if(d>26||!clear(f,a,q)){wait(a,b);return;}
       q._boaHeldBy=a.id;q._boaHeldUntil=(f._t||0)+.25;
       pose(a,'idle','constrict','hunt');
-      if(b.t<=0){q._predated=true;q._returnAt=now+4320;f.physics?.remove(q);release(a,b);a.mind.needs.hunger=0;a.boaDigestUntil=now+2160;pose(a,'rest','digest','rest');b.phase='wait';b.coverCheck=2;}
+      if(b.t<=0){consumePrey(f,a,q,now);release(a,b);pose(a,'rest','digest','rest');b.phase='wait';b.coverCheck=2;}
       return;
     }
     if(b.phase==='windup'){
@@ -178,12 +180,9 @@ export function boaStep(f,a,dt,px,py){
 
 // A orientação vem do deslocamento real, não do alvo; a histerese reduz
 // alternâncias perto dos limites entre diagonais e direções axiais.
+const BOA_MOTION={dirKey:'_serpentDir',distanceKey:'_serpentDistance',stepDist:SERPENT_WALK.stepDist,diagonal:true};
 export function trackSerpent(a,ox,oy){
-  if(!['walk','run'].includes(a.anim))return;
-  const dx=a.x-ox,dy=a.y-oy,d=Math.hypot(dx,dy);
-  if(d<.005||d>16)return;
-  a._serpentDir=quadrupedDirection(dx,dy,a._serpentDir||(a.facing<0?'left':'right'));
-  a._serpentDistance=((a._serpentDistance||0)+d)%(SERPENT_WALK.stepDist*4);
+  trackSerpentMotion(a,ox,oy,BOA_MOTION);
 }
 // Nunca rotaciona uma imagem lateral. Cada orientação usa sua própria
 // perspectiva pintada; apenas esquerda/direita usam o espelho horizontal.

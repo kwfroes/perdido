@@ -4,7 +4,7 @@ import { downloadSave, isNewer } from '../save/saveFile.js';
 import { makePortableExport, readSaveFile, PORTABLE_MIME } from '../save/portableSave.js';
 import { CONFIG } from '../core/config.js';
 import { hasCharSelect, runCharSelect } from './charsel.js';
-import { parseCode, randomSeedText, formatCode, DEFAULT_SIZE, MENU_DEFAULT_SIZE, GENERATOR_VERSION, SIZES_BY_VERSION, FULL_CODE_RE } from '../world/seed.js';
+import { parseCode, randomSeedText, formatCode, DEFAULT_SIZE, MENU_DEFAULT_SIZE, GENERATOR_VERSION, ACTIVE_GENERATOR_VERSIONS, SIZES_BY_VERSION, FULL_CODE_RE } from '../world/seed.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'perdido.ultimo';
@@ -158,7 +158,7 @@ export function runMenu(opts = {}) {
     // Versão antiga (ou tamanho que a versão atual não tem): o código completo fica no campo e vale ele (recria o mundo exato).
     const showCode = (code) => {
       if (code.version === GENERATOR_VERSION && CURRENT_SIZES[code.size]) { input.value = code.seed; setSize(code.size); showNote(''); }
-      else { input.value = formatCode(code); setSize(null); showNote(`Código do gerador v${code.version}: o mundo exato será recriado. Para usar o gerador atual, escolha um tamanho abaixo.`); }
+      else { input.value = formatCode(code); setSize(null); showNote(`Código do gerador v${code.version}: ${ACTIVE_GENERATOR_VERSIONS.includes(code.version) ? "versão anterior compatível" : "legado congelado, sem novas atualizações"}. O código original será usado. Para usar o gerador atual, escolha um tamanho abaixo.`); }
     };
 
     // valor inicial: tentativa anterior (em caso de erro) > link compartilhado > mundo novo aleatório

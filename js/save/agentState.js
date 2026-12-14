@@ -1,3 +1,6 @@
+import {ANIMALS} from '../data/animals.js';
+import {MEAL_HUNTERS,MAX_MEAL_MINUTES,sustainMeal} from '../systems/predation.js';
+import {applyLife,validLife,populationEnabled} from '../systems/populationLife.js';
 import {snapshotIdentity,restoreIdentity,npcMind} from '../systems/npcIdentity.js';
 import {COLD_ACTIVITY,coldActivity} from '../systems/coldActivity.js';
 import {penguinPhase} from '../systems/penguins.js';
@@ -17,7 +20,7 @@ export function agentsToJSON(g){
   return {
     fingerprint:g.fingerprint,
     npcs:(g.npcs||[]).filter(n=>n.seen||n.mind||n.narrative).map(n=>({id:n.id,seen:!!n.seen,x:round(n.x),y:round(n.y),hidden:!!n.hidden,mind:n.mind?mindSnapshot(n.mind):null,identity:snapshotIdentity(n),...(n.social?{social:n.social}:{}),...(n.work?{work:n.work}:{}),...(n._familyMeal?{familyMeal:n._familyMeal}:{})})),
-    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,...(a.species==='onca'?{variant:a.variant||'painted'}:{}),x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.species==='jiboia'&&a.boaDigestUntil>g.clock.minutes?{boaDigestUntil:a.boaDigestUntil}:{}),...(a.species==='aratu'&&!a.sheltered&&['climb','descend'].includes(a.state)?{crabClimb:{phase:a.state,lift:round(a.lift)}}:{}),...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
+    animals:(g.fauna?.animals||[]).map(a=>({id:a.id,species:a.species,...(a.species==='onca'?{variant:a.variant||'painted'}:{}),x:round(a.x),y:round(a.y),homeX:round(a.homeX),homeY:round(a.homeY),mind:mindSnapshot(a.mind),hp:a.hp??null,...(a.life?{life:{...a.life}}:{}),...(a.mealUntil>g.clock.minutes?{mealUntil:a.mealUntil}:{}),den:!!a.sheltered,air:a.alt>2||a.state==='fly'||a.state==='circle',returnAt:a._predated?a._returnAt:null,...(a.species==='jiboia'&&a.boaDigestUntil>g.clock.minutes?{boaDigestUntil:a.boaDigestUntil}:{}),...(a.species==='aratu'&&!a.sheltered&&['climb','descend'].includes(a.state)?{crabClimb:{phase:a.state,lift:round(a.lift)}}:{}),...(a.familiarity?{familiarity:{...a.familiarity}}:{}),...(a.companion?{companion:{...a.companion}}:{})})),
     villages:(g.villages||[]).filter(v=>v.pantry||v.society).map(v=>({id:v.isle,food:pantryOf(v).food,water:pantryOf(v).water,work:{materials:v.materials,sites:v.workSites},society:societySnapshot(g,v)})),
     foodCooldown:[...(g.fauna?.foodCooldown||[])].filter(([,t])=>t>g.clock.minutes).slice(0,5000)
   };
@@ -49,6 +52,12 @@ export function restoreAgents(g,s){
     // Uma vaga já recuperada deve nascer como nova geração, não herdar a posição ou mente morta.
     if(!q.companion&&Number.isFinite(q.returnAt)&&q.returnAt<=g.clock.minutes)continue;
     a.mind=restoreMind(q.mind,a.id);
+    if(populationEnabled(W)&&validLife(a.species,q.life)&&(q.life.bornAt??q.life.arrivedAt)<=g.clock.minutes){
+      if(q.life.stage!=='larva'||g.fauna.tileOk({...a,life:q.life,def:ANIMALS.girino},q.life.nurseryX,q.life.nurseryY)){
+        applyLife(a,q.life);
+        if(q.life.stage==='larva'){a.x=q.life.nurseryX;a.y=q.life.nurseryY;}
+      }
+    }
     if(a.species==='onca'&&['painted','melanistic'].includes(q.variant))a.variant=q.variant==='melanistic'?'melanistic':null;
     if(a.def.familiar)a.familiarity=restoreFamiliarity(q.familiarity,g.clock.minutes);
     if(finitePoint(q,W)&&!q.air&&(g.fauna.traversable?.(a,q.x,q.y,true)??g.fauna.tileOk(a,q.x,q.y))){a.x=q.x;a.y=q.y;}
@@ -56,7 +65,8 @@ export function restoreAgents(g,s){
     if(!bondedSpecies.has(a.species)&&bondedSpecies.size<2){a.companion=restoreCompanion(a,q.companion,W);if(a.companion){bondedSpecies.add(a.species);if(a.companion.aboard&&g.boat?.sailing&&g.boat.petCapacity){Object.assign(a,g.boat.petSeat());}for(const k of ['anchor','last'])if(!(g.fauna.traversable?.(a,a.companion[k].x,a.companion[k].y)??true))a.companion[k]={x:a.x,y:a.y};}}
     if(q.den&&!a.companion){a.sheltered=true;a.state='den';a.alpha=0;}
     else if(a.species==='aratu'&&q.crabClimb&&['climb','descend'].includes(q.crabClimb.phase)&&Number.isFinite(q.crabClimb.lift)&&Math.hypot(a.x-a.homeX,a.y-a.homeY)<=2.2){a.state=q.crabClimb.phase;a.lift=Math.max(0,Math.min(a.def.crab.climb,q.crabClimb.lift));a.anim='walk';}
-    if(a.species==='jiboia'&&Number.isFinite(q.boaDigestUntil)&&q.boaDigestUntil>g.clock.minutes&&q.boaDigestUntil<=g.clock.minutes+2160){a.boaDigestUntil=q.boaDigestUntil;a.state='rest';a.anim='digest';}
+    if(populationEnabled(W)&&MEAL_HUNTERS.has(a.species)&&Number.isFinite(q.mealUntil)&&q.mealUntil>g.clock.minutes&&q.mealUntil<=g.clock.minutes+MAX_MEAL_MINUTES)a.mealUntil=q.mealUntil;
+    if(a.species==='jiboia'&&Number.isFinite(q.boaDigestUntil)&&q.boaDigestUntil>g.clock.minutes&&q.boaDigestUntil<=g.clock.minutes+(populationEnabled(W)?MAX_MEAL_MINUTES:2160)){a.boaDigestUntil=q.boaDigestUntil;a.state='rest';a.anim='digest';}
     if(!a.companion&&Number.isFinite(q.returnAt)&&q.returnAt>g.clock.minutes){a._predated=true;a._returnAt=q.returnAt;}
   }
   g.fauna.foodCooldown=new Map((Array.isArray(s.foodCooldown)?s.foodCooldown:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&Number.isFinite(q[1])&&q[1]>g.clock.minutes).slice(0,5000));
@@ -108,6 +118,7 @@ export function abstractAgents(g,minutes,{forceNpc=false,regional=false}={}){
     // Abstração local: assume forrageamento de recursos do território, sem
     // inventar capturas ou remover objetos fora da área detalhada.
     if(a.companion)continue;
+    sustainMeal(a,g.clock.minutes);
     if(a.species==='jiboia'){if(a.boaDigestUntil>g.clock.minutes)m.needs.hunger=Math.min(15,m.needs.hunger);continue;}
     if(m.needs.hunger>70)m.needs.hunger=Math.max(20,m.needs.hunger-elapsed*0.12);
     if(m.needs.thirst>70)m.needs.thirst=Math.max(20,m.needs.thirst-elapsed*0.16);

@@ -2,6 +2,79 @@
 
 Formato: MAIOR.MENOR.CORREÇÃO[letra[subrodada]]. Mais novo no topo. Como mudar: `python tools/version.py bump patch -m "texto"` (docs/VERSIONAMENTO.md).
 
+## 0.5.0h3 (2026-12-13)
+- Mundo Vivo: ciclo individual de oito espécies, incubação das aves pescadoras, recrutamento de crustáceos, migração sazonal do pinguim e estoques locais de peixes/minhocas; preservação de colônias e bancos existentes.
+
+## 0.5.0h2 (2026-12-13)
+- Mundo Vivo: seis perfis de répteis e anfíbios, posturas e ninhos vinculados, larva de sapo-cururu com metamorfose, maturação do jabuti, migração e saves compatíveis.
+
+## 0.5.0h1 (2026-12-13)
+- Ciclo de vida dos mamíferos: nove espécies, nascimentos e migração limitada, juvenis com escala original, proteção dos companheiros e compatibilidade V8/V9.
+
+## 0.5.0g (2026-12-13)
+- Lontra-neotropical, martim-pescador-verde e biguatinga: pesca natural compartilhada, filhotes e ciclo de vida em V9.
+
+## 0.5.0f1 (2026-12-13)
+- Unifica a locomoção visual de jiboia e sucuri; entrega explícita do atlas diagonal da jiboia
+
+## 0.5.0f (2026-12-13)
+- Sucuri-verde semiaquática, constrição e ciclo de vida em V9; arte original e QA automatizada
+
+## 0.5.0e (2026-12-13)
+- Jacaré-de-papo-amarelo, emboscada e ciclo de vida em V9; predação limitada por saciedade, aviso, bote, caça e diário.
+- Adultos e filhotes de capivaras e jacarés: novas tiras originais norte/sul, além da lateral; direção real, nado e poses específicas. V8, fingerprint e IDs anteriores preservados.
+
+## 0.5.0d4 (2026-12-13)
+- Revisão artística das capivaras adultas e juvenis, oito sprites aquáticos originais, observação de plantas sem comprometer a água, âncoras de animação e preservação do mundo/saves.
+
+## 0.5.0d3 (2026-12-13)
+- Mundo Vivo: mortalidade unificada da fauna V8/V9, saciedade por presa, migração de ausências antigas e compatibilidade dos saves.
+
+## 0.5.0d2 (2026-12-13)
+- Mundo Vivo: piloto de nascimento, crescimento e migração adulta das capivaras; estágios persistentes, sprite juvenil, colisão e loot.
+
+## 0.5.0d1 (2026-12-13)
+- Cartografia inicial V8/V9: ilha natal e faixa marítima visíveis, exploração e descobertas preservadas.
+
+## 0.5.0d (2026-12-13)
+- Capivaras em grupos, fuga semiaquática, caça e renovação; relevo em três níveis planejado para V10.
+
+## 0.5.0c (2026-12-13)
+- V9: rios ampliados pela drenagem, vegetação aquática e habitats de água doce; V8 preservado.
+- Vaus estreitos, leitos profundos, taboas/juncos/ninfeias decorativos e máscara de habitats para futuras espécies. Sem novos IDs de objetos nem expansão retroativa. Travessias V9 aprovadas.
+
+## 0.5.0b (2026-12-13)
+- Travessia continental a pé V7/V8, companheiros e embarcações locais persistentes.
+- Ação contextual na faixa seca, chegada validada, rollback em erro/cancelamento e conquista de exploração; geradores e saves existentes preservados.
+
+## 0.5.0a6 (2026-12-13)
+- V8: lagos naturais maiores, bacias interiores e lagoas comunitárias; V7 preservado, janela ativa V7/V8.
+
+## 0.5.0a5 (2026-12-13)
+- V7: cisternas sazonais, capacidade produtiva e prioridades de subsistência; sem alterar mapa, população ou formato dos saves.
+
+## 0.5.0a4 (2026-12-13)
+- V7: ecologia das comunidades, fontes de água, acessos secos e tradições locais de lendas.
+
+## 0.5.0a3 (2026-12-13)
+- V7: biomas predominantes regionais e insulares; V6 preservado.
+
+## 0.5.0a2 (2026-12-13)
+- V6: ilhas gigantes, arquipélagos, massa continental regional e costuras geográficas; V5 preservado.
+- Janela móvel de dois geradores ativos; sem atualização específica de V1–V4. Novos mundos usam V6; travessia a pé, biomas predominantes e professores de lendas ficam para as próximas subrodadas.
+
+## 0.4.9i4 (2026-12-13)
+- Corrige recortes de água salobra e contornos residuais na maré, sem mudar a geografia dos saves
+
+## 0.4.9i3 (2026-12-13)
+- Descanso ativo à sombra em solo livre: R/botão contextual, recuperação natural, pose sentada e levantar, interrupção por movimento, ameaça ou janela; saves inalterados.
+
+## 0.4.9i2 (2026-12-13)
+- Controlador visual reutilizável de sentar e levantar, espelhamento, cancelamento e teste isolado; sem alterar gameplay.
+
+## 0.4.9i1 (2026-12-13)
+- Refinamento cinematográfico: tubarão mais lento, poses intermediárias em escala visual normalizada e âncora preservada.
+
 ## 0.4.9i (2026-12-13)
 - Prólogo de 30 segundos, 28 poses de despertar, transição visual e passagem cinematográfica de tubarão; sem alterar mundo, vitais ou saves.
 

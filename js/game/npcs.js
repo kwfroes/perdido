@@ -1,7 +1,8 @@
 import {npcResponseContext,npcResponseScene,resolveNpcResponse} from '../systems/npcResponses.js';
 import {makeRelationshipSignal,stepRelationshipSignal,drawRelationshipSignal} from '../ui/relationshipSignal.js';
+import {adaptVillagePlaces} from '../systems/communityHabitat.js';
 import {LEGENDS,LEARNED_LEGENDS,TIERS} from '../systems/legends.js';
-import {teachingQuote,learnFromLeader,ingredientOffers,ingredientQuote,exchangeIngredient} from '../systems/npcLegends.js';
+import {teachingQuote,teachingPreference,learnFromLeader,ingredientOffers,ingredientQuote,exchangeIngredient} from '../systems/npcLegends.js';
 import {NPC_BODY,npcPace,easedNpcPace} from "../systems/npcPace.js";
 import {selectPlayerDialogue,selectSocialDialogue} from '../systems/npcDialogue.js';
 import {identityOf,npcMind,recordPlayerEncounter,recordIdentityEvent,relationshipStage} from '../systems/npcIdentity.js';
@@ -89,9 +90,9 @@ export class NpcMixin {
     P.clay_bank=place({x:P.water_source.x,y:P.water_source.y},32);
     P.healer_station=place({x:P.meeting_area.x,y:P.meeting_area.y},38,8);
     P.patrol = [P.guard_post, P.meeting_area, P.dock, P.fishing_spot];
-    return P;
+    return adaptVillagePlaces(this,v,isle,P);
   }
-  npcWalkable(x, y, id) { const W = this.world, tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (!(tx >= 0 && ty >= 0 && tx < W.W && ty < W.H && W.islet[ty * W.W + tx] === id && W.terrain[ty * W.W + tx] !== TR.WATER)) return false;
+  npcWalkable(x, y, id) { const W = this.world, tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (!(tx >= 0 && ty >= 0 && tx < W.W && ty < W.H && W.islet[ty * W.W + tx] === id && W.terrain[ty * W.W + tx] !== TR.WATER&&!(W.version===7&&this.tide?.potential(ty*W.W+tx)))) return false;
     const v = this.villages && this.villages.find(q => q.isle === id); if (v) { const b = v._blocked || (v._blocked = this.villageBlocked(v)); if (b.has(ty * W.W + tx)) return false; } return true; }
   // rota navegável entre dois pontos (A* na grade da ilha; casas bloqueiam, exceto a porta); em cache por par
   npcRoute(v, a, b) {
@@ -102,7 +103,7 @@ export class NpcMixin {
       return { x0: x0 - 1, y0: y0 - 1, w: x1 - x0 + 3, h: y1 - y0 + 3 }; })());   // A* só na caixa da ilha (rápido)
     const loc = (x, y) => (Math.floor(y / TS) - bb.y0) * bb.w + (Math.floor(x / TS) - bb.x0), s = loc(a.x, a.y), t = loc(b.x, b.y);
     const glob = (i) => (bb.y0 + Math.floor(i / bb.w)) * W.W + bb.x0 + (i % bb.w);
-    const cost = (i) => { const g = glob(i); return (W.islet[g] !== id || W.terrain[g] === TR.WATER || (blocked.has(g) && i !== s && i !== t)) ? Infinity : 1; };
+    const cost = (i) => { const g = glob(i); return (W.islet[g] !== id || W.terrain[g] === TR.WATER || (v.ecology&&this.tide?.potential(g)) || (blocked.has(g) && i !== s && i !== t)) ? Infinity : 1; };
     const tiles = s >= 0 && t >= 0 && s < bb.w * bb.h && t < bb.w * bb.h ? astar(bb.w, bb.h, s, t, cost) : null; let path;
     if(v.routes.size>=256)v.routes.delete(v.routes.keys().next().value);
     if (!tiles || !tiles.length) { v.routes.set(key, null); return null; }          // sem caminho: NÃO existe rota reta (atravessaria água ou casa)
@@ -128,7 +129,7 @@ export class NpcMixin {
   // ---------- ativação (histerese) e atualização ----------
   villageDist(v) { const p = this.player; return Math.hypot(p.x - v.x, p.y - v.y) / TS; }
   npcTerrain(n, x, y) { const W=this.world, tx=Math.floor(x/TS),ty=Math.floor((y-1)/TS);
-    return tx>=0&&ty>=0&&tx<W.W&&ty<W.H&&W.islet[ty*W.W+tx]===n.village.isle&&W.terrain[ty*W.W+tx]!==TR.WATER;
+    return tx>=0&&ty>=0&&tx<W.W&&ty<W.H&&W.islet[ty*W.W+tx]===n.village.isle&&W.terrain[ty*W.W+tx]!==TR.WATER&&!(n.village.ecology&&this.tide?.potential(ty*W.W+tx));
   }
   npcActivation(dt) {
     this._npcT -= dt;
@@ -231,8 +232,8 @@ export class NpcMixin {
       const returnCargo=load>0&&canDeliver(n)&&(load>=3||!!n._help||routine.type!=='work'||(job&&!canProduce(n,job,now))||mind.goal==='deliver');
       const cargo=load?workOf(n).cargo:{};
       const rainDelivery=rain&&!storm&&returnCargo&&(
-        (cargo.agua||0)>0&&v.pantry.water<Math.max(3,v.residents)||
-        ((cargo.mandioca||0)+(cargo.peixe||0)+(cargo.carne||0))>0&&v.pantry.food<Math.max(3,v.residents*.65));
+        (cargo.agua||0)>0&&v.pantry.water<Math.max(3,v.residents*(v.ecology?2:1))||
+        ((cargo.mandioca||0)+(cargo.peixe||0)+(cargo.carne||0))>0&&v.pantry.food<Math.max(3,v.residents*(v.ecology?1:.65)));
       const allowedSupply=(res,need)=>!rain||!!mind.carry[res]||v.pantry[res]>=1||canEmergencyCollect(need,storm);
       const indoorSupply=(res,need)=>rain&&n.hidden&&need>60&&(mind.carry[res]||v.pantry[res]>=1);
       const choices=[
@@ -475,19 +476,20 @@ export class NpcMixin {
   npcNear(x, y, r) { let best = null, bd = r; for (const n of this.npcs || []) { if (n.departed || n.hidden || n._blockedSpawn || !this._npcActive.has(n.village.isle)) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best ? { target: best, dist: bd } : null; }
   npcLabel(n) { return `${n.name}, ${n.sex === 'f' ? ROLES[n.role].fem : ROLES[n.role].label}`; }
   villageContact(n){return !n.departed&&!n.hidden&&!n._blockedSpawn&&!this.cave&&this._npcActive.has(n.village.isle)&&Math.hypot(this.player.x-n.x,this.player.y-n.y)<=44&&lineOfSight(this.collision,this.player.x,this.player.y-10,n.x,n.y-2);}
-  interactNpc(n){if(!this.villageContact(n))return this.talkTo(n);if(n.role==='lider')return this.villageMenu(n);if(n.role==='curandeiro')return this.healerMenu(n);if(ingredientOffers(n).length)return this.professionMenu(n);return this.talkTo(n);}
-  healerAvailable(n){return this.villageContact(n)&&!['FLEEING','ALERT','FIGHTING'].includes(n.state)&&(!n.mind||!reportedDanger(n,this.clock.minutes))&&(n.role==='curandeiro'||n.role==='lider'&&!this.npcs.some(x=>x.village===n.village&&x.role==='curandeiro'&&!x.departed));}
+  interactNpc(n){if(!this.villageContact(n))return this.talkTo(n);if(n.role==='lider')return this.villageMenu(n);if(n.role==='curandeiro')return n.village.ecology&&!this.healerAvailable(n)?this.talkTo(n):this.healerMenu(n);if(ingredientOffers(n).length)return this.professionMenu(n);return this.talkTo(n);}
+  healerAvailable(n){return this.villageContact(n)&&!['FLEEING','ALERT','FIGHTING'].includes(n.state)&&(!n.mind||!reportedDanger(n,this.clock.minutes))&&(n.role==='curandeiro'||n.role==='lider'&&!this.npcs.some(x=>x.village===n.village&&x.role==='curandeiro'&&!x.departed&&(!n.village.ecology||!x._blockedSpawn&&!x.hidden&&!['FLEEING','ALERT','FIGHTING'].includes(x.state)&&(!x.mind||!reportedDanger(x,this.clock.minutes)))));}
+  teacherAvailable(n){return n.role==='lider'&&this.villageContact(n)&&(!n.village.ecology||!['FLEEING','ALERT','FIGHTING'].includes(n.state)&&(!n.mind||!reportedDanger(n,this.clock.minutes)));}
   legendTeachingMenu(n,page=0){
-    if(!this.villageContact(n)||n.role!=='lider')return false;
-    const list=LEARNED_LEGENDS, pages=Math.ceil(list.length/3);page=(page+pages)%pages;
-    const opts=list.slice(page*3,page*3+3).map(k=>({label:LEGENDS[k].label, hint:this.legends.knows(k)?'Conhecida':'Ver condições',run:()=>this.legendTeachingDetail(n,k,page)}));
+    if(!this.teacherAvailable(n))return false;
+    const list=n.village.ecology?[...LEARNED_LEGENDS].sort((a,b)=>Number(teachingPreference(this,n,b))-Number(teachingPreference(this,n,a))):LEARNED_LEGENDS, pages=Math.ceil(list.length/3);page=(page+pages)%pages;
+    const opts=list.slice(page*3,page*3+3).map(k=>({label:LEGENDS[k].label, hint:this.legends.knows(k)?'Conhecida':n.village.ecology?(teachingPreference(this,n,k)?'Tradição local':'Ensino alternativo'):'Ver condições',run:()=>this.legendTeachingDetail(n,k,page)}));
     opts.push({label:'Mais →',hint:(page+1)+'/'+pages,run:()=>this.legendTeachingMenu(n,page+1)},{label:'Voltar',run:()=>this.villageMenu(n)});
     this.menu.show('Aprender lendas',opts);this.menu.kind='village';return true;
   }
   legendTeachingDetail(n,k,page){
-    if(!this.villageContact(n))return false;const q=teachingQuote(this,n,k);
+    if(!this.teacherAvailable(n))return false;const q=teachingQuote(this,n,k);
     const price=q.ok?Object.entries(q.give).map(([it,a])=>a+' '+ITEMS[it].label).join(' + ')||'Sem cobrança':q.why;
-    this.menu.show(LEGENDS[k].label,[{label:price,disabled:true},{label:'Aprender',disabled:!q.ok,run:()=>{if(!this.villageContact(n))return;const r=learnFromLeader(this,n,k);if(r.ok){this.mark('lenda_ensinada');if(LEARNED_LEGENDS.every(x=>this.legends.knows(x)))this.mark('lendas_todas');this.handSync();this.toast('Aprendeu: '+LEGENDS[k].label,3);}else this.toast(r.why,3);this.legendTeachingMenu(n,page);}},{label:'Voltar',run:()=>this.legendTeachingMenu(n,page)}]);this.menu.kind='village';return true;
+    this.menu.show(LEGENDS[k].label,[{label:price,disabled:true},{label:'Aprender',disabled:!q.ok,run:()=>{if(!this.teacherAvailable(n))return;const r=learnFromLeader(this,n,k);if(r.ok){this.mark('lenda_ensinada');if(LEARNED_LEGENDS.every(x=>this.legends.knows(x)))this.mark('lendas_todas');this.handSync();this.toast('Aprendeu: '+LEGENDS[k].label,3);}else this.toast(r.why,3);this.legendTeachingMenu(n,page);}},{label:'Voltar',run:()=>this.legendTeachingMenu(n,page)}]);this.menu.kind='village';return true;
   }
   professionMenu(n){
     if(!this.villageContact(n))return false;
@@ -524,7 +526,7 @@ export class NpcMixin {
       {label:'Situação da vila',run:()=>this.villageReport(n)},
       {label:'Doar recursos',run:()=>this.villageDonationMenu(n)},
       {label:'Trocar recursos',run:()=>this.villageTradeMenu(n)},
-      {label:'Aprender lendas',run:()=>this.legendTeachingMenu(n)},
+      {label:'Aprender lendas',disabled:!this.teacherAvailable(n),run:()=>this.legendTeachingMenu(n)},
       ...(this.healerAvailable(n)?[{label:'Preparo assistido (apoio)',run:()=>this.healerMenu(n)}]:[])
     ]);this.menu.kind='village';return true;
   }
@@ -532,7 +534,8 @@ export class NpcMixin {
     if(!this.villageContact(n))return false;
     const v=n.village,s=societyOf(v,this.clock.minutes),p=pantryOf(v);
     const status=s.prosperity>=70?'próspera':s.prosperity<=30?'em dificuldade':'estável';
-    this.dialog.show(v.name,'A comunidade está '+status+' ('+s.prosperity+'/100). Moradores: '+v.residents+'. Alimento: '+Math.floor(p.food)+'; água: '+Math.floor(p.water)+'; fibra: '+(v.materials?.fibra||0)+'; corda: '+(v.materials?.corda||0)+'. Reputação: '+reputationLabel(v,this.clock.minutes)+' ('+s.reputation+'/100). '+(s.lastEvent||''));return true;
+    const eco=v.ecology?' Bioma: '+v.ecology.label+'. Água: '+({fresh:'fonte doce',rain:'reserva de chuva',melt:'reserva de degelo'}[v.ecology.water])+'.':'';
+    this.dialog.show(v.name,'A comunidade está '+status+' ('+s.prosperity+'/100). Moradores: '+v.residents+'. Alimento: '+Math.floor(p.food)+'; água: '+Math.floor(p.water)+'; fibra: '+(v.materials?.fibra||0)+'; corda: '+(v.materials?.corda||0)+'. Reputação: '+reputationLabel(v,this.clock.minutes)+' ('+s.reputation+'/100). '+(s.lastEvent||'')+eco);return true;
   }
   villageDonationMenu(n,page=0){
     if(!this.villageContact(n))return false;

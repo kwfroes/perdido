@@ -53,6 +53,7 @@ export class RiverMixin {
     if (this._fv) return this._fv;
     const fv = floodView(this.world, this.ringSet, this.cur.base, this.depth);
     this._fv = fv; this.floodGround = new ChunkedGround(fv, this.assets); this.floodGround.setWet(!!this.caatWet); this.floodGround.marine=this.marine; this.waterF = new WaterAnimator(fv, this.assets); this.waterF.setMarine(this.marine,this.water.tex.marine); this.waterF.setEnabled(this.water.enabled);
+    this.syncTideVisual?.();
     return fv;
   }
   // quanto da cheia já está visível (0..1): sobe e baixa aos poucos

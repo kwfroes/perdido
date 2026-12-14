@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readPng } from './lib/png.mjs';
 import { ANIMALS, FAUNA_PROPS } from '../js/data/animals.js';
-const MATA = Object.keys(ANIMALS).filter(k => !ANIMALS[k].habitat.cold && !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA' || b === 'MANGUE')));   // especialistas da Caatinga e do mangue só nascem nas versões com seus biomas
+const MATA = Object.keys(ANIMALS).filter(k => !ANIMALS[k].habitat.cold && !ANIMALS[k].habitat.freshwater && k!=='capivara' && !(ANIMALS[k].habitat.biomes && ANIMALS[k].habitat.biomes.every(b => b === 'CAATINGA' || b === 'MANGUE')));   // especialistas da Caatinga e do mangue só nascem nas versões com seus biomas
 import { QUADRUPED_WALK } from '../js/data/quadrupedSprites.js';
 import { ANIMAL_SPRITES, PROP_SPRITES } from '../js/data/animalSprites.js';
 import { OBJECT_DEFS } from '../js/data/objects.js';
@@ -40,7 +40,7 @@ for (const [name, m] of Object.entries(ANIMAL_SPRITES)) {
         [-1,0,1].every(dy=>[-1,0,1].every(dx=>p.at(x+dx,y+dy)[3]>0));
       if(!inner) halo++;
     } } }
-    if (!px) empty.push(m.frames[i]); if (!bottom) noBase.push(m.frames[i]);
+    if (!px) empty.push(m.frames[i]); if (!bottom && !name.startsWith('sucuri')&&!(/^(martim_pescador|biguatinga)/.test(name)&&m.frames[i].startsWith('fly')) && !(/^(capivara|jacare)(_|$)/.test(name)&&m.frames[i].startsWith('swim'))) noBase.push(m.frames[i]);
   }
   check(`${name}: nenhum quadro vazio`, empty.length === 0, empty.join(','));
   check(`${name}: todos os quadros pisam a última linha da célula (base alinhada, o animal não "pula" ao trocar de quadro)`, noBase.length === 0, noBase.join(','));
@@ -65,7 +65,7 @@ for (const [name, def] of Object.entries(ANIMALS)) {
   for (const sh of sheets) {
     const frames = new Set(ANIMAL_SPRITES[sh].frames), missing = [];
     for (const [an, a] of Object.entries(def.anims)) for (const f of a.frames) if (!frames.has(f) && !(sh !== def.sheet && an !== 'walk' && an !== 'idle')) missing.push(`${an}:${f}`);
-    check(`${name} (${sh}): toda animação usa quadros que existem na folha`, sh === def.sheet ? missing.length === 0 : ['walk0', 'idle'].every(f => frames.has(f)), missing.join(' '));
+    check(`${name} (${sh}): toda animação usa quadros que existem na folha`, sh === def.sheet || def.behavior==='riverHunter' ? Object.values(def.anims).every(a=>a.frames.every(f=>frames.has(f))) : ['walk0', 'idle'].every(f => frames.has(f)), missing.join(' '));
   }
   check(`${name}: tem animação de descanso (rest) e as poses de parado existem`, !!def.anims.rest && def.idles.every(k => def.anims[k]));
 }

@@ -1,3 +1,4 @@
+import {FRESHWATER_VERTICAL,FRESHWATER_VERTICAL_FRAMES} from './freshwaterDirections.js';
 // GERADO por tools/build_animal_assets.py: não edite à mão.
 // cell = [largura, altura] de cada quadro na tira assets/animals/<animal>.png; frames = nome de cada quadro, na ordem.
 export const ANIMAL_SPRITES = {
@@ -174,3 +175,25 @@ ANIMAL_SPRITES.graxaim_do_campo={cell:[46,28],frames:['idle','look','walk0','wal
 ANIMAL_SPRITES.pinguim_magalhaes={cell:[38,34],frames:['idle','look','walk0','walk1','walk2','walk3','rest','preen','swim0','swim1','swim2','swim3']};
 
 ANIMAL_SPRITES.jiboia={cell:[64,34],frames:['walk0','walk1','walk2','walk3','idle','alert','strike','constrict','digest']};
+
+// Capivara: tools/build_capybara.py (atlas original).
+ANIMAL_SPRITES.capivara={cell:[52,34],frames:['idle','look','walk0','walk1','walk2','walk3','run0','run1','run2','run3','eat','rest','swim0','swim1','swim2','swim3']};
+ANIMAL_SPRITES.capivara_f={cell:[34,24],frames:[...ANIMAL_SPRITES.capivara.frames]};
+
+ANIMAL_SPRITES.jacare={cell:[72,38],frames:['idle','alert','walk0','walk1','walk2','walk3','run0','run1','run2','run3','bite','rest','swim0','swim1','swim2','swim3']};
+ANIMAL_SPRITES.jacare_f={cell:[44,25],frames:[...ANIMAL_SPRITES.jacare.frames]};
+
+for(const [sheet,cell] of Object.entries(FRESHWATER_VERTICAL))for(const d of ['n','s'])ANIMAL_SPRITES[sheet+'_'+d]={cell,frames:[...FRESHWATER_VERTICAL_FRAMES]};
+
+// Sucuri: 4 fases laterais, 4 norte, 4 sul, 4 poses estáticas.
+ANIMAL_SPRITES.sucuri={cell:[82,64],frames:['walk0','walk1','walk2','walk3','up0','up1','up2','up3','down0','down1','down2','down3','idle','alert','constrict','digest']};
+ANIMAL_SPRITES.sucuri_f={cell:[48,40],frames:[...ANIMAL_SPRITES.sucuri.frames]};
+
+const otterFrames=['walk0','walk1','walk2','walk3','up0','up1','up2','up3','down0','down1','down2','down3','swim0','swim1','swim2','swim3','idle','alert','eat','drink'];
+ANIMAL_SPRITES.lontra={cell:[56,40],frames:otterFrames};
+ANIMAL_SPRITES.lontra_f={cell:[36,27],frames:[...otterFrames]};
+const riverBirdFrames=['idle','alert','strike','eat','fly0','fly1','fly2','fly3','swim0','dive','swim1','dry'];
+for(const [key,cell,young] of [['martim_pescador',[36,29],[26,20]],['biguatinga',[66,47],[42,32]]]){
+ ANIMAL_SPRITES[key]={cell,frames:[...riverBirdFrames]};
+ ANIMAL_SPRITES[key+'_f']={cell:young,frames:[...riverBirdFrames]};
+}

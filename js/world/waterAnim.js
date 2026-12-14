@@ -1,3 +1,4 @@
+import {wetTile} from './shoreVisual.js';
 import { CONFIG } from '../core/config.js';
 import { TERRAIN as TR, WATER_KIND as WK, FLOW_DIRS, TILE as T } from './constants.js';
 import { blobIndex } from '../engine/autotile.js';
@@ -187,17 +188,21 @@ export class WaterAnimator {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(sx - ox, sy - oy); ctx.fillStyle = this.pattern(ctx, canvas); ctx.fillRect(x - sx, y - sy, w, h); ctx.restore();
   }
 
+  setTide(tide) {
+    const active=tide?.active?tide:null,stage=active?.info.stage||0;
+    if(this.tide!==active||this.tideStage!==stage){this.tide=active;this.tideStage=stage;this.idx.fill(255);}
+  }
   tileIndex(tx, ty) {
     const k = ty * this.W + tx; let v = this.idx[k]; if (v !== 255) return v;
     const { W, H } = this, terrain = this.world.terrain;
-    const isWater = (x, y) => terrain[Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1)] === TR.WATER;
+    const isWater = (x, y) => wetTile(this.world,this.tide,Math.min(Math.max(y, 0), H - 1) * W + Math.min(Math.max(x, 0), W - 1));
     v = blobIndex(isWater, tx, ty); this.idx[k] = v; return v;
   }
 
   // estilo de um tile de água: { kind: 'S'|'L'|'R'|'F', dir: 0..8 } (rio/vau sem direção de fluxo viram "lago")
   styleOf(i) {
     const wk = this.world.waterKind, kind = wk ? wk[i] : WK.SEA;
-    if(this.world.brackish?.[i])return 'L';
+    if(this.world.brackish?.[i]||this.tide?.flooded(i))return 'L';
     if (kind === WK.FLOOD) { const d = this.world.flow ? this.world.flow[i] : 0; return d ? 'D' + d : 'L'; }   // cheia: anda com o rio vizinho
     if (kind === WK.RIVER || kind === WK.FORD) { const d = this.world.flow ? this.world.flow[i] : 0; if (d) return (kind === WK.FORD ? 'F' : 'R') + d; return 'L'; }
     if(kind===WK.SEA&&this.marine){
@@ -267,7 +272,7 @@ export class WaterAnimator {
       const flushInt = () => { if (intN) mcx.fillRect(intX * T - ox, ty * T - oy, intN * T, T); intN = 0; };
       for (let tx = tx0; tx <= tx1; tx++) {
         const i = ty * W + tx;
-        if (terrain[i] !== TR.WATER) { flushRun(); if (fast) flushInt(); continue; }
+        if (!wetTile(this.world,this.tide,i)) { flushRun(); if (fast) flushInt(); continue; }
         this.stats.tiles++;
         const idx = this.tileIndex(tx, ty), st = this.styleOf(i), isFull = idx === this.full && !opts.perTile;
         if (fast) {

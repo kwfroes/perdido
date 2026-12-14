@@ -34,7 +34,7 @@ for(const src of personagensHD){
  assert.ok(height>=600&&width>=200,src+' resolução insuficiente');
 }
 assert.ok(links.filter(s=>s.startsWith('jogar.html')).length>=5);
-assert.ok(/#seed=V5-E-1808-1997/.test(html));
+assert.ok(/#seed=V9-E-1808-1997/.test(html));
 assert.ok(/<meta property="og:image" content="https:\/\/kwfroes.github.io\/perdido\/assets\/landing\/social.jpg"/.test(html));
 assert.ok(fs.existsSync('assets/landing/social.jpg'));
 assert.match(html,/Já disponível/);assert.match(html,/Em planejamento/);
@@ -42,7 +42,7 @@ assert.match(html,/location.replace\('jogar.html' \+ location.hash\)/);
 assert.match(fs.readFileSync('landing/index.html','utf8'),/location.replace\('\.\.\/' \+ location.search \+ location.hash\)/);
 const element=()=>{const events={},attrs={},classes=new Set();return {events,attrs,classes,textContent:'',classList:{add:v=>classes.add(v),contains:v=>classes.has(v),toggle:(v,on)=>on?classes.add(v):classes.delete(v)},addEventListener:(k,f)=>events[k]=f,setAttribute:(k,v)=>attrs[k]=v,focus(){this.focused=true;},contains(t){return t===this;}};};
 const toggle=element(),nav=element(),link=element(),copy=element(),seed=element(),feedback=element(),docEvents={};
-nav.querySelectorAll=()=>[link];seed.textContent='V5-E-1808-1997';
+nav.querySelectorAll=()=>[link];seed.textContent='V9-E-1808-1997';
 const dom={'nav-toggle':toggle,'main-nav':nav,'btn-copy-seed':copy,'seed-preview':seed,'copy-feedback':feedback};
 let copied='',selected=false;
 const doc={getElementById:id=>dom[id],documentElement:element(),addEventListener:(k,f)=>docEvents[k]=f,createRange:()=>({selectNodeContents(){}})};

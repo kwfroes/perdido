@@ -57,6 +57,7 @@ export class TouchControls {
     this.bindTap(stance,'KeyC');
     const hand=this.hand=this.btn('tc-hand','<b><img hidden alt=>MÃO</b><span>Automática</span><small hidden></small>','Escolher item na mão (H)');
     this.bindTap(hand,'KeyH');
+    const rest=this.rest=this.btn('tc-rest','<b>DESCANSAR</b>','Descansar à sombra (R)');rest.hidden=true;this.bindTap(rest,'KeyR');
     // atalhos (canto superior direito, abaixo do relógio)
     const bar = this.bar = document.createElement('div'); bar.className = 'tc-bar';
     const help = this.btn('tc-help', '<b>?</b>', 'Controles e atalhos (F4)');
@@ -65,7 +66,7 @@ export class TouchControls {
     this.bindTap(bag, 'KeyI'); this.bindTap(map, 'KeyM'); this.bindTap(help, 'F4'); this.bindTap(menu, 'F2'); this.bindTap(tab, 'Tab'); this.bindTap(zin, 'Equal'); this.bindTap(zout, 'Minus');
     const pets=this.pets=this.btn('','<b>🐾</b>','Companheiros (P)');this.bindTap(pets,'KeyP');pets.hidden=true;
     [bag, tab, map, zin, zout, help, pets, menu].forEach(b => bar.appendChild(b));
-    root.append(base, act, stance, hand, bar); document.body.appendChild(root);
+    root.append(base, act, stance, hand, rest, bar); document.body.appendChild(root);
     // toque direto no canvas: inventário (abas, slots, receitas, Fabricar, X), diálogo (avança) e mapa (fecha)
     this.bindCanvasTouch(document.getElementById('game'));
   }
@@ -138,6 +139,8 @@ export class TouchControls {
       this.hand.title='Mão: '+hl;this.hand.setAttribute('aria-label','Mão: '+hl);this.hand.classList.toggle('active',!!hi.key);}
     this.pets.hidden=win||!s.companionList?.().length;
     this.hand.hidden=win||!s.handCanOpen?.()||!!s.menu?.open;
+    this.rest.hidden=win||!!s.restBlocked?.()||!(s.isResting||s.canRest?.());
+    const rl=s.isResting?'LEVANTAR':'DESCANSAR';if(this._restLabel!==rl){this._restLabel=rl;this.rest.querySelector('b').textContent=rl;this.rest.setAttribute('aria-label',rl);}
     const zi = this.renderer.canZoomIn(), zo = this.renderer.canZoomOut();
     if (zi !== this._zi) { this._zi = zi; this.zin.hidden = !zi; } if (zo !== this._zo) { this._zo = zo; this.zout.hidden = !zo; }
   }

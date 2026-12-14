@@ -4,6 +4,7 @@ export const HELP_PAGES = [
     ['W A S D / setas','Andar em oito direções'],
     ['Shift (segurar)','Correr em pé, fora da água'],
     ['C','Em pé → agachado → rastejando → em pé'],
+    ['R','Descansar à sombra / levantar; andar interrompe'],
     ['+ / = / numérico +','Aproximar o mundo'],
     ['− / numérico −','Afastar o mundo'],
     ['Ctrl + / −','Zoom do navegador, não do jogo']
@@ -25,6 +26,7 @@ export const HELP_PAGES = [
     ['Tab (no mapa 400×400)','Alternar mapa local e mundial'],
     ['E / X (mapa mundial)','Marcar / limpar rumo para região vizinha'],
     ['E / AGIR (borda do mar)','Travessia com canoa fabricada'],
+    ['E / AGIR (borda continental)','Travessia a pé (V7–V9)'],
     ['G','Ligar / desligar GPS'],
     ['Clique / E / Enter','Marcar destino no mapa; X / Delete limpa']
   ]},
@@ -40,6 +42,7 @@ export const HELP_PAGES = [
   { title:'Celular e toque', rows:[
     ['Analógico','Andar; empurre até a borda para correr'],
     ['FURTIVO','Alternar entre as três posturas'],
+    ['DESCANSAR','Sob uma árvore, sentar ou levantar'],
     ['AGIR','Toque para interagir; segure para golpear'],
     ['Diálogos com opções','Toque na resposta; Sair cancela'],
     ['MÃO','Selecionar item para carregar'],

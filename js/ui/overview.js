@@ -1,4 +1,5 @@
 import {WorldAtlasView,exploredCanvas} from './worldAtlas.js';
+import {CHART_CELL,CHART_SIZE} from '../save/regionState.js';
 import { TERRAIN as TR, BIOME as BI, TILE as T } from '../world/constants.js';
 import { CONFIG } from '../core/config.js';
 
@@ -23,6 +24,8 @@ export class Overview {
       img.data[i * 4] = col[0]; img.data[i * 4 + 1] = col[1]; img.data[i * 4 + 2] = col[2]; img.data[i * 4 + 3] = 255;
     }
     g.putImageData(img, 0, 0);
+    // A carta inicial mostra somente terreno, nunca os pontos de interesse.
+    this.birthTerrain=atlas?.birthMask?img:null;
     g.fillStyle = '#d83030';
     for (const p of world.pois) g.fillRect(p.tx - 1, p.ty - 1, 3, 3);
     this.baseCanvas=c;this.canvas=c;this.atlas=atlas?.enabled?atlas:null;this.mode='local';
@@ -31,8 +34,23 @@ export class Overview {
   }
   refreshChart(){
     if(!this.atlas||this._mapRevision===this.atlas.revision)return;
-    const g=this.canvas.getContext('2d');g.clearRect(0,0,this.world.W,this.world.H);g.drawImage(this.baseCanvas,0,0);
-    g.imageSmoothingEnabled=false;g.drawImage(exploredCanvas(this.atlas.charts[this.atlas.active],{mask:true,id:this.atlas.active}),0,0,this.world.W,this.world.H);this._mapRevision=this.atlas.revision;
+    const g=this.canvas.getContext('2d');g.clearRect(0,0,this.world.W,this.world.H);
+    if(this.birthTerrain){
+      g.putImageData(this.birthTerrain,0,0);
+      g.fillStyle='#d83030';for(const p of this.world.pois)if(this.atlas.discovered(p.tx,p.ty))g.fillRect(p.tx-1,p.ty-1,3,3);
+    }else g.drawImage(this.baseCanvas,0,0);
+    g.imageSmoothingEnabled=false;g.drawImage(exploredCanvas(this.atlas.charts[this.atlas.active],{mask:true,id:this.atlas.active}),0,0,this.world.W,this.world.H);
+    if(this.birthTerrain){
+      const {W,H}=this.world,mask=this.atlas.birthMask,chart=this.atlas.charts[this.atlas.active],data=g.getImageData(0,0,W,H),source=this.birthTerrain.data;
+      for(let i=0;i<mask.length;i++){
+        if(!mask[i])continue;
+        const x=i%W,y=Math.floor(i/W);
+        if(chart[Math.floor(y/CHART_CELL)*CHART_SIZE+Math.floor(x/CHART_CELL)])continue;
+        const p=i*4;data.data[p]=source[p];data.data[p+1]=source[p+1];data.data[p+2]=source[p+2];data.data[p+3]=255;
+      }
+      g.putImageData(data,0,0);
+    }
+    this._mapRevision=this.atlas.revision;
   }
   known(tx,ty){return !this.atlas||this.atlas.discovered(tx,ty);}
   toggleMode(){if(!this.atlas)return false;this.mode=this.mode==='local'?'world':'local';this.hits=null;this.layout=null;return true;}
@@ -50,7 +68,7 @@ export class Overview {
     const { W,H }=this.world, margin=6, TOP=28;
     const panelW=Math.max(1,Math.min(vw-2*margin,Math.max(300,Math.min(420,vh-88))));
     const panelX=Math.floor((vw-panelW)/2);
-    const legend=[...(this.atlas?['Nuvens: desconhecido']:[]),'Vermelho: lugar','Azul-claro: vau','Ocre: Caatinga',...(this.world.cold?['Branco: neve']:[]),...(this.bundles?.length?['Amarelo: trouxa']:[])];
+    const legend=[...(this.atlas?['Nuvens: desconhecido',...(this.birthTerrain?['Ilha natal: carta inicial']:[])]:[]),'Vermelho: lugar','Azul-claro: vau','Ocre: Caatinga',...(this.world.cold?['Branco: neve']:[]),...(this.bundles?.length?['Amarelo: trouxa']:[])];
     const controls=this.touch?['Toque no mapa para marcar o destino']:['Clique ou setas + E: destino','M / Esc: fechar','K: copiar código'];
     ctx.font='9px monospace';
     const wrap=parts=>{

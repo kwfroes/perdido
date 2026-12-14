@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {Session} from '../../js/game/session.js';
+import {validateSave} from '../../js/save/saveData.js';
+import {renewWildlife} from '../../js/systems/ecology.js';
+import {consumePrey} from '../../js/systems/predation.js';
+process.env.CODE='V8-E-1808-1997';process.env.W='800';process.env.H='480';
+const {G}=await import('./harness.mjs');
+assert.equal(G.world.version,8);
+assert(!G.fauna.animals.some(a=>a.species==='capivara'));
+const bird=G.fauna.animals.find(a=>a.species==='sanhaco'&&G.huntable(a));assert(bird);
+const feathers=G.items.pena||0;assert(G.hurtAnimal(bird,20));assert.equal(G.items.pena,feathers+1);
+assert(G.caught.has(bird.id));const at=G.ecologyRenewals.get(bird.id);assert.equal(at,G.clock.minutes+3*1440);
+const frog=G.fauna.animals.find(a=>a.species==='cururu');assert(frog);const meat=G.items.carne_sapo||0;
+G.catchAnimal(frog,{item:'carne_sapo'});assert.equal(G.items.carne_sapo,meat+1);assert(G.caught.has(frog.id)&&G.ecologyRenewals.has(frog.id));
+G.catchAnimal(frog,{item:'carne_sapo'});assert.equal(G.items.carne_sapo,meat+1);
+const prey=G.fauna.animals.find(a=>a.species==='calango'),pred=G.fauna.animals.find(a=>a.species==='jiboia');assert(prey&&pred);
+consumePrey(G.fauna,pred,prey,G.clock.minutes);assert(G.caught.has(prey.id)&&G.ecologyRenewals.has(prey.id));assert.equal(pred.boaDigestUntil,G.clock.minutes+480);
+const data=JSON.parse(JSON.stringify(G.serialize()));assert(validateSave(data).ok);
+const R=new Session({world:G.world,assets:G.assets,renderer:G.renderer,input:G.input,save:data,deferBindings:true});
+for(const a of [bird,frog,prey])assert(!R.fauna.animals.some(b=>b.id===a.id)&&R.ecologyRenewals.has(a.id));
+assert.equal(R.fauna.animals.find(a=>a.id===pred.id).boaDigestUntil,pred.boaDigestUntil);
+R.clock.setMinutes(at);renewWildlife(R,{absent:true});assert(R.ecologyBroods.has(bird.id));
+R.clock.setMinutes(R.ecologyBroods.get(bird.id).hatchAt);assert(renewWildlife(R,{absent:true})>=1);assert(R.fauna.animals.some(a=>a.id===bird.id));assert(!R.caught.has(bird.id));
+for(const g of [G,R]){g.terminal.dispose();g.cmd.dispose();}
+console.log('OK | V8: caça de ave, coleta manual sem duplicação, predação, digestão, save e renovação.');

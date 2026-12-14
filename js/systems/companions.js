@@ -8,14 +8,14 @@ const validPoint=(q,w)=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=0&&q
 export const bonded=a=>!!(a?.def?.familiar&&a.companion);
 export const companions=f=>f.animals.filter(a=>bonded(a)&&f.present(a));
 export function restoreCompanion(a,raw,world){
-  if(!a.def.familiar||!raw||raw.bonded!==true||(a.familiarity?.trust??0)<BOND_TRUST)return null;
+  if(!a.def.familiar||a.young||!raw||raw.bonded!==true||(a.familiarity?.trust??0)<BOND_TRUST)return null;
   const anchor=validPoint(raw.anchor,world)?point(raw.anchor):point(a);
   const last=validPoint(raw.last,world)?point(raw.last):point(a);
   const name=typeof raw.name==='string'&&/^[\p{L}\p{N} '-]{1,20}$/u.test(raw.name)?raw.name:a.def.label;
   return {bonded:true,mode:raw.mode==='wait'?'wait':'follow',anchor,last,name,...(raw.aboard===true?{aboard:true,...(raw.cabin?{cabin:true}:{})}:{}),...(raw.shelter&&typeof raw.shelter.house==='string'&&Number.isFinite(raw.shelter.x)&&Number.isFinite(raw.shelter.y)?{shelter:{...raw.shelter}}:{})};
 }
 export function canBond(f,a,ctx){
-  return !!(a?.def?.familiar&&!bonded(a)&&f.animals.includes(a)&&f.present(a)&&!a.sheltered&&!a._blockedSpawn&&
+  return !!(a?.def?.familiar&&!a.young&&!bonded(a)&&f.animals.includes(a)&&f.present(a)&&!a.sheltered&&!a._blockedSpawn&&
     ctx?.calm&&!ctx.player.moving&&!(a.fleeT>0)&&d(a,ctx.player)>=10&&d(a,ctx.player)<=BOND_RANGE&&
     (a.familiarity?.trust||0)>=BOND_TRUST&&!f.offer&&companions(f).length<MAX_COMPANIONS&&
     !f.archivedCompanionSpecies?.has(a.species)&&!companions(f).some(q=>q.species===a.species)&&lineOfSight(f.collision,a.x,a.y-2,ctx.player.x,ctx.player.y-2));

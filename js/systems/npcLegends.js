@@ -12,13 +12,23 @@ export const LEARN_RULES={
 };
 const no=why=>({ok:false,why});
 function inc(items,k,q){items[k]=(items[k]||0)+q;if(items[k]<=0)delete items[k];}
+// Em V7 a tradição pertence ao território da comunidade, não ao tile onde o líder está parado.
+export function teachingPreference(g,n,k){
+ const v=n.village;
+ const residents=(g.npcs||[]).filter(x=>x.village===v&&!x.departed);
+ if(v.ecology){
+  if(k==='peixe_fundo')return v.ecology.biome==='manguezal'||residents.some(x=>x.role==='pescador');
+  if(k==='passos_garca')return residents.some(x=>x.role==='cacador');
+  return v.ecology.biome===({caldo_sertao:'caatinga',forca_mangue:'manguezal',caldo_araucaria:'gelo'}[k]);
+ }
+ const W=g.world,i=Math.floor(n.y/32)*W.W+Math.floor(n.x/32);
+ return k==='peixe_fundo'?residents.some(x=>x.role==='pescador'):k==='passos_garca'?residents.some(x=>x.role==='cacador'):k==='caldo_sertao'?!!W.caatinga?.[i]||W.zone?.[i]===1:k==='forca_mangue'?!!W.mangrove?.[i]||W.zone?.[i]===2:!!W.cold?.[i]||W.zone?.[i]===3;
+ }
 export function teachingQuote(g,n,k){
  const r=LEARN_RULES[k];if(!r||n.role!=='lider')return no('Procure um líder.');
  if(g.legends.knows(k))return no('Você já conhece esta lenda.');
  const v=n.village, rep=societyOf(v,g.clock.minutes).reputation;
- const residents=(g.npcs||[]).filter(x=>x.village===v&&!x.departed);
- const W=g.world,i=Math.floor(n.y/32)*W.W+Math.floor(n.x/32);
- const preferred=k==='peixe_fundo'?residents.some(x=>x.role==='pescador'):k==='passos_garca'?residents.some(x=>x.role==='cacador'):k==='caldo_sertao'?!!W.caatinga?.[i]||W.zone?.[i]===1:k==='forca_mangue'?!!W.mangrove?.[i]||W.zone?.[i]===2:!!W.cold?.[i]||W.zone?.[i]===3;
+ const preferred=teachingPreference(g,n,k);
  const required=preferred?r.rep:Math.min(100,r.rep+10);
  if(rep<required)return no('Reputação '+required+' ('+rep+' atual). Preferência: '+r.preferred+'.');
  if(r.skill&&g.skills.level('caca')<r.skill)return no('Caça nível '+r.skill+'.');

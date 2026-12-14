@@ -9,7 +9,7 @@ import {worldFingerprint} from '../js/save/worldState.js';
 import {placeFauna} from '../js/world/fauna.js';
 import {TideField} from '../js/world/tides.js';
 const root='V5-E-1808-1997',gen=s=>generateWorld(parseCode(s).code);
-assert.equal(GENERATOR_VERSION,5);
+assert.equal(GENERATOR_VERSION,9);
 for(const seed of [root,'V5-E-CAMPOS','V5-E-TESTE-2']){
  const cold=REGIONS.filter(r=>regionProfile(seed,r.id).dominant==='gelo');
  assert.equal(cold.length,3);assert.ok(cold.some(r=>Math.abs(r.x)+Math.abs(r.y)===1));

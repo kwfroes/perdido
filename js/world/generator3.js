@@ -91,7 +91,12 @@ export async function generateWorld(code, opts = {}) {
   w.code = formatCode(code); w.version = VERSION; w.sizeKey = code.size; w.key = key;
   w.zone = new Uint8Array(N); w.zones = []; w.zoneInfo = { want: 0, share: 0, objects: 0 };
   if (W < 400) return w;                                                   // 200x200: sem zonas (não recebe conteúdo novo)
-  const Z = computeZones(w, key); w.zone = Z.zone; w.zones = Z.zones; w.zoneInfo = { want: Z.bias, share: Z.share, objects: 0 };
+  return applyCaatinga(w,key,computeZones(w,key));
+}
+
+export function applyCaatinga(w,key,Z){
+  const {W,H}=w,N=W*H;
+  w.zone = Z.zone; w.zones = Z.zones; w.zoneInfo = { want: Z.bias, share: Z.share, objects: 0 };
   if (!Z.zones.length) return w;
 
   // ---- vegetação: a da mata sai, a da Caatinga entra ----

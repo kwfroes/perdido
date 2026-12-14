@@ -106,3 +106,30 @@ Nove ícones originais para o inventário, em PNG RGBA 32×32, com silhueta ocup
 
 ### Curandeiros — 0.4.6c4c
 Seis combinações (indígena, quilombola e ribeirinho, ambos os sexos) usam o corpo original corrigido em 40×64 e sobreposição direcional de bolsa/ervas. Atlas de acessórios gerado e normalizado, 6 colunas × 3 linhas (frente, costas, perfil), células 24×28, transparência real e espelhamento do perfil. Não são seis novos corpos completos; preservam as animações e proporção do jogo. Validar o encaixe no movimento e nas atividades no jogo em escala nativa.
+
+
+## 0.5.0d4 — Refinamento das capivaras e vegetação aquática
+
+As folhas procedurais anteriores eram protótipos, não arte definitiva. A revisão usa geração de imagens integrada com referência dos sprites aprovados (graxaim, teiú, folhagem) e as referências anatômicas e botânicas trazidas pelo autor. Importação por tools/import_freshwater_art.py: apenas recorte, redução uniforme, normalização do alfa e alinhamento, sem desenho de polígonos para substituir a arte. Os scripts de protótipo foram desativados para evitar sobrescrita.
+
+- Capivara adulta e juvenil: folhas distintas, orientadas para a direita, com 16 poses. Contratos nativos preservados: 52×34 e 34×24, em tiras 832×34 e 544×24. Pelagem naturalista castanha, filhote mais compacto, focinho, olhos e orelhas característicos. Apoio terrestre fixo, nado alinhado à região que o motor recorta (22 e 16 pixels). Sem mato, água, terreno ou sombra projetada. O gesto de pastejo é a cabeça que baixa; beber usa o mesmo gesto. 
+- Vegetação: atlas 256×32, duas variantes por tipo (ninfeia sem flor, com flor rosa/amarela, taboa e junco), transparência e paleta botânica. Nenhum novo colisor; máscara de geração imutável. Identificação e descrição pelo E, mantendo as opções de uso da água.
+- A partir daqui, a avaliação artística inclui comparação visual com um sprite aprovado, inspeção do atlas em escala ampliada e captura do próprio jogo. Validações de dimensões e alfa isoladamente não homologam a arte. Não inserir elementos de cenário nos quadros de agentes.
+
+### 0.5.0e — répteis e capivaras direcionais
+Jacaré-de-papo-amarelo (jacare, jacare_f), referência anatômica de adulto e juvenil fornecida pelo autor: escamas texturizadas, papo amarelado discreto, cauda com faixas, sem cenário. Tiras laterais de 16 poses, adulto 72×38 e filhote 44×25. Norte e sul de capivaras e jacarés (adultos e filhotes) são arte original independente, não rotação geométrica. Caminhada, nado e poses estáticas ancorados em células e linha de superfície; corrida usa ciclo em cadência superior. Leste/oeste usam a arte lateral existente espelhada, norte/sul selecionados pelo deslocamento real. Sem vegetação incorporada ou alfa residual.
+
+### Sucuri-verde — 0.5.0f
+Arte original de adulto e juvenil, com oliva escuro, manchas ovais, contraste localizado e silhueta serpentina. Tiras de 16 poses (82×64 adulto; 48×40 juvenil): quatro fases laterais, quatro norte, quatro sul, repouso, alerta, constrição e digestão. Oeste é espelhado; norte/sul não são rotações. Cadência por distância percorrida, sem cenário ou piso incorporado. Importação em tools/import_anaconda_art.py, com escala comum e transparência binária. Água é uma camada do motor.
+
+### Locomoção compartilhada das serpentes — 0.5.0f1
+Jiboia mantém cinco vistas originais com quatro fases por vista (norte, sul, leste e duas diagonais à direita, mais três espelhos), total de oito direções. A folha 256×320 é incluída explicitamente no patch, com o metadado correspondente. Sucuri mantém as quatro direções originais e pode movimentar-se fisicamente na diagonal. Ambas usam a mesma função de acompanhamento de deslocamento real, histerese e fase por distância, respeitando a cadência individual e sem rotação de imagem. Não altera as poses de repouso/ataque ou as regras de caça, terreno e água.
+
+### Pescadores de água doce — 0.5.0g
+Arte original baseada nas fotografias de referência fornecidas pelo autor, pixel art naturalista, proporção 3/4, iluminação superior esquerda, contorno escuro discreto e paleta terrosa dessaturada; transparência sem cenário, vegetação ou sombra fixa. Lontra-neotropical alongada, castanho-acinzentada e garganta clara; martim-pescador-verde pequeno, oliva, peito ferrugem e colar claro; biguatinga pescoço alongado, bico agudo, corpo escuro e plumagem clara nas asas.
+- Lontra: 20 quadros em cada folha (adulto 56×40, jovem 36×27), quatro passos laterais, quatro de costas, quatro de frente, quatro de nado lateral e quatro poses. Direções laterais espelhadas; nado para cima/baixo usa orientação frontal/traseira com submersão visual.
+- Martim: 12 quadros em cada folha (36×29 e 26×20); biguatinga: 12 quadros (66×47 e 42×32). Repouso, alerta, pesca, refeição, quatro fases de voo, nado, mergulho e secagem. Aves usam voo lateral espelhado, não oito direções desenhadas.
+- Importação reproduzível: tools/import_river_hunters.py. Células transparentes, alinhamento em terra e voo centrado, realces limitados à paleta do jogo. Não se inclui nenhuma foto ou folha intermediária no patch.
+
+### 0.5.0h1 — representação juvenil provisória
+Os nove mamíferos revisados usam o mesmo atlas adulto original, incluindo poses, direções e variantes; a escala juvenil de 68% é aplicada em tempo de renderização com o ponto de apoio preservado. Nenhuma simplificação, vegetação embutida ou novo arquivo de sprite. Diferenças anatômicas próprias de filhotes e atlas exclusivos são refinamento artístico futuro; os ciclos de vida já são funcionais.

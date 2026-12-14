@@ -14,8 +14,8 @@ Documentos de referência (nesta pasta):
 
 ## Estado atual (13/12/2026)
 **Relógio:** 1 dia de jogo = 12 minutos reais (1 h de jogo = 30 s; 1 semana = 84 min; 30 dias = 6 h). Rotinas, produção, cultivo e viagens usam minutos de jogo.
-**Versão atual:** `0.4.9i` (2026-12-13).
-**Etapa ativa:** 0.4.6c4g (refinamentos funcionais) e 0.4.7a–g (Identidade Viva IV-0–IV-6, revisão técnica e descobertas). 0.4.8a1–f (núcleo do Veterano, escolhas dos moradores, memória, afinidade, presentes, descobertas, sinais e cameo) implementadas. 0.4.8g1–g5 (quatro gatos, IA, interação, aprendizado felino, travessias e persistência) implementadas. 0.4.8h1–h2 (acampamento portátil) implementadas. 0.4.9a–c (prólogo e adaptação) implementadas e aprovadas na QA automatizada; 0.4.9d (auditoria de regressões náuticas, saves e estuário) e 0.4.9e (QA de estabilidade e testes de estresse) implementadas; 0.4.9f (calibração econômica) e 0.4.9g (QA integrada de 9 regiões, ameaças e companheiros) concluídas em ambiente automatizado; 0.4.9h física pendente; 0.4.9i (despertar animado em prólogo de 30 s e tubarão cinematográfico) implementada e aprovada em QA automatizada; validação física e balanceamento em campo seguem pendentes; validar pistas em campo, ampliar os resolvedores, Android físico, balanceamento prolongado e fechamento de IV-6 seguem pendentes antes da sequência 0.5.x.
+**Versão atual:** `0.5.0h3` (2026-12-13).
+**Etapa ativa:** 0.4.6c4g (refinamentos funcionais) e 0.4.7a–g (Identidade Viva IV-0–IV-6, revisão técnica e descobertas). 0.4.8a1–f (núcleo do Veterano, escolhas dos moradores, memória, afinidade, presentes, descobertas, sinais e cameo) implementadas. 0.4.8g1–g5 (quatro gatos, IA, interação, aprendizado felino, travessias e persistência) implementadas. 0.4.8h1–h2 (acampamento portátil) implementadas. 0.4.9a–c (prólogo e adaptação) implementadas e aprovadas na QA automatizada; 0.4.9d (auditoria de regressões náuticas, saves e estuário) e 0.4.9e (QA de estabilidade e testes de estresse) implementadas; 0.4.9f (calibração econômica) e 0.4.9g (QA integrada de 9 regiões, ameaças e companheiros) concluídas em ambiente automatizado; 0.4.9h física pendente; 0.4.9i–i4 (despertar animado, refinamento cinematográfico, controlador de poses, descanso à sombra e correção visual do manguezal) implementadas e aprovadas em QA automatizada; validação física e balanceamento em campo seguem pendentes; validar pistas em campo, ampliar os resolvedores, Android físico, balanceamento prolongado e fechamento de IV-6 seguem pendentes para homologação. 0.5.0a1–a6 implementadas: V6, plano continental/regional, V7 com biomas predominantes e adaptação de comunidades; V8 amplia lagos interiores e comunitários. 0.5.0b implementada: travessia continental a pé em V7/V8, persistência de embarcações e companheiros; QA automatizada aprovada. 0.5.0c implementada: gerador V9, rios ampliados, vegetação e habitats de água doce; QA automatizada. 0.5.0d implementada: capivaras semiaquáticas em V9; 0.5.0d1 implementada: carta natal V8/V9; 0.5.0d2–d3 implementadas: ciclo de vida piloto das capivaras, mortalidade unificada e saciedade por presa em V8/V9; 0.5.0d4 implementada: revisão artística das capivaras e vegetação aquática, observação de plantas sem alterar habitats ou saves; 0.5.0e implementada: jacaré-de-papo-amarelo em V9, emboscada, ciclo de vida e sprites direcionais das duas espécies; 0.5.0f implementada: sucuri-verde semiaquática com constrição de fauna, sprites direcionais, defesa sinalizada e ciclo de vida; 0.5.0f1 implementada: controlador de locomoção compartilhado e recuperação da folha direcional da jiboia; 0.5.0g implementada: três pescadores de água doce, pesca natural compartilhada, ciclo de vida e sprites próprios; 0.5.0h1 implementada: ciclo de vida de nove mamíferos, capacidade, migração, juvenis e QA em quatro regiões V9; 0.5.0h2 implementada: ciclo de vida de seis répteis/anfíbios, postura persistente, ninhos vinculados e metamorfose sem duplicação; 0.5.0h3 implementada: aves residentes, crustáceos, escorpião, migração sazonal e estoques de pesca/solo; preservação dos bancos e colônias; 0.5.0h4 seguinte.
 
 **Narrativa:** briefing [DIRECAO_DIALOGOS_NPCS.md](DIRECAO_DIALOGOS_NPCS.md), produção em lotes; integração contextual na revisão 0.4.6c e missões/curandeiro nas fases já previstas.
 
@@ -116,18 +116,68 @@ Este quadro consolida as propostas anteriores, sem descartar as funcionalidades.
 | 0.4.6c4f | Preparo assistido, autonomia após o primeiro, rituais, persistência | Implementada |
 | 0.4.6c4g | Mais escambo e falas condicionais, atendimento autônomo, balanceamento, desempenho, Android/PWA, memória, quota e migração | Funcional: escambo, argila, assistência e diálogo; validação física e conteúdo restante pendentes |
 | IV-0–IV-6 | Identidade Viva: catálogo de 1.000 perfis, integração incremental após auditoria; ver [IDENTIDADE_VIVA.md](IDENTIDADE_VIVA.md) | IV-0–IV-5 implementados incrementalmente; IV-6 técnica, campo pendente; não substitui a sequência 0.5.x |
-| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas e distribuição de professores de lendas | Pendente |
-| 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Pendente |
-| 0.5.0c | Grandes lagos, rios, vegetação aquática e habitats de água doce | Pendente |
-| 0.5.0d | Capivaras, grupos e fuga por água | Pendente |
-| 0.5.0e | Jacarés, emboscada terrestre e aquática | Pendente |
-| 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação | Pendente |
-| 0.5.0g | Lontra, martim-pescador-verde e biguatinga; cadeia alimentar aquática | Pendente |
-| 0.5.0h | Revisão final de toda a fauna e ecossistemas após inclusão das espécies: IA, colisão, percepção, habitat, caça, fuga, grupos, reprodução/renovação e balanceamento | Pendente |
+| 0.5.0a | Ilhas gigantes, arquipélagos e continentes; regiões predominantemente de mangue por semente, comunidades adaptadas em parte delas e distribuição de professores de lendas | a1–a6 implementadas |
+| 0.5.0b | Continuidade geográfica e travessia terrestre entre regiões | Implementada em V7/V8; QA automatizada |
+| 0.5.0c | Rios maiores, vegetação aquática e habitats de água doce | Implementada em V9; grandes lagos mantidos; QA automatizada |
+| 0.5.0d | Capivaras, grupos e fuga por água | Implementada em V9 |
+| 0.5.0d1 | Cartografia inicial V8/V9: ilha natal e faixa marítima visíveis; demais ilhas e regiões sob neblina | Implementada; carta independente de exploração e pontos de interesse |
+| 0.5.0d2 | Ciclo de vida — infraestrutura compartilhada e piloto das capivaras: nascimento, migração, crescimento e persistência | Implementada; QA automatizada, piloto V9 |
+| 0.5.0d3 | Mortalidade unificada (caça e predação), renovação e saciedade por presa | Implementada; QA automatizada, demais espécies com reposição provisória |
+| 0.5.0d4 | Revisão artística da fauna piloto e das plantas aquáticas; identificação sem colheita | Implementada; QA automatizada e inspeção visual |
+| 0.5.0e | Jacarés, emboscada terrestre e aquática; revisão direcional de capivaras e jacarés | Implementada; QA automatizada, balanceamento em campo pendente |
+| 0.5.0f | Sucuris, locomoção serpentina semiaquática e predação | Implementada; QA automatizada, balanceamento em campo pendente |
+| 0.5.0f1 | Locomoção compartilhada das serpentes e inclusão explícita da folha de oito direções da jiboia | Implementada; QA automatizada |
+| 0.5.0g | Lontra, martim-pescador-verde e biguatinga; cadeia alimentar aquática | Implementada; QA automatizada |
+| 0.5.0h | Revisão final de toda a fauna e ecossistemas após inclusão das espécies: IA, colisão, percepção, habitat, caça, fuga, grupos, reprodução/renovação e balanceamento | Em andamento (h1 validada; h2–h5 pendentes) |
+| 0.5.0i | Relevo real em três níveis, V10, com integração progressiva da hidrologia, navegação e gameplay | Planejada, após 0.5.0h |
+
+### Política de geradores e subrodadas 0.5.0a (13/12/2026)
+
+- **Janela móvel de dois geradores ativos:** atual e imediatamente anterior. V9 é o padrão de novos mundos; V8 recebe regressão de compatibilidade. V1–V7 ficam congelados, sem novos recursos, manutenção ou QA específica como requisito de entrega. Permanecem disponíveis enquanto não forem obstáculo; não remover saves nem converter automaticamente. V8/V9 são os geradores ativos. Quando V10 entrar, V8 passa a legado. A mesma política vale para versões seguintes.
+- [x] **0.5.0a1** — V6, ilha central, arquipélagos com ilhas adicionais e regiões de ilha gigante. Geração determinística de 400×400; 200×200 permanece sem expansão. V5 intacto.
+- [x] **0.5.0a2** — plano regional derivado da raiz, massa continental conectada entre duas regiões externas e fronteiras secas simétricas, mantendo corredores marítimos compartilhados; mapa gerado por região, sem revelar as demais. Travessias marítimas e saves verificadas. Ver [QA_0.5.0a2.md](QA_0.5.0a2.md).
+- [x] **0.5.0a3** — V7: biomas predominantes por ilha e região, com manguezal de planície, caatinga, mata e frio; lagos/vaus doces e faixa continental de mata preservados. Ver [QA_0.5.0a3.md](QA_0.5.0a3.md).
+- [x] **0.5.0a4** — comunidades V7 adaptadas ao bioma real da ilha; ritmo de produção, reservas de chuva/degelo, locais de atividade e acesso seco às casas, tradição local e ensino alternativo, apoio do líder quando curandeiro indisponível. Sem alterar mapa, casas ou roster. Ver [QA_0.5.0a4.md](QA_0.5.0a4.md). Reutilizar os seis acessórios de curandeiro; produzir ações especializadas faltantes na 0.5.2.
+- [x] **0.5.0a5** — economia V7: cisternas sazonais por número de casas, fontes produtivas ampliadas, trabalho essencial e ajuda emergencial do líder em vilas pequenas. Limite de 10 moradores conservado; avaliar 14 após QA de campo e água doce; 24 somente após testes de desempenho e habitação. Ver [QA_0.5.0a5.md](QA_0.5.0a5.md).
+- [x] **0.5.0a6** — lagos naturais maiores e lagoas comunitárias V8, hidrologia, acessos e saves validados; V7 intacto. Ver [QA_0.5.0a6.md](QA_0.5.0a6.md). Fauna aquática e travessia terrestre permanecem em suas etapas.
+- [x] **0.5.0b** — travessia a pé na costura continental seca V7/V8, chegada segura, companheiros, cancelamento e rollback, embarcação estacionada e persistência regional. Ver [QA_0.5.0b.md](QA_0.5.0b.md). Sem mudar geradores ou formato de save.
+- [x] **0.5.0c** — V9: rios com leitos ampliados conforme drenagem, vaus preservados, vegetação ribeirinha/flutuante em manchas e máscara de habitats (margem, raso, fundo, vau, corredeira, frio, vegetação), sem novas colisões ou fauna. V8 intacto, V7 congelado. Continuidade hidrológica transregional analisada: manter costura seca e corredores marítimos; rio compartilhado exigiria bacia regional e vazão/direção sincronizadas, não entregue. Ver [QA_0.5.0c.md](QA_0.5.0c.md).
+- [x] **0.5.0d** — capivaras em V9, grupos de 3–5, nado e fuga, caça e renovação; saves conservados. Ver [QA_0.5.0d.md](QA_0.5.0d.md).
+- [x] **0.5.0d1** — V8/V9: cartografia inicial exclusiva da ilha natal e faixa de mar de até oito tiles; outras ilhas e regiões não visitadas continuam ocultas. Mapa geográfico distinto da descoberta, sem XP, recursos ou pontos de interesse gratuitos. Recarga e travessias preservam carta e exploração. Ver [QA_0.5.0d1.md](QA_0.5.0d1.md).
+- 0.4.9h continua pendente de homologação física. Demais fases e Modo História permanecem na ordem acordada.
+
+### Ciclo de vida da fauna — implementação progressiva (planejada)
+
+Criação de um sistema de população compartilhado por toda a fauna, sem substituir os comportamentos já validados. Ver [CICLO_VIDA_FAUNA.md](CICLO_VIDA_FAUNA.md).
+
+- **0.5.0d2:** piloto das capivaras. Vagas territoriais existentes, reprodução quando existirem adultos reprodutivamente elegíveis no mesmo grupo/território, filhotes junto aos adultos, amadurecimento, imigração de adultos quando não houver população reprodutiva e habitat compatível. Save conserva estágios de vida e relógio; não alterar IDs nem gerador. QA de caça, predação, ausência regional, crescimento e extinção local.
+- **0.5.0d3:** unificar mortalidade por caça e predação, desacoplar saciedade/digestão de reposição e calibrar demanda por presa, preservando vagas e compatibilidade.
+- **0.5.0e–g:** novas espécies já projetadas com perfis de reprodução, maturação, dependência, sazonalidade e migração, usando a infraestrutura comum; ativar apenas após análise de habitat e QA individual.
+- **0.5.0h1 — implementada / QA automatizada:** mamíferos existentes (veado, saruê, tatu, felinos, canídeos, morcego); grupos e territórios, juvenis solitários e dependentes, relação com caça e predadores. Sprites originais apenas escalados na renderização juvenil; arte etária específica poderá ser refinada posteriormente, sem bloquear o ciclo de vida.
+- **0.5.0h2 — implementada / QA automatizada:** répteis e anfíbios (jabuti, teiú, calango, cascavel, jiboia e sapo-cururu); posturas reservam vagas, ninhos existentes podem ser vinculados, coleta de ovos cancela a postura vinculada, girino → sapo jovem → adulto sem duplicar IDs. Cascavel e jiboia têm nascimento vivíparo.
+- **0.5.0h3 — implementada / QA automatizada:** oito perfis novos (aves residentes, três crustáceos, escorpião), posturas para martim-pescador/biguatinga, reposição sazonal de vagas migratórias de pinguins, estoques locais persistentes de peixes e minhocas; preservados bancos de ostras, mel e colônias existentes. Crustáceos conservam tocas, raízes e marés; ausência rural não cria agentes extras.
+- **0.5.0h4 — próxima:** estoques ecológicos compartilhados entre fauna, jogador e NPCs (pesca, caça, coleta); preservar as rotinas das vilas, evitar dupla contabilização.
+- **0.5.0h5:** QA e balanceamento integrado, cadeia alimentar, pressão de caça, população sem adultos, recuperação por imigração limitada, saves e desempenho. Sem multiplicação ilimitada ou aparição na tela. Revisão geral da fauna e ecossistemas antes do relevo.
+
+Nenhum estado de nascimento será ativado retroativamente em saves antigos sem regra de fallback; os animais já existentes conservarão identidade, espécie, posição e fases existentes. Proteção para pets, gatos especiais e Veterano: não criar substitutos automáticos nem simular reprodução desses indivíduos. Aplicar somente o que for compatível com o gerador ativo e com a implementação específica da espécie.
+
+### Etapa 0.5.0i — Relevo em três níveis (V10, planejada)
+
+**Objetivo:** preservar a perspectiva 2D em pixel art, sem motor 3D. Nível 0: litoral, praias, mangues e planícies baixas; nível 1: terraços e encostas intermediárias; nível 2: serras, chapadas e áreas altas. O relevo faz parte da lógica do mapa, não apenas da decoração. Nem toda ilha precisa ter os três níveis.
+
+| Subrodada | Entrega | Status |
+|---|---|---|
+| 0.5.0i1 | Protótipo V10: elevação determinística 0–2, elevação coerente entre regiões, praias e manguezais baixos, ilhas proporcionais e mapa de diagnóstico | Planejada |
+| 0.5.0i2 | Arte de taludes, paredões pixel art, cantos, sombras, rampas naturais; desenho sem quinas de debug ou terras flutuantes | Planejada |
+| 0.5.0i3 | Colisão vertical, travessia por rampas; IA, fauna, NPCs, pets, alcance de interação, spawn e segurança de rotas | Planejada |
+| 0.5.0i4 | Hidrologia por gravidade, nascentes, lagos em cotas distintas, corredeiras e quedas-d’água; checar vazão, margem, costuras e evitar rios subindo | Planejada |
+| 0.5.0i5 | Usos de gameplay (mirantes, caminhos, abrigo, terrenos seguros, rotas de caça), QA de todas as regiões, saves, PWA, desempenho e ativação V10 | Planejada |
+
+**Compatibilidade:** V10 opt-in durante desenvolvimento; somente após QA torna-se padrão (V9 ativo anterior, V8 congelado). Saves antigos mantêm seu gerador, coordenadas e terreno; sem conversão automática. Elevação derivada da semente, sem armazenar um mapa duplicado no save. V9 continua sendo usado para a fauna das rodadas d–h. A semente 1808-1997 é referência de regressão, além de sementes variadas. Validar acessos a casas, recursos, portos, desembarque, rotas entre regiões, ausência de trechos isolados involuntários, visão/oclusão e custos de renderização antes da publicação.
 
 ### Etapa 0.5.1 — Contas, nuvem e estatísticas (planejada)
 
-A etapa começa depois da 0.5.0h, sem substituir as rodadas de expansão e fauna já acordadas.
+A etapa começa depois da 0.5.0i, sem substituir as rodadas de expansão e fauna já acordadas.
 
 | Versão | Implementação | Situação |
 |---|---|---|
@@ -328,7 +378,7 @@ Os que dava para corrigir sem arte e sem desenho novo foram **corrigidos nesta r
 - Casas das vilas ainda não abrem por dentro nem têm moradores (6B).
 - Casa nível 2: a parede entre os cômodos ficou discreta (2 blocos); pode ganhar uma peça própria.
 - NPCs saíram um pouco mais encorpados que o jogador (estilo da arte); se incomodar, reduzir a escala para ~58 px.
-- Caça: só o teiú tem vida por enquanto; outros bichos de caça (capivara, cutia...) entram com as novas terras (6A).
+- Caça: capivara implementada em 0.5.0d (V9), junto às espécies anteriores; cutia e demais expansões continuam previstas (6A).
 - Pesca na canoa (pescar remando) ainda não existe.
 - Carne não estraga (decidido por ora); o sal só tempera e cura lendas.
 - Palafita: o **atracadouro** (canoa amarrada na escada) ainda não tem efeito próprio; por ora a canoa ancora na beira como em qualquer lugar.
@@ -474,3 +524,11 @@ Registrar após as rodadas do Veterano e antes da expansão 0.5.0, sem cancelar 
 - [ ] HE-4 — 6 (talha comunitária) e 7 (descanso da área de caça).
 - [ ] HE-5 — 8 (passarela e maré) e 9 (ferro e píer); validar navegação, habitat e custeio antes.
 - HE são IDs de planejamento, sem numeração de versão definitiva; após 0.4.9f/g/h e em coordenação com fases 0.5.x existentes. Não criar quests obrigatórias. Uma situação em destaque por vila, progressão autônoma e consequências verificáveis. A revisão documental original não iniciou a 0.4.9f; a rodada técnica posterior concluiu f/g sem ativar histórias.
+
+### Subrodadas 0.4.9i1–i4 — poses, descanso e correção visual (13/12/2026)
+- [x] 0.4.9i1 — refinar suspense marítimo (8,8 s; trajeto reduzido e imersão gradual); normalizar escala visual dos quadros intermediários, preservando atlas, âncora e idle. QA automatizada de prólogo aprovada.
+- [x] 0.4.9i2 — controlador visual reutilizável de sentar/levantar, independente de física e vitais; unidade e regressão de prólogo aprovadas.
+- [x] 0.4.9i3 — descanso ativo em chão seco à sombra, R/controle contextual, energia natural, sem imunidade; interrupção, sprites dos quatro protagonistas, vitais e save testados. Ver [QA_0.4.9i3.md](QA_0.4.9i3.md).
+- [x] 0.4.9i4 — corrigir a transição mangue–mar: máscara única de maré/água animada, mistura contínua da salinidade e profundidade recortada nas bordas; preservar terreno, colisão, semente e saves. Ver [QA_0.4.9i4.md](QA_0.4.9i4.md).
+- [ ] Futuro: arte seca dedicada, poses adicionais, descanso em outros locais e NPCs; eventual bônus de energia somente após balanceamento. Não incluídos na 9i3.
+- Homologação física 0.4.9h e sequência 0.5.x mantidas.
